@@ -281,6 +281,29 @@ describe('VerifyDocumentView', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('NOT_FOUND: un solo mensaje, sin "Firmalo" ni el detalle redundante del backend', async () => {
+    verifyMock.mockResolvedValue({
+      status: 'NOT_FOUND',
+      message: 'No existe un documento verificable asociado a este archivo.',
+    });
+    renderView();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
+    await userEvent.click(verifyButton());
+
+    const result = await screen.findByRole('region', {
+      name: 'Resultado de la verificación',
+    });
+    const alert = within(result).getByRole('status');
+    expect(alert).toHaveAttribute('data-variant', 'warning');
+    expect(alert).toHaveTextContent(
+      'Sin evidencia registrada' +
+        'No se encontró evidencia en nuestra plataforma que permita verificar la autenticidad de este archivo.',
+    );
+    expect(alert).not.toHaveTextContent('No existe un documento verificable');
+    expect(alert).not.toHaveTextContent('Firmalo');
+  });
+
   it('muestra el detalle del backend como complemento del estado', async () => {
     verifyMock.mockResolvedValue({
       status: 'PENDING',
