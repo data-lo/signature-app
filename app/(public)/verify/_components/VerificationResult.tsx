@@ -12,10 +12,21 @@ import type {
   VerificationStatus,
 } from '../_schemas';
 
-/** Aviso de cada estado: variante del `VerificationAlert`, título y explicación. */
+/**
+ * Aviso de cada estado: variante del `VerificationAlert`, título y explicación.
+ *
+ * `hideBackendDetail` omite el `message` del backend cuando sólo repite la explicación: en
+ * `NOT_FOUND` el backend responde "No existe un documento verificable asociado a este archivo",
+ * que junto al texto propio se leía como el mismo aviso dos veces.
+ */
 const STATUS_COPY: Record<
   VerificationStatus,
-  { variant: 'success' | 'warning' | 'error'; title: string; message: string }
+  {
+    variant: 'success' | 'warning' | 'error';
+    title: string;
+    message: string;
+    hideBackendDetail?: boolean;
+  }
 > = {
   VALID: {
     variant: 'success',
@@ -32,7 +43,9 @@ const STATUS_COPY: Record<
   NOT_FOUND: {
     variant: 'warning',
     title: 'Sin evidencia registrada',
-    message: 'No existe evidencia registrada en Firmalo para este archivo.',
+    message:
+      'No se encontró evidencia en nuestra plataforma que permita verificar la autenticidad de este archivo.',
+    hideBackendDetail: true,
   },
   PENDING: {
     variant: 'warning',
@@ -92,7 +105,7 @@ export function VerificationResult({
       <VerificationAlert variant={copy.variant}>
         <span className="block font-medium">{copy.title}</span>
         <span className="block">{copy.message}</span>
-        {result.message && (
+        {result.message && !copy.hideBackendDetail && (
           <span className="mt-1 block opacity-90">{result.message}</span>
         )}
       </VerificationAlert>
