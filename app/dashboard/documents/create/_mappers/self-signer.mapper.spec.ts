@@ -10,7 +10,7 @@ const CURRENT_USER = {
   firstName: 'Creador',
   lastName: 'Uno',
   email: 'creador@correo.com',
-  rfc: 'CRUN800101ABC',
+  taxId: 'CRUN800101ABC',
 } as CurrentUser;
 
 function sync(

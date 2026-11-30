@@ -44,7 +44,10 @@ export function useRegister({ onError }: UseRegisterOptions = {}) {
     mutationFn: (values: RegisterRequestValues) => registerRequest(values),
     onSuccess: async (data, values) => {
       if (values.invitationToken) {
-        await acceptInvitationAfterRegister(values.invitationToken, values.rfc);
+        await acceptInvitationAfterRegister(
+          values.invitationToken,
+          values.taxId,
+        );
       }
 
       // El registro ya no deja la cuenta lista para usarse (ver historia "Auth: Flujo de
@@ -78,7 +81,7 @@ export function useRegister({ onError }: UseRegisterOptions = {}) {
  * igual. El mensaje le dice a la persona qué pasó y qué hacer, sin detalles técnicos.
  *
  * @param invitationToken - Token de la invitación que llegó en la URL del registro.
- * @param rfc - RFC con el que se acaba de crear la cuenta.
+ * @param taxId - Identificador fiscal (RFC) con el que se acaba de crear la cuenta.
  * @returns Nada.
  *
  * @example
@@ -88,10 +91,10 @@ export function useRegister({ onError }: UseRegisterOptions = {}) {
  */
 async function acceptInvitationAfterRegister(
   invitationToken: string,
-  rfc: string,
+  taxId: string,
 ): Promise<void> {
   try {
-    await acceptInvitationRequest(invitationToken, rfc);
+    await acceptInvitationRequest(invitationToken, taxId);
   } catch (error) {
     logSafeError(
       '[register] la cuenta se creó, pero no se pudo aplicar la invitación',

@@ -45,7 +45,7 @@ const SENSITIVE_TEXT_PATTERNS: readonly [RegExp, string][] = [
  * identidad, cuerpos y archivos. Se comparan sin mayúsculas ni guiones.
  */
 const SENSITIVE_KEY =
-  /^(authorization|proxyauthorization|cookie|setcookie|token|accesstoken|refreshtoken|jwt|otp|code|password|newpassword|currentpassword|secret|rfc|curp|email|secondaryemail|phone|phonenumber|data|body|responsebody|requestbody|response|request|config|headers|file|files|pdf|certificate|signature|signatureimage|privatekey|arguments)$/;
+  /^(authorization|proxyauthorization|cookie|setcookie|token|accesstoken|refreshtoken|jwt|otp|code|password|newpassword|currentpassword|secret|rfc|curp|taxid|nationalid|email|secondaryemail|phone|phonenumber|data|body|responsebody|requestbody|response|request|config|headers|file|files|pdf|certificate|signature|signatureimage|privatekey|arguments)$/;
 
 /** Profundidad máxima al recorrer objetos: más allá se descarta el resto. */
 const MAX_DEPTH = 4;

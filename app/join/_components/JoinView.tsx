@@ -140,7 +140,7 @@ export default function JoinView({ token }: JoinViewProps) {
     if (!rfc || !token) return;
 
     router.push(
-      `/signup?rfc=${encodeURIComponent(rfc)}&token=${encodeURIComponent(token)}`,
+      `/signup?taxId=${encodeURIComponent(rfc)}&token=${encodeURIComponent(token)}`,
     );
   }
 
@@ -154,7 +154,7 @@ export default function JoinView({ token }: JoinViewProps) {
     if (!rfc || !token) return;
 
     acceptInvitationMutation.mutate(
-      { token, rfc },
+      { token, taxId: rfc },
       {
         onSuccess: async () => {
           const activeSessionToken = getAuthToken();

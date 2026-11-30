@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const rfcSchema = z.object({
-  rfc: z
+  taxId: z
     .string()
     .min(12, 'El RFC debe tener 12 o 13 caracteres')
     .max(13, 'El RFC debe tener 12 o 13 caracteres')

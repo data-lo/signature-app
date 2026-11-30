@@ -12,7 +12,7 @@ const dto: RegisterRequestValues = {
   lastName: 'Gómez',
   email: 'ana@empresa.com',
   nationalId: 'GOMA900101MDFRNN01',
-  rfc: 'GOMA900101ABC',
+  taxId: 'GOMA900101ABC',
   password: 'Password123!',
   confirmPassword: 'Password123!',
   turnstileToken: '0.token-del-widget',

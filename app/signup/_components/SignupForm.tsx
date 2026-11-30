@@ -22,7 +22,7 @@ import { formatPersonName } from '@/lib/format-person-name';
 
 interface SignupFormProps {
   /** Prellenado cuando se llega desde /join con un RFC nuevo (ver Escenario 4 de la historia). */
-  defaultRfc?: string;
+  defaultTaxId?: string;
   /** Presente cuando se llega desde /join — une automáticamente al registrarse. */
   invitationToken?: string;
   /** Clave pública de Cloudflare Turnstile, leída en el servidor (ver `app/signup/page.tsx`). */
@@ -33,7 +33,7 @@ const CAPTCHA_REQUIRED_MESSAGE =
   'Completa la verificación anti-bots para crear tu cuenta.';
 
 export default function SignupForm({
-  defaultRfc,
+  defaultTaxId,
   invitationToken,
   turnstileSiteKey,
 }: SignupFormProps) {
@@ -44,7 +44,7 @@ export default function SignupForm({
 
   const useFormInstance = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { rfc: defaultRfc ?? '' },
+    defaultValues: { taxId: defaultTaxId ?? '' },
   });
   const {
     register: registerField,
@@ -147,8 +147,8 @@ export default function SignupForm({
               id="rfc"
               label="RFC"
               maxLength={13}
-              error={errors.rfc}
-              {...registerField('rfc')}
+              error={errors.taxId}
+              {...registerField('taxId')}
             />
 
             <TextField
