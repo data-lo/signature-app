@@ -5,8 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FieldGroup, FieldError } from '@/components/ui/field';
+import { FieldGroup } from '@/components/ui/field';
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { TextField } from '@/components/form/text-field';
 import { getPendingSignatureContext } from '@/lib/pending-signature-context';
 import { getPublicSigningContext } from '@/lib/public-signing-context';
@@ -36,11 +36,12 @@ export default function LoginForm() {
   const loginMutation = useLogin();
 
   return (
-    <Card className="max-w-md w-full">
-      <CardHeader>
-        <CardTitle>Iniciar sesión</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <div>
+      <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">Iniciar sesión</h2>
+      <p className="mt-6 text-lg text-[#68717c] sm:text-xl">
+        Ingresa con los datos de tu cuenta.
+      </p>
+      <div className="mt-9">
         {hasPendingSignature && (
           <div className="mb-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-4 py-2 text-sm dark:bg-amber-950 dark:text-amber-300 dark:border-amber-900">
             Inicia sesión con el correo de la invitación para firmar el
@@ -48,11 +49,13 @@ export default function LoginForm() {
           </div>
         )}
         <Form onSubmit={handleSubmit((values) => loginMutation.mutate(values))}>
-          <FieldGroup>
+          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_button[aria-label='Mostrar_contraseña']]:text-[#68717c] [&_button[aria-label='Ocultar_contraseña']]:text-[#68717c]">
             <TextField
               id="email"
               label="Correo electrónico"
               type="email"
+              className="h-11 rounded-lg border-[#d1d1d1] bg-white px-4 text-base text-[#202733] placeholder:text-[#777] md:text-base dark:bg-white"
+              placeholder="nombre@correo.com"
               autoComplete="email"
               error={errors.email}
               {...register('email')}
@@ -62,48 +65,49 @@ export default function LoginForm() {
               id="password"
               label="Contraseña"
               type="password"
+              className="h-11 rounded-lg border-[#d1d1d1] bg-white px-4 pr-12 text-base text-[#202733] placeholder:text-[#777] md:text-base dark:bg-white"
               autoComplete="current-password"
               error={errors.password}
               {...register('password')}
             />
 
-            <p className="-mt-2 text-right text-sm">
+            <p className="-mt-3 text-right text-base">
               <Link
                 href="/forgot-password"
-                className="text-primary hover:underline"
+                className="text-[#3a5895] underline-offset-2 hover:text-[#2a407a] hover:underline focus-visible:underline"
               >
                 ¿Olvidaste tu contraseña?
               </Link>
             </p>
 
             {loginMutation.isError && (
-              <FieldError>
-                {getErrorMessage(
+              <ErrorAlert
+                message={getErrorMessage(
                   loginMutation.error,
-                  'Error de conexión con el servidor',
+                  'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
                 )}
-              </FieldError>
+              />
             )}
 
             <Button
               type="submit"
               disabled={loginMutation.isPending}
-              className="w-full"
+              className="mt-5 h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]"
             >
               {loginMutation.isPending
                 ? 'Iniciando sesión...'
                 : 'Iniciar sesión'}
             </Button>
 
-            <p className="text-sm text-center text-muted-foreground">
-              ¿No tienes una cuenta?{' '}
-              <Link href="/signup" className="text-primary hover:underline">
-                Regístrate
+            <p className="text-center text-base text-[#68717c] sm:text-lg">
+              ¿Aún no tienes cuenta?{' '}
+              <Link href="/signup" className="text-[#3a5895] underline-offset-2 hover:text-[#2a407a] hover:underline focus-visible:underline">
+                Crear cuenta
               </Link>
             </p>
           </FieldGroup>
         </Form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

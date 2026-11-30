@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
-import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/ui/field';
 import {
   InputOTP,
@@ -91,17 +91,17 @@ export default function OtpVerificationStep({
 
   return (
     <>
-      <CardHeader>
-        <CardTitle>Verifica tu código</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="mb-4 text-sm text-muted-foreground">
+      <div>
+        <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">Verifica tu código</h2>
+      </div>
+      <div className="mt-8">
+        <p className="mb-9 text-lg leading-relaxed text-[#68717c]">
           Enviamos un código de verificación a <strong>{email}</strong>.
           Ingrésalo para continuar.
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)}>
-          <FieldGroup>
+          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_button[aria-label='Mostrar_contraseña']]:text-[#68717c] [&_button[aria-label='Ocultar_contraseña']]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
             <Field data-invalid={errors.code ? true : undefined}>
               <FieldLabel htmlFor="code">Código de verificación</FieldLabel>
               <Controller
@@ -115,7 +115,7 @@ export default function OtpVerificationStep({
                     onChange={field.onChange}
                     aria-label="Código de verificación"
                   >
-                    <InputOTPGroup>
+                    <InputOTPGroup className="[&_[data-slot=input-otp-slot]]:size-11 [&_[data-slot=input-otp-slot]]:border-[#d1d1d1] [&_[data-slot=input-otp-slot]]:bg-white [&_[data-slot=input-otp-slot]]:text-lg">
                       <InputOTPSlot index={0} />
                       <InputOTPSlot index={1} />
                       <InputOTPSlot index={2} />
@@ -129,9 +129,9 @@ export default function OtpVerificationStep({
               <FieldError errors={errors.code ? [errors.code] : undefined} />
             </Field>
 
-            {verifyError && <FieldError>{verifyError}</FieldError>}
+            {verifyError && <ErrorAlert message={verifyError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="w-full">
+            <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]">
               {isSubmitting ? 'Verificando...' : 'Verificar código'}
             </Button>
 
@@ -140,7 +140,7 @@ export default function OtpVerificationStep({
               variant="ghost"
               disabled={resendState === 'sending' || cooldown > 0}
               onClick={handleResend}
-              className="w-full"
+              className="w-full text-[#3a5895] underline underline-offset-2 hover:text-[#2a407a]"
             >
               {cooldown > 0
                 ? `Reenviar código (${cooldown}s)`
@@ -150,13 +150,11 @@ export default function OtpVerificationStep({
             </Button>
 
             {resendState === 'error' && (
-              <p className="text-sm text-center text-destructive">
-                No se pudo reenviar el código. Intenta de nuevo.
-              </p>
+              <ErrorAlert message="No se pudo reenviar el código. Intenta de nuevo." />
             )}
           </FieldGroup>
         </Form>
-      </CardContent>
+      </div>
     </>
   );
 }

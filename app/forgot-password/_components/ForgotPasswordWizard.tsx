@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card } from '@/components/ui/card';
+import Link from 'next/link';
 import EmailRequestStep from './EmailRequestStep';
 import OtpVerificationStep from './OtpVerificationStep';
 import NewPasswordStep from './NewPasswordStep';
@@ -22,7 +22,7 @@ export default function ForgotPasswordWizard() {
   const [resetToken, setResetToken] = useState('');
 
   return (
-    <Card className="max-w-md w-full">
+    <div>
       {step === 'email' && (
         <EmailRequestStep
           onSuccess={(submittedEmail) => {
@@ -48,6 +48,11 @@ export default function ForgotPasswordWizard() {
           onSuccess={() => router.push('/login?reset=1')}
         />
       )}
-    </Card>
+      <p className="mt-8 text-center text-base text-[#68717c]">
+        <Link href="/login" className="text-[#3a5895] underline-offset-2 hover:text-[#2a407a] hover:underline focus-visible:underline">
+          Volver a iniciar sesión
+        </Link>
+      </p>
+    </div>
   );
 }
