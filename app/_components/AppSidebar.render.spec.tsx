@@ -163,3 +163,129 @@ describe('AppSidebar — sección Gestión', () => {
     expect(screen.getByText('Pagos')).toBeInTheDocument();
   });
 });
+
+describe('AppSidebar — marca', () => {
+  beforeAll(() => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+      }),
+    });
+  });
+
+  beforeEach(() => {
+    mockPathname = '/dashboard/documents';
+    mockPermissions = PERSONAL_PERMISSIONS;
+  });
+
+  /**
+   * Monta el menú expandido o contraído.
+   *
+   * @param open - `false` para la barra contraída (modo ícono).
+   * @returns El resultado del render.
+   *
+   * @example
+   * renderSidebarIn(false);
+   */
+  function renderSidebarIn(open: boolean) {
+    return render(
+      <SidebarProvider defaultOpen={open}>
+        <AppSidebar />
+      </SidebarProvider>,
+    );
+  }
+
+  /** El enlace de inicio de la cabecera, por su nombre accesible. */
+  function brandLink(): HTMLElement {
+    return screen.getByRole('link', { name: 'Firmalo' });
+  }
+
+  it.each([
+    ['expandida', true],
+    ['contraída', false],
+  ])('%s usa el isotipo de Login, decorativo', (_, open) => {
+    renderSidebarIn(open);
+
+    // `alt=""` le da rol `presentation`: no aparece como `img` en el árbol accesible.
+    const image = brandLink().querySelector('img') as HTMLImageElement;
+    expect(image).not.toBeNull();
+    expect(image.getAttribute('src')).toContain('isotipo-firmalo.svg');
+    expect(image).toHaveAttribute('alt', '');
+  });
+
+  it('expandida muestra el isotipo y el texto "Firmalo"', () => {
+    renderSidebarIn(true);
+
+    expect(within(brandLink()).getByText('Firmalo')).toBeInTheDocument();
+    expect(within(brandLink()).getByTestId('brand-mark')).toBeInTheDocument();
+  });
+
+  /**
+   * jsdom no evalúa las variantes de Tailwind, así que se fija el contrato: el texto se oculta
+   * con `display: none` en modo ícono (no sólo recortado) y el enlace conserva su nombre.
+   */
+  it('contraída oculta el texto sin perder el nombre accesible', () => {
+    const { container } = renderSidebarIn(false);
+
+    expect(
+      container.querySelector('[data-collapsible="icon"]'),
+    ).toBeInTheDocument();
+    expect(within(brandLink()).getByText('Firmalo')).toHaveClass(
+      'group-data-[collapsible=icon]:hidden',
+    );
+    expect(brandLink()).toHaveAccessibleName('Firmalo');
+  });
+
+  it('sigue llevando al listado de documentos', () => {
+    renderSidebarIn(false);
+
+    expect(brandLink()).toHaveAttribute('href', '/dashboard/documents');
+  });
+});
+
+/**
+ * Altura insuficiente: las entradas se desplazan dentro de la barra, también contraída. jsdom no
+ * calcula layout, así que se fija la clase que reabre el eje vertical; el efecto real (la rueda
+ * desplaza los íconos que no caben) se comprobó en Chromium.
+ */
+describe('AppSidebar — desplazamiento de las entradas', () => {
+  beforeAll(() => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+      }),
+    });
+  });
+
+  beforeEach(() => {
+    mockPathname = '/dashboard/documents';
+    mockPermissions = PERSONAL_PERMISSIONS;
+  });
+
+  it('las entradas se desplazan en vertical con la barra expandida y contraída', () => {
+    const { container } = renderSidebar();
+
+    const content = container.querySelector('[data-slot="sidebar-content"]');
+    expect(content).toHaveClass(
+      'overflow-auto',
+      'group-data-[collapsible=icon]:overflow-y-auto',
+    );
+  });
+
+  it('"Cerrar sesión" queda fuera del área que se desplaza', () => {
+    const { container } = renderSidebar();
+
+    const content = container.querySelector('[data-slot="sidebar-content"]')!;
+    const logout = screen.getByRole('button', { name: /cerrar sesión/i });
+    expect(content).not.toContainElement(logout);
+    expect(logout.closest('[data-slot="sidebar-footer"]')).not.toBeNull();
+  });
+});

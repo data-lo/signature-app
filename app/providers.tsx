@@ -32,7 +32,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <WebVitalsReporter />
         {children}
-        <Toaster position="top-center" />
+        <Toaster position="top-right" />
       </QueryClientProvider>
     </ThemeProvider>
   );
