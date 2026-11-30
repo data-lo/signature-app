@@ -270,9 +270,9 @@ export default function PublicInvitationEntry({
   if (invitationQuery.isError || !invitation) {
     return (
       <EntryCard>
-        <p role="alert" className="text-sm text-destructive">
+        <ErrorAlert message={<>
           No pudimos validar tu invitación por un problema de conexión.
-        </p>
+        </>} />
         <Button
           type="button"
           variant="outline"
@@ -328,9 +328,9 @@ export default function PublicInvitationEntry({
   if (sessionStep === 'error') {
     return (
       <EntryCard>
-        <p role="alert" className="text-sm text-destructive">
+        <ErrorAlert message={<>
           No pudimos vincular tu cuenta a la invitación. Intenta de nuevo.
-        </p>
+        </>} />
         <Button type="button" variant="outline" onClick={() => void link()}>
           Reintentar
         </Button>
@@ -342,9 +342,9 @@ export default function PublicInvitationEntry({
   if (sessionStep === 'mismatch') {
     return (
       <EntryCard title={`Vas a firmar: ${invitation.documentName}`}>
-        <p role="alert" className="text-sm text-destructive">
+        <ErrorAlert message={<>
           {ACCOUNT_MISMATCH_MESSAGE}
-        </p>
+        </>} />
         <p className="text-sm text-muted-foreground">
           La invitación se envió a{' '}
           <span className="font-medium">{invitation.maskedEmail}</span>.

@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef, useState } from 'react';
 import { Eraser, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -65,7 +66,7 @@ export default function SignatureDrawer({
         Dibuja tu firma con el mouse, el dedo o un lápiz óptico.
       </p>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <ErrorAlert message={<>{error}</>} />}
 
       <div className="flex flex-wrap gap-2">
         <Button

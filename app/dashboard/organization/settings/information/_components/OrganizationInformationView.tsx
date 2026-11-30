@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
@@ -263,9 +264,9 @@ export default function OrganizationInformationView() {
 
   if (organizationQuery.isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <ErrorAlert message={<>
         {ORGANIZATION_LOAD_ERROR_MESSAGE}
-      </p>
+      </>} />
     );
   }
 

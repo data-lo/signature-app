@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -107,10 +108,10 @@ export default function GuestAccessCodeStep({
           }}
         >
           {!emailDelivered && (
-            <p role="alert" className="text-xs text-destructive">
+            <ErrorAlert message={<>
               El código se generó, pero no pudimos enviar el correo. Solicita
               otro en unos momentos.
-            </p>
+            </>} />
           )}
           <Input
             inputMode="numeric"
@@ -122,9 +123,9 @@ export default function GuestAccessCodeStep({
             onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
           />
           {verify.isError && (
-            <p role="alert" className="text-xs text-destructive">
+            <ErrorAlert message={<>
               {getErrorMessage(verify.error, 'El código no es válido.')}
-            </p>
+            </>} />
           )}
           <Button
             type="submit"

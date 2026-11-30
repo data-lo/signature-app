@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import {
   ChevronLeft,
   ChevronRight,
@@ -203,7 +204,7 @@ export default function DirectoryContactsTable({
               columnCount={columnCount}
               className="text-destructive"
             >
-              <span role="alert">{errorMessage}</span>
+              <ErrorAlert message={errorMessage} />
             </DataTableStateRow>
           )}
           {bodyState === 'loading' && (

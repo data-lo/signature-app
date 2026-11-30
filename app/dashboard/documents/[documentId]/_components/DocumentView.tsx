@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import type { FormEventHandler } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { Loader2, Lock } from 'lucide-react';
@@ -165,9 +166,9 @@ export default function DocumentView({
   if (loadError === 'not-found') {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-sm text-destructive">
+        <ErrorAlert message={<>
           El documento no existe o fue eliminado.
-        </p>
+        </>} />
       </div>
     );
   }
@@ -175,9 +176,9 @@ export default function DocumentView({
   if (loadError || !document) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-sm text-destructive">
+        <ErrorAlert message={<>
           No se pudo cargar el documento. Intenta de nuevo más tarde.
-        </p>
+        </>} />
       </div>
     );
   }

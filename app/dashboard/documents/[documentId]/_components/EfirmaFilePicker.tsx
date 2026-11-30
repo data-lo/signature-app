@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldError } from '@/components/ui/field';
 import { useState } from 'react';
 import { FilePond, registerPlugin } from 'react-filepond';
 import { FileStatus, type FilePondFile } from 'filepond';
@@ -74,7 +75,7 @@ export default function EfirmaFilePicker({
         }}
       />
       {extensionError && (
-        <p className="text-sm text-destructive">{extensionError}</p>
+        <FieldError>{extensionError}</FieldError>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Loader2 } from 'lucide-react';
@@ -333,10 +334,10 @@ export default function SubscriptionStateCard() {
 
   if (isError || !subscription) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <ErrorAlert message={<>
         No se pudo cargar el estado de tu suscripción. Intenta de nuevo más
         tarde.
-      </p>
+      </>} />
     );
   }
 
@@ -524,12 +525,12 @@ export default function SubscriptionStateCard() {
               </p>
             ) : null}
             {operationError ? (
-              <p role="alert" className="text-sm text-destructive">
+              <ErrorAlert message={<>
                 {getErrorMessage(
                   operationError,
                   'No pudimos actualizar tu suscripción. Intenta de nuevo en unos minutos.',
                 )}
-              </p>
+              </>} />
             ) : null}
           </div>
         ) : undefined

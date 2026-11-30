@@ -1,5 +1,7 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
+import { FieldError } from '@/components/ui/field';
 import { useController, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
@@ -221,9 +223,7 @@ export default function DocumentCreditPurchaseForm({
           />
         ))}
         {offerFieldState.error ? (
-          <p className="text-sm text-destructive">
-            {offerFieldState.error.message}
-          </p>
+          <FieldError>{offerFieldState.error.message}</FieldError>
         ) : null}
       </div>
 
@@ -279,9 +279,7 @@ export default function DocumentCreditPurchaseForm({
        * —sin haber cobrado nada— le haría perder de vista lo que intentaba hacer.
        */}
       {errors.root?.serverError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {errors.root.serverError.message}
-        </p>
+        <ErrorAlert message={errors.root.serverError.message} />
       ) : null}
 
       <DialogFooter>
