@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup, FieldError } from '@/components/ui/field';
 import { TextField } from '@/components/form/text-field';
@@ -178,7 +179,7 @@ export default function VerifyOtpForm() {
               {...register('code')}
             />
 
-            {verifyError && <FieldError>{verifyError}</FieldError>}
+            {verifyError && <ErrorAlert message={verifyError} />}
 
             <Button type="submit" disabled={isVerifying} className="w-full">
               {isVerifying ? 'Verificando...' : 'Verificar'}
@@ -215,9 +216,7 @@ export default function VerifyOtpForm() {
               </p>
             )}
             {resendState === 'error' && (
-              <p className="text-sm text-center text-destructive">
-                No se pudo reenviar el código. Intenta de nuevo.
-              </p>
+              <ErrorAlert message="No se pudo reenviar el código. Intenta de nuevo." />
             )}
           </FieldGroup>
         </Form>

@@ -49,6 +49,18 @@ describe('LoginForm', () => {
     });
   });
 
+  it('muestra el error de inicio de sesión en una alerta', () => {
+    mockedUseLogin.mockReturnValue({
+      mutate,
+      isPending: false,
+      isError: true,
+      error: { response: { data: { message: 'Credenciales incorrectas' } } },
+    });
+    renderWithProviders(<LoginForm />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Credenciales incorrectas');
+  });
+
   it('deshabilita el botón mientras la mutación está en curso', () => {
     mockedUseLogin.mockReturnValue({
       mutate,

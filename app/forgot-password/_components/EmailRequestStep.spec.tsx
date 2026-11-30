@@ -65,9 +65,9 @@ describe('EmailRequestStep', () => {
     );
     await user.click(screen.getByRole('button', { name: /enviar código/i }));
 
-    expect(
-      await screen.findByText(/error de conexión con el servidor/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+    );
     expect(onSuccess).not.toHaveBeenCalled();
   });
 });

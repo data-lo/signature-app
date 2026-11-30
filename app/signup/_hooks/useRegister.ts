@@ -3,7 +3,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { getErrorMessage } from '@/lib/error-handler';
 import { setPendingRegistrationContext } from '@/lib/pending-registration-context';
 import { acceptInvitationRequest } from '@/lib/api/organization-invitations';
 import { registerRequest, type RegisterRequestValues } from '../_requests';
@@ -60,12 +59,6 @@ export function useRegister({ onError }: UseRegisterOptions = {}) {
     },
     onError: (error) => {
       logSafeError('[register] falló la creación de cuenta', error);
-      toast.error(
-        getErrorMessage(
-          error,
-          'Ocurrió un error al crear tu cuenta. Intenta de nuevo.',
-        ),
-      );
       onError?.();
     },
   });

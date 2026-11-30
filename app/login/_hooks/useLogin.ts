@@ -2,10 +2,8 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
 import type { AxiosError } from 'axios';
 import apiClient from '@/lib/axios';
-import { getErrorMessage } from '@/lib/error-handler';
 import { setAuthToken } from '@/lib/cookies';
 import {
   getPendingSignatureContext,
@@ -98,7 +96,6 @@ export function useLogin() {
         }
       }
 
-      toast.error(getErrorMessage(error, 'Error de conexión con el servidor'));
     },
   });
 }

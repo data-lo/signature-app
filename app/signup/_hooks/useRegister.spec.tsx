@@ -107,7 +107,7 @@ describe('useRegister', () => {
     expect(push).toHaveBeenCalledWith('/signup/verify');
   });
 
-  it('en error, muestra un toast y no redirige', async () => {
+  it('en error, no muestra un toast ni redirige', async () => {
     mockedRegisterRequest.mockRejectedValue(new Error('network'));
     const { result } = renderHook(() => useRegister(), { wrapper });
 
@@ -117,7 +117,7 @@ describe('useRegister', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
-    expect(toast.error).toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
   });
 
