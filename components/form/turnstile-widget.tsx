@@ -9,7 +9,8 @@ import {
 } from 'react';
 import type { Ref } from 'react';
 import { Button } from '@/components/ui/button';
-import { Field, FieldError } from '@/components/ui/field';
+import { Field } from '@/components/ui/field';
+import { ErrorAlert } from '@/components/ui/error-alert';
 
 /** `render=explicit` en vez del render automático: así el widget se monta cuando React ya puso el contenedor en el DOM, y se puede reiniciar por id. */
 const TURNSTILE_SCRIPT_SRC =
@@ -245,7 +246,7 @@ export function TurnstileWidget({
   if (!siteKey) {
     return (
       <Field>
-        <FieldError>{MISSING_KEY_MESSAGE}</FieldError>
+        <ErrorAlert message={MISSING_KEY_MESSAGE} />
       </Field>
     );
   }
@@ -257,11 +258,11 @@ export function TurnstileWidget({
       <div ref={containerRef} data-slot="turnstile-widget" className="w-full" />
       {failure && (
         <>
-          <FieldError>
-            {failure === 'unavailable'
+          <ErrorAlert
+            message={failure === 'unavailable'
               ? UNAVAILABLE_MESSAGE
               : CHALLENGE_FAILED_MESSAGE}
-          </FieldError>
+          />
           <Button
             type="button"
             variant="outline"
