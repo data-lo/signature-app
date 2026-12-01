@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { FieldError as RHFFieldError } from 'react-hook-form';
 import { Eye, EyeOff } from 'lucide-react';
-import { Field, FieldLabel, FieldError } from '@/components/ui/field';
+import { Field, FieldLabel, FieldError, FieldDescription } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,7 @@ interface PasswordInputProps
   id: string;
   label: string;
   error?: RHFFieldError;
+  description?: string;
 }
 
 /**
@@ -25,6 +26,7 @@ function PasswordInput({
   id,
   label,
   error,
+  description,
   className,
   ...props
 }: PasswordInputProps) {
@@ -38,20 +40,22 @@ function PasswordInput({
           id={id}
           type={showPassword ? 'text' : 'password'}
           aria-invalid={!!error}
-          className={cn('pr-8', className)}
+          aria-describedby={description ? `${id}-description` : undefined}
+          className={cn('pr-12', className)}
           {...props}
         />
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
-          className="absolute right-0.5 top-1/2 -translate-y-1/2"
+          size="icon"
+          className="absolute inset-y-0 right-0 h-full w-11 rounded-l-none text-muted-foreground hover:bg-transparent hover:text-foreground"
           onClick={() => setShowPassword((prev) => !prev)}
           aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
         >
-          {showPassword ? <EyeOff /> : <Eye />}
+          {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
         </Button>
       </div>
+      {description && <FieldDescription id={`${id}-description`}>{description}</FieldDescription>}
       <FieldError errors={error ? [error] : undefined} />
     </Field>
   );

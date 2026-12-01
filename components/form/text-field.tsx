@@ -86,7 +86,7 @@ function TextField({
       aria-invalid={!!error}
       aria-required={required || undefined}
       aria-describedby={descriptionId}
-      className={cn(isPassword && 'pr-8', className)}
+      className={cn(isPassword && 'pr-12', className)}
       {...props}
     />
   );
@@ -114,14 +114,14 @@ function TextField({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
-          className="absolute right-0.5 top-1/2 -translate-y-1/2"
+          size="icon"
+          className="absolute inset-y-0 right-0 h-full w-11 rounded-l-none text-muted-foreground hover:bg-transparent hover:text-foreground"
           onClick={() => setShowPassword((prev) => !prev)}
           aria-label={
             showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
           }
         >
-          {showPassword ? <EyeOff /> : <Eye />}
+          {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
         </Button>
       </div>
       {help}

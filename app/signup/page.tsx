@@ -22,19 +22,17 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
   const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted p-4">
-      <div className="flex flex-col gap-6 max-w-md w-full">
-        <Link href="/" className="flex items-center justify-center gap-2">
+    <main className="min-h-screen bg-white text-[#202733] lg:grid lg:h-dvh lg:min-h-0 lg:grid-cols-2 lg:overflow-hidden">
+      <section className="flex flex-col bg-[#f7f5f2] px-6 py-8 sm:px-12 lg:h-full lg:px-[8.7%] lg:py-16">
+        <Link href="/" className="flex w-fit items-center gap-4">
           <Image
             src="/isotipo-firmalo.svg"
-            alt="Firmalo"
-            width={32}
-            height={32}
-            className="size-8"
+            alt=""
+            width={40}
+            height={40}
+            className="size-10"
           />
-          <span className="text-lg font-semibold tracking-tight text-foreground">
-            Firmalo
-          </span>
+          <span className="text-2xl font-bold tracking-tight">Firmalo</span>
         </Link>
         <SignupForm
           defaultTaxId={taxId ?? rfc}
