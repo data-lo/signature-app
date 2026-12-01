@@ -510,7 +510,12 @@ export default function AppSidebar() {
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
             )}
             <SidebarGroupContent>
-              <SidebarMenu>
+              {/* `SidebarMenu` trae `gap-0`: dos entradas seguidas quedaban pegadas, y con una
+                activa y la otra en hover los dos fondos se tocaban. Se nota sobre todo en Gestión,
+                que antes eran dos grupos sueltos separados por el `p-2` de cada `SidebarGroup`.
+                `gap-1` es el mismo espaciado que usa `SidebarMenuSub` y vale para todos los
+                grupos por igual; contraída, los íconos de `size-8` siguen cabiendo. */}
+              <SidebarMenu className="gap-1">
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
