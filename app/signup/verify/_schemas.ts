@@ -49,7 +49,7 @@ export const editPreRegistrationSchema = z.object({
   nationalId: optionalText(
     z.string().length(18, 'El CURP debe tener 18 caracteres'),
   ),
-  rfc: optionalText(
+  taxId: optionalText(
     z
       .string()
       .min(12, 'El RFC debe tener 12 o 13 caracteres')

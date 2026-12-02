@@ -5,7 +5,7 @@ const validData = {
   lastName: 'Pérez',
   email: 'juan.perez@empresa.com',
   nationalId: 'PELJ850101HDFRNN08',
-  rfc: 'PELJ850101ABC',
+  taxId: 'PELJ850101ABC',
   password: 'supersecret123',
   confirmPassword: 'supersecret123',
 };
@@ -27,7 +27,7 @@ describe('registerSchema', () => {
   });
 
   it('rechaza si el RFC tiene menos de 12 caracteres', () => {
-    const result = registerSchema.safeParse({ ...validData, rfc: 'CORTO' });
+    const result = registerSchema.safeParse({ ...validData, taxId: 'CORTO' });
 
     expect(result.success).toBe(false);
   });
@@ -35,7 +35,7 @@ describe('registerSchema', () => {
   it('rechaza si el RFC tiene caracteres no alfanuméricos', () => {
     const result = registerSchema.safeParse({
       ...validData,
-      rfc: 'PELJ850101-BC',
+      taxId: 'PELJ850101-BC',
     });
 
     expect(result.success).toBe(false);
@@ -116,7 +116,7 @@ describe('registerSchema', () => {
       expect(result.success && result.data).toMatchObject({
         email: 'juan.perez@empresa.com',
         nationalId: 'PELJ850101HDFRNN08',
-        rfc: 'PELJ850101ABC',
+        taxId: 'PELJ850101ABC',
       });
     });
   });

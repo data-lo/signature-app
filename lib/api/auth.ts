@@ -10,7 +10,8 @@ export interface CurrentUser {
   nationalId: string;
   phoneNumber: string | null;
   secondaryEmail: string | null;
-  rfc: string | null;
+  /** Identificador fiscal de `personal_information.tax_id` (en México, el RFC). */
+  taxId: string | null;
   signatureId: string | null;
   /**
    * Única fuente de verdad sobre qué acciones de firma tiene habilitadas el usuario. El
@@ -50,7 +51,9 @@ interface CachedUserProfile {
   signatureId: string | null;
   signingCredentialStatus: SigningCredentialStatus;
   personalInformation: {
-    rfc: string | null;
+    taxId?: string | null;
+    /** @deprecated Alias de `taxId` que el backend conserva durante la transición. */
+    rfc?: string | null;
     phoneNumber: string | null;
     secondaryEmail: string | null;
   };
@@ -78,7 +81,11 @@ export async function getOnboardingProfileRequest(): Promise<CurrentUser> {
     nationalId: cached.nationalId,
     phoneNumber: cached.personalInformation.phoneNumber,
     secondaryEmail: cached.personalInformation.secondaryEmail,
-    rfc: cached.personalInformation.rfc,
+    // `rfc` sólo por si el backend todavía no expone `taxId` (despliegues desfasados).
+    taxId:
+      cached.personalInformation.taxId ??
+      cached.personalInformation.rfc ??
+      null,
     signatureId: cached.signatureId,
     signingCredentialStatus: cached.signingCredentialStatus,
   };

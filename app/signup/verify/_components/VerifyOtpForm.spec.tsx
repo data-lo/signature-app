@@ -235,7 +235,7 @@ describe('VerifyOtpForm', () => {
           firstName: undefined,
           lastName: undefined,
           nationalId: undefined,
-          rfc: undefined,
+          taxId: undefined,
         }),
       );
 

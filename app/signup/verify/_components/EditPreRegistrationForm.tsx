@@ -141,8 +141,8 @@ export default function EditPreRegistrationForm({
           id="edit-rfc"
           label="RFC"
           maxLength={13}
-          error={errors.rfc}
-          {...register('rfc')}
+          error={errors.taxId}
+          {...register('taxId')}
         />
 
         <Button

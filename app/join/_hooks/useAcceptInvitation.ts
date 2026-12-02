@@ -8,8 +8,8 @@ import { logSafeError } from '@/lib/observability/safe-log';
 
 export function useAcceptInvitation() {
   return useMutation({
-    mutationFn: ({ token, rfc }: { token: string; rfc: string }) =>
-      acceptInvitationRequest(token, rfc),
+    mutationFn: ({ token, taxId }: { token: string; taxId: string }) =>
+      acceptInvitationRequest(token, taxId),
     onError: (error) => {
       logSafeError('[join] falló aceptar la invitación', error);
       toast.error(

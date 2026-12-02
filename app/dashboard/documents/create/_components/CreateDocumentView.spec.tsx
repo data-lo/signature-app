@@ -198,7 +198,7 @@ describe('CreateDocumentView', () => {
         firstName: 'Creador',
         lastName: 'Uno',
         email: 'creador@correo.com',
-        rfc: 'CRUN800101ABC',
+        taxId: 'CRUN800101ABC',
       },
     });
     mockedUseDocuments.mockReturnValue({ data: undefined });

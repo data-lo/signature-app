@@ -90,7 +90,8 @@ export interface UpdatePreRegistrationValues {
   firstName?: string;
   lastName?: string;
   nationalId?: string;
-  rfc?: string;
+  /** Identificador fiscal corregido (en México, el RFC). */
+  taxId?: string;
 }
 
 export async function updatePreRegistrationRequest(

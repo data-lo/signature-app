@@ -95,15 +95,15 @@ describe('SignupForm', () => {
         lastName: 'Pérez',
         email: 'juan.perez@empresa.com',
         nationalId: 'PELJ850101HDFRNN08',
-        rfc: 'PELJ850101ABC',
+        taxId: 'PELJ850101ABC',
         turnstileToken: TURNSTILE_TOKEN,
       }),
     );
   });
 
-  it('prellena el RFC cuando viene de /join (defaultRfc)', () => {
+  it('prellena el RFC cuando viene de /join (defaultTaxId)', () => {
     renderWithProviders(
-      <SignupForm defaultRfc="XAXX010101000" turnstileSiteKey={SITE_KEY} />,
+      <SignupForm defaultTaxId="XAXX010101000" turnstileSiteKey={SITE_KEY} />,
     );
 
     expect(screen.getByLabelText(/^rfc$/i)).toHaveValue('XAXX010101000');
@@ -113,7 +113,7 @@ describe('SignupForm', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <SignupForm
-        defaultRfc="PELJ850101ABC"
+        defaultTaxId="PELJ850101ABC"
         invitationToken="invite-token-1"
         turnstileSiteKey={SITE_KEY}
       />,
@@ -259,7 +259,7 @@ describe('SignupForm', () => {
         expect.objectContaining({
           email: 'juan.perez@empresa.com',
           nationalId: 'PELJ850101HDFRNN08',
-          rfc: 'PELJ850101ABC',
+          taxId: 'PELJ850101ABC',
         }),
       );
     });

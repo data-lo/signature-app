@@ -3,7 +3,8 @@ import Image from 'next/image';
 import SignupForm from './_components/SignupForm';
 
 interface SignupPageProps {
-  searchParams: Promise<{ rfc?: string; token?: string }>;
+  /** `rfc` es el nombre anterior del parámetro; se acepta para enlaces ya generados. */
+  searchParams: Promise<{ taxId?: string; rfc?: string; token?: string }>;
 }
 
 /**
@@ -17,7 +18,7 @@ interface SignupPageProps {
  * reto); la secreta, `TURNSTILE_SECRET_KEY`, vive solo en signature-server.
  */
 export default async function SignupPage({ searchParams }: SignupPageProps) {
-  const { rfc, token } = await searchParams;
+  const { taxId, rfc, token } = await searchParams;
   const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY;
 
   return (
@@ -51,7 +52,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
       <section className="flex justify-center px-6 py-14 sm:px-12 lg:h-full lg:overflow-y-auto lg:px-16 lg:py-20">
         <div className="my-auto w-full max-w-[504px]">
           <SignupForm
-            defaultRfc={rfc}
+            defaultTaxId={taxId ?? rfc}
             invitationToken={token}
             turnstileSiteKey={turnstileSiteKey}
           />

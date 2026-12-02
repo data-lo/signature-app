@@ -64,7 +64,7 @@ function buildDoc(overrides: Partial<DocumentListItem> = {}): DocumentListItem {
     signers: ['Juan Pérez'],
     witnesses: [],
     creator: 'Creador Uno',
-    creatorRfc: 'CRUN850315HN2',
+    creatorTaxId: 'CRUN850315HN2',
     totalPages: 1,
     status: DocumentStatus.Signed,
     createdAt: new Date(2026, 2, 15, 23, 55).toISOString(),
@@ -189,7 +189,7 @@ describe('DocumentsTable', () => {
 
     it('omite el RFC (sin dejar hueco ni rótulo suelto) si el creador todavía no lo registró', () => {
       renderWithProviders(
-        <DocumentsTable documents={[buildDoc({ creatorRfc: null })]} />,
+        <DocumentsTable documents={[buildDoc({ creatorTaxId: null })]} />,
       );
 
       expect(screen.getByText('Creador Uno')).toBeInTheDocument();

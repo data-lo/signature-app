@@ -116,7 +116,7 @@ function MemberIdentityCell({ member }: { member: OrganizationMember }) {
         data-slot="member-mobile-details"
         className="flex flex-col text-xs text-muted-foreground md:hidden"
       >
-        {member.rfc && <span>RFC: {member.rfc}</span>}
+        {member.taxId && <span>RFC: {member.taxId}</span>}
         {member.joinedAt && (
           <span>Ingreso: {formatShortDate(member.joinedAt)}</span>
         )}
@@ -191,7 +191,7 @@ export default function MembersTable({
                   <MemberIdentityCell member={member} />
                 </TableCell>
                 <TableCell className={MEMBER_SECONDARY_COLUMN_CLASS}>
-                  {member.rfc ?? (
+                  {member.taxId ?? (
                     <span className="text-muted-foreground">—</span>
                   )}
                 </TableCell>
