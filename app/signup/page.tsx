@@ -34,12 +34,30 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
           />
           <span className="text-2xl font-bold tracking-tight">Firmalo</span>
         </Link>
-        <SignupForm
-          defaultTaxId={taxId ?? rfc}
-          invitationToken={token}
-          turnstileSiteKey={turnstileSiteKey}
-        />
-      </div>
-    </div>
+
+        <div className="max-w-xl py-14 lg:my-auto lg:py-20">
+          <p className="mb-2 text-sm font-bold tracking-[0.16em] text-[#3a5895]">
+            FIRMA DE DOCUMENTOS
+          </p>
+          <h1 className="text-4xl font-bold leading-[1.12] tracking-tight sm:text-5xl">
+            Tus documentos, en orden y al alcance.
+          </h1>
+          <p className="mt-6 text-lg leading-relaxed text-[#68717c] sm:text-xl">
+            Crea tu cuenta para consultar solicitudes, dar seguimiento y firmar desde un mismo lugar.
+          </p>
+        </div>
+
+      </section>
+
+      <section className="flex justify-center px-6 py-14 sm:px-12 lg:h-full lg:overflow-y-auto lg:px-16 lg:py-20">
+        <div className="my-auto w-full max-w-[504px]">
+          <SignupForm
+            defaultTaxId={taxId ?? rfc}
+            invitationToken={token}
+            turnstileSiteKey={turnstileSiteKey}
+          />
+        </div>
+      </section>
+    </main>
   );
 }
