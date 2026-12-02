@@ -14,7 +14,7 @@ export const DIRECTORY_SEARCH_DEBOUNCE_MS = 300;
  * una organización son distintos, y cambiar de cuenta no debe mostrar los resultados de la otra.
  *
  * @param accountId - Cuenta activa, o `null` si todavía no hay ninguna.
- * @param email - Fragmento ya recortado.
+ * @param search - Fragmento ya recortado.
  * @returns La llave para `useQuery`.
  *
  * @throws Nada.
@@ -26,18 +26,19 @@ export const DIRECTORY_SEARCH_DEBOUNCE_MS = 300;
  */
 export function directoryContactSearchQueryKey(
   accountId: string | null,
-  email: string,
+  search: string,
 ) {
-  return ['directoryContactSearch', accountId, email] as const;
+  return ['directoryContactSearch', accountId, search] as const;
 }
 
 /**
- * Busca en el Directorio de la cuenta activa por fragmento del correo, con una pausa entre teclas.
+ * Busca en el Directorio de la cuenta activa por fragmento del nombre, los apellidos o el correo,
+ * con una pausa entre teclas.
  *
  * No consulta nada mientras el texto esté vacío (el backend exige un fragmento): ese es el estado
  * "sin búsqueda iniciada" del modal.
  *
- * @param email - Lo escrito en el buscador, tal cual.
+ * @param search - Lo escrito en el buscador, tal cual.
  * @returns La consulta de React Query y `term`, el fragmento ya recortado y con la pausa aplicada
  *   (vacío mientras no hay búsqueda).
  *
@@ -49,12 +50,12 @@ export function directoryContactSearchQueryKey(
  * if (!term) return <EmptyState />;
  * ```
  */
-export function useDirectoryContactSearch(email: string) {
+export function useDirectoryContactSearch(search: string) {
   const accountId = useAuthStore((state) => state.activeAccount?.id) ?? null;
-  const [term, setTerm] = useState(email.trim());
+  const [term, setTerm] = useState(search.trim());
 
   useEffect(() => {
-    const trimmed = email.trim();
+    const trimmed = search.trim();
     if (trimmed === '') {
       setTerm('');
       return;
@@ -64,7 +65,7 @@ export function useDirectoryContactSearch(email: string) {
       DIRECTORY_SEARCH_DEBOUNCE_MS,
     );
     return () => clearTimeout(timeout);
-  }, [email]);
+  }, [search]);
 
   const query = useQuery({
     queryKey: directoryContactSearchQueryKey(accountId, term),

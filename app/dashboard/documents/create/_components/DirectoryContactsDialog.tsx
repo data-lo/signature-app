@@ -25,9 +25,9 @@ interface DirectoryContactsDialogProps {
 }
 
 /**
- * Modal del Directorio en el paso de participantes: busca por correo en el Directorio de la cuenta
- * activa (`GET /api/v1/directory-contacts`) y, por cada contacto, ofrece sumarlo como firmante o
- * como testigo.
+ * Modal del Directorio en el paso de participantes: busca por nombre, apellidos o correo en el
+ * Directorio de la cuenta activa (`GET /api/v1/directory-contacts?search=`) y, por cada contacto,
+ * ofrece sumarlo como firmante o como testigo.
  *
  * Elegir un contacto cierra el modal y lo entrega a `onSelectSigner`/`onSelectWitness`; qué
  * tarjeta se arma con él lo decide quien lo abre (`collaboratorFromDirectoryContact`). Un contacto
@@ -78,7 +78,7 @@ export default function DirectoryContactsDialog({
       <DirectoryEmptyState
         icon={<BookUser className="size-6" />}
         title="Busca en tu directorio"
-        description="Escribe parte del correo de un contacto para encontrarlo."
+        description="Escribe parte del nombre, los apellidos o el correo de un contacto para encontrarlo."
       />
     );
   } else if (query.isPending) {
@@ -133,8 +133,8 @@ export default function DirectoryContactsDialog({
           <Input
             className="pl-8"
             type="search"
-            aria-label="Buscar contacto por correo"
-            placeholder="Buscar por correo"
+            aria-label="Buscar contacto por nombre o correo"
+            placeholder="Buscar por nombre o correo"
             value={input}
             onChange={(event) => setInput(event.target.value)}
           />
