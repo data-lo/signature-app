@@ -574,9 +574,7 @@ describe('SubscriptionStateCard', () => {
 
       render(<SubscriptionStateCard />, { wrapper });
 
-      expect(
-        await screen.findByText(/documentos disponibles/i),
-      ).toBeInTheDocument();
+      expect(await screen.findByText(/^Documentos$/i)).toBeInTheDocument();
       expect(
         screen.queryByText(/incluidos por periodo/i),
       ).not.toBeInTheDocument();
@@ -611,7 +609,7 @@ describe('SubscriptionStateCard', () => {
       render(<SubscriptionStateCard />, { wrapper });
 
       expect(
-        await screen.findByText(/firmas biométricas disponibles/i),
+        await screen.findByText(/^Firmas biométricas$/i),
       ).toBeInTheDocument();
       expect(screen.getByText('7')).toBeInTheDocument();
     });
@@ -627,9 +625,7 @@ describe('SubscriptionStateCard', () => {
       render(<SubscriptionStateCard />, { wrapper });
 
       await screen.findByText('Plan gratuito');
-      expect(
-        screen.getByText(/firmas biométricas disponibles/i),
-      ).toBeInTheDocument();
+      expect(screen.getByText(/^Firmas biométricas$/i)).toBeInTheDocument();
       expect(screen.getByText('2')).toBeInTheDocument();
     });
 
@@ -645,9 +641,9 @@ describe('SubscriptionStateCard', () => {
 
       render(<SubscriptionStateCard />, { wrapper });
 
-      await screen.findByText(/documentos disponibles/i);
+      await screen.findByText(/^Documentos$/i);
       expect(
-        screen.queryByText(/firmas biométricas disponibles/i),
+        screen.queryByText(/^Firmas biométricas$/i),
       ).not.toBeInTheDocument();
     });
 
@@ -663,7 +659,7 @@ describe('SubscriptionStateCard', () => {
       render(<SubscriptionStateCard />, { wrapper });
 
       expect(
-        await screen.findByText(/firmas biométricas disponibles/i),
+        await screen.findByText(/^Firmas biométricas$/i),
       ).toBeInTheDocument();
       expect(screen.getByText('4')).toBeInTheDocument();
     });
@@ -677,10 +673,8 @@ describe('SubscriptionStateCard', () => {
       const saldo = await screen.findByRole('region', {
         name: /saldo disponible/i,
       });
-      expect(saldo).toHaveTextContent('12Documentos disponibles');
-      expect(
-        screen.getByText(/firmas biométricas disponibles/i),
-      ).toHaveTextContent('Firmas biométricas disponibles: 8');
+      expect(saldo).toHaveTextContent('Documentos12');
+      expect(saldo).toHaveTextContent('Firmas biométricas8');
     });
   });
 
@@ -795,7 +789,7 @@ describe('jerarquía de la tarjeta', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Ideal para comenzar a firmar documentos. Compra documentos adicionales o explora otros planes cuando lo necesites.',
+        'Firma documentos y compra saldo adicional cuando lo necesites.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('Activo')).toBeInTheDocument();
@@ -803,7 +797,7 @@ describe('jerarquía de la tarjeta', () => {
       screen.getByRole('region', { name: /saldo disponible/i }),
     ).toHaveTextContent('76');
     expect(
-      screen.getByText('La compra de documentos no modifica tu suscripción.'),
+      screen.getByText('Comprar saldo adicional no modifica tu suscripción.'),
     ).toBeInTheDocument();
   });
 
@@ -815,9 +809,6 @@ describe('jerarquía de la tarjeta', () => {
     const verPlanes = await screen.findByRole('link', { name: 'Ver planes' });
     expect(verPlanes).toHaveAttribute('href', '/dashboard/plans');
     expect(isPrimary(verPlanes)).toBe(false);
-    expect(
-      screen.getByRole('link', { name: /conoce lo que incluye cada plan/i }),
-    ).toHaveAttribute('href', '/dashboard/plans');
   });
 
   it('con baja programada "Reanudar suscripción" no compite con la primaria', async () => {
@@ -873,7 +864,7 @@ describe('jerarquía de la tarjeta', () => {
       await screen.findByRole('link', { name: 'Ver planes' }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText('La compra de documentos no modifica tu suscripción.'),
+      screen.queryByText('Comprar saldo adicional no modifica tu suscripción.'),
     ).not.toBeInTheDocument();
   });
 });

@@ -3,7 +3,7 @@
 import { ErrorAlert } from '@/components/ui/error-alert';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { Files, Loader2, ScanFace } from 'lucide-react';
 import {
   Card,
   CardAction,
@@ -31,11 +31,11 @@ import { PLANS_ROUTE } from '@/lib/billing/organization-plan-access';
 /** Título y descripción del plan con el que nace toda cuenta. */
 export const FREE_PLAN_TITLE = 'Plan gratuito';
 export const FREE_PLAN_DESCRIPTION =
-  'Ideal para comenzar a firmar documentos. Compra documentos adicionales o explora otros planes cuando lo necesites.';
+  'Firma documentos y compra saldo adicional cuando lo necesites.';
 
 /** Nota del pie junto a "Comprar documentos": la compra es única y no toca el plan. */
 export const PURCHASE_NOTE =
-  'La compra de documentos no modifica tu suscripción.';
+  'Comprar saldo adicional no modifica tu suscripción.';
 
 type BadgeVariant = 'success' | 'warning' | 'destructive' | 'outline';
 
@@ -120,42 +120,50 @@ function DocumentBalance({
   available,
   documentsIncludedPerPeriod,
   billing,
+  canManage,
 }: {
   available: number;
   documentsIncludedPerPeriod: number | null;
   billing: Pick<BillingAccess, 'credits' | 'actions'>;
+  canManage: boolean;
 }) {
   return (
-    <section aria-labelledby="document-balance" className="flex flex-col gap-3">
+    <section aria-labelledby="document-balance" className="flex flex-col gap-4">
       <Eyebrow>
         <span id="document-balance">Saldo disponible</span>
       </Eyebrow>
-      <div className="flex items-center gap-4">
-        <span className="font-heading text-5xl leading-none font-medium text-primary tabular-nums">
-          {available}
-        </span>
-        <div className="flex flex-col gap-0.5">
-          <span className="text-base font-medium text-foreground">
-            {available === 1
-              ? 'Documento disponible'
-              : 'Documentos disponibles'}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col items-start gap-3 rounded-xl border bg-muted/20 p-5">
+          <h3 className="flex items-center gap-2 font-medium">
+            <Files className="size-4" aria-hidden /> Documentos
+          </h3>
+          <span className="font-heading text-5xl font-medium text-primary tabular-nums">
+            {available}
           </span>
-          <span className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {documentsIncludedPerPeriod
               ? `De ${documentsIncludedPerPeriod} incluidos por periodo.`
-              : 'Listos para enviar a firma.'}
-          </span>
+              : 'Disponibles para enviar a firma.'}
+          </p>
+          {canManage && <AddDocumentsDialog />}
         </div>
+        {shouldShowBiometricCredits(billing) && (
+          <div className="flex flex-col items-start gap-3 rounded-xl border bg-muted/20 p-5">
+            <h3 className="flex items-center gap-2 font-medium">
+              <ScanFace className="size-4" aria-hidden /> Firmas biométricas
+            </h3>
+            <span className="font-heading text-5xl font-medium text-primary tabular-nums">
+              {billing.credits.biometric.available}
+            </span>
+            <p className="text-sm text-muted-foreground">
+              Disponibles para verificación biométrica al firmar.
+            </p>
+            {canManage && (
+              <AddDocumentsDialog creditType="BIOMETRIC_SIGNATURE" />
+            )}
+          </div>
+        )}
       </div>
-      {shouldShowBiometricCredits(billing) ? (
-        <p className="text-sm text-muted-foreground">
-          Firmas biométricas disponibles:{' '}
-          <strong className="font-medium text-foreground">
-            {billing.credits.biometric.available}
-          </strong>
-          .
-        </p>
-      ) : null}
     </section>
   );
 }
@@ -334,10 +342,14 @@ export default function SubscriptionStateCard() {
 
   if (isError || !subscription) {
     return (
-      <ErrorAlert message={<>
-        No se pudo cargar el estado de tu suscripción. Intenta de nuevo más
-        tarde.
-      </>} />
+      <ErrorAlert
+        message={
+          <>
+            No se pudo cargar el estado de tu suscripción. Intenta de nuevo más
+            tarde.
+          </>
+        }
+      />
     );
   }
 
@@ -366,6 +378,7 @@ export default function SubscriptionStateCard() {
         subscription.limits.documentsIncludedPerPeriod
       }
       billing={subscription}
+      canManage={canManage}
     />
   );
 
@@ -384,35 +397,10 @@ export default function SubscriptionStateCard() {
         description={FREE_PLAN_DESCRIPTION}
         badge={STATUS_BADGES.FREE}
         balance={balance}
-        aside={
-          <section
-            aria-labelledby="next-step"
-            className="flex flex-col items-start gap-3"
-          >
-            <Eyebrow>
-              <span id="next-step">Siguiente paso</span>
-            </Eyebrow>
-            <h3 className="text-base font-medium text-foreground">
-              ¿Necesitas más capacidad?
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              Compra documentos sin cambiar de plan, o compara las opciones
-              disponibles.
-            </p>
-            <Link
-              href={PLANS_ROUTE}
-              className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              Conoce lo que incluye cada plan
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </section>
-        }
         note={canManage ? PURCHASE_NOTE : undefined}
         actions={
           <>
             <SeePlansButton />
-            {canManage ? <AddDocumentsDialog /> : null}
           </>
         }
       />
@@ -478,7 +466,6 @@ export default function SubscriptionStateCard() {
        * No depende de la baja programada: los paquetes siguen disponibles porque el plan sigue
        * activo hasta el fin del periodo.
        */}
-      {canManage ? <AddDocumentsDialog /> : null}
     </>
   );
 
@@ -525,12 +512,16 @@ export default function SubscriptionStateCard() {
               </p>
             ) : null}
             {operationError ? (
-              <ErrorAlert message={<>
-                {getErrorMessage(
-                  operationError,
-                  'No pudimos actualizar tu suscripción. Intenta de nuevo en unos minutos.',
-                )}
-              </>} />
+              <ErrorAlert
+                message={
+                  <>
+                    {getErrorMessage(
+                      operationError,
+                      'No pudimos actualizar tu suscripción. Intenta de nuevo en unos minutos.',
+                    )}
+                  </>
+                }
+              />
             ) : null}
           </div>
         ) : undefined
