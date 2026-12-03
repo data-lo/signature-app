@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Mail } from 'lucide-react';
@@ -74,9 +75,9 @@ export default function InvitationCodeStep({
         </p>
 
         {request.isError && (
-          <p role="alert" className="text-xs text-destructive">
+          <ErrorAlert message={<>
             {getErrorMessage(request.error, 'No pudimos enviar el código.')}
-          </p>
+          </>} />
         )}
 
         {!sent ? (
@@ -102,10 +103,10 @@ export default function InvitationCodeStep({
                 de correo no deseado.
               </p>
             ) : (
-              <p role="alert" className="text-xs text-destructive">
+              <ErrorAlert message={<>
                 El código se generó, pero no pudimos enviar el correo. Solicita
                 otro en unos momentos.
-              </p>
+              </>} />
             )}
             <Input
               inputMode="numeric"
@@ -119,9 +120,9 @@ export default function InvitationCodeStep({
               }
             />
             {verify.isError && (
-              <p role="alert" className="text-xs text-destructive">
+              <ErrorAlert message={<>
                 {getErrorMessage(verify.error, 'El código no es válido.')}
-              </p>
+              </>} />
             )}
             <Button
               type="submit"

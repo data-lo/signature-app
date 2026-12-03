@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCircle } from 'lucide-react';
+import { ErrorAlert } from '@/components/ui/error-alert';
 
 /** Texto del error. Dice qué hacer, no qué falló por dentro. */
 export const ROLES_LOAD_ERROR_MESSAGE =
@@ -22,13 +22,5 @@ export const ROLES_LOAD_ERROR_MESSAGE =
  * ```
  */
 export default function MemberRolesLoadError() {
-  return (
-    <div
-      role="alert"
-      className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
-    >
-      <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <span>{ROLES_LOAD_ERROR_MESSAGE}</span>
-    </div>
-  );
+  return <ErrorAlert message={ROLES_LOAD_ERROR_MESSAGE} />;
 }

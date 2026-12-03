@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -125,7 +126,7 @@ export default function AdvancedSignatureDialog({
           />
 
           {missingFilesError && (
-            <p className="text-sm text-destructive">{missingFilesError}</p>
+            <ErrorAlert message={<>{missingFilesError}</>} />
           )}
 
           <DialogFooter>

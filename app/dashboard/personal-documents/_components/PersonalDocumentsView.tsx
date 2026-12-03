@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { Loader2 } from 'lucide-react';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import UserInfoCard from './UserInfoCard';
@@ -19,9 +20,9 @@ export default function PersonalDocumentsView() {
 
   if (isError || !user) {
     return (
-      <p className="text-sm text-destructive">
+      <ErrorAlert message={<>
         No se pudo cargar tu información. Intenta de nuevo más tarde.
-      </p>
+      </>} />
     );
   }
 

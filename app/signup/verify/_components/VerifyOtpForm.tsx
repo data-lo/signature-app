@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FieldGroup, FieldError } from '@/components/ui/field';
+import { FieldGroup } from '@/components/ui/field';
 import { TextField } from '@/components/form/text-field';
 import { getErrorMessage } from '@/lib/error-handler';
 import { setAuthToken } from '@/lib/cookies';

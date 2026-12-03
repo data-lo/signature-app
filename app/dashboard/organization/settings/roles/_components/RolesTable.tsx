@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { Pencil } from 'lucide-react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import {
@@ -109,7 +110,7 @@ export default function RolesTable({
                 columnCount={columnCount}
                 className="text-destructive"
               >
-                <span role="alert">{errorMessage}</span>
+                <ErrorAlert message={errorMessage} />
               </DataTableStateRow>
             )}
             {bodyState === 'loading' && (

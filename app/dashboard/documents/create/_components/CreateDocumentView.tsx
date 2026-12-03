@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
 import { Accordion } from '@/components/ui/accordion';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
@@ -211,7 +210,7 @@ export default function CreateDocumentView({
           />
 
           {sections.submission.hasError && (
-            <FieldError>{sections.submission.errorMessage}</FieldError>
+            <ErrorAlert message={sections.submission.errorMessage} />
           )}
 
           <SmartSearchCard
