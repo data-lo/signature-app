@@ -17,10 +17,10 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { getErrorMessage } from '@/lib/error-handler';
-import { useDocumentCreditOffers } from '../_hooks/useDocumentCreditOffers';
+import { useCreditOffers } from '../_hooks/useCreditOffers';
 import DocumentCreditPurchaseForm from './DocumentCreditPurchaseForm';
 import { BUY_DOCUMENTS_LABEL } from '../_utils/purchase-labels';
-import type { CreditType } from '../_interfaces/document-credit-offer.interface';
+import type { CreditType } from '../_interfaces/credit-offer.interface';
 
 /** Lo que se dice cuando el plan no tiene ningún paquete configurado. */
 export const NO_OFFERS_MESSAGE =
@@ -35,15 +35,25 @@ export const NO_OFFERS_MESSAGE =
  * justamente lo contrario — que el botón no permita iniciar la compra cuando el plan no tiene
  * paquetes.
  *
- * Qué oferta y cuántas unidades se compran lo decide `DocumentCreditPurchaseForm`. El precio y
- * los documentos de cada oferta vienen del catálogo local: acá no se escribe ninguna cifra, y qué
- * paquetes llegan lo decide el backend según el plan vigente de la cuenta.
+ * Hay como máximo una oferta por tipo (`creditType`): el botón se habilita si `GET
+ * /payments/credit-offers` trae la de su tipo, y queda deshabilitado —explicando por qué— si llega
+ * en `null` o si la consulta falló, con un mensaje distinto para cada caso. Cuántas unidades se
+ * compran lo decide `DocumentCreditPurchaseForm`. El precio y los créditos vienen del catálogo
+ * local: acá no se escribe ninguna cifra.
  *
- * **Comprar documentos no toca la suscripción**, y por eso el botón convive con un plan activo,
+ * **Comprar créditos no toca la suscripción**, y por eso el botón convive con un plan activo,
  * con uno gratuito y con una baja ya programada sin ninguna condición extra.
+ *
+ * @param props.creditType - Tipo de crédito que compra este botón; por omisión `document`.
+ * @returns El botón (habilitado o no) con su diálogo de compra.
+ *
+ * @example
+ * ```tsx
+ * <AddDocumentsDialog creditType="biometric" />
+ * ```
  */
 export default function AddDocumentsDialog({
-  creditType = 'DOCUMENT',
+  creditType = 'document',
 }: {
   creditType?: CreditType;
 }) {
@@ -54,12 +64,13 @@ export default function AddDocumentsDialog({
    */
   const [formKey, setFormKey] = useState(0);
 
-  const { data, isLoading, isError, error } = useDocumentCreditOffers();
-  const offers = data?.filter((offer) => offer.creditType === creditType);
-  const biometric = creditType === 'BIOMETRIC';
+  const { data, isLoading, isError, error } = useCreditOffers();
+  /** La oferta de ESTE tipo; `null` si el plan no tiene una (no es un error). */
+  const offer = data?.[creditType] ?? null;
+  const biometric = creditType === 'biometric';
   const label = biometric ? 'Comprar firmas biométricas' : BUY_DOCUMENTS_LABEL;
 
-  const hasOffers = Boolean(offers?.length);
+  const hasOffer = offer !== null;
 
   /**
    * Mientras se sabe si hay paquetes, el botón se muestra deshabilitado en vez de esconderse: un
@@ -82,7 +93,7 @@ export default function AddDocumentsDialog({
    * puntero ni foco, así que el tooltip que explica la situación no llegaría a verse nunca y el
    * usuario se quedaría con un botón muerto y sin motivo.
    */
-  if (isError || !hasOffers) {
+  if (isError || !hasOffer) {
     return (
       <Tooltip>
         <TooltipTrigger
@@ -141,7 +152,7 @@ export default function AddDocumentsDialog({
 
         <DocumentCreditPurchaseForm
           key={formKey}
-          offers={offers!}
+          offer={offer}
           creditType={creditType}
         />
       </DialogContent>
