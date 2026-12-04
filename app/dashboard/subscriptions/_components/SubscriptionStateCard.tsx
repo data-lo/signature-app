@@ -158,9 +158,7 @@ function DocumentBalance({
             <p className="text-sm text-muted-foreground">
               Disponibles para verificación biométrica al firmar.
             </p>
-            {canManage && (
-              <AddDocumentsDialog creditType="BIOMETRIC_SIGNATURE" />
-            )}
+            {canManage && <AddDocumentsDialog creditType="BIOMETRIC" />}
           </div>
         )}
       </div>

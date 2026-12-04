@@ -3,7 +3,9 @@ import type { SubscriptionSchedule } from './_interfaces/subscription-state.inte
 import type {
   DocumentCreditCheckoutInput,
   DocumentCreditOffer,
+  DocumentCreditOfferPayload,
 } from './_interfaces/document-credit-offer.interface';
+import { normalizeDocumentCreditOffer } from './_utils/normalize-document-credit-offer';
 
 /**
  * Acá NO hay consulta de estado, y es a propósito: la lee `useBillingAccess`
@@ -52,7 +54,9 @@ export async function resumeSubscriptionRequest(): Promise<SubscriptionSchedule>
 }
 
 /**
- * Paquetes de documentos que la cuenta activa puede comprar según su plan vigente.
+ * Paquetes de créditos (de documentos y biométricos) que la cuenta activa puede comprar según su
+ * plan vigente. Cada oferta se normaliza con `normalizeDocumentCreditOffer`, que acepta el
+ * contrato anterior y el nuevo del backend.
  *
  * Sin parámetros: qué ofertas corresponden lo decide por completo el backend a partir del
  * `X-Account-Id` que manda el interceptor. Pasar el plan desde acá permitiría pedir las tarifas
@@ -67,10 +71,10 @@ export async function getDocumentCreditOffersRequest(): Promise<
   const { data } = await apiClient.get<{
     success: boolean;
     message: string;
-    data: DocumentCreditOffer[];
+    data: DocumentCreditOfferPayload[];
   }>('/api/v1/payments/document-credit-offers');
 
-  return data.data;
+  return data.data.map(normalizeDocumentCreditOffer);
 }
 
 /**

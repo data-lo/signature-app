@@ -1,18 +1,22 @@
+/** Tipo de los créditos de un paquete: de documentos o de firmas biométricas. */
+export type CreditType = 'DOCUMENT' | 'BIOMETRIC';
+
 /**
- * Un paquete de documentos que la cuenta activa puede comprar, tal como lo devuelve
+ * Un paquete de créditos (de documentos o biométricos) que la cuenta activa puede comprar, ya
+ * normalizado por `normalizeDocumentCreditOffer` desde lo que devuelve
  * `GET /api/v1/payments/document-credit-offers`.
  *
  * Espejo de `DocumentCreditOfferResponse` en signature-server. **Todo sale del catálogo local**
- * sincronizado desde Stripe: ni el precio ni la cantidad de documentos se escriben en esta app.
+ * sincronizado desde Stripe: ni el precio ni la cantidad de créditos se escriben en esta app.
  * Qué ofertas llegan depende del plan vigente de la cuenta, que resuelve el backend.
  */
 export interface DocumentCreditOffer {
-  creditType: 'DOCUMENT_SIGNATURE' | 'BIOMETRIC_SIGNATURE';
+  creditType: CreditType;
   /** Id del catálogo LOCAL. Es lo que se manda de vuelta para abrir el Checkout. */
   catalogPriceId: string;
   name: string;
-  /** Documentos que acredita el paquete cuando el pago se confirma. */
-  documentsGranted: number;
+  /** Créditos que acredita UNA unidad del paquete cuando el pago se confirma. */
+  quantity: number;
   /** Importe en la unidad mínima de la moneda (centavos), como en el resto del módulo. */
   amount: number;
   /** Código ISO en minúsculas: `mxn`, `usd`. */
@@ -23,6 +27,21 @@ export interface DocumentCreditOffer {
    * de Stripe. Mandarlo desde acá permitiría cobrar un precio distinto al que se mostró.
    */
   stripePriceId: string | null;
+}
+
+/**
+ * La oferta tal como viaja por la red. Admite las dos versiones del contrato mientras se despliega
+ * el renombre: `creditType` con los nombres nuevos o los anteriores (`DOCUMENT_SIGNATURE`,
+ * `BIOMETRIC_SIGNATURE`), y `quantity` o el anterior `documentsGranted`.
+ */
+export interface DocumentCreditOfferPayload extends Omit<
+  DocumentCreditOffer,
+  'creditType' | 'quantity'
+> {
+  creditType?: string;
+  quantity?: number;
+  /** @deprecated Nombre anterior de `quantity`. */
+  documentsGranted?: number;
 }
 
 /**

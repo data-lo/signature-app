@@ -20,6 +20,7 @@ import { getErrorMessage } from '@/lib/error-handler';
 import { useDocumentCreditOffers } from '../_hooks/useDocumentCreditOffers';
 import DocumentCreditPurchaseForm from './DocumentCreditPurchaseForm';
 import { BUY_DOCUMENTS_LABEL } from '../_utils/purchase-labels';
+import type { CreditType } from '../_interfaces/document-credit-offer.interface';
 
 /** Lo que se dice cuando el plan no tiene ningún paquete configurado. */
 export const NO_OFFERS_MESSAGE =
@@ -42,9 +43,9 @@ export const NO_OFFERS_MESSAGE =
  * con uno gratuito y con una baja ya programada sin ninguna condición extra.
  */
 export default function AddDocumentsDialog({
-  creditType = 'DOCUMENT_SIGNATURE',
+  creditType = 'DOCUMENT',
 }: {
-  creditType?: 'DOCUMENT_SIGNATURE' | 'BIOMETRIC_SIGNATURE';
+  creditType?: CreditType;
 }) {
   const [open, setOpen] = useState(false);
   /**
@@ -55,7 +56,7 @@ export default function AddDocumentsDialog({
 
   const { data, isLoading, isError, error } = useDocumentCreditOffers();
   const offers = data?.filter((offer) => offer.creditType === creditType);
-  const biometric = creditType === 'BIOMETRIC_SIGNATURE';
+  const biometric = creditType === 'BIOMETRIC';
   const label = biometric ? 'Comprar firmas biométricas' : BUY_DOCUMENTS_LABEL;
 
   const hasOffers = Boolean(offers?.length);

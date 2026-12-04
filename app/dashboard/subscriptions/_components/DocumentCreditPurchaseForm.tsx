@@ -19,7 +19,10 @@ import {
   type DocumentCreditPurchaseFormValues,
 } from '../_schemas';
 import { resolveDocumentCreditCheckoutError } from '../_utils/document-credit-checkout-error';
-import type { DocumentCreditOffer } from '../_interfaces/document-credit-offer.interface';
+import type {
+  CreditType,
+  DocumentCreditOffer,
+} from '../_interfaces/document-credit-offer.interface';
 
 /**
  * Rotula una cantidad de documentos en singular o plural.
@@ -86,10 +89,7 @@ function SelectableOffer({
           {offer.name}
         </span>
         <span className="text-sm text-muted-foreground">
-          {documentsLabel(
-            offer.documentsGranted,
-            offer.creditType === 'BIOMETRIC_SIGNATURE',
-          )}
+          {documentsLabel(offer.quantity, offer.creditType === 'BIOMETRIC')}
         </span>
       </span>
       <span className="font-heading text-lg font-medium text-foreground">
@@ -127,10 +127,10 @@ function SelectableOffer({
  */
 export default function DocumentCreditPurchaseForm({
   offers,
-  creditType = 'DOCUMENT_SIGNATURE',
+  creditType = 'DOCUMENT',
 }: {
   offers: DocumentCreditOffer[];
-  creditType?: 'DOCUMENT_SIGNATURE' | 'BIOMETRIC_SIGNATURE';
+  creditType?: CreditType;
 }) {
   const checkout = useCreateDocumentCreditCheckout();
 
@@ -269,8 +269,8 @@ export default function DocumentCreditPurchaseForm({
             {quantity === null
               ? '—'
               : documentsLabel(
-                  selectedOffer.documentsGranted * quantity,
-                  creditType === 'BIOMETRIC_SIGNATURE',
+                  selectedOffer.quantity * quantity,
+                  creditType === 'BIOMETRIC',
                 )}
           </dd>
           <dt className="font-medium text-foreground">Total</dt>
