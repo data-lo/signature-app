@@ -8,9 +8,22 @@ const validData = {
   rfc: 'PELJ850101ABC',
   password: 'supersecret123',
   confirmPassword: 'supersecret123',
+  acceptedTerms: true,
 };
 
 describe('registerSchema', () => {
+  it('rechaza el registro sin aceptar los términos, con el mensaje de términos', () => {
+    const result = registerSchema.safeParse({ ...validData, acceptedTerms: false });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['acceptedTerms'],
+        message: 'Debes aceptar los términos y condiciones para crear tu cuenta',
+      }),
+    ]);
+  });
+
   it('acepta datos válidos, incluyendo el RFC', () => {
     const result = registerSchema.safeParse(validData);
 

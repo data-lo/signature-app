@@ -18,6 +18,7 @@ const values: RegisterRequestValues = {
   password: 'Password123!',
   confirmPassword: 'Password123!',
   turnstileToken: '0.token-del-widget',
+  acceptedTerms: true,
 };
 
 describe('registerRequest', () => {
@@ -36,5 +37,14 @@ describe('registerRequest', () => {
     const [, body] = mockedPost.mock.calls[0];
     expect(body).not.toHaveProperty('invitationToken');
     expect(body).toMatchObject({ rfc: 'GOMA900101ABC', turnstileToken: '0.token-del-widget' });
+  });
+
+  it('manda la confirmación de términos y nunca la fecha ni la versión', async () => {
+    await registerRequest(values);
+
+    const [, body] = mockedPost.mock.calls[0];
+    expect(body).toMatchObject({ acceptedTerms: true });
+    expect(body).not.toHaveProperty('termsAcceptedAt');
+    expect(body).not.toHaveProperty('termsVersion');
   });
 });
