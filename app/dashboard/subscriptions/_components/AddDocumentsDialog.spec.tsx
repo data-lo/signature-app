@@ -18,6 +18,7 @@ const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_123';
 
 /** El ejemplo de la historia: Free → 1 documento por $39 MXN. */
 const SINGLE_DOCUMENT_OFFER: DocumentCreditOffer = {
+  creditType: 'DOCUMENT_SIGNATURE',
   catalogPriceId: 'precio-free-1',
   name: 'Documento adicional',
   documentsGranted: 1,
@@ -27,6 +28,7 @@ const SINGLE_DOCUMENT_OFFER: DocumentCreditOffer = {
 };
 
 const TEN_DOCUMENTS_OFFER: DocumentCreditOffer = {
+  creditType: 'DOCUMENT_SIGNATURE',
   catalogPriceId: 'precio-premium-10',
   name: 'Paquete de 10 documentos',
   documentsGranted: 10,
@@ -90,6 +92,29 @@ describe('AddDocumentsDialog', () => {
     });
     mockedOffers.mockResolvedValue([SINGLE_DOCUMENT_OFFER]);
     mockedCheckout.mockResolvedValue({ checkoutUrl: CHECKOUT_URL });
+  });
+
+  it('separa las ofertas biométricas y describe correctamente el saldo que se compra', async () => {
+    mockedOffers.mockResolvedValue([
+      SINGLE_DOCUMENT_OFFER,
+      {
+        ...TEN_DOCUMENTS_OFFER,
+        creditType: 'BIOMETRIC_SIGNATURE',
+        name: 'Paquete biométrico',
+      },
+    ]);
+    renderWithProviders(
+      <AddDocumentsDialog creditType="BIOMETRIC_SIGNATURE" />,
+    );
+    await waitFor(() => expect(screen.getByRole('button', { name: /comprar firmas biométricas/i })).not.toBeDisabled());
+    await userEvent.click(screen.getByRole('button', { name: /comprar firmas biométricas/i }));
+    expect(
+      screen.getByRole('button', { name: /paquete biométrico/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /documento adicional/i }),
+    ).not.toBeInTheDocument();
+    expect(summary().getByText('10 firmas biométricas')).toBeInTheDocument();
   });
 
   describe('con un solo paquete disponible', () => {

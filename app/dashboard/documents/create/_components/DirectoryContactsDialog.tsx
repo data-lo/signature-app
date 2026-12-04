@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState, type ReactNode } from 'react';
 import { BookUser, Eye, Search, SearchX, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -91,9 +92,9 @@ export default function DirectoryContactsDialog({
     );
   } else if (query.isError) {
     results = (
-      <p className="py-6 text-center text-sm text-destructive">
+      <ErrorAlert message={<>
         No pudimos consultar el directorio. Inténtalo de nuevo.
-      </p>
+      </>} />
     );
   } else if (query.data.length === 0) {
     results = (

@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState } from 'react';
 import {
   ArrowDown,
@@ -496,7 +497,7 @@ export default function DocumentsTable({
                 columnCount={columnCount}
                 className="text-destructive"
               >
-                <span role="alert">{errorMessage}</span>
+                <ErrorAlert message={errorMessage} />
               </DataTableStateRow>
             )}
             {bodyState === 'loading' && (

@@ -7,6 +7,7 @@
  * Qué ofertas llegan depende del plan vigente de la cuenta, que resuelve el backend.
  */
 export interface DocumentCreditOffer {
+  creditType: 'DOCUMENT_SIGNATURE' | 'BIOMETRIC_SIGNATURE';
   /** Id del catálogo LOCAL. Es lo que se manda de vuelta para abrir el Checkout. */
   catalogPriceId: string;
   name: string;

@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ExternalLink, Loader2, PenLine, ShieldCheck } from 'lucide-react';
@@ -277,7 +278,7 @@ function IdentityVerificationStep({
   let body: React.ReactNode;
   if (rejected || mismatch) {
     body = (
-      <p role="alert" className="text-sm text-destructive">
+      <ErrorAlert message={<>
         {
           SIGNING_ERROR_MESSAGES[
             mismatch
@@ -285,7 +286,7 @@ function IdentityVerificationStep({
               : 'IDENTITY_VERIFICATION_REJECTED'
           ]
         }
-      </p>
+      </>} />
     );
   } else if (inReview) {
     body = (

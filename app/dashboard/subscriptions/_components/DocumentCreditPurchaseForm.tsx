@@ -1,5 +1,7 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
+import { FieldError } from '@/components/ui/field';
 import { useController, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
@@ -34,7 +36,11 @@ import type { DocumentCreditOffer } from '../_interfaces/document-credit-offer.i
  * documentsLabel(10); // "10 documentos"
  * ```
  */
-function documentsLabel(documents: number): string {
+function documentsLabel(documents: number, biometric = false): string {
+  if (biometric)
+    return documents === 1
+      ? '1 firma biométrica'
+      : `${documents} firmas biométricas`;
   return documents === 1 ? '1 documento' : `${documents} documentos`;
 }
 
@@ -80,7 +86,10 @@ function SelectableOffer({
           {offer.name}
         </span>
         <span className="text-sm text-muted-foreground">
-          {documentsLabel(offer.documentsGranted)}
+          {documentsLabel(
+            offer.documentsGranted,
+            offer.creditType === 'BIOMETRIC_SIGNATURE',
+          )}
         </span>
       </span>
       <span className="font-heading text-lg font-medium text-foreground">
@@ -118,8 +127,10 @@ function SelectableOffer({
  */
 export default function DocumentCreditPurchaseForm({
   offers,
+  creditType = 'DOCUMENT_SIGNATURE',
 }: {
   offers: DocumentCreditOffer[];
+  creditType?: 'DOCUMENT_SIGNATURE' | 'BIOMETRIC_SIGNATURE';
 }) {
   const checkout = useCreateDocumentCreditCheckout();
 
@@ -221,9 +232,7 @@ export default function DocumentCreditPurchaseForm({
           />
         ))}
         {offerFieldState.error ? (
-          <p className="text-sm text-destructive">
-            {offerFieldState.error.message}
-          </p>
+          <FieldError>{offerFieldState.error.message}</FieldError>
         ) : null}
       </div>
 
@@ -259,7 +268,10 @@ export default function DocumentCreditPurchaseForm({
           <dd className="text-right text-foreground">
             {quantity === null
               ? '—'
-              : documentsLabel(selectedOffer.documentsGranted * quantity)}
+              : documentsLabel(
+                  selectedOffer.documentsGranted * quantity,
+                  creditType === 'BIOMETRIC_SIGNATURE',
+                )}
           </dd>
           <dt className="font-medium text-foreground">Total</dt>
           <dd className="text-right font-heading text-lg font-medium text-foreground">
@@ -279,9 +291,7 @@ export default function DocumentCreditPurchaseForm({
        * —sin haber cobrado nada— le haría perder de vista lo que intentaba hacer.
        */}
       {errors.root?.serverError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {errors.root.serverError.message}
-        </p>
+        <ErrorAlert message={errors.root.serverError.message} />
       ) : null}
 
       <DialogFooter>

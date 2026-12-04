@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldError } from '@/components/ui/field';
 import type { FormEventHandler } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
@@ -36,7 +37,7 @@ export default function RejectDocumentForm({
         {...reasonField}
       />
       {errorMessage && (
-        <p className="text-sm text-destructive">{errorMessage}</p>
+        <FieldError>{errorMessage}</FieldError>
       )}
       <div className="flex gap-2">
         <Button type="submit" variant="destructive" disabled={isRejecting}>

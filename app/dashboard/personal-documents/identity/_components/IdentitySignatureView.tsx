@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { Loader2 } from 'lucide-react';
 import { useIdentityVerification } from '../_hooks/useIdentityVerification';
 import { useStartDiditVerification } from '../_hooks/useStartDiditVerification';
@@ -38,10 +39,10 @@ export default function IdentitySignatureView() {
   if (isError || !data) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-destructive">
+        <ErrorAlert message={<>
           No se pudo cargar el estado de tu identidad. Intenta de nuevo más
           tarde.
-        </p>
+        </>} />
         <button
           type="button"
           className="text-sm underline"
