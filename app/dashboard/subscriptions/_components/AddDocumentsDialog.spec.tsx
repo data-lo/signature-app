@@ -18,20 +18,20 @@ const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_123';
 
 /** El ejemplo de la historia: Free → 1 documento por $39 MXN. */
 const SINGLE_DOCUMENT_OFFER: DocumentCreditOffer = {
-  creditType: 'DOCUMENT_SIGNATURE',
+  creditType: 'DOCUMENT',
   catalogPriceId: 'precio-free-1',
   name: 'Documento adicional',
-  documentsGranted: 1,
+  quantity: 1,
   amount: 3900,
   currency: 'mxn',
   stripePriceId: 'price_extra_doc',
 };
 
 const TEN_DOCUMENTS_OFFER: DocumentCreditOffer = {
-  creditType: 'DOCUMENT_SIGNATURE',
+  creditType: 'DOCUMENT',
   catalogPriceId: 'precio-premium-10',
   name: 'Paquete de 10 documentos',
-  documentsGranted: 10,
+  quantity: 10,
   amount: 29900,
   currency: 'mxn',
   stripePriceId: 'price_pack_10',
@@ -99,12 +99,12 @@ describe('AddDocumentsDialog', () => {
       SINGLE_DOCUMENT_OFFER,
       {
         ...TEN_DOCUMENTS_OFFER,
-        creditType: 'BIOMETRIC_SIGNATURE',
+        creditType: 'BIOMETRIC',
         name: 'Paquete biométrico',
       },
     ]);
     renderWithProviders(
-      <AddDocumentsDialog creditType="BIOMETRIC_SIGNATURE" />,
+      <AddDocumentsDialog creditType="BIOMETRIC" />,
     );
     await waitFor(() => expect(screen.getByRole('button', { name: /comprar firmas biométricas/i })).not.toBeDisabled());
     await userEvent.click(screen.getByRole('button', { name: /comprar firmas biométricas/i }));
