@@ -7,8 +7,20 @@ import { FileStatus } from 'filepond';
 import { verifyDocumentRequest } from '../_requests';
 import type { DocumentVerificationResult } from '../_schemas';
 import { VerifyDocumentView } from './VerifyDocumentView';
+import {
+  getPublicDocumentRequest,
+  type PublicDocumentView,
+} from '../../public/documents/[id]/_requests';
+import {
+  CONSERVATION_NOT_ISSUED_MESSAGE,
+  CONSERVATION_PENDING_MESSAGE,
+} from '@/app/(public)/_components/ConservationRecordSection';
+import { CONSERVATION_UNAVAILABLE_MESSAGE } from './VerifiedDocumentDetails';
 
 jest.mock('../_requests', () => ({ verifyDocumentRequest: jest.fn() }));
+jest.mock('../../public/documents/[id]/_requests', () => ({
+  getPublicDocumentRequest: jest.fn(),
+}));
 
 const XML = new File(['<documentAudit />'], 'auditoria-doc-1.xml', {
   type: 'application/xml',
@@ -62,6 +74,32 @@ jest.mock('filepond/dist/filepond.min.css', () => ({}));
 const verifyMock = verifyDocumentRequest as jest.MockedFunction<
   typeof verifyDocumentRequest
 >;
+const publicDocumentMock = getPublicDocumentRequest as jest.MockedFunction<
+  typeof getPublicDocumentRequest
+>;
+
+/** La vista pública del documento verificado, como la devuelve `GET /document/public/:id`. */
+const PUBLIC_DOCUMENT = {
+  id: 'doc-1',
+  fileName: 'contrato.pdf',
+  status: 'SIGNED',
+  isCompleted: true,
+  secureUrl: null,
+  expiresIn: null,
+  hash: 'c'.repeat(64),
+  totalPages: 3,
+  createdBy: 'Ana López',
+  sealingPending: false,
+  conservationRecord: {
+    tsaCertificate: null,
+    serialNumber: null,
+    issuedAt: '2026-11-19T12:05:00.000Z',
+  },
+  signers: [],
+  downloads: {},
+  sealEvidence: {},
+  integrityTsaCertificate: null,
+} as unknown as PublicDocumentView;
 
 function renderView() {
   const queryClient = new QueryClient({
@@ -108,6 +146,8 @@ const VALID_RESULT: DocumentVerificationResult = {
 describe('VerifyDocumentView', () => {
   beforeEach(() => {
     verifyMock.mockReset();
+    publicDocumentMock.mockReset();
+    publicDocumentMock.mockResolvedValue(PUBLIC_DOCUMENT);
   });
 
   it('muestra el encabezado público y el botón deshabilitado sin archivo', () => {
@@ -274,7 +314,10 @@ describe('VerifyDocumentView', () => {
     expect(alert).toHaveTextContent(title);
     // Sin documento ni evidencia, no se pintan tarjetas vacías.
     expect(
-      within(result).queryByText('Documento vinculado'),
+      within(result).queryByText('Información del documento'),
+    ).not.toBeInTheDocument();
+    expect(
+      within(result).queryByText('Detalle de la verificación'),
     ).not.toBeInTheDocument();
     expect(
       within(result).queryByText('Evidencia disponible'),
@@ -358,5 +401,168 @@ describe('VerifyDocumentView', () => {
       }
       spy.mockRestore();
     }
+  });
+
+  /**
+   * Un documento verificado muestra «Información del documento» y «Constancia de conservación» con
+   * las secciones compartidas de la vista pública, alimentadas por el mismo recurso público.
+   */
+  describe('información del documento y constancia', () => {
+    async function verifyValidXml() {
+      verifyMock.mockResolvedValue(VALID_RESULT);
+      renderView();
+      await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+      await userEvent.click(verifyButton());
+      return screen.findByRole('region', {
+        name: 'Resultado de la verificación',
+      });
+    }
+
+    function section(result: HTMLElement, title: string) {
+      return within(
+        within(result)
+          .getByRole('heading', { name: title })
+          .closest('[data-slot="card"]') as HTMLElement,
+      );
+    }
+
+    it('muestra la información del documento y la constancia con los datos de la vista pública', async () => {
+      const result = await verifyValidXml();
+
+      await within(result).findByText('Ana López');
+      expect(publicDocumentMock).toHaveBeenCalledWith('doc-1');
+      const info = section(result, 'Información del documento');
+      expect(info.getByText('doc-1')).toBeInTheDocument();
+      expect(info.getByText('contrato.pdf')).toBeInTheDocument();
+      expect(info.getByText('c'.repeat(64))).toBeInTheDocument();
+      expect(info.getByText('3')).toBeInTheDocument();
+      expect(info.getByText('Creado por')).toBeInTheDocument();
+
+      const record = section(result, 'Constancia de conservación (NOM-151)');
+      expect(record.getByText('Emitido')).toBeInTheDocument();
+      expect(
+        record.queryByText(CONSERVATION_PENDING_MESSAGE),
+      ).not.toBeInTheDocument();
+
+      expect(
+        within(result).getByRole('link', {
+          name: /información pública del documento/i,
+        }),
+      ).toHaveAttribute('href', '/public/documents/doc-1');
+      expect(
+        within(result).getByText('Documento verificado'),
+      ).toBeInTheDocument();
+    });
+
+    it('con la constancia pendiente lo dice sin presentar la verificación como fallida', async () => {
+      publicDocumentMock.mockResolvedValue({
+        ...PUBLIC_DOCUMENT,
+        conservationRecord: null,
+        sealingPending: true,
+      });
+
+      const result = await verifyValidXml();
+
+      expect(
+        await within(result).findByText(CONSERVATION_PENDING_MESSAGE),
+      ).toBeInTheDocument();
+      expect(
+        within(result).getByText('Documento verificado'),
+      ).toBeInTheDocument();
+      expect(result).toHaveAttribute('data-status', 'VALID');
+    });
+
+    it('sin constancia emitida muestra su estado y la verificación sigue siendo válida', async () => {
+      publicDocumentMock.mockResolvedValue({
+        ...PUBLIC_DOCUMENT,
+        conservationRecord: null,
+        sealingPending: false,
+      });
+
+      const result = await verifyValidXml();
+
+      expect(
+        await within(result).findByText(CONSERVATION_NOT_ISSUED_MESSAGE),
+      ).toBeInTheDocument();
+      expect(
+        within(result).getByText('Documento verificado'),
+      ).toBeInTheDocument();
+    });
+
+    it('si no se puede consultar la constancia, avisa sin dar la verificación por fallida', async () => {
+      publicDocumentMock.mockRejectedValue(httpError(500));
+
+      const result = await verifyValidXml();
+
+      expect(
+        await within(result).findByText(CONSERVATION_UNAVAILABLE_MESSAGE),
+      ).toBeInTheDocument();
+      // La información del documento se pinta con lo que trajo la verificación.
+      const info = section(result, 'Información del documento');
+      expect(info.getByText('doc-1')).toBeInTheDocument();
+      expect(info.getByText('contrato.pdf')).toBeInTheDocument();
+      expect(
+        within(result).getByText('Documento verificado'),
+      ).toBeInTheDocument();
+    });
+
+    it('mientras consulta la constancia lo indica', async () => {
+      publicDocumentMock.mockReturnValue(new Promise(() => {}));
+
+      const result = await verifyValidXml();
+
+      expect(
+        within(result).getByText('Consultando la constancia de conservación…'),
+      ).toBeInTheDocument();
+    });
+
+    it('no consulta el documento si la verificación no es válida', async () => {
+      verifyMock.mockResolvedValue({ status: 'NOT_FOUND' });
+      renderView();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+      await userEvent.click(verifyButton());
+      await screen.findByRole('region', {
+        name: 'Resultado de la verificación',
+      });
+
+      expect(publicDocumentMock).not.toHaveBeenCalled();
+      expect(
+        screen.queryByText('Información del documento'),
+      ).not.toBeInTheDocument();
+    });
+
+    it.each([
+      [
+        'un archivo sin evidencia',
+        () => verifyMock.mockResolvedValueOnce({ status: 'NOT_FOUND' }),
+      ],
+      [
+        'un error de consulta',
+        () => verifyMock.mockRejectedValueOnce(httpError(500)),
+      ],
+    ])(
+      'tras una verificación válida, %s no deja datos de la anterior',
+      async (_case, nextOutcome) => {
+        const result = await verifyValidXml();
+        await within(result).findByText('Ana López');
+
+        nextOutcome();
+        await userEvent.click(
+          screen.getByRole('button', { name: 'Cargar PDF' }),
+        );
+        await userEvent.click(verifyButton());
+
+        await waitFor(() =>
+          expect(screen.queryByText('Ana López')).not.toBeInTheDocument(),
+        );
+        expect(
+          screen.queryByText('Información del documento'),
+        ).not.toBeInTheDocument();
+        expect(
+          screen.queryByText('Constancia de conservación (NOM-151)'),
+        ).not.toBeInTheDocument();
+      },
+    );
   });
 });
