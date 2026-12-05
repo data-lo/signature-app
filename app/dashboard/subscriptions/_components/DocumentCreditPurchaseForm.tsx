@@ -2,6 +2,7 @@
 
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { FieldError } from '@/components/ui/field';
+import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
@@ -14,7 +15,7 @@ import { formatAmount } from '@/lib/format-currency';
 import { useCreateDocumentCreditCheckout } from '../_hooks/useCreateDocumentCreditCheckout';
 import {
   MAX_DOCUMENT_CREDITS_PER_PURCHASE,
-  documentCreditPurchaseSchema,
+  createCreditPurchaseSchema,
   type DocumentCreditPurchaseFormInput,
   type DocumentCreditPurchaseFormValues,
 } from '../_schemas';
@@ -122,6 +123,11 @@ export default function DocumentCreditPurchaseForm({
   creditType?: CreditType;
 }) {
   const checkout = useCreateDocumentCreditCheckout();
+  /** Mismas reglas para los dos tipos; cambian los mensajes (documentos o firmas biométricas). */
+  const purchaseSchema = useMemo(
+    () => createCreditPurchaseSchema(creditType),
+    [creditType],
+  );
 
   const {
     control,
@@ -133,7 +139,7 @@ export default function DocumentCreditPurchaseForm({
     unknown,
     DocumentCreditPurchaseFormValues
   >({
-    resolver: zodResolver(documentCreditPurchaseSchema),
+    resolver: zodResolver(purchaseSchema),
     mode: 'onChange',
     defaultValues: {
       // Una sola oferta por tipo: viaja fija y comprar es un clic.
@@ -144,7 +150,7 @@ export default function DocumentCreditPurchaseForm({
 
   const values = useWatch({ control });
   const selectedOffer = offer;
-  const parsedQuantity = documentCreditPurchaseSchema.shape.quantity.safeParse(
+  const parsedQuantity = purchaseSchema.shape.quantity.safeParse(
     values.quantity,
   );
   const quantity = parsedQuantity.success ? parsedQuantity.data : null;
@@ -154,9 +160,7 @@ export default function DocumentCreditPurchaseForm({
   const isBusy = isSubmitting || isRedirecting;
   const hasFieldErrors = Boolean(errors.catalogPriceId || errors.quantity);
   const canSubmit =
-    documentCreditPurchaseSchema.safeParse(values).success &&
-    !hasFieldErrors &&
-    !isBusy;
+    purchaseSchema.safeParse(values).success && !hasFieldErrors && !isBusy;
 
   /**
    * Abre el Checkout con la oferta y la cantidad ya validadas y transformadas por el esquema.
