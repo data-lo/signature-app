@@ -2,7 +2,8 @@
 
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { FieldError } from '@/components/ui/field';
-import { useController, useForm, useWatch } from 'react-hook-form';
+import { useMemo } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,12 +15,15 @@ import { formatAmount } from '@/lib/format-currency';
 import { useCreateDocumentCreditCheckout } from '../_hooks/useCreateDocumentCreditCheckout';
 import {
   MAX_DOCUMENT_CREDITS_PER_PURCHASE,
-  documentCreditPurchaseSchema,
+  createCreditPurchaseSchema,
   type DocumentCreditPurchaseFormInput,
   type DocumentCreditPurchaseFormValues,
 } from '../_schemas';
 import { resolveDocumentCreditCheckoutError } from '../_utils/document-credit-checkout-error';
-import type { DocumentCreditOffer } from '../_interfaces/document-credit-offer.interface';
+import type {
+  CreditOffer,
+  CreditType,
+} from '../_interfaces/credit-offer.interface';
 
 /**
  * Rotula una cantidad de documentos en singular o plural.
@@ -45,62 +49,47 @@ function documentsLabel(documents: number, biometric = false): string {
 }
 
 /**
- * Pinta una oferta seleccionable, igual esté sola o acompañada.
+ * Pinta la oferta que se va a comprar: nombre, créditos por unidad y precio unitario.
  *
  * @param props.offer - Oferta del catálogo local.
- * @param props.selected - Si es la oferta elegida en el formulario.
- * @param props.disabled - Bloquea la elección mientras se abre el pago.
- * @param props.onSelect - Marca esta oferta como la elegida.
- * @returns El botón de la oferta.
+ * @param props.creditType - Tipo de crédito, para rotular documentos o firmas biométricas.
+ * @returns El resumen de la oferta.
  *
  * @example
  * ```tsx
- * <SelectableOffer offer={offer} selected disabled={false} onSelect={() => {}} />
+ * <OfferSummary offer={offer} creditType="document" />
  * ```
  */
-function SelectableOffer({
+function OfferSummary({
   offer,
-  selected,
-  disabled,
-  onSelect,
+  creditType,
 }: {
-  offer: DocumentCreditOffer;
-  selected: boolean;
-  disabled: boolean;
-  onSelect: () => void;
+  offer: CreditOffer;
+  creditType: CreditType;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      disabled={disabled}
-      aria-pressed={selected}
-      className={`flex w-full items-baseline justify-between gap-3 rounded-lg border p-3 text-left transition-colors disabled:opacity-50 ${
-        selected
-          ? 'border-primary bg-primary/5'
-          : 'border-border hover:bg-muted'
-      }`}
+    <div
+      aria-label="Paquete a comprar"
+      className="flex w-full items-baseline justify-between gap-3 rounded-lg border border-primary bg-primary/5 p-3"
     >
       <span className="flex flex-col">
         <span className="text-sm font-medium text-foreground">
           {offer.name}
         </span>
         <span className="text-sm text-muted-foreground">
-          {documentsLabel(
-            offer.documentsGranted,
-            offer.creditType === 'BIOMETRIC_SIGNATURE',
-          )}
+          {documentsLabel(offer.quantity, creditType === 'biometric')}
         </span>
       </span>
       <span className="font-heading text-lg font-medium text-foreground">
         {formatAmount(offer.amount, offer.currency)}
       </span>
-    </button>
+    </div>
   );
 }
 
 /**
- * Formulario de compra de documentos sueltos: qué oferta, cuántas unidades y el total a pagar.
+ * Formulario de compra de créditos sueltos: la oferta de su tipo, cuántas unidades y el total a
+ * pagar. Hay como máximo una oferta por tipo, así que no hay nada que elegir más que la cantidad.
  *
  * **La cantidad se elige aquí y queda bloqueada en Stripe.** El Checkout se abre con el Price de la
  * oferta por la cantidad elegida, sin dejar que se cambie allá; por eso el total que se muestra es
@@ -117,22 +106,28 @@ function SelectableOffer({
  * `setError('quantity', ...)` y se pinta debajo del selector; cualquier otro rechazo va a
  * `root.serverError`. En ninguno de los dos casos se redirige a Stripe.
  *
- * @param props.offers - Ofertas que la cuenta activa puede comprar; al menos una.
+ * @param props.offer - La oferta del tipo de crédito que se compra.
+ * @param props.creditType - Tipo de crédito; por omisión `document`.
  * @returns El formulario, con el pie del diálogo y su botón de pago.
  *
  * @example
  * ```tsx
- * <DocumentCreditPurchaseForm offers={offers} />
+ * <DocumentCreditPurchaseForm offer={offers.document} creditType="document" />
  * ```
  */
 export default function DocumentCreditPurchaseForm({
-  offers,
-  creditType = 'DOCUMENT_SIGNATURE',
+  offer,
+  creditType = 'document',
 }: {
-  offers: DocumentCreditOffer[];
-  creditType?: 'DOCUMENT_SIGNATURE' | 'BIOMETRIC_SIGNATURE';
+  offer: CreditOffer;
+  creditType?: CreditType;
 }) {
   const checkout = useCreateDocumentCreditCheckout();
+  /** Mismas reglas para los dos tipos; cambian los mensajes (documentos o firmas biométricas). */
+  const purchaseSchema = useMemo(
+    () => createCreditPurchaseSchema(creditType),
+    [creditType],
+  );
 
   const {
     control,
@@ -144,25 +139,18 @@ export default function DocumentCreditPurchaseForm({
     unknown,
     DocumentCreditPurchaseFormValues
   >({
-    resolver: zodResolver(documentCreditPurchaseSchema),
+    resolver: zodResolver(purchaseSchema),
     mode: 'onChange',
     defaultValues: {
-      // Con una sola oferta no hay nada que elegir: se preselecciona para que comprar sea un clic.
-      catalogPriceId: offers.length === 1 ? offers[0].catalogPriceId : '',
+      // Una sola oferta por tipo: viaja fija y comprar es un clic.
+      catalogPriceId: offer.catalogPriceId,
       quantity: 1,
     },
   });
 
-  const { field: offerField, fieldState: offerFieldState } = useController({
-    control,
-    name: 'catalogPriceId',
-  });
-
   const values = useWatch({ control });
-  const selectedOffer = offers.find(
-    (offer) => offer.catalogPriceId === values.catalogPriceId,
-  );
-  const parsedQuantity = documentCreditPurchaseSchema.shape.quantity.safeParse(
+  const selectedOffer = offer;
+  const parsedQuantity = purchaseSchema.shape.quantity.safeParse(
     values.quantity,
   );
   const quantity = parsedQuantity.success ? parsedQuantity.data : null;
@@ -172,9 +160,7 @@ export default function DocumentCreditPurchaseForm({
   const isBusy = isSubmitting || isRedirecting;
   const hasFieldErrors = Boolean(errors.catalogPriceId || errors.quantity);
   const canSubmit =
-    documentCreditPurchaseSchema.safeParse(values).success &&
-    !hasFieldErrors &&
-    !isBusy;
+    purchaseSchema.safeParse(values).success && !hasFieldErrors && !isBusy;
 
   /**
    * Abre el Checkout con la oferta y la cantidad ya validadas y transformadas por el esquema.
@@ -222,17 +208,9 @@ export default function DocumentCreditPurchaseForm({
       className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-2">
-        {offers.map((offer) => (
-          <SelectableOffer
-            key={offer.catalogPriceId}
-            offer={offer}
-            selected={offerField.value === offer.catalogPriceId}
-            disabled={isBusy}
-            onSelect={() => offerField.onChange(offer.catalogPriceId)}
-          />
-        ))}
-        {offerFieldState.error ? (
-          <FieldError>{offerFieldState.error.message}</FieldError>
+        <OfferSummary offer={offer} creditType={creditType} />
+        {errors.catalogPriceId ? (
+          <FieldError>{errors.catalogPriceId.message}</FieldError>
         ) : null}
       </div>
 
@@ -269,8 +247,8 @@ export default function DocumentCreditPurchaseForm({
             {quantity === null
               ? '—'
               : documentsLabel(
-                  selectedOffer.documentsGranted * quantity,
-                  creditType === 'BIOMETRIC_SIGNATURE',
+                  selectedOffer.quantity * quantity,
+                  creditType === 'biometric',
                 )}
           </dd>
           <dt className="font-medium text-foreground">Total</dt>
