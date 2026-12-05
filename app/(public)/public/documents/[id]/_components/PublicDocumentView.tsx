@@ -5,7 +5,6 @@ import { Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { nameInitials } from '@/lib/name-initials';
-import { formatLongDateTime } from '@/lib/format-datetime';
 import { DocumentStatus } from '@/lib/enums/document';
 import { usePublicDocument } from '../_hooks/usePublicDocument';
 import { useHighlightedSigner } from '../_hooks/useHighlightedSigner';
@@ -14,10 +13,11 @@ import { AuditXmlDownload } from './AuditXmlDownload';
 import { SealDownloads } from './SealDownloads';
 import { SignerEvidenceCard } from './SignerEvidenceCard';
 import {
-  InfoRow,
   VerificationAlert,
   VerificationSection,
-} from './VerificationLayout';
+} from '@/app/(public)/_components/VerificationLayout';
+import { DocumentInfoSection } from '@/app/(public)/_components/DocumentInfoSection';
+import { ConservationRecordSection } from '@/app/(public)/_components/ConservationRecordSection';
 
 // react-pdf necesita el DOM (`DOMMatrix`), así que se carga solo en cliente igual que los demás
 // visores del proyecto. Con un `import` estático, pdfjs se evaluaba durante el SSR de esta página
@@ -293,80 +293,15 @@ function CompletedVerification({
         {COMPLETED_MESSAGE}
       </VerificationAlert>
 
-      <VerificationSection title="Información del documento">
-        <div className="flex flex-col">
-          <InfoRow label="ID" value={data.id} mono />
-          <InfoRow label="Nombre del documento" value={data.fileName} />
-          <InfoRow label="Hash" value={data.hash} mono />
-          <InfoRow label="Número de páginas" value={data.totalPages} />
-          <InfoRow label="Creado por" value={data.createdBy} />
-        </div>
-      </VerificationSection>
+      {/* Secciones compartidas con `/verify` (`app/(public)/_components`): esta pantalla obtiene
+          los datos y las dos presentan lo mismo, con las mismas etiquetas. */}
+      <DocumentInfoSection document={data} />
 
-      <VerificationSection title="Constancia de conservación (NOM-151)">
-        {data.conservationRecord ? (
-          <div className="flex flex-col">
-            {/* Certificado (TSA) y número de serie viajan dentro del token RFC 3161 y el PSC no
-                los expone por separado, así que hoy llegan en null y su renglón no se pinta (ver
-                `toConservationRecord` en signature-server). */}
-            <InfoRow
-              label="Certificado (TSA)"
-              value={data.conservationRecord.tsaCertificate}
-              mono
-            />
-            {/* Mismas etiquetas que la tabla NOM-151 de la hoja de firmas anexada al PDF: es la
-                misma constancia vista desde dos sitios, y rotularla distinto obliga a quien
-                contrasta pantalla y documento a deducir que hablan del mismo renglón. */}
-            <InfoRow
-              label="Número de Serie"
-              value={data.conservationRecord.serialNumber}
-              mono
-            />
-            <InfoRow
-              label="Emitido"
-              value={
-                data.conservationRecord.issuedAt
-                  ? formatLongDateTime(data.conservationRecord.issuedAt)
-                  : null
-              }
-            />
-          </div>
-        ) : data.sealingPending ? (
-          /* La constancia está en camino: no se pudo emitir al firmar porque el servicio del SAT
-             no respondió, y se emite en cuanto se pueda comprobar la revocación del certificado.
-             Se distingue del caso "no le corresponde" para no dar por definitivo algo temporal. */
-          <p className="text-sm text-muted-foreground">
-            La constancia de conservación de este documento está pendiente de
-            emitirse. El documento ya está firmado y es válido; su constancia se
-            generará en cuanto el servicio del SAT vuelva a estar disponible.
-          </p>
-        ) : (
-          // Solo se sellan ante el PSC los documentos con firma avanzada, y el sellado es
-          // best-effort: decirlo es más útil que dejar la sección vacía.
-          <p className="text-sm text-muted-foreground">
-            Este documento no cuenta con una constancia de conservación emitida
-            por un PSC.
-          </p>
-        )}
-
-        {/* Serie y notBefore del certificado TSA embebido en la evidencia NOM-151
-            (`integrityEvidence.fileBase64`), distinto del renglón "Certificado (TSA)" de arriba
-            —ese vive dentro del sello de tiempo RFC 3161, que el backend todavía no extrae—. Solo
-            se pinta cuando el backend logró extraer AMBOS datos: uno sin el otro no se muestra. */}
-        {data.integrityTsaCertificate && (
-          <div className="mt-3 flex flex-col border-t border-border pt-3">
-            <InfoRow
-              label="Serie del certificado (TSA)"
-              value={data.integrityTsaCertificate.serialNumber}
-              mono
-            />
-            <InfoRow
-              label="Emisión del certificado (TSA)"
-              value={formatLongDateTime(data.integrityTsaCertificate.issuedAt)}
-            />
-          </div>
-        )}
-      </VerificationSection>
+      <ConservationRecordSection
+        conservationRecord={data.conservationRecord}
+        sealingPending={data.sealingPending}
+        integrityTsaCertificate={data.integrityTsaCertificate}
+      />
 
       <VerificationSection
         title="Firmantes"
