@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor } from '@/test-utils';
-import OtpVerificationStep from './OtpVerificationStep';
+import SecurityCodeStep from './SecurityCodeStep';
 import { forgotPasswordRequest, verifyResetCodeRequest } from '../_requests';
 
 jest.mock('../_requests');
@@ -8,7 +8,7 @@ jest.mock('../_requests');
 const mockedForgotPasswordRequest = forgotPasswordRequest as jest.Mock;
 const mockedVerifyResetCodeRequest = verifyResetCodeRequest as jest.Mock;
 
-describe('OtpVerificationStep', () => {
+describe('SecurityCodeStep', () => {
   beforeEach(() => {
     mockedForgotPasswordRequest.mockReset().mockResolvedValue(undefined);
     mockedVerifyResetCodeRequest.mockReset();
@@ -16,7 +16,7 @@ describe('OtpVerificationStep', () => {
 
   it('muestra el correo al que se envió el código', () => {
     renderWithProviders(
-      <OtpVerificationStep email="ana@empresa.com" onSuccess={jest.fn()} />,
+      <SecurityCodeStep email="ana@empresa.com" onSuccess={jest.fn()} />,
     );
 
     expect(screen.getByText('ana@empresa.com')).toBeInTheDocument();
@@ -29,7 +29,7 @@ describe('OtpVerificationStep', () => {
     const user = userEvent.setup();
     const onSuccess = jest.fn();
     renderWithProviders(
-      <OtpVerificationStep email="ana@empresa.com" onSuccess={onSuccess} />,
+      <SecurityCodeStep email="ana@empresa.com" onSuccess={onSuccess} />,
     );
 
     await user.type(
@@ -53,7 +53,7 @@ describe('OtpVerificationStep', () => {
     });
     const user = userEvent.setup();
     renderWithProviders(
-      <OtpVerificationStep email="ana@empresa.com" onSuccess={jest.fn()} />,
+      <SecurityCodeStep email="ana@empresa.com" onSuccess={jest.fn()} />,
     );
 
     await user.type(
@@ -71,7 +71,7 @@ describe('OtpVerificationStep', () => {
     jest.useFakeTimers({ advanceTimers: true });
     const user = userEvent.setup();
     renderWithProviders(
-      <OtpVerificationStep email="ana@empresa.com" onSuccess={jest.fn()} />,
+      <SecurityCodeStep email="ana@empresa.com" onSuccess={jest.fn()} />,
     );
 
     await user.click(screen.getByRole('button', { name: /reenviar código/i }));
