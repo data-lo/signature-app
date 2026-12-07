@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import { Loader2, ShieldCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,9 @@ import { validateVerificationFile } from '../_schemas';
 import { VerificationError } from './VerificationError';
 import { VerificationFileUpload } from './VerificationFileUpload';
 import { VerificationResult } from './VerificationResult';
+
+/** Isotipo de Firmalo: el mismo de Login, Signup y la barra lateral (`BRAND_ISOTYPE_SRC`). */
+export const VERIFY_BRAND_LOGO_SRC = '/isotipo-firmalo.svg';
 
 const STEPS = [
   { title: 'Carga el archivo', description: 'XML de auditoría o PDF final.' },
@@ -37,7 +41,9 @@ const STEPS = [
  * nombre de otro.
  *
  * Sigue la estructura visual de la vista pública de un documento: fondo `muted`, columna centrada
- * y tarjetas `VerificationSection`.
+ * y tarjetas `VerificationSection`. La marca es el isotipo de Firmalo con el texto «Firmalo»; el
+ * nombre accesible lo da el `alt` de la imagen y el texto queda oculto a lectores de pantalla para
+ * no leerse dos veces.
  *
  * @returns La página de verificación.
  *
@@ -69,13 +75,18 @@ export function VerifyDocumentView() {
     <div className="min-h-screen bg-muted px-4 py-8">
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <div className="flex items-center gap-3">
+          <Image
+            src={VERIFY_BRAND_LOGO_SRC}
+            alt="Firmalo"
+            width={40}
+            height={40}
+            priority
+            className="size-9 shrink-0 sm:size-10"
+          />
           <span
             aria-hidden
-            className="flex size-9 items-center justify-center rounded-lg bg-primary text-base font-semibold text-primary-foreground"
+            className="text-base font-semibold text-foreground sm:text-lg"
           >
-            F
-          </span>
-          <span className="text-base font-semibold text-foreground">
             Firmalo
           </span>
         </div>

@@ -166,6 +166,20 @@ describe('VerifyDocumentView', () => {
     expect(verifyButton()).toBeDisabled();
   });
 
+  /** La marca es el isotipo de Firmalo, no el recuadro genérico con la «F». */
+  it('muestra el logo de Firmalo con texto alternativo y sin repetir el nombre a lectores', () => {
+    renderView();
+
+    const logo = screen.getByRole('img', { name: 'Firmalo' });
+    expect(logo.getAttribute('src')).toContain('isotipo-firmalo.svg');
+    expect(logo).toHaveClass('size-9', 'sm:size-10');
+    expect(screen.queryByText('F', { exact: true })).not.toBeInTheDocument();
+    // El texto junto al isotipo es visual: el nombre accesible ya lo da el `alt`.
+    expect(screen.getByText('Firmalo', { selector: 'span' })).toHaveAttribute(
+      'aria-hidden',
+    );
+  });
+
   it('verifica un XML de auditoría: carga, envía sólo ese archivo y muestra el resultado', async () => {
     let resolve!: (value: DocumentVerificationResult) => void;
     verifyMock.mockReturnValue(
