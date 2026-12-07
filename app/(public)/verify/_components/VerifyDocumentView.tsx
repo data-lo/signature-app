@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import {
   VerificationAlert,
   VerificationSection,
-} from '../../public/documents/[id]/_components/VerificationLayout';
+} from '@/app/(public)/_components/VerificationLayout';
 import { useDocumentVerification } from '../_hooks/useDocumentVerification';
 import { validateVerificationFile } from '../_schemas';
 import { VerificationError } from './VerificationError';
