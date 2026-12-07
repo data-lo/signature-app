@@ -119,8 +119,8 @@ export default function PaymentReturnNotice() {
             Pago recibido
           </CardTitle>
           <CardDescription>
-            Estamos confirmando tu compra. En cuanto el proveedor nos avise, el
-            saldo aparecerá aquí abajo.
+            Estamos confirmando tu compra. En cuanto el proveedor nos avise, tus
+            documentos aparecerán en el saldo de aquí abajo.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -136,8 +136,8 @@ export default function PaymentReturnNotice() {
             Compra cancelada
           </CardTitle>
           <CardDescription>
-            La compra fue cancelada y no se realizó ningún cargo. Tu saldo y tu
-            plan siguen igual.
+            La compra fue cancelada y no se realizó ningún cargo. Tus documentos
+            y tu plan siguen igual.
           </CardDescription>
         </CardHeader>
       </Card>

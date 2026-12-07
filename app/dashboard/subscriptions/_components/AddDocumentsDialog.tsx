@@ -41,11 +41,7 @@ export const NO_OFFERS_MESSAGE =
  * **Comprar documentos no toca la suscripción**, y por eso el botón convive con un plan activo,
  * con uno gratuito y con una baja ya programada sin ninguna condición extra.
  */
-export default function AddDocumentsDialog({
-  creditType = 'DOCUMENT_SIGNATURE',
-}: {
-  creditType?: 'DOCUMENT_SIGNATURE' | 'BIOMETRIC_SIGNATURE';
-}) {
+export default function AddDocumentsDialog() {
   const [open, setOpen] = useState(false);
   /**
    * Cada apertura monta un formulario nuevo —cantidad en 1, sin errores de un intento anterior—
@@ -53,10 +49,7 @@ export default function AddDocumentsDialog({
    */
   const [formKey, setFormKey] = useState(0);
 
-  const { data, isLoading, isError, error } = useDocumentCreditOffers();
-  const offers = data?.filter((offer) => offer.creditType === creditType);
-  const biometric = creditType === 'BIOMETRIC_SIGNATURE';
-  const label = biometric ? 'Comprar firmas biométricas' : BUY_DOCUMENTS_LABEL;
+  const { data: offers, isLoading, isError, error } = useDocumentCreditOffers();
 
   const hasOffers = Boolean(offers?.length);
 
@@ -66,9 +59,9 @@ export default function AddDocumentsDialog({
    */
   if (isLoading) {
     return (
-      <Button type="button" variant={biometric ? 'outline' : 'brand'} disabled>
+      <Button type="button" variant="brand" disabled>
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        {label}
+        {BUY_DOCUMENTS_LABEL}
       </Button>
     );
   }
@@ -88,13 +81,13 @@ export default function AddDocumentsDialog({
           render={
             <Button
               type="button"
-              variant={biometric ? 'outline' : 'brand'}
+              variant="brand"
               aria-disabled={true}
               className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
               onClick={(event) => event.preventDefault()}
             >
               <Plus className="size-4" />
-              {label}
+              {BUY_DOCUMENTS_LABEL}
             </Button>
           }
         />
@@ -104,9 +97,7 @@ export default function AddDocumentsDialog({
                 error,
                 'No pudimos cargar los paquetes disponibles. Intenta de nuevo en unos minutos.',
               )
-            : biometric
-              ? 'No hay paquetes de firmas biométricas disponibles para tu plan.'
-              : NO_OFFERS_MESSAGE}
+            : NO_OFFERS_MESSAGE}
         </TooltipContent>
       </Tooltip>
     );
@@ -122,27 +113,21 @@ export default function AddDocumentsDialog({
         }
       }}
     >
-      <DialogTrigger
-        render={<Button variant={biometric ? 'outline' : 'brand'} />}
-      >
+      <DialogTrigger render={<Button variant="brand" />}>
         <Plus className="size-4" />
-        {label}
+        {BUY_DOCUMENTS_LABEL}
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{label}</DialogTitle>
+          <DialogTitle>{BUY_DOCUMENTS_LABEL}</DialogTitle>
           <DialogDescription>
             Elige el paquete y cuántos quieres comprar. No modifica tu plan ni
             tu suscripción.
           </DialogDescription>
         </DialogHeader>
 
-        <DocumentCreditPurchaseForm
-          key={formKey}
-          offers={offers!}
-          creditType={creditType}
-        />
+        <DocumentCreditPurchaseForm key={formKey} offers={offers!} />
       </DialogContent>
     </Dialog>
   );
