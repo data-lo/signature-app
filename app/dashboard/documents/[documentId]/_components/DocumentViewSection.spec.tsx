@@ -312,7 +312,7 @@ describe('DocumentViewSection', () => {
     [
       'el usuario rechaza el permiso',
       () => mockGeolocationError(1),
-      /no diste permiso de ubicación/i,
+      /no diste permiso de ubicación|activa el permiso de ubicación/i,
     ],
     [
       'la ubicación no está disponible',
@@ -577,6 +577,30 @@ describe('DocumentViewSection', () => {
     await user.click(screen.getByRole('button', { name: /^rechazar$/i }));
 
     expect(rejectMutate).toHaveBeenCalledWith('El documento tiene un error');
+  });
+
+  it('mantiene abierto el modal de rechazo hasta pulsar Cancelar', async () => {
+    mockedUseDocumentDetail.mockReturnValue({
+      data: baseDocument({ canSign: true, canReject: true }),
+      isLoading: false,
+      isError: false,
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+
+    await user.click(screen.getByRole('button', { name: /rechazar documento/i }));
+    const dialog = screen.getByRole('dialog', { name: 'Rechazar documento' });
+    expect(within(dialog).getByLabelText('Motivo del rechazo')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /close|cerrar/i })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(dialog).toBeVisible();
+    const backdrop = document.querySelector('[data-slot="dialog-overlay"]');
+    expect(backdrop).not.toBeNull();
+    await user.click(backdrop as Element);
+    expect(dialog).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Rechazar documento' })).not.toBeInTheDocument());
+    expect(rejectMutate).not.toHaveBeenCalled();
   });
 
   it('bug corregido: si el documento requiere firma simple y el usuario no la tiene configurada, deshabilita/atenúa la firma y muestra la leyenda explicativa', () => {
@@ -1041,6 +1065,73 @@ describe('DocumentViewSection', () => {
     });
   });
 
+  describe('firma simple guiada', () => {
+    it('indica cómo activar la ubicación cuando se rechaza el permiso', async () => {
+      mockGeolocationError(1);
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: true, mySignatureType: SignatureType.Simple }), isLoading: false, isError: false });
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      await user.click(screen.getByRole('button', { name: 'Firmar' }));
+      const message = 'Activa el permiso de ubicación para poder firmar e inténtalo de nuevo.';
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      expect(mockedToast.error).toHaveBeenCalledWith(message);
+      expect(signMutate).not.toHaveBeenCalled();
+    });
+    it('valida el código y solo entonces solicita ubicación y firma', async () => {
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: true, mySignatureType: SignatureType.Simple, requiresVerification: true, verificationConfirmed: false }), isLoading: false, isError: false });
+      mockedUseRequestVerificationCode.mockReturnValue({ mutate: jest.fn((_value, options) => options.onSuccess({ emailDelivered: true })), isPending: false });
+      const verify = jest.fn((_code, options) => options.onSuccess());
+      mockedUseVerifyCode.mockReturnValue({ mutate: verify, isPending: false });
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+      await user.type(screen.getByLabelText('Código de verificación'), '123456');
+      expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Firmar' }));
+      expect(verify).toHaveBeenCalledWith('123456', expect.objectContaining({ onSuccess: expect.any(Function) }));
+      await waitFor(() => expect(signMutate).toHaveBeenCalledWith({ geolocation: DEFAULT_COORDS }, expect.objectContaining({ onSuccess: expect.any(Function) })));
+    });
+
+    it('no solicita ubicación ni firma si la verificación falla', async () => {
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: true, mySignatureType: SignatureType.Simple, requiresVerification: true, verificationConfirmed: false }), isLoading: false, isError: false });
+      mockedUseRequestVerificationCode.mockReturnValue({ mutate: jest.fn((_value, options) => options.onSuccess({ emailDelivered: true })), isPending: false });
+      const verify = jest.fn();
+      mockedUseVerifyCode.mockReturnValue({ mutate: verify, isPending: false });
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+      await user.type(screen.getByLabelText('Código de verificación'), '123456');
+      await user.click(screen.getByRole('button', { name: 'Firmar' }));
+      expect(verify).toHaveBeenCalled();
+      expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+      expect(signMutate).not.toHaveBeenCalled();
+    });
+    it('mantiene el documento visible y solicita ubicación al confirmar', async () => {
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: true, canReject: true, mySignatureType: SignatureType.Simple }), isLoading: false, isError: false });
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+      expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
+      expect(signMutate).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Firmar' }));
+      await waitFor(() => expect(signMutate).toHaveBeenCalledWith({ geolocation: DEFAULT_COORDS }, expect.objectContaining({ onSuccess: expect.any(Function) })));
+    });
+
+    it('no permite firmar si el documento requiere verificación pendiente', async () => {
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: true, mySignatureType: SignatureType.Simple, requiresVerification: true, verificationConfirmed: false }), isLoading: false, isError: false });
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByRole('button', { name: 'Enviar código' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Firmar' })).not.toBeInTheDocument();
+      expect(signMutate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('firma electrónica avanzada (FIEL)', () => {
     function renderFielDocument() {
       mockedUseDocumentDetail.mockReturnValue({
@@ -1054,6 +1145,41 @@ describe('DocumentViewSection', () => {
       });
       return renderWithProviders(<DocumentViewSection documentId="doc-1" />);
     }
+
+    it('marca el paso anterior y no muestra el vínculo de firma en el flujo guiado', async () => {
+      const user = userEvent.setup();
+      renderFielDocument();
+      expect(screen.getByRole('list', { name: 'Progreso de firma' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /copiar enlace/i })).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
+      expect(screen.getByRole('complementary')).toHaveClass('lg:col-start-2');
+      expect(screen.getByText('Revisar documento').closest('li')).toHaveTextContent('Completado: Revisar documento');
+      expect(screen.getByText('Preparar FIEL').closest('li')).toHaveAttribute('aria-current', 'step');
+      await user.click(screen.getByRole('button', { name: 'Volver a revisar' }));
+      expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
+      expect(screen.getByText('Revisar documento').closest('li')).not.toHaveTextContent('Completado:');
+    });
+
+    it('mantiene visible el documento en todos los pasos', async () => {
+      const user = userEvent.setup();
+      renderFielDocument();
+      const preview = screen.getByLabelText('Vista previa del documento');
+      expect(preview).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(preview).toBeVisible();
+      await user.click(screen.getByRole('button', { name: /seleccionar archivo \.cer/i }));
+      await user.click(screen.getByRole('button', { name: /seleccionar archivo \.key/i }));
+      await user.type(screen.getByLabelText('Contraseña de la llave privada'), 'clave');
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByText('Confirma tu firma')).toBeVisible();
+      expect(preview).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Volver a mi FIEL' }));
+      expect(preview).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Volver a revisar' }));
+      expect(preview).toBeVisible();
+    });
 
     it('muestra el método FIEL y sus requisitos, con "Firmar" habilitado y sin confirmación previa', () => {
       renderFielDocument();
