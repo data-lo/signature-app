@@ -128,10 +128,10 @@ export default function SecurityCodeStep({
 
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={resendState === 'sending' || cooldown > 0}
               onClick={handleResend}
-              className="w-full text-[#3a5895] underline underline-offset-2 hover:text-[#2a407a]"
+              className="h-11 w-full rounded-lg text-base font-semibold"
             >
               {cooldown > 0
                 ? `Reenviar código (${cooldown}s)`
