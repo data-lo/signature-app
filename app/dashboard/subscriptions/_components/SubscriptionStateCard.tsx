@@ -22,7 +22,10 @@ import { useCancelSubscription } from '../_hooks/useCancelSubscription';
 import { useResumeSubscription } from '../_hooks/useResumeSubscription';
 import { formatPeriodEnd } from '../_utils/format-period-end';
 import CancelSubscriptionDialog from './CancelSubscriptionDialog';
-import AddDocumentsDialog from './AddDocumentsDialog';
+import CreditPurchaseDialog, {
+  type CreditOffersStatus,
+} from './CreditPurchaseDialog';
+import { useCreditOffers } from '../_hooks/useCreditOffers';
 import type { BillingAccess, BillingProfileStatus } from '@/lib/api/billing';
 import { shouldShowBiometricCredits } from '@/lib/biometric-credits';
 import { cn } from '@/lib/utils';
@@ -32,6 +35,10 @@ import { PLANS_ROUTE } from '@/lib/billing/organization-plan-access';
 export const FREE_PLAN_TITLE = 'Plan gratuito';
 export const FREE_PLAN_DESCRIPTION =
   'Firma documentos y compra saldo adicional cuando lo necesites.';
+
+/** Aviso cuando no se pudieron consultar las ofertas de compra (no es lo mismo que no tenerlas). */
+export const CREDIT_OFFERS_ERROR_MESSAGE =
+  'No se pudieron cargar las ofertas de compra. Intenta de nuevo más tarde.';
 
 /** Nota del pie junto a "Comprar documentos": la compra es única y no toca el plan. */
 export const PURCHASE_NOTE =
@@ -105,9 +112,16 @@ function Eyebrow({ children }: { children: ReactNode }) {
  * documentos de bienvenida) no se anuncian: un tope que no existe o un "0 por periodo" no le
  * dicen nada útil a quien sí tiene saldo.
  *
+ * **Compras independientes.** Con `BILLING.MANAGE`, cada saldo lleva su acción: «Comprar
+ * documentos» y «Comprar firmas biométricas». Las ofertas se piden UNA vez aquí (`useCreditOffers`)
+ * y cada botón recibe la de su tipo. Si la consulta falla, un solo `ErrorAlert` lo dice y los
+ * botones quedan deshabilitados sin advertencias de "este plan no vende esto": la falla no se
+ * presenta como falta de ofertas.
+ *
  * @param props.available - Documentos disponibles.
  * @param props.documentsIncludedPerPeriod - Tope del plan por periodo, si lo fija.
  * @param props.billing - Estado de facturación, para el saldo biométrico.
+ * @param props.canManage - Si el rol puede comprar; sin él no se consultan ofertas ni hay botones.
  * @returns El bloque del saldo.
  * @throws Nunca lanza.
  *
@@ -127,6 +141,14 @@ function DocumentBalance({
   billing: Pick<BillingAccess, 'credits' | 'actions'>;
   canManage: boolean;
 }) {
+  const offersQuery = useCreditOffers({ enabled: canManage });
+  const offersStatus: CreditOffersStatus = offersQuery.isError
+    ? 'error'
+    : offersQuery.data
+      ? 'ready'
+      : 'loading';
+  const offers = offersQuery.data;
+
   return (
     <section aria-labelledby="document-balance" className="flex flex-col gap-4">
       <Eyebrow>
@@ -145,7 +167,13 @@ function DocumentBalance({
               ? `De ${documentsIncludedPerPeriod} incluidos por periodo.`
               : 'Disponibles para enviar a firma.'}
           </p>
-          {canManage && <AddDocumentsDialog />}
+          {canManage && (
+            <CreditPurchaseDialog
+              creditType="document"
+              offer={offers?.document ?? null}
+              status={offersStatus}
+            />
+          )}
         </div>
         {shouldShowBiometricCredits(billing) && (
           <div className="flex flex-col items-start gap-3 rounded-xl border bg-muted/20 p-5">
@@ -158,10 +186,19 @@ function DocumentBalance({
             <p className="text-sm text-muted-foreground">
               Disponibles para verificación biométrica al firmar.
             </p>
-            {canManage && <AddDocumentsDialog creditType="biometric" />}
+            {canManage && (
+              <CreditPurchaseDialog
+                creditType="biometric"
+                offer={offers?.biometric ?? null}
+                status={offersStatus}
+              />
+            )}
           </div>
         )}
       </div>
+      {canManage && offersStatus === 'error' ? (
+        <ErrorAlert message={CREDIT_OFFERS_ERROR_MESSAGE} />
+      ) : null}
     </section>
   );
 }

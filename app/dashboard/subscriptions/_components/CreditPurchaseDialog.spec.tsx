@@ -2,16 +2,13 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test-utils';
 import { useAuthStore } from '@/lib/store/useAuthStore';
-import {
-  getCreditOffersRequest,
-  createDocumentCreditCheckoutRequest,
-} from '../_requests';
+import { createDocumentCreditCheckoutRequest } from '../_requests';
 import type { CreditOffer } from '../_interfaces/credit-offer.interface';
-import AddDocumentsDialog, { NO_OFFERS_MESSAGE } from './AddDocumentsDialog';
+import CreditPurchaseDialog from './CreditPurchaseDialog';
+import { CREDIT_PURCHASE_TEXTS } from '../_utils/purchase-labels';
 
 jest.mock('../_requests');
 
-const mockedOffers = getCreditOffersRequest as jest.Mock;
 const mockedCheckout = createDocumentCreditCheckoutRequest as jest.Mock;
 
 const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_123';
@@ -40,6 +37,17 @@ const biometricTrigger = () =>
 
 /** El paquete que se va a comprar, tal como lo pinta el formulario. */
 const offerSummary = () => within(screen.getByLabelText('Paquete a comprar'));
+
+/** «Comprar documentos» con la oferta de Free ya cargada: el caso de casi todas las pruebas. */
+function DocumentPurchase() {
+  return (
+    <CreditPurchaseDialog
+      creditType="document"
+      offer={SINGLE_DOCUMENT_OFFER}
+      status="ready"
+    />
+  );
+}
 
 const triggerButton = () =>
   screen.getByRole('button', { name: /comprar documentos/i });
@@ -83,7 +91,7 @@ function setQuantity(value: string): void {
   fireEvent.change(quantityInput(), { target: { value } });
 }
 
-describe('AddDocumentsDialog', () => {
+describe('CreditPurchaseDialog', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     useAuthStore.setState({
@@ -94,21 +102,25 @@ describe('AddDocumentsDialog', () => {
         roleId: null,
       },
     });
-    mockedOffers.mockResolvedValue({
-      document: SINGLE_DOCUMENT_OFFER,
-      biometric: null,
-    });
     mockedCheckout.mockResolvedValue({ checkoutUrl: CHECKOUT_URL });
   });
 
   it('compra la oferta biométrica y describe correctamente el saldo que se compra', async () => {
-    mockedOffers.mockResolvedValue({
-      document: SINGLE_DOCUMENT_OFFER,
-      biometric: BIOMETRIC_OFFER,
-    });
-    renderWithProviders(<AddDocumentsDialog creditType="biometric" />);
-    await waitFor(() => expect(biometricTrigger()).not.toBeDisabled());
+    renderWithProviders(
+      <CreditPurchaseDialog
+        creditType="biometric"
+        offer={BIOMETRIC_OFFER}
+        status="ready"
+      />,
+    );
     await userEvent.click(biometricTrigger());
+
+    expect(
+      screen.getByRole('heading', { name: 'Comprar firmas biométricas' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(CREDIT_PURCHASE_TEXTS.biometric.dialogDescription),
+    ).toBeInTheDocument();
 
     expect(offerSummary().getByText('Paquete biométrico')).toBeInTheDocument();
     expect(screen.queryByText('Documento adicional')).not.toBeInTheDocument();
@@ -129,16 +141,18 @@ describe('AddDocumentsDialog', () => {
      * fixture, no contra literales de la interfaz.
      */
     it('muestra el paquete con sus documentos y su precio del catálogo', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
-      expect(offerSummary().getByText('Documento adicional')).toBeInTheDocument();
+      expect(
+        offerSummary().getByText('Documento adicional'),
+      ).toBeInTheDocument();
       expect(offerSummary().getByText('1 documento')).toBeInTheDocument();
       expect(offerSummary().getByText('$39.00')).toBeInTheDocument();
     });
 
     it('arranca con una unidad y muestra precio unitario, cantidad y total', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
       expect(quantityInput()).toHaveValue(1);
@@ -149,7 +163,7 @@ describe('AddDocumentsDialog', () => {
 
     /** Hay una sola oferta por tipo: no hay nada que elegir y comprar es un clic. */
     it('permite continuar al pago sin tener que elegir nada', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
       await userEvent.click(payButton());
@@ -165,7 +179,7 @@ describe('AddDocumentsDialog', () => {
 
   describe('selección de cantidad', () => {
     it('recalcula documentos y total al escribir otra cantidad', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
       await userEvent.clear(quantityInput());
@@ -178,7 +192,7 @@ describe('AddDocumentsDialog', () => {
 
     /** Criterio explícito: el submit manda SÓLO los dos campos, con la cantidad ya numérica. */
     it('envía la cantidad transformada a número y sólo catalogPriceId y quantity', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
       setQuantity('5');
@@ -194,7 +208,7 @@ describe('AddDocumentsDialog', () => {
     });
 
     it('permite comprar el máximo permitido', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
       setQuantity('100');
@@ -218,7 +232,7 @@ describe('AddDocumentsDialog', () => {
     ])(
       'con una cantidad %s muestra el error, deshabilita el pago y no crea Checkout',
       async (_caso, value, message) => {
-        renderWithProviders(<AddDocumentsDialog />);
+        renderWithProviders(<DocumentPurchase />);
         await openDialog();
 
         setQuantity(value);
@@ -233,7 +247,7 @@ describe('AddDocumentsDialog', () => {
     );
 
     it('vuelve a habilitar el pago al corregir la cantidad', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
       setQuantity('0');
@@ -268,7 +282,7 @@ describe('AddDocumentsDialog', () => {
         },
       });
 
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
       setQuantity('60');
@@ -304,7 +318,7 @@ describe('AddDocumentsDialog', () => {
         },
       });
 
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
       await userEvent.click(payButton());
 
@@ -323,7 +337,7 @@ describe('AddDocumentsDialog', () => {
         .mockRejectedValueOnce(new Error('Stripe caído'))
         .mockResolvedValueOnce({ checkoutUrl: CHECKOUT_URL });
 
-      renderWithProviders(<AddDocumentsDialog />);
+      renderWithProviders(<DocumentPurchase />);
       await openDialog();
       await userEvent.click(payButton());
 
@@ -338,128 +352,141 @@ describe('AddDocumentsDialog', () => {
   });
 
   /** Cada botón depende sólo de la oferta de su tipo. */
-  describe('un botón por tipo de crédito', () => {
-    it('habilita documentos y deshabilita biométricos cuando falta la oferta biométrica', async () => {
+  describe('estados del botón', () => {
+    it.each([
+      ['document', /comprar documentos/i],
+      ['biometric', /comprar firmas biométricas/i],
+    ] as const)(
+      '%s: mientras cargan las ofertas queda deshabilitado y sin advertencia',
+      (creditType, name) => {
+        renderWithProviders(
+          <CreditPurchaseDialog
+            creditType={creditType}
+            offer={null}
+            status="loading"
+          />,
+        );
+
+        expect(screen.getByRole('button', { name })).toBeDisabled();
+        expect(
+          screen.queryByText(
+            CREDIT_PURCHASE_TEXTS[creditType].unavailableMessage,
+          ),
+        ).not.toBeInTheDocument();
+      },
+    );
+
+    it.each([
+      [
+        'document',
+        /comprar documentos/i,
+        'No se pueden comprar documentos para este plan',
+      ],
+      [
+        'biometric',
+        /comprar firmas biométricas/i,
+        'No se pueden comprar firmas biométricas para este plan',
+      ],
+    ] as const)(
+      '%s: sin oferta queda deshabilitado con su advertencia específica',
+      async (creditType, name, warning) => {
+        renderWithProviders(
+          <CreditPurchaseDialog
+            creditType={creditType}
+            offer={null}
+            status="ready"
+          />,
+        );
+
+        const button = screen.getByRole('button', { name });
+        expect(button).toBeDisabled();
+        expect(button).toHaveAccessibleDescription(warning);
+        expect(screen.getByText(warning)).toBeVisible();
+
+        await userEvent.click(button);
+        expect(
+          screen.queryByRole('button', { name: /continuar al pago/i }),
+        ).not.toBeInTheDocument();
+        expect(mockedCheckout).not.toHaveBeenCalled();
+      },
+    );
+
+    /** El aviso de un fallo es el `ErrorAlert` de la tarjeta, no una falsa "falta de ofertas". */
+    it('si la consulta falló queda deshabilitado sin decir que el plan no tiene oferta', () => {
       renderWithProviders(
-        <>
-          <AddDocumentsDialog />
-          <AddDocumentsDialog creditType="biometric" />
-        </>,
+        <CreditPurchaseDialog
+          creditType="document"
+          offer={null}
+          status="error"
+        />,
       );
 
-      await waitFor(() => expect(triggerButton()).not.toBeDisabled());
-      expect(triggerButton()).not.toHaveAttribute('aria-disabled');
-      await waitFor(() =>
-        expect(biometricTrigger()).toHaveAttribute('aria-disabled', 'true'),
-      );
-      await userEvent.hover(biometricTrigger());
+      expect(triggerButton()).toBeDisabled();
       expect(
-        await screen.findByText(
-          'No hay paquetes de firmas biométricas disponibles para tu plan.',
-        ),
-      ).toBeInTheDocument();
-    });
-
-    it('habilita biométricos y deshabilita documentos cuando falta la oferta de documentos', async () => {
-      mockedOffers.mockResolvedValue({
-        document: null,
-        biometric: BIOMETRIC_OFFER,
-      });
-      renderWithProviders(
-        <>
-          <AddDocumentsDialog />
-          <AddDocumentsDialog creditType="biometric" />
-        </>,
-      );
-
-      await waitFor(() => expect(biometricTrigger()).not.toBeDisabled());
-      expect(biometricTrigger()).not.toHaveAttribute('aria-disabled');
-      await waitFor(() =>
-        expect(triggerButton()).toHaveAttribute('aria-disabled', 'true'),
-      );
-    });
-  });
-
-  describe('sin paquetes para el plan', () => {
-    beforeEach(() => {
-      mockedOffers.mockResolvedValue({ document: null, biometric: null });
-    });
-
-    /** El criterio explícito: si no hay paquetes, el botón no permite iniciar compra. */
-    it('deja el botón deshabilitado', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
-
-      await waitFor(() =>
-        expect(triggerButton()).toHaveAttribute('aria-disabled', 'true'),
-      );
-    });
-
-    it('no abre ningún Checkout al pulsarlo', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
-
-      await waitFor(() =>
-        expect(triggerButton()).toHaveAttribute('aria-disabled', 'true'),
-      );
-      await userEvent.click(triggerButton());
-
-      expect(mockedCheckout).not.toHaveBeenCalled();
-      expect(
-        screen.queryByRole('button', { name: /continuar al pago/i }),
+        screen.queryByText(CREDIT_PURCHASE_TEXTS.document.unavailableMessage),
       ).not.toBeInTheDocument();
     });
 
-    it('explica por qué al interactuar con el botón', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
+    it('con oferta queda habilitado y abre el formulario con los textos de documentos', async () => {
+      renderWithProviders(<DocumentPurchase />);
 
-      /**
-       * Se vuelve a consultar el botón después de esperar: el de carga es OTRO elemento con el
-       * mismo rótulo, y quedarse con la referencia de aquél deja mirando un nodo ya reemplazado.
-       */
-      await waitFor(() =>
-        expect(triggerButton()).toHaveAttribute('aria-disabled', 'true'),
+      expect(triggerButton()).toBeEnabled();
+      await openDialog();
+
+      expect(
+        screen.getByRole('heading', { name: 'Comprar documentos' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(CREDIT_PURCHASE_TEXTS.document.dialogDescription),
+      ).toBeInTheDocument();
+      expect(summary().getByText('1 documento')).toBeInTheDocument();
+    });
+  });
+
+  /** Mismas reglas de cantidad para firmas biométricas, con sus propios mensajes. */
+  describe('validación de cantidad en firmas biométricas', () => {
+    it.each([
+      ['cero', '0', 'Debes seleccionar al menos una firma biométrica.'],
+      [
+        'mayor al máximo',
+        '101',
+        'Puedes comprar máximo 100 firmas biométricas.',
+      ],
+      ['decimal', '2.5', 'La cantidad debe ser un número entero.'],
+    ])(
+      'con una cantidad %s muestra el error y no crea Checkout',
+      async (_caso, value, message) => {
+        renderWithProviders(
+          <CreditPurchaseDialog
+            creditType="biometric"
+            offer={BIOMETRIC_OFFER}
+            status="ready"
+          />,
+        );
+        await userEvent.click(biometricTrigger());
+
+        setQuantity(value);
+
+        expect(await screen.findByText(message)).toBeInTheDocument();
+        expect(payButton()).toBeDisabled();
+        expect(mockedCheckout).not.toHaveBeenCalled();
+      },
+    );
+
+    it('recalcula las firmas biométricas a recibir según la cantidad', async () => {
+      renderWithProviders(
+        <CreditPurchaseDialog
+          creditType="biometric"
+          offer={BIOMETRIC_OFFER}
+          status="ready"
+        />,
       );
-      await userEvent.hover(triggerButton());
+      await userEvent.click(biometricTrigger());
 
-      expect(await screen.findByText(NO_OFFERS_MESSAGE)).toBeInTheDocument();
+      setQuantity('3');
+
+      expect(summary().getByText('30 firmas biométricas')).toBeInTheDocument();
+      expect(summary().getByText('$897.00')).toBeInTheDocument();
     });
-  });
-
-  /**
-   * Sin catálogo no hay compra que iniciar, y el motivo se dice en vez de dejar un botón muerto. El
-   * mensaje es el de un error de consulta, distinto del de "sin ofertas".
-   */
-  it('deshabilita el botón si el catálogo no se pudo cargar y lo distingue de no tener ofertas', async () => {
-    mockedOffers.mockRejectedValue(new Error('catálogo caído'));
-
-    renderWithProviders(<AddDocumentsDialog />);
-
-    await waitFor(() =>
-      expect(triggerButton()).toHaveAttribute('aria-disabled', 'true'),
-    );
-    await userEvent.hover(triggerButton());
-    expect(
-      await screen.findByText(
-        'No pudimos cargar los paquetes disponibles. Intenta de nuevo en unos minutos.',
-      ),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(NO_OFFERS_MESSAGE)).not.toBeInTheDocument();
-  });
-
-  /** Ofertas duplicadas en el catálogo: el backend responde 500 y se muestra como error, no como vacío. */
-  it('muestra el error del backend cuando el catálogo tiene ofertas duplicadas', async () => {
-    const message =
-      'El catálogo tiene más de una oferta de créditos del mismo tipo para esta cuenta; no se puede determinar cuál vender.';
-    mockedOffers.mockRejectedValue({
-      response: { status: 500, data: { statusCode: 500, message } },
-    });
-
-    renderWithProviders(<AddDocumentsDialog />);
-
-    await waitFor(() =>
-      expect(triggerButton()).toHaveAttribute('aria-disabled', 'true'),
-    );
-    await userEvent.hover(triggerButton());
-    expect(await screen.findByText(message)).toBeInTheDocument();
-    expect(screen.queryByText(NO_OFFERS_MESSAGE)).not.toBeInTheDocument();
   });
 });
