@@ -179,7 +179,7 @@ describe('PaymentReturnNotice', () => {
 
       expect(await screen.findByText('Pago recibido')).toBeInTheDocument();
       expect(
-        screen.getByText(/el saldo aparecerá aquí abajo/i),
+        screen.getByText(/tus documentos aparecerán en el saldo/i),
       ).toBeInTheDocument();
       // Aunque la suscripción esté activa, esta vuelta NO habla de la suscripción.
       expect(screen.queryByText('Suscripción activa')).not.toBeInTheDocument();

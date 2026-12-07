@@ -30,6 +30,11 @@ function participantRow(name: string): HTMLElement {
  * pinta el estatus que manda el backend, sin deducirlo.
  */
 describe('DocumentParticipantsCard', () => {
+  it('puede mostrar participantes sin su estatus', () => {
+    renderWithProviders(<DocumentParticipantsCard participants={[buildParticipant()]} showStatus={false} />);
+    expect(participantRow('Persona Uno')).toHaveTextContent('Firmante');
+    expect(within(participantRow('Persona Uno')).queryByText('Pendiente')).not.toBeInTheDocument();
+  });
   it('muestra el RFC registrado del firmante cuando el backend lo manda', () => {
     renderWithProviders(
       <DocumentParticipantsCard

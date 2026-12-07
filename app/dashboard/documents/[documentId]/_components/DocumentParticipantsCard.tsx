@@ -28,11 +28,13 @@ const STATUS_CLASSES: Record<ParticipantStatus, string> = {
 
 interface DocumentParticipantsCardProps {
   participants: DocumentParticipant[];
+  showStatus?: boolean;
 }
 
 /** Quién participa en el documento, con su rol y en qué estatus va cada uno. */
 export default function DocumentParticipantsCard({
   participants,
+  showStatus = true,
 }: DocumentParticipantsCardProps) {
   return (
     <section aria-label="Participantes">
@@ -68,7 +70,7 @@ export default function DocumentParticipantsCard({
                 </p>
               )}
             </div>
-            <span
+            {showStatus && <span
               className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
                 participant.status === ParticipantStatus.Pending
                   ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
@@ -76,7 +78,7 @@ export default function DocumentParticipantsCard({
               }`}
             >
               {STATUS_LABELS[participant.status]}
-            </span>
+            </span>}
           </div>
         ))}
       </div>

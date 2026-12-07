@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import EmailRequestStep from './EmailRequestStep';
-import OtpVerificationStep from './OtpVerificationStep';
+import SecurityCodeStep from './SecurityCodeStep';
 import NewPasswordStep from './NewPasswordStep';
 
 type Step = 'email' | 'otp' | 'reset';
@@ -33,7 +33,7 @@ export default function ForgotPasswordWizard() {
       )}
 
       {step === 'otp' && (
-        <OtpVerificationStep
+        <SecurityCodeStep
           email={email}
           onSuccess={(token) => {
             setResetToken(token);

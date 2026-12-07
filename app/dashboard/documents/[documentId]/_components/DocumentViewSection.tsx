@@ -10,7 +10,7 @@ import {
   useGeolocation,
   type GeolocationCoords,
 } from '@/lib/hooks/useGeolocation';
-import { GEOLOCATION_ERROR_MESSAGES } from '@/lib/hooks/geolocation-error-messages';
+import { GEOLOCATION_ERROR_MESSAGES, GEOLOCATION_PERMISSION_INSTRUCTION } from '@/lib/hooks/geolocation-error-messages';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { isSigningCredentialConfigured } from '@/lib/store/auth.slice';
 import { SignatureType } from '@/lib/enums/document';
@@ -173,7 +173,7 @@ export default function DocumentViewSection({
         ? GEOLOCATION_ERROR_MESSAGES[error]
         : 'no se pudo determinar tu ubicación';
       setGeoBlockedReason(reason);
-      toast.error(`No se puede firmar sin tu ubicación: ${reason}.`);
+      toast.error(error === 'permission-denied' ? GEOLOCATION_PERMISSION_INSTRUCTION : `No se puede firmar sin tu ubicación: ${reason}.`);
       return null;
     }
     setGeoBlockedReason(null);
@@ -239,13 +239,14 @@ export default function DocumentViewSection({
     startBiometricSignature.mutate(coords);
   }
 
-  function handleAdvancedSignatureSubmit(
+  async function handleAdvancedSignatureSubmit(
     values: AdvancedSignatureSubmitValues,
   ) {
-    if (!advancedSignatureCoords) return;
+    const coords = advancedSignatureCoords ?? await resolveRequiredLocation();
+    if (!coords) return;
 
     signMutation.mutate(
-      { geolocation: advancedSignatureCoords, advancedSignature: values },
+      { geolocation: coords, advancedSignature: values },
       {
         onSuccess: (data) => {
           // El diálogo de e.firma se cierra antes de abrir el acuse: son dos modales, y
@@ -280,6 +281,7 @@ export default function DocumentViewSection({
    * de "sé que falta": sin perfil no se afirma nada.
    */
   const needsSimpleSignatureSetup =
+    Boolean(document?.canSign) &&
     document?.mySignatureType === SignatureType.Simple &&
     user != null &&
     !isSigningCredentialConfigured(user.signingCredentialStatus);
@@ -361,12 +363,15 @@ export default function DocumentViewSection({
         codeEmailDelivered,
         codeInput: verificationCodeInput,
         isRequestingCode: requestVerificationCodeMutation.isPending,
-        isVerifyingCode: verifyCodeMutation.isPending,
+        isVerifyingCode: verifyCodeMutation.isPending || (document?.mySignatureType === SignatureType.Simple && (geoStatus === 'requesting' || signMutation.isPending)),
         onCodeInputChange: setVerificationCodeInput,
         onRequestCode: handleRequestVerificationCode,
         onVerifyCode: () =>
           verifyCodeMutation.mutate(verificationCodeInput, {
-            onSuccess: () => setVerificationCodeInput(''),
+            onSuccess: () => {
+              setVerificationCodeInput('');
+              if (document?.mySignatureType === SignatureType.Simple) void handleSignClick();
+            },
           }),
       }}
       reject={{
