@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/form/text-field';
 import type { AdvancedSignatureSubmitValues } from './AdvancedSignatureDialog';
 import EfirmaFilePicker from './EfirmaFilePicker';
+import SignatureVerificationCard, { type SignatureVerificationProps } from './SignatureVerificationCard';
 
 interface Props {
   step: 1 | 2 | 3;
@@ -18,10 +19,13 @@ interface Props {
   onSubmit: (values: AdvancedSignatureSubmitValues) => void;
   onReject: () => void;
   canReject: boolean;
+  requiresVerification?: boolean;
+  verificationConfirmed?: boolean;
+  verification?: SignatureVerificationProps;
 }
 
 /** Flujo de FIEL: los archivos y la contraseña permanecen sólo en memoria durante la visita. */
-export default function GuidedFielSigning({ step, onStepChange: setStep, fileName, busy, locationError, onSubmit, onReject, canReject }: Props) {
+export default function GuidedFielSigning({ step, onStepChange: setStep, fileName, busy, locationError, onSubmit, onReject, canReject, requiresVerification = false, verificationConfirmed = false, verification }: Props) {
   const [cerFile, setCerFile] = useState<File | null>(null);
   const [keyFile, setKeyFile] = useState<File | null>(null);
   const [password, setPassword] = useState('');
@@ -65,6 +69,11 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
         </div>
       </div>}
       {step === 3 && <>
+        {requiresVerification && !verificationConfirmed ? <>
+          <h2 className="text-lg font-semibold">Verifica el código de seguridad</h2>
+          {verification && <SignatureVerificationCard {...verification} inline verificationOnly />}
+          <Button type="button" variant="outline" className="h-11 w-full" disabled={verification?.isVerifyingCode || verification?.isRequestingCode} onClick={() => setStep(2)}>Volver a mi FIEL</Button>
+        </> : <>
         <h2 className="text-lg font-semibold">Confirma tu firma</h2>
         <p className="text-sm text-muted-foreground">Estás por firmar <strong className="text-foreground">{fileName}</strong> con tu FIEL.</p>
         <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
@@ -76,6 +85,7 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
           <Button type="button" className="h-11 w-full text-base font-semibold" disabled={busy} onClick={() => { if (cerFile && keyFile) onSubmit({ cerFile, keyFile, password }); }}><Signature aria-hidden="true" />{busy ? 'Procesando...' : 'Firmar'}</Button>
           <Button type="button" variant="outline" className="h-11 w-full" disabled={busy} onClick={() => setStep(2)}>Volver a mi FIEL</Button>
         </div>
+        </>}
       </>}
     </section>
   );

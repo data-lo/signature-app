@@ -23,6 +23,8 @@ export interface SignatureVerificationProps {
   onVerifyCode: () => void;
   /** Integra los controles en el panel existente, sin una tarjeta adicional. */
   inline?: boolean;
+  /** En FIEL el código se verifica antes de confirmar; no firma el documento. */
+  verificationOnly?: boolean;
 }
 
 /** Autorización de la firma con código de validación (2FA) cuando el documento la exige. */
@@ -36,6 +38,7 @@ export default function SignatureVerificationCard({
   onRequestCode,
   onVerifyCode,
   inline = false,
+  verificationOnly = false,
 }: SignatureVerificationProps) {
   return (
     <div className={inline ? 'flex flex-col gap-3' : 'flex flex-col gap-2 rounded-lg border border-border p-4'}>
@@ -76,8 +79,8 @@ export default function SignatureVerificationCard({
             disabled={isVerifyingCode || !codeInput}
             onClick={onVerifyCode}
           >
-            {inline && <Signature aria-hidden="true" />}
-            {isVerifyingCode ? 'Verificando...' : inline ? 'Firmar' : 'Verificar código'}
+            {inline && !verificationOnly && <Signature aria-hidden="true" />}
+            {isVerifyingCode ? 'Verificando...' : inline && !verificationOnly ? 'Firmar' : 'Verificar código'}
           </Button>
           <Button
             type="button"

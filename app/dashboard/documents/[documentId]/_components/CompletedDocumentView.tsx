@@ -1,14 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2, Download, Loader2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
 import { formatLongDateTime } from '@/lib/format-datetime';
 import { nameInitials } from '@/lib/name-initials';
-import { useDownloadDocument } from '../../_hooks/useDownloadDocument';
 import { usePublicDocument } from '@/app/(public)/public/documents/[id]/_hooks/usePublicDocument';
 import { SignerEvidenceCard } from '@/app/(public)/public/documents/[id]/_components/SignerEvidenceCard';
 import { AuditXmlDownload } from '@/app/(public)/public/documents/[id]/_components/AuditXmlDownload';
@@ -16,6 +15,7 @@ import { SealDownloads } from '@/app/(public)/public/documents/[id]/_components/
 import { InfoRow } from '@/app/(public)/public/documents/[id]/_components/VerificationLayout';
 import type { DocumentDetail } from '../_requests';
 import DocumentPreviewPanel from './DocumentPreviewPanel';
+import DocumentDetailHeader from './DocumentDetailHeader';
 
 interface Props {
   document: DocumentDetail;
@@ -27,23 +27,13 @@ interface Props {
 export default function CompletedDocumentView({ document, file, shareAction }: Props) {
   // Un documento puede acabar de firmarse o recibir la constancia después de una consulta pública.
   const evidence = usePublicDocument(document.id, { staleTime: 0 });
-  const download = useDownloadDocument();
   const data = evidence.data?.isCompleted ? evidence.data : null;
   const [selectedSignerId, setSelectedSignerId] = useState<string | null>(null);
   const selectedSigner = data?.signers.find((signer) => signer.id === selectedSignerId);
 
   return (
     <PageContainer className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0"><h1 className="break-words text-3xl font-bold tracking-tight">{document.fileName}</h1><p className="mt-2 text-muted-foreground">Solicitado por {document.creator}</p></div>
-        <div className="flex flex-wrap items-start gap-3">
-          <Button type="button" className="h-11 gap-2 px-4 font-semibold" disabled={download.isPending} onClick={() => download.mutate(document.id)}>
-            {download.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
-            {download.isPending ? 'Preparando descarga...' : 'Descargar documento'}
-          </Button>
-          {shareAction}
-        </div>
-      </div>
+      <DocumentDetailHeader documentId={document.id} fileName={document.fileName} creator={document.creator} shareAction={shareAction} />
       <div role="status" className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
         <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><p>Todas las partes han firmado. El proceso ha finalizado.</p>
       </div>
@@ -67,7 +57,7 @@ export default function CompletedDocumentView({ document, file, shareAction }: P
               <div className="mt-4"><SealDownloads documentId={data.id} downloads={data.downloads} sealEvidence={data.sealEvidence} /></div>
             </section>
             <section className="rounded-xl border bg-card p-4"><h2 className="font-semibold">Expediente de auditoría</h2><p className="mb-3 mt-2 text-sm text-muted-foreground">Incluye el documento y la evidencia de las firmas.</p><AuditXmlDownload documentId={data.id} /></section>
-            <section className="rounded-xl border bg-card p-4"><h2 className="font-semibold">Información del documento</h2><InfoRow label="ID" value={data.id} mono /><InfoRow label="Nombre del documento" value={data.fileName} /><InfoRow label="Creado por" value={data.createdBy} /><InfoRow label="Número de páginas" value={data.totalPages} /><InfoRow label="Hash" value={data.hash} mono /></section>
+            <section className="rounded-xl border bg-card p-4"><h2 className="font-semibold">Información del documento</h2><InfoRow label="ID" value={data.id} mono /><InfoRow label="Número de páginas" value={data.totalPages} /><InfoRow label="Hash" value={data.hash} mono /></section>
           </>}
         </aside>
       </div>

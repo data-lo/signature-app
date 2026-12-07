@@ -281,6 +281,7 @@ export default function DocumentViewSection({
    * de "sé que falta": sin perfil no se afirma nada.
    */
   const needsSimpleSignatureSetup =
+    Boolean(document?.canSign) &&
     document?.mySignatureType === SignatureType.Simple &&
     user != null &&
     !isSigningCredentialConfigured(user.signingCredentialStatus);

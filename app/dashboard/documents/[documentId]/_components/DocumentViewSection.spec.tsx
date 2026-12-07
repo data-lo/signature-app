@@ -1086,11 +1086,31 @@ describe('DocumentViewSection', () => {
       expect(mockedUsePublicDocument).not.toHaveBeenCalled();
     });
 
-    it('no cambia la vista de quien ya participó como firmante', () => {
-      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.PendingSignature, canSign: false, myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Signed }), isLoading: false, isError: false });
+    it.each([SignatureType.Fiel, SignatureType.Simple])('bloquea la vista de firma %s cuando el participante ya firmó', (mySignatureType) => {
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.PendingSignature, canSign: false, myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Signed, mySignatureType }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-      expect(screen.getByText('Ya firmaste este documento.')).toBeInTheDocument();
+      expect(screen.getByText('Ya has firmado este documento.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+      expect(screen.getByText('PDF preview: https://minio/file')).toBeInTheDocument();
       expect(screen.queryByText('El proceso de firma aún sigue en curso.')).not.toBeInTheDocument();
+    });
+
+    it.each([SignatureType.Fiel, SignatureType.Simple])('bloquea la firma %s cuando aún no es el turno del participante', (mySignatureType) => {
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: false, myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Pending, mySignatureType }), isLoading: false, isError: false });
+      renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+      expect(screen.getByText('Aún no es tu turno para firmar este documento.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+      expect(signMutate).not.toHaveBeenCalled();
+    });
+
+    it('muestra la vista final con el aviso correspondiente para documentos rechazados', () => {
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.Rejected, canSign: false, mySignatureType: SignatureType.Fiel }), isLoading: false, isError: false });
+      renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+      expect(screen.getByText('Este documento no ha sido completado.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Descargar documento' })).toBeInTheDocument();
+      expect(screen.getByText('PDF preview: https://minio/file')).toBeInTheDocument();
+      expect(screen.queryByText('Todas las partes han firmado. El proceso ha finalizado.')).not.toBeInTheDocument();
+      expect(mockedUsePublicDocument).not.toHaveBeenCalled();
     });
 
     it('conserva la acción de aprobación para el revisor', () => {
@@ -1106,6 +1126,46 @@ describe('DocumentViewSection', () => {
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
       expect(screen.getByText('Este documento fue cancelado.')).toBeInTheDocument();
       expect(screen.queryByText('El proceso de firma aún sigue en curso.')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('FIEL con verificación', () => {
+    it('solicita la FIEL en el paso dos y verifica el código en el paso tres antes de firmar', async () => {
+      const pending = baseDocument({ canSign: true, mySignatureType: SignatureType.Fiel, requiresVerification: true, verificationConfirmed: false });
+      mockedUseDocumentDetail.mockReturnValue({ data: pending, isLoading: false, isError: false });
+      mockedUseRequestVerificationCode.mockReturnValue({ mutate: jest.fn((_value, options) => options.onSuccess({ emailDelivered: true })), isPending: false });
+      const verify = jest.fn((_code, options) => options.onSuccess());
+      mockedUseVerifyCode.mockReturnValue({ mutate: verify, isPending: false });
+      const user = userEvent.setup();
+      let refresh = () => {};
+      function Harness() {
+        const [, setVersion] = useState(0);
+        refresh = () => setVersion((version) => version + 1);
+        return <DocumentViewSection documentId="doc-1" />;
+      }
+      renderWithProviders(<Harness />);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByRole('heading', { name: 'Prepara tu FIEL' })).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Enviar código' })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Seleccionar archivo .cer de prueba' }));
+      await user.click(screen.getByRole('button', { name: 'Seleccionar archivo .key de prueba' }));
+      await user.type(screen.getByLabelText('Contraseña de la llave privada'), 'secreto');
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByRole('heading', { name: 'Verifica el código de seguridad' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Firmar' })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Volver a mi FIEL' }));
+      expect(screen.getByLabelText('Contraseña de la llave privada')).toHaveValue('secreto');
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+      await user.type(screen.getByLabelText('Código de verificación'), '123456');
+      await user.click(screen.getByRole('button', { name: 'Verificar código' }));
+      expect(verify).toHaveBeenCalledWith('123456', expect.objectContaining({ onSuccess: expect.any(Function) }));
+      expect(signMutate).not.toHaveBeenCalled();
+      mockedUseDocumentDetail.mockReturnValue({ data: { ...pending, verificationConfirmed: true }, isLoading: false, isError: false });
+      act(() => refresh());
+      expect(screen.getByRole('heading', { name: 'Confirma tu firma' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Firmar' })).toBeEnabled();
+      expect(signMutate).not.toHaveBeenCalled();
     });
   });
 
