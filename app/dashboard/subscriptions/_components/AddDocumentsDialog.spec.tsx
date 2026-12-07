@@ -3,22 +3,21 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test-utils';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import {
-  getDocumentCreditOffersRequest,
+  getCreditOffersRequest,
   createDocumentCreditCheckoutRequest,
 } from '../_requests';
-import type { DocumentCreditOffer } from '../_interfaces/document-credit-offer.interface';
+import type { CreditOffer } from '../_interfaces/credit-offer.interface';
 import AddDocumentsDialog, { NO_OFFERS_MESSAGE } from './AddDocumentsDialog';
 
 jest.mock('../_requests');
 
-const mockedOffers = getDocumentCreditOffersRequest as jest.Mock;
+const mockedOffers = getCreditOffersRequest as jest.Mock;
 const mockedCheckout = createDocumentCreditCheckoutRequest as jest.Mock;
 
 const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_123';
 
 /** El ejemplo de la historia: Free → 1 documento por $39 MXN. */
-const SINGLE_DOCUMENT_OFFER: DocumentCreditOffer = {
-  creditType: 'DOCUMENT',
+const SINGLE_DOCUMENT_OFFER: CreditOffer = {
   catalogPriceId: 'precio-free-1',
   name: 'Documento adicional',
   quantity: 1,
@@ -27,15 +26,20 @@ const SINGLE_DOCUMENT_OFFER: DocumentCreditOffer = {
   stripePriceId: 'price_extra_doc',
 };
 
-const TEN_DOCUMENTS_OFFER: DocumentCreditOffer = {
-  creditType: 'DOCUMENT',
-  catalogPriceId: 'precio-premium-10',
-  name: 'Paquete de 10 documentos',
+const BIOMETRIC_OFFER: CreditOffer = {
+  catalogPriceId: 'precio-bio-10',
+  name: 'Paquete biométrico',
   quantity: 10,
   amount: 29900,
   currency: 'mxn',
-  stripePriceId: 'price_pack_10',
+  stripePriceId: 'price_bio_10',
 };
+
+const biometricTrigger = () =>
+  screen.getByRole('button', { name: /comprar firmas biométricas/i });
+
+/** El paquete que se va a comprar, tal como lo pinta el formulario. */
+const offerSummary = () => within(screen.getByLabelText('Paquete a comprar'));
 
 const triggerButton = () =>
   screen.getByRole('button', { name: /comprar documentos/i });
@@ -90,31 +94,33 @@ describe('AddDocumentsDialog', () => {
         roleId: null,
       },
     });
-    mockedOffers.mockResolvedValue([SINGLE_DOCUMENT_OFFER]);
+    mockedOffers.mockResolvedValue({
+      document: SINGLE_DOCUMENT_OFFER,
+      biometric: null,
+    });
     mockedCheckout.mockResolvedValue({ checkoutUrl: CHECKOUT_URL });
   });
 
-  it('separa las ofertas biométricas y describe correctamente el saldo que se compra', async () => {
-    mockedOffers.mockResolvedValue([
-      SINGLE_DOCUMENT_OFFER,
-      {
-        ...TEN_DOCUMENTS_OFFER,
-        creditType: 'BIOMETRIC',
-        name: 'Paquete biométrico',
-      },
-    ]);
-    renderWithProviders(
-      <AddDocumentsDialog creditType="BIOMETRIC" />,
-    );
-    await waitFor(() => expect(screen.getByRole('button', { name: /comprar firmas biométricas/i })).not.toBeDisabled());
-    await userEvent.click(screen.getByRole('button', { name: /comprar firmas biométricas/i }));
-    expect(
-      screen.getByRole('button', { name: /paquete biométrico/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /documento adicional/i }),
-    ).not.toBeInTheDocument();
+  it('compra la oferta biométrica y describe correctamente el saldo que se compra', async () => {
+    mockedOffers.mockResolvedValue({
+      document: SINGLE_DOCUMENT_OFFER,
+      biometric: BIOMETRIC_OFFER,
+    });
+    renderWithProviders(<AddDocumentsDialog creditType="biometric" />);
+    await waitFor(() => expect(biometricTrigger()).not.toBeDisabled());
+    await userEvent.click(biometricTrigger());
+
+    expect(offerSummary().getByText('Paquete biométrico')).toBeInTheDocument();
+    expect(screen.queryByText('Documento adicional')).not.toBeInTheDocument();
     expect(summary().getByText('10 firmas biométricas')).toBeInTheDocument();
+
+    await userEvent.click(payButton());
+    await waitFor(() =>
+      expect(mockedCheckout.mock.calls[0][0]).toStrictEqual({
+        catalogPriceId: 'precio-bio-10',
+        quantity: 1,
+      }),
+    );
   });
 
   describe('con un solo paquete disponible', () => {
@@ -126,11 +132,9 @@ describe('AddDocumentsDialog', () => {
       renderWithProviders(<AddDocumentsDialog />);
       await openDialog();
 
-      const offer = screen.getByRole('button', {
-        name: /documento adicional/i,
-      });
-      expect(within(offer).getByText('1 documento')).toBeInTheDocument();
-      expect(within(offer).getByText('$39.00')).toBeInTheDocument();
+      expect(offerSummary().getByText('Documento adicional')).toBeInTheDocument();
+      expect(offerSummary().getByText('1 documento')).toBeInTheDocument();
+      expect(offerSummary().getByText('$39.00')).toBeInTheDocument();
     });
 
     it('arranca con una unidad y muestra precio unitario, cantidad y total', async () => {
@@ -143,7 +147,7 @@ describe('AddDocumentsDialog', () => {
       expect(summary().getByText('1')).toBeInTheDocument();
     });
 
-    /** Con una sola oferta no hay nada que elegir: comprar debe ser un clic. */
+    /** Hay una sola oferta por tipo: no hay nada que elegir y comprar es un clic. */
     it('permite continuar al pago sin tener que elegir nada', async () => {
       renderWithProviders(<AddDocumentsDialog />);
       await openDialog();
@@ -333,64 +337,52 @@ describe('AddDocumentsDialog', () => {
     });
   });
 
-  describe('con varios paquetes', () => {
-    beforeEach(() => {
-      mockedOffers.mockResolvedValue([
-        SINGLE_DOCUMENT_OFFER,
-        TEN_DOCUMENTS_OFFER,
-      ]);
-    });
+  /** Cada botón depende sólo de la oferta de su tipo. */
+  describe('un botón por tipo de crédito', () => {
+    it('habilita documentos y deshabilita biométricos cuando falta la oferta biométrica', async () => {
+      renderWithProviders(
+        <>
+          <AddDocumentsDialog />
+          <AddDocumentsDialog creditType="biometric" />
+        </>,
+      );
 
-    it('los muestra todos para que el usuario elija', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
-      await openDialog();
-
-      const pack = screen.getByRole('button', {
-        name: /paquete de 10 documentos/i,
-      });
-      expect(within(pack).getByText('10 documentos')).toBeInTheDocument();
-      expect(within(pack).getByText('$299.00')).toBeInTheDocument();
+      await waitFor(() => expect(triggerButton()).not.toBeDisabled());
+      expect(triggerButton()).not.toHaveAttribute('aria-disabled');
+      await waitFor(() =>
+        expect(biometricTrigger()).toHaveAttribute('aria-disabled', 'true'),
+      );
+      await userEvent.hover(biometricTrigger());
       expect(
-        screen.getByRole('button', { name: /documento adicional/i }),
+        await screen.findByText(
+          'No hay paquetes de firmas biométricas disponibles para tu plan.',
+        ),
       ).toBeInTheDocument();
     });
 
-    /** Sin elección no se puede comprar: no hay un "primero" que valga por defecto. */
-    it('no deja continuar hasta que se elige uno', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
-      await openDialog();
-
-      expect(payButton()).toBeDisabled();
-      expect(
-        screen.queryByLabelText('Resumen de la compra'),
-      ).not.toBeInTheDocument();
-    });
-
-    it('abre el Checkout del paquete elegido con la cantidad elegida', async () => {
-      renderWithProviders(<AddDocumentsDialog />);
-      await openDialog();
-
-      await userEvent.click(
-        screen.getByRole('button', { name: /paquete de 10 documentos/i }),
-      );
-      setQuantity('3');
-
-      expect(summary().getByText('30 documentos')).toBeInTheDocument();
-      expect(summary().getByText('$897.00')).toBeInTheDocument();
-
-      await userEvent.click(payButton());
-
-      await waitFor(() => expect(mockedCheckout).toHaveBeenCalledTimes(1));
-      expect(mockedCheckout.mock.calls[0][0]).toStrictEqual({
-        catalogPriceId: 'precio-premium-10',
-        quantity: 3,
+    it('habilita biométricos y deshabilita documentos cuando falta la oferta de documentos', async () => {
+      mockedOffers.mockResolvedValue({
+        document: null,
+        biometric: BIOMETRIC_OFFER,
       });
+      renderWithProviders(
+        <>
+          <AddDocumentsDialog />
+          <AddDocumentsDialog creditType="biometric" />
+        </>,
+      );
+
+      await waitFor(() => expect(biometricTrigger()).not.toBeDisabled());
+      expect(biometricTrigger()).not.toHaveAttribute('aria-disabled');
+      await waitFor(() =>
+        expect(triggerButton()).toHaveAttribute('aria-disabled', 'true'),
+      );
     });
   });
 
   describe('sin paquetes para el plan', () => {
     beforeEach(() => {
-      mockedOffers.mockResolvedValue([]);
+      mockedOffers.mockResolvedValue({ document: null, biometric: null });
     });
 
     /** El criterio explícito: si no hay paquetes, el botón no permite iniciar compra. */
@@ -432,8 +424,11 @@ describe('AddDocumentsDialog', () => {
     });
   });
 
-  /** Sin catálogo no hay compra que iniciar, y el motivo se dice en vez de dejar un botón muerto. */
-  it('deshabilita el botón si el catálogo no se pudo cargar', async () => {
+  /**
+   * Sin catálogo no hay compra que iniciar, y el motivo se dice en vez de dejar un botón muerto. El
+   * mensaje es el de un error de consulta, distinto del de "sin ofertas".
+   */
+  it('deshabilita el botón si el catálogo no se pudo cargar y lo distingue de no tener ofertas', async () => {
     mockedOffers.mockRejectedValue(new Error('catálogo caído'));
 
     renderWithProviders(<AddDocumentsDialog />);
@@ -441,5 +436,30 @@ describe('AddDocumentsDialog', () => {
     await waitFor(() =>
       expect(triggerButton()).toHaveAttribute('aria-disabled', 'true'),
     );
+    await userEvent.hover(triggerButton());
+    expect(
+      await screen.findByText(
+        'No pudimos cargar los paquetes disponibles. Intenta de nuevo en unos minutos.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(NO_OFFERS_MESSAGE)).not.toBeInTheDocument();
+  });
+
+  /** Ofertas duplicadas en el catálogo: el backend responde 500 y se muestra como error, no como vacío. */
+  it('muestra el error del backend cuando el catálogo tiene ofertas duplicadas', async () => {
+    const message =
+      'El catálogo tiene más de una oferta de créditos del mismo tipo para esta cuenta; no se puede determinar cuál vender.';
+    mockedOffers.mockRejectedValue({
+      response: { status: 500, data: { statusCode: 500, message } },
+    });
+
+    renderWithProviders(<AddDocumentsDialog />);
+
+    await waitFor(() =>
+      expect(triggerButton()).toHaveAttribute('aria-disabled', 'true'),
+    );
+    await userEvent.hover(triggerButton());
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.queryByText(NO_OFFERS_MESSAGE)).not.toBeInTheDocument();
   });
 });
