@@ -12,7 +12,7 @@ import { usePublicDocument } from '@/app/(public)/public/documents/[id]/_hooks/u
 import { SignerEvidenceCard } from '@/app/(public)/public/documents/[id]/_components/SignerEvidenceCard';
 import { AuditXmlDownload } from '@/app/(public)/public/documents/[id]/_components/AuditXmlDownload';
 import { SealDownloads } from '@/app/(public)/public/documents/[id]/_components/SealDownloads';
-import { InfoRow } from '@/app/(public)/public/documents/[id]/_components/VerificationLayout';
+import { InfoRow } from '@/app/(public)/_components/VerificationLayout';
 import type { DocumentDetail } from '../_requests';
 import DocumentPreviewPanel from './DocumentPreviewPanel';
 import DocumentDetailHeader from './DocumentDetailHeader';

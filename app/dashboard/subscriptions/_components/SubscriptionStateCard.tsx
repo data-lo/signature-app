@@ -22,7 +22,10 @@ import { useCancelSubscription } from '../_hooks/useCancelSubscription';
 import { useResumeSubscription } from '../_hooks/useResumeSubscription';
 import { formatPeriodEnd } from '../_utils/format-period-end';
 import CancelSubscriptionDialog from './CancelSubscriptionDialog';
-import AddDocumentsDialog from './AddDocumentsDialog';
+import CreditPurchaseDialog, {
+  type CreditOffersStatus,
+} from './CreditPurchaseDialog';
+import { useCreditOffers } from '../_hooks/useCreditOffers';
 import type { BillingAccess, BillingProfileStatus } from '@/lib/api/billing';
 import { shouldShowBiometricCredits } from '@/lib/biometric-credits';
 import { cn } from '@/lib/utils';
@@ -32,6 +35,10 @@ import { PLANS_ROUTE } from '@/lib/billing/organization-plan-access';
 export const FREE_PLAN_TITLE = 'Plan gratuito';
 export const FREE_PLAN_DESCRIPTION =
   'Ideal para comenzar a firmar documentos. Compra documentos adicionales o explora otros planes cuando lo necesites.';
+
+/** Aviso cuando no se pudieron consultar las ofertas de compra (no es lo mismo que no tenerlas). */
+export const CREDIT_OFFERS_ERROR_MESSAGE =
+  'No se pudieron cargar las ofertas de compra. Intenta de nuevo más tarde.';
 
 /** Nota del pie junto a "Comprar documentos": la compra es única y no toca el plan. */
 export const PURCHASE_NOTE =
@@ -105,9 +112,16 @@ function Eyebrow({ children }: { children: ReactNode }) {
  * documentos de bienvenida) no se anuncian: un tope que no existe o un "0 por periodo" no le
  * dicen nada útil a quien sí tiene saldo.
  *
+ * **Compras independientes.** Con `BILLING.MANAGE`, cada saldo lleva su acción: «Comprar
+ * documentos» y «Comprar firmas biométricas». Las ofertas se piden UNA vez aquí (`useCreditOffers`)
+ * y cada botón recibe la de su tipo. Si la consulta falla, un solo `ErrorAlert` lo dice y los
+ * botones quedan deshabilitados sin advertencias de "este plan no vende esto": la falla no se
+ * presenta como falta de ofertas.
+ *
  * @param props.available - Documentos disponibles.
  * @param props.documentsIncludedPerPeriod - Tope del plan por periodo, si lo fija.
  * @param props.billing - Estado de facturación, para el saldo biométrico.
+ * @param props.canManage - Si el rol puede comprar; sin él no se consultan ofertas ni hay botones.
  * @returns El bloque del saldo.
  * @throws Nunca lanza.
  *
@@ -303,6 +317,16 @@ export default function SubscriptionStateCard() {
   const { data: subscription, isPending, isError } = useBillingAccess();
   const { can } = usePermissions();
   const canManage = can('BILLING.MANAGE');
+  const offersQuery = useCreditOffers({ enabled: canManage });
+  const offersStatus: CreditOffersStatus = offersQuery.isError
+    ? 'error'
+    : offersQuery.data
+      ? 'ready'
+      : 'loading';
+  const purchaseActions = canManage ? <>
+    {subscription && shouldShowBiometricCredits(subscription) && <CreditPurchaseDialog creditType="biometric" offer={offersQuery.data?.biometric ?? null} status={offersStatus} />}
+    <CreditPurchaseDialog creditType="document" offer={offersQuery.data?.document ?? null} status={offersStatus} />
+  </> : null;
 
   /**
    * Las mutaciones viven acá y no en sus botones: el modal de cancelación se cierra al confirmar,
@@ -409,10 +433,11 @@ export default function SubscriptionStateCard() {
           </section>
         }
         note={canManage ? PURCHASE_NOTE : undefined}
+        feedback={canManage && offersQuery.isError ? <ErrorAlert message={CREDIT_OFFERS_ERROR_MESSAGE} /> : undefined}
         actions={
           <>
             <SeePlansButton />
-            {canManage ? <AddDocumentsDialog /> : null}
+            {purchaseActions}
           </>
         }
       />
@@ -478,7 +503,7 @@ export default function SubscriptionStateCard() {
        * No depende de la baja programada: los paquetes siguen disponibles porque el plan sigue
        * activo hasta el fin del periodo.
        */}
-      {canManage ? <AddDocumentsDialog /> : null}
+      {purchaseActions}
     </>
   );
 
@@ -511,8 +536,9 @@ export default function SubscriptionStateCard() {
       note={canManage ? PURCHASE_NOTE : undefined}
       actions={hasActions ? actions : undefined}
       feedback={
-        operationInProgress || operationError ? (
+        operationInProgress || operationError || (canManage && offersQuery.isError) ? (
           <div className="flex flex-col gap-2">
+            {canManage && offersQuery.isError && <ErrorAlert message={CREDIT_OFFERS_ERROR_MESSAGE} />}
             {operationInProgress ? (
               <p
                 role="status"

@@ -3,7 +3,7 @@ import { formatEpochMillis } from '@/lib/format-datetime';
 import { cn } from '@/lib/utils';
 import { SignatureType } from '@/lib/enums/document';
 import type { PublicSigner } from '../_requests';
-import { InfoRow } from './VerificationLayout';
+import { InfoRow } from '@/app/(public)/_components/VerificationLayout';
 
 /**
  * Evidencia de UNA firma en un documento ya completado.

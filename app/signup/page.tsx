@@ -15,10 +15,16 @@ interface SignupPageProps {
  *
  * La clave del sitio es pública por diseño (el navegador la manda a Cloudflare para pintar el
  * reto); la secreta, `TURNSTILE_SECRET_KEY`, vive solo en signature-server.
+ *
+ * Las URLs de los términos (`NEXT_PUBLIC_TERMS_URL`) y del aviso de privacidad
+ * (`NEXT_PUBLIC_PRIVACY_URL`) también se leen acá y viajan como props. Por su prefijo, si están
+ * definidas durante `next build` quedan fijas en la imagen; si no, se resuelven aquí al arrancar.
  */
 export default async function SignupPage({ searchParams }: SignupPageProps) {
   const { rfc, token } = await searchParams;
   const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY;
+  const termsUrl = process.env.NEXT_PUBLIC_TERMS_URL;
+  const privacyUrl = process.env.NEXT_PUBLIC_PRIVACY_URL;
 
   return (
     <main className="min-h-screen bg-white text-[#202733] lg:grid lg:h-dvh lg:min-h-0 lg:grid-cols-2 lg:overflow-hidden">
@@ -54,6 +60,8 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
             defaultRfc={rfc}
             invitationToken={token}
             turnstileSiteKey={turnstileSiteKey}
+            termsUrl={termsUrl}
+            privacyUrl={privacyUrl}
           />
         </div>
       </section>

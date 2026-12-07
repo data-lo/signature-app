@@ -15,6 +15,10 @@ import { formatPersonName } from '@/lib/format-person-name';
 const personNameSchema = (message: string) =>
   z.string().trim().min(1, message).transform(formatPersonName);
 
+/** Mismo texto que responde el backend cuando el registro llega sin aceptar los términos. */
+export const TERMS_REQUIRED_MESSAGE =
+  'Debes aceptar los términos y condiciones para crear tu cuenta';
+
 export const registerSchema = z
   .object({
     firstName: personNameSchema('El nombre es obligatorio'),
@@ -33,6 +37,16 @@ export const registerSchema = z
       .string()
       .min(8, 'La contraseña debe tener al menos 8 caracteres'),
     confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
+    /**
+     * Casilla "Acepto los términos y condiciones". Es lo único de la aceptación que viaja al
+     * backend: la fecha y la versión las registra el servidor al crear el usuario.
+     *
+     * `refine` y no `z.literal(true)`: con el literal, la casilla desmarcada mostraría el mensaje
+     * genérico de zod ("Invalid literal value") en vez del nuestro.
+     */
+    acceptedTerms: z
+      .boolean()
+      .refine((accepted) => accepted, TERMS_REQUIRED_MESSAGE),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Las contraseñas no coinciden',

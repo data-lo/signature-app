@@ -1,7 +1,7 @@
 'use client';
 
 import PageContainer from '@/app/dashboard/_components/PageContainer';
-import { InfoRow } from '@/app/(public)/public/documents/[id]/_components/VerificationLayout';
+import { InfoRow } from '@/app/(public)/_components/VerificationLayout';
 import { DocumentStatus, ParticipantRole, ParticipantStatus } from '@/lib/enums/document';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';

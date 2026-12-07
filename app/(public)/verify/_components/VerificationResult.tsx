@@ -6,11 +6,12 @@ import {
   InfoRow,
   VerificationAlert,
   VerificationSection,
-} from '../../public/documents/[id]/_components/VerificationLayout';
+} from '@/app/(public)/_components/VerificationLayout';
 import type {
   DocumentVerificationResult,
   VerificationStatus,
 } from '../_schemas';
+import { VerifiedDocumentDetails } from './VerifiedDocumentDetails';
 
 /**
  * Aviso de cada estado: variante del `VerificationAlert`, título y explicación.
@@ -70,6 +71,11 @@ const FILE_TYPE_LABELS = {
  * Resultado de la verificación, en la misma página: aviso del estado y, si llegaron, el documento
  * vinculado y la evidencia.
  *
+ * En un `VALID` con documento vinculado se muestran, además, «Información del documento» y
+ * «Constancia de conservación» con las secciones compartidas de la vista pública
+ * (`VerifiedDocumentDetails`). En cualquier otro estado no se pinta nada del documento: el
+ * resultado se reemplaza entero en cada verificación, así que nunca quedan datos de una anterior.
+ *
  * El texto del aviso es nuestro y siempre el mismo por estado; el `message` del backend sólo se
  * agrega como detalle. Los renglones vacíos se ocultan (ver `InfoRow`).
  *
@@ -88,6 +94,7 @@ export function VerificationResult({
 }) {
   const copy = STATUS_COPY[result.status];
   const { document, evidence } = result;
+  const isValidWithDocument = result.status === 'VALID' && !!document;
   const hasEvidence =
     !!evidence &&
     !!(
@@ -110,10 +117,11 @@ export function VerificationResult({
         )}
       </VerificationAlert>
 
-      {document && (
-        <VerificationSection title="Documento vinculado">
+      {isValidWithDocument && <VerifiedDocumentDetails document={document} />}
+
+      {isValidWithDocument && (
+        <VerificationSection title="Detalle de la verificación">
           <div className="flex flex-col">
-            <InfoRow label="Nombre del documento" value={document.fileName} />
             <InfoRow
               label="Archivo analizado"
               value={result.fileType ? FILE_TYPE_LABELS[result.fileType] : null}
@@ -124,7 +132,6 @@ export function VerificationResult({
                 document.signedAt ? formatLongDateTime(document.signedAt) : null
               }
             />
-            <InfoRow label="Identificador" value={document.id} mono />
           </div>
           <Link
             href={`/public/documents/${document.id}`}
