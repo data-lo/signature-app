@@ -25,9 +25,11 @@ import { InfoRow } from './VerificationLayout';
 export function SignerEvidenceCard({
   signer,
   highlighted = false,
+  framed = true,
 }: {
   signer: PublicSigner;
   highlighted?: boolean;
+  framed?: boolean;
 }) {
   const isAdvanced = signer.signatureType === SignatureType.Fiel;
   const cardRef = useRef<HTMLDivElement>(null);
@@ -47,7 +49,7 @@ export function SignerEvidenceCard({
       data-signature-type={signer.signatureType ?? undefined}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'rounded-lg border border-border p-4',
+        framed && 'rounded-lg border border-border p-4',
         highlighted &&
           'border-primary bg-primary/5 ring-2 ring-primary/40 dark:bg-primary/10',
       )}

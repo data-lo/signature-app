@@ -19,7 +19,9 @@ import CancellationConfirmDialog from './CancellationConfirmDialog';
 import DocumentParticipantsCard from './DocumentParticipantsCard';
 import GuidedFielSigning from './GuidedFielSigning';
 import GuidedSimpleSigning from './GuidedSimpleSigning';
-import { SignatureType } from '@/lib/enums/document';
+import CompletedDocumentView from './CompletedDocumentView';
+import PendingParticipantDocumentView from './PendingParticipantDocumentView';
+import { DocumentStatus, ParticipantRole, SignatureType } from '@/lib/enums/document';
 import DocumentApprovalActions from './DocumentApprovalActions';
 import DocumentPreviewPanel from './DocumentPreviewPanel';
 import DocumentSignaturePanel, {
@@ -192,6 +194,22 @@ export default function DocumentView({
         </>} />
       </div>
     );
+  }
+
+  if (document.status === DocumentStatus.Signed) {
+    return <>
+      <CompletedDocumentView document={document} file={file} shareAction={<ShareDocumentLinkAction status={share.status} publicUrl={share.publicUrl} onShare={share.onShare} onDismissFallback={share.onDismissFallback} publicLink />} />
+      <SignatureSuccessDialog open={signatureSuccessDialog.open} documentCompleted={signatureSuccessDialog.documentCompleted} onClose={signatureSuccessDialog.onClose} />
+    </>;
+  }
+
+  const inProgress = [DocumentStatus.Created, DocumentStatus.PendingApproval, DocumentStatus.PendingSignature].includes(document.status);
+  const isNonSignerParticipant = document.myRole !== null && document.myRole !== ParticipantRole.Signer;
+  if (inProgress && isNonSignerParticipant && !document.canSign && !document.canConfirmCancellation) {
+    return <>
+      <PendingParticipantDocumentView document={document} file={file} shareAction={<ShareDocumentLinkAction status={share.status} publicUrl={share.publicUrl} onShare={share.onShare} onDismissFallback={share.onDismissFallback} publicLink />} />
+      <SignatureSuccessDialog open={signatureSuccessDialog.open} documentCompleted={signatureSuccessDialog.documentCompleted} onClose={signatureSuccessDialog.onClose} />
+    </>;
   }
 
   return (
