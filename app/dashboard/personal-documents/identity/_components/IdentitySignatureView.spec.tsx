@@ -256,12 +256,10 @@ describe('IdentitySignatureView', () => {
 
     renderWithProviders(<IdentitySignatureView />);
 
+    // La explicación de la pantalla se mudó a su encabezado (`PageHeader` en la página).
     expect(
-      await screen.findByText(
-        /aquí puedes iniciar el proceso de verificación de identidad/i,
-      ),
+      await screen.findByText('Tu firma ha sido agregada'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Tu firma ha sido agregada')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /eliminar/i }),
     ).toBeInTheDocument();

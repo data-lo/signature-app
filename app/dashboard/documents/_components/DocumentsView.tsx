@@ -6,6 +6,8 @@ import { Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import DocumentsTable, { DOCUMENTS_TABLE_ID } from './DocumentsTable';
 import DocumentsViewTabs from './DocumentsViewTabs';
@@ -32,10 +34,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 /** Antetítulo de la bandeja en la cuenta personal. */
 export const PERSONAL_SPACE_LABEL = 'Mi espacio';
-
-/** Texto bajo el título de la bandeja. */
-export const DOCUMENTS_PAGE_DESCRIPTION =
-  'Administra y firma tus documentos en un solo lugar.';
 
 /**
  * Antetítulo de la bandeja: en qué cuenta se está mirando.
@@ -201,33 +199,21 @@ export default function DocumentsView() {
       {/* Única puerta de entrada al alta desde la navegación: dejó de ser una entrada del
         sidebar, así que se ofrece acá, sobre la bandeja a la que el documento nuevo va a
         parar. La ruta es la misma de siempre y sigue abriéndose por URL directa. */}
-      <header
-        data-slot="documents-page-header"
-        className="mb-8 flex flex-wrap items-start justify-between gap-4"
-      >
-        <div className="flex min-w-0 flex-col gap-2">
-          {eyebrow && (
-            <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase dark:text-blue-300">
-              {eyebrow}
-            </p>
-          )}
-          <h1 className="text-3xl font-bold tracking-tight text-[#202733] dark:text-foreground">
-            {DOCUMENTS_SECTIONS.list.label}
-          </h1>
-          <p className="text-[15px] text-[#68717c] dark:text-muted-foreground">
-            {DOCUMENTS_PAGE_DESCRIPTION}
-          </p>
-        </div>
-        <Button
-          size="lg"
-          className="h-11 px-5 text-[15px] font-semibold"
-          nativeButton={false}
-          render={<Link href={DOCUMENTS_SECTIONS.create.href} />}
-        >
-          <Plus />
-          {DOCUMENTS_SECTIONS.create.label}
-        </Button>
-      </header>
+      <PageHeader
+        className="mb-6"
+        eyebrow={eyebrow}
+        title={DASHBOARD_PAGES.documents.title}
+        description={DASHBOARD_PAGES.documents.description}
+        actions={
+          <Button
+            nativeButton={false}
+            render={<Link href={DOCUMENTS_SECTIONS.create.href} />}
+          >
+            <Plus />
+            {DOCUMENTS_SECTIONS.create.label}
+          </Button>
+        }
+      />
 
       <DocumentsViewTabs
         value={filters.view}

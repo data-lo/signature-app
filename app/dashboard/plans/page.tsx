@@ -1,4 +1,6 @@
 import PageContainer from '@/app/dashboard/_components/PageContainer';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { assertPagePermission } from '@/lib/authorization/assert-page-permission.server';
 import PaymentServicesView from './_components/PaymentServicesView';
 
@@ -15,15 +17,7 @@ export default async function PlansPage() {
 
   return (
     <PageContainer>
-      <div className="mb-8">
-        <h1 className="font-heading text-2xl font-medium text-foreground">
-          Planes
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Elige el servicio que mejor se ajuste a tus necesidades de firma de
-          documentos.
-        </p>
-      </div>
+      <PageHeader className="mb-8" {...DASHBOARD_PAGES.plans} />
 
       <PaymentServicesView />
     </PageContainer>

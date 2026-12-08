@@ -27,7 +27,7 @@ export default function PersonalDocumentsView() {
   }
 
   return (
-    <div className="flex w-full flex-col items-center gap-6">
+    <div className="flex w-full flex-col items-start gap-6">
       <UserInfoCard user={user} />
       <PasswordCard />
     </div>
