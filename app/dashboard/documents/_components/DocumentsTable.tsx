@@ -34,10 +34,11 @@ import {
 } from '@/components/data-table/data-table-body-state';
 import { DataTableDate } from '@/components/data-table/data-table-date';
 import {
-  StatusIndicator,
-  type StatusTone,
-} from '@/components/data-table/status-indicator';
+  EMPTY_DATE_PLACEHOLDER,
+  formatActivityDate,
+} from '@/lib/format-datetime';
 import DocumentRowActions from './DocumentRowActions';
+import DocumentStatusBadge from './DocumentStatusBadge';
 import DocumentParticipantsDialog from './DocumentParticipantsDialog';
 import ShareDocumentDialog from './ShareDocumentDialog';
 import { useDownloadDocument } from '../_hooks/useDownloadDocument';
@@ -52,7 +53,6 @@ import {
   isFullySignedDocumentStatus,
   SignatureType,
 } from '@/lib/enums/document';
-import { DOCUMENT_STATUS_LABELS } from '../_config/filters';
 import {
   DEFAULT_DOCUMENTS_PAGE_SIZE,
   DOCUMENTS_PAGE_SIZES,
@@ -61,11 +61,12 @@ import {
   type DocumentsPageSize,
 } from '../_config/pagination';
 import {
-  DEFAULT_DOCUMENT_NAME_SORT,
-  nextDocumentNameSort,
-  sortDocumentsByName,
-  type DocumentNameSort,
+  documentsAriaSort,
+  nextDocumentsSort,
+  type DocumentSortField,
+  type DocumentsSort,
 } from '../_config/sorting';
+import { DOCUMENTS_BASE_PATH } from '../_config/sections';
 import {
   DEFAULT_VISIBLE_DOCUMENT_COLUMNS,
   documentTableLayout,
@@ -97,6 +98,12 @@ export interface DocumentListItem {
    */
   signedAt?: string | null;
   /**
+   * Último cambio registrado sobre el documento (`documents.updated_at`): alta, edición del
+   * borrador, cada firma, aprobación, rechazo o cambio de estado. Columna "Última actividad".
+   * Ausente en respuestas de un backend anterior: la columna muestra entonces `—`.
+   */
+  lastActivityAt?: string | null;
+  /**
    * Qué papel juega en este documento el usuario en sesión. Lo calcula el backend por fila y es
    * personal: dos personas ven valores distintos para el mismo documento.
    *
@@ -105,9 +112,6 @@ export interface DocumentListItem {
    */
   participation?: DocumentParticipation;
 }
-
-/** Las mismas etiquetas que los filtros y el detalle (`DOCUMENT_STATUS_LABELS`). */
-const STATUS_LABELS = DOCUMENT_STATUS_LABELS;
 
 /**
  * Etiquetas cortas a propósito: la tabla ya es ancha y esta columna solo distingue entre los dos
@@ -138,21 +142,6 @@ const PARTICIPATION_LABELS: Record<DocumentParticipation, string> = {
  * `DocumentDate`).
  */
 const UNSIGNED_DATE_LABEL = 'No disponible';
-
-/** Tono del punto de cada estatus (ver `StatusIndicator`). */
-const STATUS_TONE: Record<DocumentStatus, StatusTone> = {
-  [DocumentStatus.Created]: 'warning',
-  [DocumentStatus.PendingApproval]: 'warning',
-  [DocumentStatus.PendingSignature]: 'warning',
-  // Firmado por todos, sin la certificación terminada: todavía no es el verde del final.
-  [DocumentStatus.CertificationPending]: 'warning',
-  [DocumentStatus.CertificationFailed]: 'danger',
-  [DocumentStatus.Completed]: 'success',
-  [DocumentStatus.Rejected]: 'danger',
-  [DocumentStatus.Expired]: 'neutral',
-  [DocumentStatus.CancellationPending]: 'warning',
-  [DocumentStatus.Cancelled]: 'neutral',
-};
 
 /**
  * Consecutivo de un documento dentro del listado completo, contando desde 1.
@@ -225,6 +214,9 @@ function stickyColumnOffsetClass(
   return `${isIndexShown ? 'sm:left-12' : 'sm:left-0'} ${STICKY_EDGE_CLASS}`;
 }
 
+/** Id del contenedor de la tabla; las pestañas de la bandeja lo apuntan con `aria-controls`. */
+export const DOCUMENTS_TABLE_ID = 'documents-table';
+
 /** Lo que dice la tabla cuando la consulta respondió sin documentos. */
 export const EMPTY_DOCUMENTS_MESSAGE = 'No hay documentos para mostrar.';
 
@@ -244,11 +236,12 @@ interface DocumentsTableProps {
   /** Cambio de tamaño de página. Ausente, el selector se muestra deshabilitado. */
   onPageSizeChange?: (pageSize: DocumentsPageSize) => void;
   /**
-   * Navegación al detalle del documento, disparada al seleccionar la fila (clic en cualquier
-   * punto de ella, o Enter/Espacio sobre el nombre del documento). Ausente sólo si la vista
-   * contenedora no ofrece esa ruta: entonces las filas no son seleccionables.
+   * Orden elegido (ver `../_config/sorting`). Se resuelve en el servidor: la tabla sólo pinta el
+   * estado de los encabezados y avisa los cambios.
    */
-  onRowSelect?: (documentId: string) => void;
+  sort?: DocumentsSort | null;
+  /** Cambio de orden al pulsar un encabezado ordenable. Ausente, los encabezados no ordenan. */
+  onSortChange?: (sort: DocumentsSort) => void;
   /**
    * La consulta todavía no tiene datos. Se dibuja un esqueleto dentro de la tarjeta en vez de una
    * tabla vacía, que se leería como "no hay documentos".
@@ -290,13 +283,22 @@ export const ARCHIVE_DOCUMENT_PERMISSIONS: readonly PermissionKey[] = [
   'DOCUMENT.READ_ORGANIZATION',
 ];
 
-/** Valor de `aria-sort` del encabezado según el estado del ordenamiento por nombre. */
-const ARIA_SORT: Record<DocumentNameSort, 'none' | 'ascending' | 'descending'> =
-  {
-    none: 'none',
-    asc: 'ascending',
-    desc: 'descending',
-  };
+/**
+ * Ruta del detalle de un documento.
+ *
+ * @param documentId - Id del documento.
+ * @returns `/dashboard/documents/:id`.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * documentDetailHref('doc-1'); // '/dashboard/documents/doc-1'
+ * ```
+ */
+export function documentDetailHref(documentId: string): string {
+  return `${DOCUMENTS_BASE_PATH}/${documentId}`;
+}
 
 /**
  * Botón de ordenar dentro de un encabezado de columna.
@@ -304,10 +306,10 @@ const ARIA_SORT: Record<DocumentNameSort, 'none' | 'ascending' | 'descending'> =
  * El nombre accesible es sólo el texto de la columna (los íconos van ocultos): el estado lo
  * anuncia el `aria-sort` del `th` que lo contiene, como en el patrón de tabla ordenable de
  * WAI-ARIA. El ícono cambia con el estado: doble flecha sin ordenar, flecha arriba ascendente y
- * flecha abajo descendente.
+ * flecha abajo descendente. Sin `onToggle` es texto plano.
  *
  * @param props.children - Texto del encabezado.
- * @param props.sort - Estado actual del ordenamiento.
+ * @param props.ariaSort - Estado de ESTA columna (`none` si se ordena por otra).
  * @param props.onToggle - Se llama al pulsar el botón.
  * @returns El botón del encabezado.
  *
@@ -315,22 +317,27 @@ const ARIA_SORT: Record<DocumentNameSort, 'none' | 'ascending' | 'descending'> =
  *
  * @example
  * ```tsx
- * <TableHead aria-sort={ARIA_SORT[sort]}>
- *   <SortableHeader sort={sort} onToggle={toggle}>Documento</SortableHeader>
+ * <TableHead aria-sort={ariaSort}>
+ *   <SortableHeader ariaSort={ariaSort} onToggle={toggle}>Documento</SortableHeader>
  * </TableHead>
  * ```
  */
 function SortableHeader({
   children,
-  sort,
+  ariaSort,
   onToggle,
 }: {
   children: React.ReactNode;
-  sort: DocumentNameSort;
-  onToggle: () => void;
+  ariaSort: 'none' | 'ascending' | 'descending';
+  onToggle?: () => void;
 }) {
+  if (!onToggle) return <>{children}</>;
   const Icon =
-    sort === 'asc' ? ArrowUp : sort === 'desc' ? ArrowDown : ArrowUpDown;
+    ariaSort === 'ascending'
+      ? ArrowUp
+      : ariaSort === 'descending'
+        ? ArrowDown
+        : ArrowUpDown;
   return (
     <button
       type="button"
@@ -350,7 +357,8 @@ export default function DocumentsTable({
   onPageChange,
   pageSize = DEFAULT_DOCUMENTS_PAGE_SIZE,
   onPageSizeChange,
-  onRowSelect,
+  sort = null,
+  onSortChange,
   isLoading = false,
   errorMessage,
   emptyState,
@@ -374,13 +382,20 @@ export default function DocumentsTable({
   const [participantsDoc, setParticipantsDoc] =
     useState<DocumentListItem | null>(null);
   /**
-   * Ordenamiento local por nombre: desactivado al abrir y sólo sobre los documentos ya cargados
-   * (ver `../_config/sorting`). No viaja al backend; al cambiar de página se aplica igual a la
-   * página nueva.
+   * Props de un encabezado ordenable. El orden viaja al backend (ver `../_config/sorting`), así
+   * que aplica al conjunto completo y no sólo a la página visible.
    */
-  const [nameSort, setNameSort] = useState<DocumentNameSort>(
-    DEFAULT_DOCUMENT_NAME_SORT,
-  );
+  const sortableHeader = (field: DocumentSortField) => {
+    const ariaSort = documentsAriaSort(sort, field);
+    return {
+      ariaSort,
+      onToggle: onSortChange
+        ? () => onSortChange(nextDocumentsSort(sort, field))
+        : undefined,
+    };
+  };
+  const nameHeader = sortableHeader('fileName');
+  const activityHeader = sortableHeader('lastActivityAt');
   const downloadMutation = useDownloadDocument();
   const archiveMutation = useArchiveCompletedDocument();
   const restoreMutation = useRestoreArchivedDocument();
@@ -413,8 +428,7 @@ export default function DocumentsTable({
       : documents.length === 0
         ? 'empty'
         : 'rows';
-  const visibleDocuments =
-    bodyState === 'rows' ? sortDocumentsByName(documents, nameSort) : [];
+  const visibleDocuments = bodyState === 'rows' ? documents : [];
 
   return (
     <div className="flex-1 min-w-0">
@@ -438,6 +452,7 @@ export default function DocumentsTable({
         */}
         <Table
           containerProps={{
+            id: DOCUMENTS_TABLE_ID,
             tabIndex: 0,
             role: 'region',
             'aria-label': 'Tabla de documentos',
@@ -446,7 +461,7 @@ export default function DocumentsTable({
           }}
           aria-busy={bodyState === 'loading' || undefined}
           style={{ minWidth: tableLayout.minWidth }}
-          className="table-fixed [&_[data-slot=table-head]]:!h-12 [&_[data-slot=table-head]]:!px-3 [&_[data-slot=table-cell]]:!px-3 [&_[data-slot=table-cell]]:!py-3"
+          className="table-fixed [&_[data-slot=table-head]]:!h-12 [&_[data-slot=table-head]]:!px-4 [&_[data-slot=table-head]]:font-medium [&_[data-slot=table-head]]:text-muted-foreground [&_[data-slot=table-cell]]:!px-4 [&_[data-slot=table-cell]]:!py-4"
         >
           <colgroup>
             {tableLayout.columns.map((column) => (
@@ -469,20 +484,24 @@ export default function DocumentsTable({
             )}
             {isShown('document') && (
               <TableHead
-                aria-sort={ARIA_SORT[nameSort]}
+                aria-sort={onSortChange ? nameHeader.ariaSort : undefined}
                 className={`${STICKY_HEAD_CLASS} ${documentStickyClass}`}
               >
-                <SortableHeader
-                  sort={nameSort}
-                  onToggle={() => setNameSort(nextDocumentNameSort)}
-                >
-                  Documento
-                </SortableHeader>
+                <SortableHeader {...nameHeader}>Documento</SortableHeader>
               </TableHead>
             )}
             {isShown('creator') && <TableHead>Creado por</TableHead>}
             {isShown('participation') && <TableHead>Participación</TableHead>}
-            {isShown('status') && <TableHead>Estatus</TableHead>}
+            {isShown('status') && <TableHead>Estado</TableHead>}
+            {isShown('lastActivityAt') && (
+              <TableHead
+                aria-sort={onSortChange ? activityHeader.ariaSort : undefined}
+              >
+                <SortableHeader {...activityHeader}>
+                  Última actividad
+                </SortableHeader>
+              </TableHead>
+            )}
             {isShown('createdAt') && <TableHead>Fecha de creación</TableHead>}
             {isShown('signedAt') && <TableHead>Fecha de firma</TableHead>}
             {isShown('signatureType') && <TableHead>Tipo de firma</TableHead>}
@@ -545,14 +564,12 @@ export default function DocumentsTable({
               return (
                 <TableRow
                   key={doc.id}
-                  // La fila entera es el camino al detalle del documento. `TableRow` ya resalta
-                  // en hover; el cursor de mano es lo que anuncia que además se puede activar.
-                  // Sobre blanco, el `hover:bg-muted/50` del componente casi no se distingue:
-                  // aquí se usa el tono completo.
+                  // La fila no es un control: el detalle se abre sólo desde el enlace del nombre,
+                  // así que clicar en otra celda (una fecha, el estado) no navega. El resaltado de
+                  // hover se queda como guía de lectura.
                   // `group`: las celdas fijas copian el resaltado de la fila (ver
                   // `STICKY_CELL_CLASS`).
-                  className={`group hover:bg-muted ${onRowSelect ? 'cursor-pointer' : ''}`}
-                  onClick={onRowSelect ? () => onRowSelect(doc.id) : undefined}
+                  className="group hover:bg-muted"
                 >
                   {isShown('index') && (
                     <TableCell
@@ -562,26 +579,25 @@ export default function DocumentsTable({
                     </TableCell>
                   )}
                   {/* El ancho lo decide el `colgroup`: el nombre se recorta dentro de él en una sola
-                    línea y el completo va en el tooltip (ver `DocumentFileName`), así la columna y
-                    la altura de la fila no dependen de lo largo que sea. En pantallas angostas la
-                    tabla se desplaza en horizontal. */}
-                  {/* Sólo la información del archivo: el estatus ya tiene su propia columna, y el
-                    punto de color que lo repetía aquí se quitó (historia "Ajustar columnas de la
-                    tabla de documentos"). */}
-                  {/* "Documento" no se puede ocultar (ver `../_config/columns`), así que el botón
-                    del nombre —el acceso por teclado a la fila— siempre está. */}
+                    línea y el completo va en el tooltip (ver `DocumentFileName`). "Documento" no se
+                    puede ocultar (ver `../_config/columns`), así que el enlace al detalle siempre
+                    está. Mientras la columna "Tipo de firma" está oculta —como en la vista
+                    predeterminada—, el tipo se lee debajo del nombre. */}
                   {isShown('document') && (
                     <TableCell
-                      className={`text-emerald-700 dark:text-emerald-400 ${STICKY_CELL_CLASS} ${documentStickyClass}`}
+                      className={`${STICKY_CELL_CLASS} ${documentStickyClass}`}
                     >
-                      {/* El botón del nombre no lleva `onClick` propio: existe para que la fila sea
-                        alcanzable con Tab y activable con Enter/Espacio, que emiten un clic que
-                        sube hasta el manejador de la fila. Así la tabla conserva su semántica (un
-                        `tr` no es un control) sin dejar fuera al teclado. */}
-                      <DocumentFileName
-                        fileName={doc.fileName}
-                        interactive={Boolean(onRowSelect)}
-                      />
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <DocumentFileName
+                          fileName={doc.fileName}
+                          href={documentDetailHref(doc.id)}
+                        />
+                        {!isShown('signatureType') && doc.signatureType && (
+                          <span className="truncate text-xs text-muted-foreground">
+                            {SIGNATURE_TYPE_LABELS[doc.signatureType]}
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
                   )}
                   {isShown('creator') && (
@@ -607,9 +623,18 @@ export default function DocumentsTable({
                   )}
                   {isShown('status') && (
                     <TableCell>
-                      <StatusIndicator
-                        tone={STATUS_TONE[doc.status]}
-                        label={STATUS_LABELS[doc.status]}
+                      <DocumentStatusBadge
+                        status={doc.status}
+                        participation={doc.participation}
+                      />
+                    </TableCell>
+                  )}
+                  {isShown('lastActivityAt') && (
+                    <TableCell className="whitespace-nowrap">
+                      <DataTableDate
+                        date={doc.lastActivityAt}
+                        format={(date) => formatActivityDate(date)}
+                        emptyLabel={EMPTY_DATE_PLACEHOLDER}
                       />
                     </TableCell>
                   )}
@@ -638,15 +663,16 @@ export default function DocumentsTable({
                     </TableCell>
                   )}
                   <TableCell>
-                    {/* Las acciones del menú operan sobre el documento o lo consultan en un
-                      modal, pero ninguna es una manera de abrirlo: el clic se detiene acá para
-                      que usarlas no navegue también al detalle. Incluye la activación por
-                      teclado del menú, que también emite un clic sobre el disparador. */}
-                    <div
-                      className="flex items-center justify-end gap-1"
-                      onClick={(event) => event.stopPropagation()}
-                    >
+                    <div className="flex items-center justify-end">
                       <DocumentRowActions
+                        fileName={doc.fileName}
+                        signHref={
+                          doc.status === DocumentStatus.PendingSignature &&
+                          doc.participation ===
+                            DocumentParticipation.RequiresMySignature
+                            ? documentDetailHref(doc.id)
+                            : undefined
+                        }
                         isDownloading={isDownloading}
                         onDownload={() => downloadMutation.mutate(doc.id)}
                         onViewParticipants={() => setParticipantsDoc(doc)}
@@ -733,7 +759,7 @@ export default function DocumentsTable({
               aria-live="polite"
               className="px-2 text-sm"
             >
-              <span className="font-medium text-emerald-600">{page}</span>
+              <span className="font-medium text-primary">{page}</span>
               <span className="text-muted-foreground"> de {lastPage}</span>
             </span>
             <Button

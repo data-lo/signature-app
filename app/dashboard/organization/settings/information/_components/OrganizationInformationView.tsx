@@ -170,7 +170,7 @@ function OrganizationInfoCard({
   return (
     <Card id="organization-info" className="w-full max-w-3xl scroll-mt-6">
       <CardHeader>
-        <CardTitle>Información de la organización</CardTitle>
+        <CardTitle>Datos generales</CardTitle>
         <CardDescription>
           Los datos con los que tu organización se identifica dentro y fuera de
           Firmalo.
@@ -271,7 +271,7 @@ export default function OrganizationInformationView() {
   }
 
   return (
-    <div className="flex w-full flex-col items-center gap-6">
+    <div className="flex w-full flex-col items-start gap-6">
       <OrganizationInfoCard
         organization={organizationQuery.data}
         canEdit={canUpdateOrganization}

@@ -2,25 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
-import { DataTablePageHeader } from '@/components/data-table/data-table-page-header';
-import DocumentsTable from './DocumentsTable';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
+import { useAuthStore } from '@/lib/store/useAuthStore';
+import DocumentsTable, { DOCUMENTS_TABLE_ID } from './DocumentsTable';
+import DocumentsViewTabs from './DocumentsViewTabs';
 import DocumentsFilterButton from './DocumentsFilterButton';
 import DocumentsFilterChips from './DocumentsFilterChips';
 import DocumentsColumnsMenu from './DocumentsColumnsMenu';
 import { useDocuments } from '../_hooks/useDocuments';
 import { useDocumentColumnsPreference } from '../_hooks/useDocumentColumnsPreference';
 import { useDocumentsListState } from '../_hooks/useDocumentsListState';
-import {
-  activeFilterChips,
-  DEFAULT_DOCUMENTS_FILTERS,
-  DOCUMENT_VIEW_LABELS,
-  type DocumentsFilters,
-} from '../_config/filters';
+import { activeFilterChips, type DocumentsFilters } from '../_config/filters';
 import { DOCUMENTS_SECTIONS } from '../_config/sections';
 
 /** Lo que dice la tabla si la consulta del listado falla. */
@@ -34,6 +31,35 @@ export const DOCUMENTS_LOAD_ERROR_MESSAGE =
  * es una. Corto a propósito: por encima de medio segundo la lista se siente trabada.
  */
 const SEARCH_DEBOUNCE_MS = 300;
+
+/** Antetítulo de la bandeja en la cuenta personal. */
+export const PERSONAL_SPACE_LABEL = 'Mi espacio';
+
+/**
+ * Antetítulo de la bandeja: en qué cuenta se está mirando.
+ *
+ * La lista depende de la cuenta activa (ver `useDocuments`), así que decirlo encima del título
+ * evita que alguien busque en su organización un documento que vive en su espacio personal.
+ *
+ * @returns "Mi espacio" en la cuenta personal; el nombre corto de la organización en una de
+ *   organización; `null` mientras no se conoce la cuenta activa o su nombre.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```tsx
+ * const eyebrow = useActiveAccountEyebrow(); // 'Mi espacio' | 'Acme' | null
+ * ```
+ */
+function useActiveAccountEyebrow(): string | null {
+  return useAuthStore((state) => {
+    const active = state.activeAccount;
+    if (!active) return null;
+    if (active.accountType === 'PERSONAL') return PERSONAL_SPACE_LABEL;
+    const entry = state.accountsList.find((account) => account.id === active.id);
+    return entry?.organizationDisplayName ?? entry?.organizationName ?? null;
+  });
+}
 
 /**
  * Estado vacío del filtro "Archivados": dice por qué no hay nada y cómo volver a lo activo.
@@ -84,23 +110,35 @@ function ArchivedEmptyState({
 }
 
 /**
- * La pantalla de documentos: una sola lista con búsqueda y filtros.
+ * La bandeja de documentos: una sola lista con pestañas, búsqueda, filtros y columnas
+ * configurables.
  *
  * Sustituye a "Por firmar", "Enviados para firma" y "Completados", que eran tres rutas con la
- * misma tabla y distinta consulta. Repartir la bandeja en tres obligaba a saber de antemano en
- * cuál había caído cada documento —y la respuesta cambiaba sola: firmar movía el documento de una
- * sección a otra— así que buscar significaba recorrer las tres a mano.
+ * misma tabla y distinta consulta. Lo que antes era la sección ahora es la pestaña (`view`), y se
+ * combina con la búsqueda y con los filtros del panel: cambiar de pestaña conserva lo que se
+ * buscaba y lo que se había filtrado.
  *
- * Lo que antes era la sección ahora es el filtro `view`, con `requires_my_signature` por omisión:
- * la pantalla sigue abriendo por lo que hay que hacer, pero ya se puede mirar el resto sin salir
- * de ella.
+ * El detalle se abre desde el enlace del nombre de cada documento (no desde la fila), y el alta
+ * desde "Solicitar firma".
+ *
+ * @returns La pantalla de Documentos.
+ *
+ * @throws Nada: los errores de la consulta se muestran dentro de la tabla.
+ *
+ * @example
+ * ```tsx
+ * <Suspense><DocumentsView /></Suspense>
+ * ```
  */
 export default function DocumentsView() {
-  const router = useRouter();
+  const eyebrow = useActiveAccountEyebrow();
   const {
     page,
     pageSize,
     filters,
+    isViewResolved,
+    sort,
+    setSort,
     goToPage,
     setPageSize,
     syncWithTotalPages,
@@ -119,17 +157,26 @@ export default function DocumentsView() {
     if (searchInput === filters.search) return;
 
     const timeout = setTimeout(
-      () => handleFiltersChange({ ...filters, search: searchInput }),
+      // Sobre los filtros VIGENTES al vencer la pausa, no los de cuando se tecleó: si entretanto
+      // se cambió de pestaña o de filtro, una copia vieja los deshacía.
+      () =>
+        handleFiltersChange((current) => ({ ...current, search: searchInput })),
       SEARCH_DEBOUNCE_MS,
     );
     return () => clearTimeout(timeout);
-    // `filters` y `handleFiltersChange` se leen dentro del timeout, pero no van en las
-    // dependencias: incluirlos reprogramaría la pausa en cada cambio de cualquier filtro. La
-    // comparación de arriba es la que corta el ciclo.
+    // `handleFiltersChange` no va en las dependencias: incluirlo reprogramaría la pausa en cada
+    // render. La comparación de arriba es la que corta el ciclo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchInput, filters.search]);
 
-  const documentsQuery = useDocuments({ filters, page, limit: pageSize });
+  const documentsQuery = useDocuments({
+    filters,
+    sort,
+    page,
+    limit: pageSize,
+    // Se espera a saber qué pestaña recordar para esta cuenta: así no se pide "Todos" de paso.
+    enabled: isViewResolved,
+  });
   const result = documentsQuery.data;
   /**
    * Respuesta de la página anterior, conservada mientras llega la pedida (ver `useDocuments`).
@@ -146,16 +193,17 @@ export default function DocumentsView() {
     !isShowingPreviousPage &&
     syncWithTotalPages(result.pagination.totalPages);
   const knownTotalPages = result?.pagination.totalPages ?? 1;
-  const isDefaultView = filters.view === DEFAULT_DOCUMENTS_FILTERS.view;
 
   return (
     <PageContainer>
       {/* Única puerta de entrada al alta desde la navegación: dejó de ser una entrada del
         sidebar, así que se ofrece acá, sobre la bandeja a la que el documento nuevo va a
         parar. La ruta es la misma de siempre y sigue abriéndose por URL directa. */}
-      <DataTablePageHeader
-        className="mb-4"
-        title={DOCUMENTS_SECTIONS.list.label}
+      <PageHeader
+        className="mb-6"
+        eyebrow={eyebrow}
+        title={DASHBOARD_PAGES.documents.title}
+        description={DASHBOARD_PAGES.documents.description}
         actions={
           <Button
             nativeButton={false}
@@ -167,16 +215,22 @@ export default function DocumentsView() {
         }
       />
 
+      <DocumentsViewTabs
+        value={filters.view}
+        onChange={(view) => handleFiltersChange({ ...filters, view })}
+        controlsId={DOCUMENTS_TABLE_ID}
+      />
+
       {/* En pantallas angostas el buscador ocupa su propia línea y "Filtros" y "Columnas" bajan
         debajo, en vez de apretarlo hasta lo ilegible o salirse por la derecha. */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="mb-5 flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 basis-full sm:basis-0">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            className="pl-8"
+            className="h-11 bg-card pl-8"
             type="search"
-            aria-label="Buscar por nombre del documento o participante"
-            placeholder="Buscar por nombre del documento o participante"
+            aria-label="Buscar por documento o participante"
+            placeholder="Buscar por documento o participante"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
           />
@@ -192,11 +246,6 @@ export default function DocumentsView() {
           isDefault={columnsPreference.isDefault}
         />
       </div>
-      
-      <p className="mb-3 text-sm text-primary">
-        {isDefaultView ? 'Vista predeterminada: ' : 'Vista: '}
-        {DOCUMENT_VIEW_LABELS[filters.view]}
-      </p>
 
       <DocumentsFilterChips filters={filters} onChange={handleFiltersChange} />
 
@@ -211,7 +260,8 @@ export default function DocumentsView() {
         onPageChange={(nextPage) => goToPage(nextPage, knownTotalPages)}
         pageSize={pageSize}
         onPageSizeChange={setPageSize}
-        onRowSelect={(id) => router.push(`/dashboard/documents/${id}`)}
+        sort={sort}
+        onSortChange={setSort}
         // `isPending` y no `isLoading`: también cubre la espera a la cuenta activa (la consulta
         // está deshabilitada hasta entonces) y cada cambio de filtro, cuenta o tamaño, que
         // estrena `queryKey` sin datos. Al pasar de página la consulta tiene el placeholder de la

@@ -13,7 +13,8 @@ import {
   OWNER_CANNOT_BE_DEACTIVATED_MESSAGE,
   OWNER_ROLE_CANNOT_CHANGE_MESSAGE,
 } from '@/lib/assignable-member-roles';
-import { DataTablePageHeader } from '@/components/data-table/data-table-page-header';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import MembersTable from './MembersTable';
 import InviteMemberModal from './InviteMemberModal';
 import EditRoleModal from './EditRoleModal';
@@ -150,9 +151,9 @@ export default function MembersManager({
         retiró: resolvía a la persona por correo, y quien tiene su cuenta con el correo personal
         quedaba fuera.
       */}
-      <DataTablePageHeader
-        title="Miembros"
-        description="Administra los miembros de tu organización, sus roles y su acceso. Los permisos de cada persona son los de su rol."
+      <PageHeader
+        title={DASHBOARD_PAGES.members.title}
+        description={DASHBOARD_PAGES.members.description}
         actions={
           canManage && <InviteMemberModal organizationId={organizationId} />
         }

@@ -39,7 +39,9 @@ export const DOCUMENTS_SECTIONS: Record<DocumentsSectionKey, DocumentsSection> =
     },
     create: {
       key: 'create',
-      label: 'Crear documento',
+      // "Solicitar firma" y no "Crear documento": dice para qué se sube el documento. Es el
+      // mismo rótulo en el botón de la bandeja y en el breadcrumb del formulario.
+      label: 'Solicitar firma',
       href: `${DOCUMENTS_BASE_PATH}/create`,
       icon: FilePlus,
     },

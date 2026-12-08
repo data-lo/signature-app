@@ -2,7 +2,8 @@
 
 import { Users } from 'lucide-react';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { DataTablePageHeader } from '@/components/data-table/data-table-page-header';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import InviteMemberModal from './InviteMemberModal';
 
 interface MembersEmptyStateProps {
@@ -40,9 +41,9 @@ export default function MembersEmptyState({
 
   return (
     <div className="flex flex-col gap-6">
-      <DataTablePageHeader
-        title="Miembros"
-        description="Administra los miembros de tu organización, sus roles y su acceso."
+      <PageHeader
+        title={DASHBOARD_PAGES.members.title}
+        description={DASHBOARD_PAGES.members.description}
       />
 
       <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-border px-6 py-12 text-center">

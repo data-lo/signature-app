@@ -36,7 +36,7 @@ const SWITCH_ID = 'organization-indexDocuments';
  * Tarjeta "Búsqueda inteligente": el interruptor que decide si los documentos de la organización
  * pueden entrar a la búsqueda.
  *
- * Va debajo de "Información de la organización" y en tarjeta aparte porque no es un dato de la
+ * Va debajo de "Datos generales" y en tarjeta aparte porque no es un dato de la
  * organización sino una preferencia sobre sus documentos: se guarda sola, al cambiar el
  * interruptor, sin pasar por el botón "Guardar cambios" del perfil.
  *

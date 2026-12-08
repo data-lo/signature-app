@@ -1,16 +1,22 @@
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
-import DocumentsTable, {
+import DocumentsTableBase, {
+  documentDetailHref,
   documentRowIndex,
   EMPTY_DOCUMENTS_MESSAGE,
   type DocumentListItem,
 } from './DocumentsTable';
-import type { DocumentColumnId } from '../_config/columns';
+import {
+  DEFAULT_VISIBLE_DOCUMENT_COLUMNS,
+  DOCUMENT_COLUMNS,
+  type DocumentColumnId,
+} from '../_config/columns';
 import { useDownloadDocument } from '../_hooks/useDownloadDocument';
 import { useArchiveCompletedDocument } from '../_hooks/useArchiveCompletedDocument';
 import { useDocumentDetail } from '../[documentId]/_hooks/useDocumentDetail';
 import {
+  DocumentParticipation,
   DocumentStatus,
   ParticipantRole,
   ParticipantStatus,
@@ -28,6 +34,19 @@ jest.mock('react-hot-toast', () => ({
   __esModule: true,
   default: { success: jest.fn(), error: jest.fn() },
 }));
+
+/** Todas las columnas configurables, para las pruebas que miran columnas opcionales. */
+const ALL_DOCUMENT_COLUMNS = DOCUMENT_COLUMNS.map((column) => column.id);
+
+/**
+ * La tabla con TODAS las columnas visibles salvo que la prueba pida otras. La vista
+ * predeterminada (Documento, Creado por, Estado, Última actividad) tiene sus propias pruebas en
+ * "vista predeterminada de la bandeja"; el resto de este archivo ejercita también las columnas
+ * opcionales (#, Participación, fechas, Tipo de firma).
+ */
+function DocumentsTable(props: ComponentProps<typeof DocumentsTableBase>) {
+  return <DocumentsTableBase visibleColumns={ALL_DOCUMENT_COLUMNS} {...props} />;
+}
 
 const mockedUseDownloadDocument = useDownloadDocument as jest.Mock;
 const mockedUseArchiveCompletedDocument =
@@ -91,7 +110,7 @@ function dataCell(header: string): HTMLElement {
 /** Abre el menú de tres puntos de la única fila renderizada y devuelve su contenido. */
 async function openRowMenu(user: ReturnType<typeof userEvent.setup>) {
   await user.click(
-    screen.getByRole('button', { name: /acciones del documento/i }),
+    screen.getByRole('button', { name: /^acciones de /i }),
   );
   return screen.findByRole('menu');
 }
@@ -126,7 +145,7 @@ describe('DocumentsTable', () => {
   });
 
   describe('estructura de la tabla', () => {
-    it('renderiza las columnas en el orden Índice / Documento / Creado por / Participación / Estatus / Fecha de creación / Fecha de firma / Tipo de firma / Acciones', () => {
+    it('renderiza las columnas en el orden Índice / Documento / Creado por / Participación / Estado / Última actividad / Fecha de creación / Fecha de firma / Tipo de firma / Acciones', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
       // Por nombre accesible: el de "Índice" se ve como "#", pero se anuncia como "Índice".
@@ -135,7 +154,8 @@ describe('DocumentsTable', () => {
         'Documento',
         'Creado por',
         'Participación',
-        'Estatus',
+        'Estado',
+        'Última actividad',
         'Fecha de creación',
         'Fecha de firma',
         'Tipo de firma',
@@ -175,7 +195,7 @@ describe('DocumentsTable', () => {
         documentCell.querySelector('[data-slot="status-dot"]'),
       ).not.toBeInTheDocument();
       expect(documentCell).toHaveTextContent('contrato.pdf');
-      expect(dataCell('Estatus')).toHaveTextContent('Rechazado');
+      expect(dataCell('Estado')).toHaveTextContent('Rechazado');
     });
 
     it('muestra el RFC del creador rotulado y como texto secundario debajo de su nombre', () => {
@@ -215,6 +235,7 @@ describe('DocumentsTable', () => {
       'creator',
       'participation',
       'status',
+      'lastActivityAt',
       'createdAt',
       'signedAt',
       'signatureType',
@@ -233,12 +254,12 @@ describe('DocumentsTable', () => {
     }
 
     it.each([
-      ['todas las columnas', ALL_COLUMNS, '1200px'],
+      ['todas las columnas', ALL_COLUMNS, '1372px'],
       ['pocas columnas', ['document'], '288px'],
       [
         'columnas intermedias',
         ['index', 'document', 'status', 'signedAt'],
-        '660px',
+        '680px',
       ],
     ] as [string, DocumentColumnId[], string][])(
       'con %s, el colgroup coincide con los encabezados y Documento no lleva ancho',
@@ -293,7 +314,7 @@ describe('DocumentsTable', () => {
       const table = screen.getByRole('table');
 
       await user.click(toggle);
-      expect(grid().minWidth).toBe('1020px');
+      expect(grid().minWidth).toBe('1172px');
       expect(grid().columns.map(([id]) => id)).not.toContain('status');
 
       await user.click(toggle);
@@ -392,16 +413,13 @@ describe('DocumentsTable', () => {
 
       it('el nombre se recorta dentro de la columna y no se parte en varias líneas', () => {
         renderWithProviders(
-          <DocumentsTable
-            documents={[buildDoc({ fileName: LONG_NAME })]}
-            onRowSelect={jest.fn()}
-          />,
+          <DocumentsTable documents={[buildDoc({ fileName: LONG_NAME })]} />,
         );
 
         const cell = dataCell('Documento');
         expect(cell).not.toHaveClass('whitespace-normal');
 
-        const name = within(cell).getByRole('button', { name: LONG_NAME });
+        const name = within(cell).getByRole('link', { name: LONG_NAME });
         expect(name).toHaveClass('truncate');
         expect(name).not.toHaveClass('break-words');
       });
@@ -415,14 +433,11 @@ describe('DocumentsTable', () => {
           .mockReturnValue(256);
         const user = userEvent.setup();
         renderWithProviders(
-          <DocumentsTable
-            documents={[buildDoc({ fileName: LONG_NAME })]}
-            onRowSelect={jest.fn()}
-          />,
+          <DocumentsTable documents={[buildDoc({ fileName: LONG_NAME })]} />,
         );
 
         await user.hover(
-          within(dataCell('Documento')).getByRole('button', {
+          within(dataCell('Documento')).getByRole('link', {
             name: LONG_NAME,
           }),
         );
@@ -506,18 +521,13 @@ describe('DocumentsTable', () => {
         },
       );
 
-      it('hacer clic en la fecha sigue abriendo el detalle del documento', async () => {
-        const user = userEvent.setup();
-        const onRowSelect = jest.fn();
-        renderWithProviders(
-          <DocumentsTable documents={[buildDoc()]} onRowSelect={onRowSelect} />,
-        );
+      /** La fecha sólo abre su tooltip: el detalle se abre únicamente desde el nombre. */
+      it('la fecha no es un camino al detalle', () => {
+        renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
-        await user.click(
-          within(dataCell('Fecha de creación')).getByRole('button'),
-        );
-
-        expect(onRowSelect).toHaveBeenCalledWith('doc-1');
+        expect(
+          within(dataCell('Fecha de creación')).queryByRole('link'),
+        ).not.toBeInTheDocument();
       });
     });
   });
@@ -567,8 +577,8 @@ describe('DocumentsTable', () => {
       const cell = screen.getByRole('cell', {
         name: 'No hay documentos para mostrar.',
       });
-      // Las nueve columnas, contando "Índice".
-      expect(cell).toHaveAttribute('colspan', '9');
+      // Las diez columnas, contando "Índice", "Última actividad" y la de acciones.
+      expect(cell).toHaveAttribute('colspan', '10');
     });
 
     it('cargando, muestra el esqueleto, marca la tabla como ocupada y lo anuncia', () => {
@@ -765,7 +775,7 @@ describe('DocumentsTable', () => {
     it('concentra Descargar, Ver participantes, Compartir y Archivar en el menú de tres puntos', async () => {
       const user = userEvent.setup();
       renderWithProviders(
-        <DocumentsTable documents={[buildDoc()]} onRowSelect={jest.fn()} />,
+        <DocumentsTable documents={[buildDoc()]} />,
         { permissions: DOCUMENT_READER_PERMISSIONS },
       );
 
@@ -829,17 +839,17 @@ describe('DocumentsTable', () => {
     });
 
     /**
-     * Historia "Hacer seleccionables las filas": firmar y ver detalle salieron del menú porque
-     * las dos abrían `/dashboard/documents/:id`, que es lo que ahora hace la fila.
+     * "Ver detalle" no vuelve al menú: lo hace el enlace del nombre. "Firmar" sólo aparece cuando
+     * la firma pendiente es del usuario (ver "menú según estado y participación"); en un documento
+     * que espera a otros, no.
      */
     it.each([/^firmar$/i, /ver detalle/i])(
-      'ya no ofrece %s en el menú',
+      'no ofrece %s en un documento que espera a otros',
       async (name) => {
         const user = userEvent.setup();
         renderWithProviders(
           <DocumentsTable
             documents={[buildDoc({ status: DocumentStatus.PendingSignature })]}
-            onRowSelect={jest.fn()}
           />,
         );
 
@@ -855,7 +865,6 @@ describe('DocumentsTable', () => {
       renderWithProviders(
         <DocumentsTable
           documents={[buildDoc({ status: DocumentStatus.PendingSignature })]}
-          onRowSelect={jest.fn()}
         />,
       );
 
@@ -863,7 +872,7 @@ describe('DocumentsTable', () => {
         screen.queryByRole('button', { name: /^firmar$/i }),
       ).not.toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: /acciones del documento/i }),
+        screen.getByRole('button', { name: /^acciones de /i }),
       ).toBeInTheDocument();
     });
   });
@@ -1091,119 +1100,80 @@ describe('DocumentsTable', () => {
     });
   });
 
-  describe('fila seleccionable', () => {
+  /**
+   * Historia "Actualizar la bandeja de documentos": el nombre es un enlace al detalle y la fila
+   * deja de ser clicable. Antes la fila entera navegaba y el nombre era un botón sin acción propia.
+   */
+  describe('acceso al documento por el nombre', () => {
     /** La única fila de datos renderizada (la primera de `getAllByRole('row')` es el encabezado). */
     function dataRow(): HTMLElement {
       return screen.getAllByRole('row')[1];
     }
 
-    it('navega al detalle al hacer clic en cualquier punto de la fila', async () => {
-      const user = userEvent.setup();
-      const onRowSelect = jest.fn();
-      renderWithProviders(
-        <DocumentsTable
-          documents={[buildDoc({ id: 'doc-9' })]}
-          onRowSelect={onRowSelect}
-        />,
-      );
-
-      await user.click(within(dataRow()).getByText('Creador Uno'));
-
-      expect(onRowSelect).toHaveBeenCalledWith('doc-9');
-    });
-
-    /**
-     * Las columnas que se reordenaron y las fechas que cambiaron de formato viven dentro de la
-     * fila, no al lado: activarlas navega igual que cualquier otro punto de ella.
-     */
-    it.each(['Estatus', 'Fecha de creación', 'Fecha de firma'])(
-      'navega también al hacer clic en la columna %s',
-      async (header) => {
-        const user = userEvent.setup();
-        const onRowSelect = jest.fn();
-        renderWithProviders(
-          <DocumentsTable
-            documents={[buildDoc({ id: 'doc-9' })]}
-            onRowSelect={onRowSelect}
-          />,
-        );
-
-        await user.click(dataCell(header));
-
-        expect(onRowSelect).toHaveBeenCalledWith('doc-9');
-      },
-    );
-
-    it('activar el nombre abre el documento de esa fila una sola vez', async () => {
-      const user = userEvent.setup();
-      const onRowSelect = jest.fn();
+    it('el nombre es un enlace al detalle de ese documento', () => {
       renderWithProviders(
         <DocumentsTable
           documents={[
             buildDoc({ id: 'doc-1', fileName: 'contrato.pdf' }),
             buildDoc({ id: 'doc-2', fileName: 'anexo.pdf' }),
           ]}
-          onRowSelect={onRowSelect}
         />,
       );
 
-      await user.click(screen.getByRole('button', { name: 'anexo.pdf' }));
-
-      expect(onRowSelect).toHaveBeenCalledTimes(1);
-      expect(onRowSelect).toHaveBeenCalledWith('doc-2');
+      expect(screen.getByRole('link', { name: 'anexo.pdf' })).toHaveAttribute(
+        'href',
+        '/dashboard/documents/doc-2',
+      );
+      expect(documentDetailHref('doc-2')).toBe('/dashboard/documents/doc-2');
     });
 
-    it('indica que la fila es seleccionable con el cursor de mano', () => {
+    /** Clicar en otra parte de la fila no abre el documento: no hay manejador ni cursor de mano. */
+    it('la fila no es clicable y el nombre es su único enlace', () => {
       renderWithProviders(
-        <DocumentsTable documents={[buildDoc()]} onRowSelect={jest.fn()} />,
+        <DocumentsTable documents={[buildDoc()]} visibleColumns={DEFAULT_VISIBLE_DOCUMENT_COLUMNS} />,
       );
 
-      expect(dataRow()).toHaveClass('cursor-pointer');
+      expect(dataRow()).not.toHaveClass('cursor-pointer');
+      expect(dataRow()).not.toHaveAttribute('onclick');
+      expect(within(dataRow()).getAllByRole('link')).toHaveLength(1);
+      expect(
+        within(dataRow()).queryByRole('button', { name: 'contrato.pdf' }),
+      ).not.toBeInTheDocument();
     });
 
-    /** El nombre del documento es un botón real para que la fila se alcance con Tab. */
-    it('permite abrir el documento con el teclado', async () => {
+    it.each(['Creado por', 'Estado', 'Última actividad'])(
+      'la columna %s no contiene un camino al detalle',
+      (header) => {
+        renderWithProviders(
+          <DocumentsTable
+            documents={[buildDoc({ lastActivityAt: buildDoc().createdAt })]}
+          />,
+        );
+
+        expect(within(dataCell(header)).queryByRole('link')).toBeNull();
+      },
+    );
+
+    /** Con el teclado se llega al enlace con Tab, y Enter lo sigue como a cualquier enlace. */
+    it('el enlace se alcanza con el teclado', async () => {
       const user = userEvent.setup();
-      const onRowSelect = jest.fn();
       renderWithProviders(
         <DocumentsTable
           documents={[buildDoc({ id: 'doc-9' })]}
-          onRowSelect={onRowSelect}
+          visibleColumns={DEFAULT_VISIBLE_DOCUMENT_COLUMNS}
         />,
       );
 
-      // El primer Tab cae en el contenedor que desplaza la tabla; el segundo, en el botón de
-      // ordenar del encabezado Documento; el tercero, en la fila.
+      // El primer Tab cae en el contenedor que desplaza la tabla; el segundo, en el enlace (sin
+      // `onSortChange` los encabezados no son botones).
       await user.tab();
       await user.tab();
-      await user.tab();
-      expect(
-        screen.getByRole('button', { name: 'contrato.pdf' }),
-      ).toHaveFocus();
-
-      await user.keyboard('{Enter}');
-      expect(onRowSelect).toHaveBeenCalledWith('doc-9');
+      expect(screen.getByRole('link', { name: 'contrato.pdf' })).toHaveFocus();
     });
 
-    it('no hace la fila seleccionable si la vista no ofrece la navegación', async () => {
+    it('descargar desde el menú no navega ni deja de descargar', async () => {
       const user = userEvent.setup();
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
-
-      expect(dataRow()).not.toHaveClass('cursor-pointer');
-      expect(
-        screen.queryByRole('button', { name: 'contrato.pdf' }),
-      ).not.toBeInTheDocument();
-
-      // Sin `onRowSelect` la fila es texto: el clic no rompe nada ni navega a ningún lado.
-      await user.click(within(dataRow()).getByText('contrato.pdf'));
-    });
-
-    it('descargar desde el menú no dispara la navegación de la fila', async () => {
-      const user = userEvent.setup();
-      const onRowSelect = jest.fn();
-      renderWithProviders(
-        <DocumentsTable documents={[buildDoc()]} onRowSelect={onRowSelect} />,
-      );
 
       const menu = await openRowMenu(user);
       await user.click(
@@ -1211,15 +1181,11 @@ describe('DocumentsTable', () => {
       );
 
       expect(downloadMutate).toHaveBeenCalledWith('doc-1');
-      expect(onRowSelect).not.toHaveBeenCalled();
     });
 
-    it('compartir desde el menú no dispara la navegación de la fila', async () => {
+    it('compartir desde el menú abre su modal', async () => {
       const user = userEvent.setup();
-      const onRowSelect = jest.fn();
-      renderWithProviders(
-        <DocumentsTable documents={[buildDoc()]} onRowSelect={onRowSelect} />,
-      );
+      renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
       const menu = await openRowMenu(user);
       await user.click(
@@ -1229,15 +1195,11 @@ describe('DocumentsTable', () => {
       expect(
         await screen.findByLabelText(/enlace público del documento/i),
       ).toBeInTheDocument();
-      expect(onRowSelect).not.toHaveBeenCalled();
     });
 
-    it('ver participantes desde el menú no dispara la navegación de la fila', async () => {
+    it('ver participantes desde el menú abre su modal', async () => {
       const user = userEvent.setup();
-      const onRowSelect = jest.fn();
-      renderWithProviders(
-        <DocumentsTable documents={[buildDoc()]} onRowSelect={onRowSelect} />,
-      );
+      renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
       const menu = await openRowMenu(user);
       await user.click(
@@ -1245,7 +1207,6 @@ describe('DocumentsTable', () => {
       );
 
       expect(await screen.findByRole('dialog')).toBeInTheDocument();
-      expect(onRowSelect).not.toHaveBeenCalled();
     });
   });
 
@@ -1297,7 +1258,7 @@ describe('DocumentsTable', () => {
       expect(within(row).getByText('Creador Uno')).toBeInTheDocument();
       expect(within(row).getByText('Completado')).toBeInTheDocument();
       expect(
-        within(row).getByRole('button', { name: /acciones del documento/i }),
+        within(row).getByRole('button', { name: 'Acciones de contrato.pdf' }),
       ).toBeInTheDocument();
     });
   });
@@ -1423,7 +1384,7 @@ describe('DocumentsTable', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
       expect(
-        screen.getByRole('columnheader', { name: 'Estatus' }),
+        screen.getByRole('columnheader', { name: 'Estado' }),
       ).not.toHaveClass('sm:sticky');
     });
   });
@@ -1473,14 +1434,21 @@ describe('DocumentsTable', () => {
     });
   });
 
-  describe('ordenamiento por nombre', () => {
+  /**
+   * El orden ya no reordena la página cargada: la tabla avisa el orden pedido y la pantalla lo
+   * manda al backend, que ordena el conjunto completo antes de paginar.
+   */
+  describe('ordenamiento (en el servidor)', () => {
     const docs = [
       buildDoc({ id: 'doc-1', fileName: 'contrato.pdf' }),
       buildDoc({ id: 'doc-2', fileName: 'anexo.pdf' }),
       buildDoc({ id: 'doc-3', fileName: 'Bitácora.pdf' }),
     ];
 
-    /** Nombres de la columna Documento, en el orden en que se ven las filas. */
+    function header(name: string): HTMLElement {
+      return screen.getByRole('columnheader', { name });
+    }
+
     function documentNames(): string[] {
       return screen
         .getAllByRole('row')
@@ -1488,106 +1456,301 @@ describe('DocumentsTable', () => {
         .map((row) => within(row).getAllByRole('cell')[1].textContent!.trim());
     }
 
-    function documentHeader(): HTMLElement {
-      return screen.getByRole('columnheader', { name: 'Documento' });
+    function ControlledSortTable({
+      onSortChange,
+    }: {
+      onSortChange: (sort: unknown) => void;
+    }) {
+      const [sort, setSort] = useState<
+        ComponentProps<typeof DocumentsTableBase>['sort']
+      >(null);
+      return (
+        <DocumentsTable
+          documents={docs}
+          sort={sort}
+          onSortChange={(next) => {
+            onSortChange(next);
+            setSort(next);
+          }}
+        />
+      );
     }
 
-    it('la columna Documento tiene un botón para ordenar', () => {
+    it('sin onSortChange los encabezados no son botones', () => {
       renderWithProviders(<DocumentsTable documents={docs} />);
 
       expect(
-        within(documentHeader()).getByRole('button', { name: 'Documento' }),
-      ).toBeInTheDocument();
+        within(header('Documento')).queryByRole('button'),
+      ).not.toBeInTheDocument();
+      expect(header('Documento')).not.toHaveAttribute('aria-sort');
     });
 
-    it('arranca desactivado: respeta el orden del backend', () => {
-      renderWithProviders(<DocumentsTable documents={docs} />);
+    it('Documento y Última actividad son ordenables; arrancan sin orden', () => {
+      renderWithProviders(
+        <DocumentsTable documents={docs} sort={null} onSortChange={jest.fn()} />,
+      );
 
-      expect(documentHeader()).toHaveAttribute('aria-sort', 'none');
-      expect(documentNames()).toEqual([
-        'contrato.pdf',
-        'anexo.pdf',
-        'Bitácora.pdf',
-      ]);
+      for (const name of ['Documento', 'Última actividad']) {
+        expect(
+          within(header(name)).getByRole('button', { name }),
+        ).toBeInTheDocument();
+        expect(header(name)).toHaveAttribute('aria-sort', 'none');
+      }
     });
 
-    it('la primera activación ordena ascendente y la segunda descendente', async () => {
+    it('pide ordenar por Última actividad, de la más reciente a la más antigua', async () => {
       const user = userEvent.setup();
-      renderWithProviders(<DocumentsTable documents={docs} />);
-      const button = within(documentHeader()).getByRole('button', {
+      const onSortChange = jest.fn();
+      renderWithProviders(<ControlledSortTable onSortChange={onSortChange} />);
+
+      await user.click(
+        within(header('Última actividad')).getByRole('button', {
+          name: 'Última actividad',
+        }),
+      );
+
+      expect(onSortChange).toHaveBeenLastCalledWith({
+        field: 'lastActivityAt',
+        direction: 'desc',
+      });
+      expect(header('Última actividad')).toHaveAttribute(
+        'aria-sort',
+        'descending',
+      );
+      expect(header('Documento')).toHaveAttribute('aria-sort', 'none');
+    });
+
+    it('pide ordenar por nombre y alterna la dirección', async () => {
+      const user = userEvent.setup();
+      const onSortChange = jest.fn();
+      renderWithProviders(<ControlledSortTable onSortChange={onSortChange} />);
+      const button = within(header('Documento')).getByRole('button', {
         name: 'Documento',
       });
 
       await user.click(button);
-      expect(documentHeader()).toHaveAttribute('aria-sort', 'ascending');
-      expect(documentNames()).toEqual([
-        'anexo.pdf',
-        'Bitácora.pdf',
-        'contrato.pdf',
-      ]);
-
+      expect(onSortChange).toHaveBeenLastCalledWith({
+        field: 'fileName',
+        direction: 'asc',
+      });
       await user.click(button);
-      expect(documentHeader()).toHaveAttribute('aria-sort', 'descending');
-      expect(documentNames()).toEqual([
-        'contrato.pdf',
-        'Bitácora.pdf',
-        'anexo.pdf',
-      ]);
-
-      await user.click(button);
-      expect(documentHeader()).toHaveAttribute('aria-sort', 'ascending');
+      expect(onSortChange).toHaveBeenLastCalledWith({
+        field: 'fileName',
+        direction: 'desc',
+      });
+      expect(header('Documento')).toHaveAttribute('aria-sort', 'descending');
     });
 
-    it('sólo reordena lo cargado: no pide páginas, no abre filas ni modifica la lista recibida', async () => {
+    /** Las filas se pintan en el orden en que llegan: reordenarlas aquí mentiría sobre el resto. */
+    it('no reordena las filas recibidas ni pide otra página', async () => {
       const user = userEvent.setup();
       const onPageChange = jest.fn();
-      const onRowSelect = jest.fn();
-      const received = [...docs];
-      renderWithProviders(
-        <DocumentsTable
-          documents={received}
-          page={1}
-          totalPages={3}
-          pageSize={10}
-          onPageChange={onPageChange}
-          onRowSelect={onRowSelect}
-        />,
-      );
-
-      await user.click(
-        within(documentHeader()).getByRole('button', { name: 'Documento' }),
-      );
-
-      expect(onPageChange).not.toHaveBeenCalled();
-      expect(onRowSelect).not.toHaveBeenCalled();
-      expect(received.map((doc) => doc.id)).toEqual([
-        'doc-1',
-        'doc-2',
-        'doc-3',
-      ]);
-    });
-
-    it('el índice sigue siendo consecutivo con las filas ordenadas', async () => {
-      const user = userEvent.setup();
       renderWithProviders(
         <DocumentsTable
           documents={docs}
-          page={2}
-          pageSize={10}
-          totalPages={2}
+          page={1}
+          totalPages={3}
+          onPageChange={onPageChange}
+          sort={{ field: 'fileName', direction: 'asc' }}
+          onSortChange={jest.fn()}
         />,
       );
 
+      expect(documentNames()).toEqual([
+        'contrato.pdf',
+        'anexo.pdf',
+        'Bitácora.pdf',
+      ]);
       await user.click(
-        within(documentHeader()).getByRole('button', { name: 'Documento' }),
+        within(header('Documento')).getByRole('button', { name: 'Documento' }),
+      );
+      expect(onPageChange).not.toHaveBeenCalled();
+    });
+  });
+
+  /**
+   * Historia "Actualizar la bandeja de documentos": la vista predeterminada es la del bosquejo.
+   */
+  describe('vista predeterminada de la bandeja', () => {
+    it('muestra Documento, Creado por, Estado, Última actividad y el menú', () => {
+      renderWithProviders(
+        <DocumentsTableBase documents={[buildDoc()]} />,
+      );
+
+      const names = screen
+        .getAllByRole('columnheader')
+        .map((columnHeader) => columnHeader.textContent?.trim());
+      expect(names).toEqual([
+        'Documento',
+        'Creado por',
+        'Estado',
+        'Última actividad',
+        '',
+      ]);
+      expect(
+        screen.getByRole('columnheader', { name: 'Acciones' }),
+      ).toBeInTheDocument();
+    });
+
+    it('con la columna Tipo de firma oculta, el tipo se lee bajo el nombre', () => {
+      renderWithProviders(
+        <DocumentsTableBase
+          documents={[buildDoc({ signatureType: SignatureType.BIOMETRIC })]}
+        />,
+      );
+
+      expect(within(dataCell('Documento')).getByText('Biométrica')).toBeInTheDocument();
+    });
+
+    it('con la columna Tipo de firma visible no lo repite bajo el nombre', () => {
+      renderWithProviders(
+        <DocumentsTable documents={[buildDoc({ signatureType: SignatureType.Fiel })]} />,
+      );
+
+      expect(within(dataCell('Documento')).queryByText('E.Firma')).toBeNull();
+      expect(dataCell('Tipo de firma')).toHaveTextContent('E.Firma');
+    });
+  });
+
+  describe('columna Última actividad', () => {
+    afterEach(() => jest.useRealTimers());
+
+    it('muestra la actividad de hoy como "Hoy" y la hora', () => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 7, 12, 0) });
+      renderWithProviders(
+        <DocumentsTable
+          documents={[
+            buildDoc({
+              lastActivityAt: new Date(2026, 11, 7, 10, 42).toISOString(),
+            }),
+          ]}
+        />,
+      );
+
+      expect(dataCell('Última actividad')).toHaveTextContent('Hoy, 10:42');
+    });
+
+    it('muestra una fecha legible para actividad anterior, con la completa en su nombre accesible', () => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 7, 12, 0) });
+      renderWithProviders(
+        <DocumentsTable
+          documents={[
+            buildDoc({
+              lastActivityAt: new Date(2026, 11, 3, 9, 15).toISOString(),
+            }),
+          ]}
+        />,
       );
 
       expect(
-        screen
-          .getAllByRole('row')
-          .slice(1)
-          .map((row) => within(row).getAllByRole('cell')[0].textContent),
-      ).toEqual(['11', '12', '13']);
+        within(dataCell('Última actividad')).getByRole('button', {
+          name: /^03 dic 2026\s*, JUEVES 3 DE DICIEMBRE 09:15$/,
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it.each([
+      ['sin dato (backend anterior)', undefined],
+      ['nulo', null],
+      ['ilegible', 'no-es-fecha'],
+    ])('muestra "—" con un dato %s', (_label, lastActivityAt) => {
+      renderWithProviders(
+        <DocumentsTable documents={[buildDoc({ lastActivityAt })]} />,
+      );
+
+      expect(dataCell('Última actividad')).toHaveTextContent(/^—$/);
+      expect(
+        within(dataCell('Última actividad')).queryByRole('button'),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  /**
+   * Etiquetas de estado con texto y color: el texto lleva el significado (ver
+   * `DocumentStatusBadge.spec.tsx` para el mapa completo).
+   */
+  describe('columna Estado', () => {
+    it.each([
+      [
+        DocumentStatus.PendingSignature,
+        DocumentParticipation.RequiresMySignature,
+        'Pendiente de tu firma',
+      ],
+      [
+        DocumentStatus.PendingSignature,
+        DocumentParticipation.CreatedByMe,
+        'Pendiente de firmas',
+      ],
+      [
+        DocumentStatus.CertificationPending,
+        DocumentParticipation.RequiresMySignature,
+        'Certificación en proceso',
+      ],
+      [DocumentStatus.Completed, undefined, 'Completado'],
+    ])('%s con participación %s se rotula "%s"', (status, participation, label) => {
+      renderWithProviders(
+        <DocumentsTable documents={[buildDoc({ status, participation })]} />,
+      );
+
+      expect(dataCell('Estado')).toHaveTextContent(label);
+    });
+  });
+
+  /** "Firmar" en el menú sólo cuando la firma pendiente es del usuario. */
+  describe('menú según estado y participación', () => {
+    it('ofrece "Firmar" (al detalle) cuando falta la firma del usuario', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <DocumentsTable
+          documents={[
+            buildDoc({
+              id: 'doc-7',
+              status: DocumentStatus.PendingSignature,
+              participation: DocumentParticipation.RequiresMySignature,
+              signedAt: null,
+            }),
+          ]}
+        />,
+      );
+
+      const menu = await openRowMenu(user);
+      expect(
+        within(menu).getByRole('menuitem', { name: /^firmar$/i }),
+      ).toHaveAttribute('href', '/dashboard/documents/doc-7');
+    });
+
+    it.each([
+      ['esperando a otros', DocumentStatus.PendingSignature, DocumentParticipation.CreatedByMe],
+      ['completado', DocumentStatus.Completed, DocumentParticipation.Participant],
+      ['rechazado', DocumentStatus.Rejected, DocumentParticipation.RequiresMySignature],
+    ])('no ofrece "Firmar" en un documento %s', async (_label, status, participation) => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <DocumentsTable documents={[buildDoc({ status, participation })]} />,
+      );
+
+      const menu = await openRowMenu(user);
+      expect(
+        within(menu).queryByRole('menuitem', { name: /^firmar$/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('el menú se abre y recorre con el teclado', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <DocumentsTableBase documents={[buildDoc()]} />,
+      );
+
+      const trigger = screen.getByRole('button', {
+        name: 'Acciones de contrato.pdf',
+      });
+      trigger.focus();
+      await user.keyboard('{Enter}');
+
+      const menu = await screen.findByRole('menu');
+      expect(within(menu).getAllByRole('menuitem').length).toBeGreaterThan(0);
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
     });
   });
 });

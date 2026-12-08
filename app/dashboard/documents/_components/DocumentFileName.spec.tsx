@@ -5,6 +5,7 @@ import DocumentFileName, { isTextTruncated } from './DocumentFileName';
 
 const LONG_NAME = 'Contrato de prestación de servicios profesionales 2026.pdf';
 const SHORT_NAME = 'contrato.pdf';
+const HREF = '/dashboard/documents/doc-1';
 
 /**
  * jsdom no maqueta: `scrollWidth` y `clientWidth` valen 0 siempre. Se fijan a mano para simular
@@ -40,10 +41,27 @@ describe('DocumentFileName', () => {
    * `white-space: nowrap`. Una sola línea es lo que evita que un nombre largo cambie la altura
    * de la fila, y `w-full min-w-0` lo que lo ciñe al ancho de la columna.
    */
-  it('muestra el nombre en una sola línea recortable dentro del ancho disponible', () => {
-    render(<DocumentFileName fileName={LONG_NAME} interactive />);
+  /**
+   * Historia "Actualizar la bandeja de documentos": el nombre es un enlace real al detalle, con
+   * hover y foco visibles, y no un botón que delegaba el clic en la fila.
+   */
+  it('es un enlace al detalle con hover y foco visibles', () => {
+    render(<DocumentFileName fileName={SHORT_NAME} href={HREF} />);
 
-    const name = screen.getByRole('button', { name: LONG_NAME });
+    const link = screen.getByRole('link', { name: SHORT_NAME });
+    expect(link).toHaveAttribute('href', HREF);
+    expect(link).toHaveClass(
+      'hover:underline',
+      'focus-visible:underline',
+      'focus-visible:ring-3',
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('muestra el nombre en una sola línea recortable dentro del ancho disponible', () => {
+    render(<DocumentFileName fileName={LONG_NAME} href={HREF} />);
+
+    const name = screen.getByRole('link', { name: LONG_NAME });
     expect(name).toHaveClass('truncate', 'block', 'w-full', 'min-w-0');
     expect(name).not.toHaveClass('whitespace-normal', 'break-words');
     // El recorte es visual: el texto del DOM sigue siendo el nombre completo.
@@ -53,9 +71,9 @@ describe('DocumentFileName', () => {
   it('un nombre recortado muestra el nombre completo en un tooltip al pasar el cursor', async () => {
     simulateWidths(TRUNCATED);
     const user = userEvent.setup();
-    render(<DocumentFileName fileName={LONG_NAME} interactive />);
+    render(<DocumentFileName fileName={LONG_NAME} href={HREF} />);
 
-    await user.hover(screen.getByRole('button', { name: LONG_NAME }));
+    await user.hover(screen.getByRole('link', { name: LONG_NAME }));
 
     expect(
       await screen.findByText(LONG_NAME, {
@@ -67,10 +85,10 @@ describe('DocumentFileName', () => {
   it('el tooltip también se abre al enfocar el nombre con el teclado', async () => {
     simulateWidths(TRUNCATED);
     const user = userEvent.setup();
-    render(<DocumentFileName fileName={LONG_NAME} interactive />);
+    render(<DocumentFileName fileName={LONG_NAME} href={HREF} />);
 
     await user.tab();
-    expect(screen.getByRole('button', { name: LONG_NAME })).toHaveFocus();
+    expect(screen.getByRole('link', { name: LONG_NAME })).toHaveFocus();
 
     expect(
       await screen.findByText(LONG_NAME, {
@@ -83,9 +101,9 @@ describe('DocumentFileName', () => {
   it('un nombre corto se muestra completo y sin tooltip', async () => {
     simulateWidths(FITS);
     const user = userEvent.setup();
-    render(<DocumentFileName fileName={SHORT_NAME} interactive />);
+    render(<DocumentFileName fileName={SHORT_NAME} href={HREF} />);
 
-    const name = screen.getByRole('button', { name: SHORT_NAME });
+    const name = screen.getByRole('link', { name: SHORT_NAME });
     expect(name).toHaveTextContent(SHORT_NAME);
 
     await user.hover(name);
@@ -99,8 +117,8 @@ describe('DocumentFileName', () => {
   it('el tooltip se cierra al retirar el cursor', async () => {
     simulateWidths(TRUNCATED);
     const user = userEvent.setup();
-    render(<DocumentFileName fileName={LONG_NAME} interactive />);
-    const name = screen.getByRole('button', { name: LONG_NAME });
+    render(<DocumentFileName fileName={LONG_NAME} href={HREF} />);
+    const name = screen.getByRole('link', { name: LONG_NAME });
 
     await user.hover(name);
     await screen.findByText(LONG_NAME, {
@@ -112,15 +130,16 @@ describe('DocumentFileName', () => {
   });
 
   /**
-   * Sin navegación la fila no es un control: el nombre no se anuncia como botón, pero sigue
-   * siendo enfocable para que el tooltip se alcance con el teclado.
+   * Sin ruta el nombre no es un control: no se anuncia como enlace ni botón, pero sigue siendo
+   * enfocable para que el tooltip se alcance con el teclado.
    */
-  it('sin navegación no es un botón, pero sigue abriendo el tooltip con el foco', async () => {
+  it('sin ruta no es un enlace, pero sigue abriendo el tooltip con el foco', async () => {
     simulateWidths(TRUNCATED);
     const user = userEvent.setup();
     render(<DocumentFileName fileName={LONG_NAME} />);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
 
     await user.tab();
     const name = screen.getByText(LONG_NAME, {
@@ -140,9 +159,9 @@ describe('DocumentFileName', () => {
     simulateWidths(TRUNCATED);
     const user = userEvent.setup();
     const unbrokenName = `${'contrato_prestacion_servicios_'.repeat(4)}2026.pdf`;
-    render(<DocumentFileName fileName={unbrokenName} interactive />);
+    render(<DocumentFileName fileName={unbrokenName} href={HREF} />);
 
-    await user.hover(screen.getByRole('button', { name: unbrokenName }));
+    await user.hover(screen.getByRole('link', { name: unbrokenName }));
 
     expect(
       await screen.findByText(unbrokenName, {

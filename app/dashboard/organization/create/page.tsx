@@ -1,4 +1,6 @@
 import PageContainer from '@/app/dashboard/_components/PageContainer';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import CreateOrganizationForm from './_components/CreateOrganizationForm';
 
 /**
@@ -21,15 +23,7 @@ export default function CreateOrganizationPage() {
   return (
     <PageContainer>
       <div className="flex w-full max-w-150 flex-col gap-6">
-        <div>
-          <h1 className="font-heading text-2xl font-medium text-foreground">
-            Crear organización
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Crea un espacio de trabajo para colaborar con tu equipo y gestionar
-            sus documentos.
-          </p>
-        </div>
+        <PageHeader {...DASHBOARD_PAGES.createOrganization} />
 
         <CreateOrganizationForm />
       </div>

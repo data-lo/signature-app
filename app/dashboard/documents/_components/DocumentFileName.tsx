@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Link from 'next/link';
 
 import {
   Tooltip,
@@ -13,10 +14,10 @@ interface DocumentFileNameProps {
   /** Nombre completo del archivo, tal como lo devuelve el backend. */
   fileName: string;
   /**
-   * Si la fila abre el detalle al activarse: el nombre es entonces un botón (el paso de teclado de
-   * la fila) con subrayado en hover. El clic no se maneja aquí, sube hasta el `onClick` de la fila.
+   * Ruta del detalle del documento. Con ella el nombre es un enlace —el único camino al detalle
+   * desde la tabla—; sin ella es texto.
    */
-  interactive?: boolean;
+  href?: string;
 }
 
 /**
@@ -38,38 +39,40 @@ export function isTextTruncated(element: HTMLElement | null): boolean {
 }
 
 /**
- * Nombre del documento en la tabla: una sola línea, recortada con puntos suspensivos cuando no
- * cabe en la columna, y el nombre completo en el Tooltip del proyecto.
+ * Nombre del documento en la tabla: un enlace al detalle, en una sola línea, recortado con puntos
+ * suspensivos cuando no cabe en la columna y con el nombre completo en el Tooltip del proyecto.
  *
- * - **No altera la fila ni la columna.** El recorte es sólo visual (`truncate`: `overflow-hidden`,
- *   `text-ellipsis`, `whitespace-nowrap`) dentro del ancho que fija la celda, así que un nombre
- *   largo ya no parte el texto en varias líneas ni empuja las demás columnas. El tooltip se pinta
- *   en un portal, fuera del flujo de la tabla.
- * - **El tooltip sólo aparece si el nombre está recortado.** Un nombre corto se lee entero en la
- *   celda, y repetirlo en un globo sería ruido. Por eso el tooltip es controlado: `onOpenChange`
- *   sólo lo deja abrir cuando `isTextTruncated` lo confirma.
- * - **Teclado.** Con navegación, el disparador es un botón: se alcanza con Tab, el tooltip se
- *   abre también con el foco, y Enter/Espacio emiten un clic que sube a la fila y abre el detalle,
- *   como antes. Sin navegación es un `span` enfocable: no se anuncia como control, pero el
- *   tooltip sigue abriéndose con el foco.
+ * - **Es un enlace de verdad** (`<a href>` vía `next/link`), no un botón que delega en la fila.
+ *   Antes la fila entera abría el detalle y el nombre era sólo su paso de teclado; ahora el clic
+ *   en el resto de la fila no navega, y el enlace se comporta como cualquier otro: Enter lo abre,
+ *   Ctrl/Cmd+clic lo abre en otra pestaña, y el lector de pantalla lo anuncia como enlace.
+ * - **Hover y foco visibles.** Subrayado al pasar el cursor y anillo de foco al llegar con Tab.
+ * - **No altera la fila ni la columna.** El recorte es sólo visual (`truncate`) dentro del ancho
+ *   que fija la celda. El tooltip se pinta en un portal, fuera del flujo de la tabla.
+ * - **El tooltip sólo aparece si el nombre está recortado.** Por eso es controlado: `onOpenChange`
+ *   sólo lo deja abrir cuando `isTextTruncated` lo confirma. Se abre también con el foco.
  * - **Lectores de pantalla.** El recorte no toca el texto del DOM, que sigue siendo el nombre
- *   completo. En el botón, `aria-label` lo fija además como nombre accesible, para que no dependa
- *   de cómo cada lector trate el contenido del tooltip.
+ *   completo, y ése es el nombre accesible del enlace.
+ *
+ * Sin `href` es un `span` enfocable: no se anuncia como control, pero el tooltip sigue abriéndose
+ * con el foco.
  *
  * @param props - Ver `DocumentFileNameProps`.
  * @returns El nombre recortable con su tooltip.
  *
+ * @throws Nada.
+ *
  * @example
  * ```tsx
- * <DocumentFileName fileName={doc.fileName} interactive={Boolean(onRowSelect)} />
+ * <DocumentFileName fileName={doc.fileName} href={`/dashboard/documents/${doc.id}`} />
  * ```
  */
 export default function DocumentFileName({
   fileName,
-  interactive = false,
+  href,
 }: DocumentFileNameProps) {
-  // Tipado como botón porque así lo declara `TooltipTrigger`; sin navegación el elemento real es
-  // un `span`, y `isTextTruncated` sólo usa lo que comparten los dos.
+  // Tipado como botón porque así lo declara `TooltipTrigger`; el elemento real es un `a` o un
+  // `span`, e `isTextTruncated` sólo usa lo que comparten.
   const nameRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -82,15 +85,11 @@ export default function DocumentFileName({
     >
       <TooltipTrigger
         ref={nameRef}
-        // Sin navegación la fila no es un control, y un botón que no hace nada mentiría: el
-        // disparador pasa a ser un `span` enfocable, que conserva el tooltip con teclado.
-        render={interactive ? undefined : <span tabIndex={0} />}
-        // En el `span` no va: ARIA no admite `aria-label` sin rol, y su texto ya es el nombre
-        // completo (el recorte es sólo visual).
-        aria-label={interactive ? fileName : undefined}
+        render={href ? <Link href={href} /> : <span tabIndex={0} />}
         className={cn(
-          'block w-full min-w-0 truncate rounded-sm text-left cursor-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-          interactive && 'hover:underline',
+          'block w-full min-w-0 truncate rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          href &&
+            'font-medium text-primary underline-offset-3 hover:underline focus-visible:underline dark:text-blue-300',
         )}
       >
         {fileName}

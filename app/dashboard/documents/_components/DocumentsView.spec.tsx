@@ -6,6 +6,7 @@ import { DocumentStatus, DocumentView } from '@/lib/enums/document';
 import { act } from '@testing-library/react';
 import { useState } from 'react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
 
 jest.mock('../_hooks/useDocuments');
@@ -71,8 +72,9 @@ describe('DocumentsView', () => {
   it('abre en "Todos", sin recorte ni filtro de estado', () => {
     renderWithProviders(<DocumentsView />);
 
-    expect(screen.getByText(/vista predeterminada/i)).toHaveTextContent(
-      'Vista predeterminada: Todos',
+    expect(screen.getByRole('tab', { name: 'Todos' })).toHaveAttribute(
+      'aria-selected',
+      'true',
     );
     expect(lastFilters().view).toBe(DocumentView.All);
     expect(lastFilters().statuses).toEqual([]);
@@ -89,7 +91,26 @@ describe('DocumentsView', () => {
     renderWithProviders(<DocumentsView />);
 
     expect(lastFilters().view).toBe(DocumentView.Completed);
-    expect(screen.getByText(/vista: completados/i)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Completados' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  /**
+   * `?view=created_by_me` (la vieja "Enviados para firma" y el enlace tras enviar un documento) ya
+   * no es una pestaña: abre "Todos" con el filtro "Creados por mí" encendido.
+   */
+  it('traduce el enlace viejo "creados por mí" al filtro combinable', () => {
+    searchParams.set('view', DocumentView.CreatedByMe);
+
+    renderWithProviders(<DocumentsView />);
+
+    expect(lastFilters().view).toBe(DocumentView.All);
+    expect(lastFilters().createdByMe).toBe(true);
+    expect(
+      screen.getByRole('button', { name: /quitar filtro: creados por mí/i }),
+    ).toBeInTheDocument();
   });
 
   /** Un `view` inventado en la barra de direcciones no rompe la pantalla: se ignora. */
@@ -107,7 +128,7 @@ describe('DocumentsView', () => {
 
     await user.type(
       screen.getByRole('searchbox', {
-        name: /buscar por nombre del documento o participante/i,
+        name: /buscar por documento o participante/i,
       }),
       'contrato',
     );
@@ -131,38 +152,320 @@ describe('DocumentsView', () => {
 
     await user.click(within(panel).getByRole('button', { name: 'Creados por mí' }));
 
-    await waitFor(() => expect(lastFilters().view).toBe(DocumentView.CreatedByMe));
+    await waitFor(() => expect(lastFilters().createdByMe).toBe(true));
+    expect(lastFilters().view).toBe(DocumentView.All);
   });
 
   /**
-   * Lo que el usuario ve al abrir el panel: "Todos" ya marcado y ningún estado elegido. Y "Todos"
-   * no lo encierra: puede pasar a otro recorte y, volviendo a pulsarlo, regresar.
+   * Historia "Actualizar la bandeja de documentos": las pestañas son las vistas, y cada una se
+   * combina con la búsqueda y los filtros en vez de reemplazarlos.
    */
-  it('muestra "Todos" seleccionado al abrir el panel y deja cambiarlo', async () => {
+  /** Historia "Recordar la vista seleccionada en Documentos". */
+  describe('recordar la vista', () => {
+    function activate(accountId: string) {
+      act(() => {
+        useAuthStore.setState({
+          activeAccount: {
+            id: accountId,
+            accountType: 'PERSONAL',
+            organizationId: null,
+            roleId: null,
+          },
+        });
+      });
+    }
+
+    function lastCall() {
+      const calls = mockedUseDocuments.mock.calls;
+      return calls[calls.length - 1][0];
+    }
+
+    function stored(accountId: string) {
+      return window.localStorage.getItem(`documents-view:${accountId}`);
+    }
+
+    beforeEach(() => {
+      window.localStorage.clear();
+      activate('acc-1');
+    });
+
+    afterEach(() => {
+      useAuthStore.setState({ activeAccount: null });
+    });
+
+    it('sin vista en la URL ni guardada, muestra "Todos"', async () => {
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      expect(lastCall().filters.view).toBe(DocumentView.All);
+      expect(screen.getByRole('tab', { name: 'Todos' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+    });
+
+    /** No se consulta "Todos" de paso antes de aplicar la pestaña recordada. */
+    it('no consulta hasta saber qué pestaña recordar', async () => {
+      window.localStorage.setItem(
+        'documents-view:acc-1',
+        '{"filter":"completed"}',
+      );
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      const enabledCalls = mockedUseDocuments.mock.calls.filter(
+        ([params]) => params.enabled,
+      );
+      expect(
+        enabledCalls.every(([params]) => params.filters.view === DocumentView.Completed),
+      ).toBe(true);
+    });
+
+    it('conserva la pestaña al salir de Documentos y regresar', async () => {
+      const user = userEvent.setup();
+      const { unmount } = renderWithProviders(<DocumentsView />);
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+
+      await user.click(screen.getByRole('tab', { name: 'Completados' }));
+      await waitFor(() =>
+        expect(stored('acc-1')).toBe('{"filter":"completed"}'),
+      );
+
+      unmount();
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() =>
+        expect(screen.getByRole('tab', { name: 'Completados' })).toHaveAttribute(
+          'aria-selected',
+          'true',
+        ),
+      );
+      expect(lastCall().filters.view).toBe(DocumentView.Completed);
+    });
+
+    /** Sólo la pestaña: ni la búsqueda ni los filtros del panel viajan a `localStorage`. */
+    it('no guarda la búsqueda ni los filtros', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+
+      await user.type(
+        screen.getByRole('searchbox', { name: /buscar por documento/i }),
+        'contrato',
+      );
+      await user.click(screen.getByRole('tab', { name: 'Pendientes' }));
+      await waitFor(() => expect(lastCall().filters.search).toBe('contrato'));
+
+      // Regresión: la búsqueda se aplica tras una pausa y antes lo hacía sobre los filtros de
+      // cuando se tecleó, devolviendo la pestaña a "Todos".
+      expect(lastCall().filters.view).toBe(DocumentView.Pending);
+      expect(stored('acc-1')).toBe('{"filter":"pending"}');
+    });
+
+    it('al cambiar de cuenta muestra la vista de esa cuenta, o "Todos" si no tiene', async () => {
+      window.localStorage.setItem(
+        'documents-view:acc-2',
+        '{"filter":"requires_my_signature"}',
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      await user.click(screen.getByRole('tab', { name: 'Completados' }));
+
+      activate('acc-2');
+      await waitFor(() =>
+        expect(lastCall().filters.view).toBe(DocumentView.RequiresMySignature),
+      );
+      expect(stored('acc-1')).toBe('{"filter":"completed"}');
+
+      activate('acc-3');
+      await waitFor(() => expect(lastCall().filters.view).toBe(DocumentView.All));
+
+      activate('acc-1');
+      await waitFor(() =>
+        expect(lastCall().filters.view).toBe(DocumentView.Completed),
+      );
+      expect(stored('acc-2')).toBe('{"filter":"requires_my_signature"}');
+    });
+
+    it('una vista válida en la URL tiene prioridad y se guarda para la cuenta', async () => {
+      window.localStorage.setItem(
+        'documents-view:acc-1',
+        '{"filter":"pending"}',
+      );
+      searchParams.set('view', DocumentView.Completed);
+
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      expect(lastCall().filters.view).toBe(DocumentView.Completed);
+      await waitFor(() =>
+        expect(stored('acc-1')).toBe('{"filter":"completed"}'),
+      );
+    });
+
+    it('una vista inválida en la URL se ignora y manda la guardada', async () => {
+      window.localStorage.setItem(
+        'documents-view:acc-1',
+        '{"filter":"pending"}',
+      );
+      searchParams.set('view', 'inventada');
+
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() => expect(lastCall().filters.view).toBe(DocumentView.Pending));
+    });
+
+    it('al cambiar de vista vuelve a la primera página', async () => {
+      mockedUseDocuments.mockReturnValue({
+        data: {
+          items: [],
+          pagination: { page: 1, limit: 25, total: 60, totalPages: 3 },
+        },
+        isPending: false,
+        isError: false,
+        isSuccess: true,
+        isPlaceholderData: false,
+      });
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+      expect(lastCall().page).toBe(2);
+
+      await user.click(screen.getByRole('tab', { name: 'Completados' }));
+
+      await waitFor(() =>
+        expect(lastCall()).toMatchObject({
+          page: 1,
+          filters: expect.objectContaining({ view: DocumentView.Completed }),
+        }),
+      );
+    });
+  });
+
+  describe('pestañas', () => {
+    it('ofrece Todos, Pendientes de mi firma, Pendientes y Completados', () => {
+      renderWithProviders(<DocumentsView />);
+
+      const tablist = screen.getByRole('tablist', {
+        name: 'Vistas de documentos',
+      });
+      expect(
+        within(tablist)
+          .getAllByRole('tab')
+          .map((tab) => tab.textContent),
+      ).toEqual(['Todos', 'Pendientes de mi firma', 'Pendientes', 'Completados']);
+      within(tablist)
+        .getAllByRole('tab')
+        .forEach((tab) =>
+          expect(tab).toHaveAttribute('aria-controls', 'documents-table'),
+        );
+    });
+
+    it.each([
+      ['Pendientes de mi firma', DocumentView.RequiresMySignature],
+      ['Pendientes', DocumentView.Pending],
+      ['Completados', DocumentView.Completed],
+    ])('"%s" consulta view=%s', async (name, view) => {
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+
+      await user.click(screen.getByRole('tab', { name }));
+
+      await waitFor(() => expect(lastFilters().view).toBe(view));
+      expect(screen.getByRole('tab', { name })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+    });
+
+    it('conserva la búsqueda y los filtros al cambiar de pestaña', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+
+      await user.type(
+        screen.getByRole('searchbox', { name: /buscar por documento/i }),
+        'contrato',
+      );
+      await waitFor(() => expect(lastFilters().search).toBe('contrato'));
+      await user.click(screen.getByRole('button', { name: /filtros/i }));
+      const panel = await screen.findByRole('dialog');
+      await user.click(within(panel).getByRole('button', { name: 'Creados por mí' }));
+      await user.keyboard('{Escape}');
+
+      await user.click(screen.getByRole('tab', { name: 'Pendientes' }));
+
+      await waitFor(() =>
+        expect(lastFilters()).toMatchObject({
+          view: DocumentView.Pending,
+          search: 'contrato',
+          createdByMe: true,
+        }),
+      );
+      const calls = mockedUseDocuments.mock.calls;
+      expect(calls[calls.length - 1][0].page).toBe(1);
+    });
+
+    it('se recorren con las flechas y se activan con Enter', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+
+      screen.getByRole('tab', { name: 'Todos' }).focus();
+      await user.keyboard('{ArrowRight}');
+      expect(
+        screen.getByRole('tab', { name: 'Pendientes de mi firma' }),
+      ).toHaveFocus();
+      await user.keyboard('{Enter}');
+
+      await waitFor(() =>
+        expect(lastFilters().view).toBe(DocumentView.RequiresMySignature),
+      );
+    });
+
+    /** "Limpiar filtros" no saca de la pestaña: no es un filtro del panel. */
+    it('limpiar filtros conserva la pestaña', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+
+      await user.click(screen.getByRole('tab', { name: 'Completados' }));
+      await user.click(screen.getByRole('button', { name: /filtros/i }));
+      const panel = await screen.findByRole('dialog');
+      await user.click(within(panel).getByRole('button', { name: 'Rechazado' }));
+      await user.click(
+        within(panel).getByRole('button', { name: 'Limpiar filtros' }),
+      );
+
+      await waitFor(() => expect(lastFilters().statuses).toEqual([]));
+      expect(lastFilters().view).toBe(DocumentView.Completed);
+    });
+  });
+
+  it('muestra "Creados por mí" apagado al abrir el panel y deja encenderlo y apagarlo', async () => {
     const user = userEvent.setup();
     renderWithProviders(<DocumentsView />);
 
     await user.click(screen.getByRole('button', { name: /filtros/i }));
     const panel = await screen.findByRole('dialog');
 
-    expect(within(panel).getByRole('button', { name: 'Todos' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    // Los estados del panel ya son los estandarizados.
     expect(
       within(panel).getByRole('button', { name: 'Pendiente de firmas' }),
     ).toHaveAttribute('aria-pressed', 'false');
 
-    const requiresMySignature = within(panel).getByRole('button', {
-      name: 'Requieren mi firma o revisión',
+    const createdByMe = within(panel).getByRole('button', {
+      name: 'Creados por mí',
     });
-    await user.click(requiresMySignature);
-    await waitFor(() =>
-      expect(lastFilters().view).toBe(DocumentView.RequiresMySignature),
-    );
+    expect(createdByMe).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      within(panel).queryByRole('button', { name: 'Todos' }),
+    ).not.toBeInTheDocument();
 
-    await user.click(requiresMySignature);
-    await waitFor(() => expect(lastFilters().view).toBe(DocumentView.All));
+    await user.click(createdByMe);
+    await waitFor(() => expect(lastFilters().createdByMe).toBe(true));
+
+    await user.click(createdByMe);
+    await waitFor(() => expect(lastFilters().createdByMe).toBe(false));
   });
 
   it('acumula varios estados a la vez', async () => {
@@ -242,7 +545,7 @@ describe('DocumentsView', () => {
       );
 
       await waitFor(() => expect(lastFilters().archived).toBe(true));
-      expect(lastFilters().view).toBe(DocumentView.CreatedByMe);
+      expect(lastFilters().createdByMe).toBe(true);
       expect(
         within(panel).getByRole('button', { name: 'Archivados' }),
       ).toHaveAttribute('aria-pressed', 'true');
@@ -364,7 +667,7 @@ describe('DocumentsView', () => {
       await user.keyboard('{Escape}');
 
       await user.click(
-        screen.getByRole('button', { name: /acciones del documento/i }),
+        screen.getByRole('button', { name: /^acciones de /i }),
       );
       const menu = await screen.findByRole('menu');
 
@@ -405,7 +708,7 @@ describe('DocumentsView', () => {
           await user.keyboard('{Escape}');
         }
         await user.click(
-          screen.getByRole('button', { name: /acciones del documento/i }),
+          screen.getByRole('button', { name: /^acciones de /i }),
         );
         return screen.findByRole('menu');
       }
@@ -459,7 +762,7 @@ describe('DocumentsView', () => {
     });
   });
 
-  it('lleva al detalle al seleccionar una fila', async () => {
+  it('lleva al detalle desde el enlace del nombre, no desde la fila', async () => {
     mockedUseDocuments.mockReturnValue({
       data: {
         items: [
@@ -484,9 +787,14 @@ describe('DocumentsView', () => {
     const user = userEvent.setup();
     renderWithProviders(<DocumentsView />);
 
-    await user.click(screen.getByText('contrato.pdf'));
+    expect(screen.getByRole('link', { name: 'contrato.pdf' })).toHaveAttribute(
+      'href',
+      '/dashboard/documents/doc-9',
+    );
 
-    expect(push).toHaveBeenCalledWith('/dashboard/documents/doc-9');
+    // Clicar en otra celda de la fila no navega.
+    await user.click(screen.getByText('Sara Ramírez'));
+    expect(push).not.toHaveBeenCalled();
   });
 
   /**
@@ -494,12 +802,73 @@ describe('DocumentsView', () => {
    * así que si desaparece la pantalla queda sin manera de llegar al alta salvo tecleando la
    * URL a mano.
    */
-  it('ofrece crear un documento desde la misma pantalla', () => {
+  it('ofrece "Solicitar firma" desde la misma pantalla', () => {
     renderWithProviders(<DocumentsView />);
 
     expect(
-      screen.getByRole('button', { name: /crear documento/i }),
+      screen.getByRole('button', { name: 'Solicitar firma' }),
     ).toHaveAttribute('href', '/dashboard/documents/create');
+    expect(
+      screen.queryByRole('button', { name: /crear documento/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('encabeza con el título, la descripción y la cuenta en la que se mira', () => {
+    useAuthStore.setState({
+      activeAccount: {
+        id: 'account-personal',
+        accountType: 'PERSONAL',
+        organizationId: null,
+        roleId: null,
+      },
+    });
+    renderWithProviders(<DocumentsView />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Documentos' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(DASHBOARD_PAGES.documents.description),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Mi espacio')).toBeInTheDocument();
+    useAuthStore.setState({ activeAccount: null });
+  });
+
+  /** Ordenar por "Última actividad" viaja a la consulta: el servidor ordena el conjunto completo. */
+  it('ordena por Última actividad en la consulta y vuelve a la primera página', async () => {
+    mockedUseDocuments.mockReturnValue({
+      data: {
+        items: [
+          {
+            id: 'doc-1',
+            fileName: 'contrato.pdf',
+            creator: 'Ana López',
+            totalPages: 1,
+            status: DocumentStatus.Completed,
+            createdAt: '2026-03-15T12:00:00.000Z',
+            lastActivityAt: '2026-05-10T12:00:00.000Z',
+          },
+        ],
+        pagination: { page: 1, limit: 25, total: 60, totalPages: 3 },
+      },
+      isPending: false,
+      isError: false,
+      isSuccess: true,
+      isPlaceholderData: false,
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<DocumentsView />);
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+
+    await user.click(screen.getByRole('button', { name: 'Última actividad' }));
+
+    await waitFor(() => {
+      const calls = mockedUseDocuments.mock.calls;
+      expect(calls[calls.length - 1][0]).toMatchObject({
+        sort: { field: 'lastActivityAt', direction: 'desc' },
+        page: 1,
+      });
+    });
   });
   /** Historia "Actualizar tabla de documentos a fondo blanco": los estados de la consulta. */
   describe('estados de la consulta', () => {
@@ -682,7 +1051,7 @@ describe('DocumentsView', () => {
 
       await user.type(
         screen.getByRole('searchbox', {
-          name: /buscar por nombre del documento o participante/i,
+          name: /buscar por documento o participante/i,
         }),
         'contrato',
       );
@@ -837,7 +1206,7 @@ describe('DocumentsView', () => {
       useAuthStore.setState({ user: null });
     });
 
-    it('muestra todas las columnas marcadas, con "Documento" fija y sin la de acciones', async () => {
+    it('marca las columnas de la vista predeterminada, con "Documento" fija y sin la de acciones', async () => {
       const user = userEvent.setup();
       renderWithProviders(<DocumentsView />);
 
@@ -849,14 +1218,29 @@ describe('DocumentsView', () => {
         'DocumentoSiempre visible',
         'Creado por',
         'Participación',
-        'Estatus',
+        'Estado',
+        'Última actividad',
         'Fecha de creación',
         'Fecha de firma',
         'Tipo de firma',
       ]);
-      options.forEach((option) =>
-        expect(option).toHaveAttribute('aria-checked', 'true'),
-      );
+      expect(
+        options
+          .filter((option) => option.getAttribute('aria-checked') === 'true')
+          .map((option) => option.textContent),
+      ).toEqual([
+        'DocumentoSiempre visible',
+        'Creado por',
+        'Estado',
+        'Última actividad',
+      ]);
+      expect(headers()).toEqual([
+        'Documento',
+        'Creado por',
+        'Estado',
+        'Última actividad',
+        '',
+      ]);
       expect(
         within(menu).getByRole('menuitemcheckbox', { name: /documento/i }),
       ).toHaveAttribute('aria-disabled', 'true');
@@ -884,11 +1268,7 @@ describe('DocumentsView', () => {
 
       await user.click(creator);
 
-      expect(headers().slice(0, 3)).toEqual([
-        '#Índice',
-        'Documento',
-        'Creado por',
-      ]);
+      expect(headers().slice(0, 2)).toEqual(['Documento', 'Creado por']);
     });
 
     it('la columna de acciones sigue aunque se oculten todas las demás', async () => {
@@ -897,7 +1277,10 @@ describe('DocumentsView', () => {
       const menu = await openMenu(user);
 
       for (const option of within(menu).getAllByRole('menuitemcheckbox')) {
-        if (option.getAttribute('aria-disabled') !== 'true') {
+        if (
+          option.getAttribute('aria-disabled') !== 'true' &&
+          option.getAttribute('aria-checked') === 'true'
+        ) {
           await user.click(option);
         }
       }
@@ -916,27 +1299,53 @@ describe('DocumentsView', () => {
         within(menu).getByRole('menuitemcheckbox', { name: 'Fecha de firma' }),
       );
 
-      expect(JSON.parse(window.localStorage.getItem(storageKey)!)).not.toContain(
-        'signedAt',
-      );
+      expect(JSON.parse(window.localStorage.getItem(storageKey)!)).toEqual({
+        version: 2,
+        visible: ['document', 'creator', 'status', 'lastActivityAt', 'signedAt'],
+      });
 
       unmount();
       renderWithProviders(<DocumentsView />);
 
-      expect(headers()).not.toContain('Fecha de firma');
-      expect(headers()).toContain('Fecha de creación');
+      expect(headers()).toContain('Fecha de firma');
+      expect(headers()).not.toContain('Fecha de creación');
+    });
+
+    /**
+     * Una preferencia guardada antes de "Última actividad" (arreglo suelto) conserva lo elegido
+     * —incluidas las fechas— y suma la columna nueva.
+     */
+    it('migra una preferencia guardada con el formato anterior', () => {
+      window.localStorage.setItem(
+        storageKey,
+        '["index","document","status","createdAt","signedAt"]',
+      );
+      renderWithProviders(<DocumentsView />);
+
+      expect(headers()).toEqual([
+        '#Índice',
+        'Documento',
+        'Estado',
+        'Última actividad',
+        'Fecha de creación',
+        'Fecha de firma',
+        '',
+      ]);
     });
 
     it('con una preferencia ilegible abre con la configuración predeterminada', () => {
       window.localStorage.setItem(storageKey, '{roto');
       renderWithProviders(<DocumentsView />);
 
-      expect(headers()).toContain('Fecha de firma');
-      expect(headers()).toHaveLength(9);
+      expect(headers()).toContain('Última actividad');
+      expect(headers()).toHaveLength(5);
     });
 
     it('"Restablecer columnas" vuelve a la configuración predeterminada', async () => {
-      window.localStorage.setItem(storageKey, '["document"]');
+      window.localStorage.setItem(
+        storageKey,
+        '{"version":2,"visible":["document"]}',
+      );
       const user = userEvent.setup();
       renderWithProviders(<DocumentsView />);
       expect(headers()).toEqual(['Documento', '']);
@@ -946,7 +1355,7 @@ describe('DocumentsView', () => {
         within(menu).getByRole('menuitem', { name: /restablecer columnas/i }),
       );
 
-      expect(headers()).toHaveLength(9);
+      expect(headers()).toHaveLength(5);
       expect(window.localStorage.getItem(storageKey)).toBeNull();
     });
 
@@ -963,12 +1372,15 @@ describe('DocumentsView', () => {
       await waitFor(() => expect(index).toHaveFocus());
       await user.keyboard(' ');
 
-      expect(index).toHaveAttribute('aria-checked', 'false');
-      expect(headers()).not.toContain('#Índice');
+      expect(index).toHaveAttribute('aria-checked', 'true');
+      expect(headers()).toContain('#Índice');
     });
 
     it('mantiene los estados de carga y vacío ocupando todo el ancho', () => {
-      window.localStorage.setItem(storageKey, '["document","status"]');
+      window.localStorage.setItem(
+        storageKey,
+        '{"version":2,"visible":["document","status"]}',
+      );
       mockedUseDocuments.mockReturnValue({
         data: {
           items: [],

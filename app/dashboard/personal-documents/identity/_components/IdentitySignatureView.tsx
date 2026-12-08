@@ -59,15 +59,9 @@ export default function IdentitySignatureView() {
   return (
     <div
       id="signature-documents"
-      className="flex w-full flex-col items-center gap-6"
+      className="flex w-full flex-col items-start gap-6"
     >
-      <header className="w-full max-w-3xl">
-        <p className="text-sm text-muted-foreground">
-          Aquí puedes iniciar el proceso de verificación de identidad y
-          registrar tu firma para firmar de manera simple.
-        </p>
-      </header>
-
+      {/* La explicación de la pantalla vive en su encabezado (ver la página). */}
       <div className="flex w-full max-w-3xl flex-col gap-6">
         <DiditVerificationCard
           data={data}

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
+import { PageHeader } from '@/components/page-header';
 import type { DocumentDetail } from '../_requests';
 import type { DocumentLoadErrorKind } from '../_errors';
 import type { ShareLinkStatus } from '../_hooks/useShareDocumentLink';
@@ -30,7 +31,6 @@ import DocumentSignaturePanel, {
 } from './DocumentSignaturePanel';
 import type { BiometricSigningProps } from '@/components/biometric-signature/BiometricSignaturePanel';
 import DocumentStatusNotices from './DocumentStatusNotices';
-import DocumentSummaryCard from './DocumentSummaryCard';
 import RejectDocumentForm from './RejectDocumentForm';
 import ShareDocumentLinkAction from './ShareDocumentLinkAction';
 import SignatureRequiredDialog from './SignatureRequiredDialog';
@@ -225,8 +225,11 @@ export default function DocumentView({
     <PageContainer className={guidedSigning
       ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]'
       : 'grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-start'}>
-      {guidedSigning && <div className="flex flex-col gap-4 lg:col-span-2"><div><h1 className="text-3xl font-bold tracking-tight">{document.fileName}</h1><p className="mt-2 text-muted-foreground">Solicitado por {document.creator}{!guidedLegacy && ` · Método de firma: ${guidedFiel ? 'FIEL' : 'simple'}`}</p></div><DocumentStatusSummary document={document} /></div>}
-      {!guidedSigning && <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>}
+      {/* El nombre del documento es el título de la pantalla en cualquier rama: es también el
+        último nivel del breadcrumb ("Documentos / contrato.pdf"). Debajo, el estado del documento
+        y la participación de quien lo mira (`DocumentStatusSummary`). */}
+      <PageHeader className="lg:col-span-2" title={document.fileName} description={<>Solicitado por {document.creator}{guidedSigning && !guidedLegacy && ` · Método de firma: ${guidedFiel ? 'FIEL' : 'simple'}`}</>} />
+      <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>
       {guidedSigning && !guidedLegacy && <ol aria-label="Progreso de firma" className="flex flex-wrap gap-x-8 gap-y-2 border-b border-border text-sm text-muted-foreground lg:col-span-2">
         {(guidedFiel ? ['Revisar documento', 'Preparar FIEL', 'Confirmar firma'] : ['Revisar documento', 'Confirmar firma']).map((label, index) => (
           <li key={label} aria-current={signingStep === index + 1 ? 'step' : undefined} className={signingStep === index + 1 ? 'flex items-center gap-2 border-b-2 border-primary pb-3 font-semibold text-primary' : 'flex items-center gap-2 pb-3'}>
@@ -240,13 +243,7 @@ export default function DocumentView({
        */}
       <aside className={`flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1 ${guidedSigning ? `lg:order-2 lg:col-start-2 ${guidedLegacy ? 'lg:row-start-2' : 'lg:row-start-3'}` : ''}`}>
         {!guidedSigning && <Card size="sm" className="gap-0 py-0 ring-0">
-          <DocumentSummaryCard
-            fileName={document.fileName}
-            creator={document.creator}
-          />
-          <div className="border-t border-border">
-            <DocumentParticipantsCard participants={document.participants} />
-          </div>
+          <DocumentParticipantsCard participants={document.participants} />
         </Card>}
 
         {guidedSigning && <>

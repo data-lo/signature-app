@@ -76,7 +76,7 @@ Al enviar, `useCreateDocumentSignatures` hace **una sola llamada multipart**: `P
 
 ### Paso 3 — Firmar o rechazar (`/dashboard/documents/[documentId]`)
 
-La pantalla está partida en tres capas (ver "Convenciones de estructura"): **`DocumentViewSection`** obtiene los datos y concentra estados y lógica, **`DocumentView`** solo compone la pantalla con lo que recibe por props, y las piezas visuales (`DocumentSummaryCard`, `DocumentParticipantsCard`, `DocumentSignaturePanel`, `SignatureVerificationCard`, `RejectDocumentForm`, `DocumentStatusNotices`, `ShareDocumentLinkAction`, `DocumentPreviewPanel`, `SignatureRequiredDialog`) reciben datos y callbacks y no consultan nada por su cuenta.
+La pantalla está partida en tres capas (ver "Convenciones de estructura"): **`DocumentViewSection`** obtiene los datos y concentra estados y lógica, **`DocumentView`** solo compone la pantalla con lo que recibe por props, y las piezas visuales (`DocumentDetailHeader`, `DocumentParticipantsCard`, `DocumentSignaturePanel`, `SignatureVerificationCard`, `RejectDocumentForm`, `DocumentStatusNotices`, `ShareDocumentLinkAction`, `DocumentPreviewPanel`, `SignatureRequiredDialog`) reciben datos y callbacks y no consultan nada por su cuenta.
 
 1. `DocumentViewSection` carga el detalle (`GET /api/v1/document/:id`): PDF (`secureUrl`), lista de colaboradores con su estado, y los flags `canSign`/`canReject`/`canRequestCancellation`/`canConfirmCancellation`/`myRole`/`myStatus` que calcula el backend según el turno y rol del usuario.
 2. El PDF se muestra con `PdfPreview`. Los colaboradores se listan con su estado (verde=firmado, rojo=rechazado, ámbar=pendiente).

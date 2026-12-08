@@ -1,76 +1,111 @@
 /**
- * Ordenamiento local del listado de documentos por nombre (columna "Documento").
+ * Ordenamiento del listado de documentos: por nombre ("Documento") o por "Última actividad".
  *
- * Es sólo de frontend: reordena los documentos que la tabla ya tiene cargados —la página
- * actual— y nunca pide otro orden al backend ni cambia el que éste devuelve. Arranca
- * desactivado (`'none'`): la tabla muestra el orden del backend hasta que se pulsa el botón.
+ * **Se ordena en el servidor**, sobre el conjunto completo que dejan la pestaña, la búsqueda y los
+ * filtros, antes de paginar. Antes el orden por nombre reordenaba sólo la página cargada: con 25
+ * por página, "A–Z" mostraba los 25 de la página actual en orden alfabético, no los primeros 25
+ * del listado. Con "Última actividad" eso sería engañoso —el documento con actividad más reciente
+ * puede estar en otra página—, así que los dos órdenes viajan como `sortBy`/`sortDirection`.
+ *
+ * Sin orden elegido (`null`) no se manda nada y manda el orden por omisión del backend (fecha de
+ * creación, más reciente primero).
  */
 
-/** Estado del ordenamiento por nombre. `'none'` es el orden tal como llega del backend. */
-export type DocumentNameSort = 'none' | 'asc' | 'desc';
+/** Columnas por las que se puede ordenar, con el valor de `sortBy` que espera el endpoint. */
+export type DocumentSortField = 'fileName' | 'lastActivityAt';
 
-/** Estado con el que abre la tabla: sin ordenamiento local. */
-export const DEFAULT_DOCUMENT_NAME_SORT: DocumentNameSort = 'none';
+export type DocumentSortDirection = 'asc' | 'desc';
+
+/** Orden elegido por el usuario. */
+export interface DocumentsSort {
+  field: DocumentSortField;
+  direction: DocumentSortDirection;
+}
+
+/** Estado con el que abre la tabla: sin orden elegido, el del backend. */
+export const DEFAULT_DOCUMENTS_SORT: DocumentsSort | null = null;
 
 /**
- * Comparador de nombres en español: no distingue mayúsculas ni acentos ("árbol" va junto a
- * "arbol") y compara los números por su valor ("contrato 2" antes que "contrato 10").
+ * Dirección con la que arranca cada columna la primera vez que se pulsa: el nombre de A a Z y la
+ * actividad de la más reciente a la más antigua, que es lo que se busca al ordenar por ella.
  */
-const documentNameCollator = new Intl.Collator('es', {
-  sensitivity: 'base',
-  numeric: true,
-});
+const FIRST_DIRECTION: Record<DocumentSortField, DocumentSortDirection> = {
+  fileName: 'asc',
+  lastActivityAt: 'desc',
+};
 
 /**
- * Siguiente estado al pulsar el botón de ordenar.
+ * Siguiente orden al pulsar el encabezado de una columna.
  *
- * La primera activación ordena ascendente y las siguientes alternan entre descendente y
- * ascendente; una vez activado no vuelve a `'none'`.
+ * Si la columna no era la ordenada, arranca con su dirección natural (ver `FIRST_DIRECTION`); si
+ * ya lo era, invierte la dirección. Nunca vuelve a "sin orden".
  *
- * @param current - Estado actual del ordenamiento.
- * @returns El estado que corresponde tras la activación.
+ * @param current - Orden actual, o `null` si no hay ninguno elegido.
+ * @param field - Columna pulsada.
+ * @returns El orden que corresponde tras la pulsación.
  *
  * @throws Nada: es una tabla de transiciones.
  *
  * @example
  * ```ts
- * nextDocumentNameSort('none'); // 'asc'
- * nextDocumentNameSort('asc'); // 'desc'
- * nextDocumentNameSort('desc'); // 'asc'
+ * nextDocumentsSort(null, 'lastActivityAt'); // { field: 'lastActivityAt', direction: 'desc' }
+ * nextDocumentsSort({ field: 'fileName', direction: 'asc' }, 'fileName'); // { …, direction: 'desc' }
  * ```
  */
-export function nextDocumentNameSort(
-  current: DocumentNameSort,
-): DocumentNameSort {
-  return current === 'asc' ? 'desc' : 'asc';
+export function nextDocumentsSort(
+  current: DocumentsSort | null,
+  field: DocumentSortField,
+): DocumentsSort {
+  if (current?.field !== field) {
+    return { field, direction: FIRST_DIRECTION[field] };
+  }
+  return { field, direction: current.direction === 'asc' ? 'desc' : 'asc' };
 }
 
 /**
- * Ordena por nombre los documentos dados, sin tocar el arreglo original.
+ * Valor de `aria-sort` del encabezado de una columna.
  *
- * Sólo reordena lo que recibe —los documentos visibles—; con `'none'` devuelve el mismo arreglo
- * para conservar el orden del backend. Los nombres iguales mantienen entre sí el orden en que
- * llegaron (el ordenamiento de `Array.prototype.sort` es estable).
- *
- * @param documents - Documentos mostrados en la tabla.
- * @param direction - Estado del ordenamiento.
- * @returns Los documentos en el orden pedido; con `'none'`, el mismo arreglo recibido.
+ * @param sort - Orden actual.
+ * @param field - Columna del encabezado.
+ * @returns `ascending`/`descending` si esa columna es la ordenada; `none` si no.
  *
  * @throws Nada.
  *
  * @example
  * ```ts
- * sortDocumentsByName([{ fileName: 'b.pdf' }, { fileName: 'A.pdf' }], 'asc');
- * // [{ fileName: 'A.pdf' }, { fileName: 'b.pdf' }]
+ * documentsAriaSort({ field: 'fileName', direction: 'asc' }, 'fileName'); // 'ascending'
+ * documentsAriaSort({ field: 'fileName', direction: 'asc' }, 'lastActivityAt'); // 'none'
  * ```
  */
-export function sortDocumentsByName<T extends { fileName: string }>(
-  documents: readonly T[],
-  direction: DocumentNameSort,
-): readonly T[] {
-  if (direction === 'none') return documents;
-  const factor = direction === 'asc' ? 1 : -1;
-  return [...documents].sort(
-    (a, b) => factor * documentNameCollator.compare(a.fileName, b.fileName),
-  );
+export function documentsAriaSort(
+  sort: DocumentsSort | null,
+  field: DocumentSortField,
+): 'none' | 'ascending' | 'descending' {
+  if (sort?.field !== field) return 'none';
+  return sort.direction === 'asc' ? 'ascending' : 'descending';
+}
+
+/**
+ * Traduce el orden a los parámetros del endpoint.
+ *
+ * @param sort - Orden elegido, o `null`.
+ * @returns `sortBy` y `sortDirection` (en mayúsculas, como los valida el DTO); vacío sin orden.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * buildDocumentsSortParams({ field: 'lastActivityAt', direction: 'desc' });
+ * // { sortBy: 'lastActivityAt', sortDirection: 'DESC' }
+ * buildDocumentsSortParams(null); // {}
+ * ```
+ */
+export function buildDocumentsSortParams(
+  sort: DocumentsSort | null,
+): Record<string, string> {
+  if (!sort) return {};
+  return {
+    sortBy: sort.field,
+    sortDirection: sort.direction.toUpperCase(),
+  };
 }
