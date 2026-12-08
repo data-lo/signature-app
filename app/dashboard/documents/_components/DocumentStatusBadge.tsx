@@ -53,7 +53,7 @@ const TONE_CLASSES: Record<DocumentStatusBadgeTone, string> = {
 };
 
 /** Etiqueta de la bandeja cuando la firma que falta es la del usuario. */
-export const MY_PENDING_SIGNATURE_LABEL = 'Pendiente de tu firma';
+export const MY_PENDING_SIGNATURE_LABEL = 'Por firmar';
 
 /** Familia de color e ícono de cada estado; el texto sale de `DOCUMENT_STATUS_LABELS`. */
 const STATUS_APPEARANCE: Record<
@@ -81,8 +81,8 @@ const STATUS_APPEARANCE: Record<
  * documento" y el detalle (historia "Estandarizar los estados del documento").
  *
  * Única excepción: un documento en `PendingSignature` cuya firma pendiente es la del usuario
- * (`participation` `requires_my_signature`, calculada por el backend por fila) dice **"Pendiente
- * de tu firma"**, en ámbar. La columna "Participación" está oculta en la vista predeterminada, así
+ * (`participation` `requires_my_signature`, calculada por el backend por fila) dice **"Por firmar"**,
+ * en ámbar. La columna "Participación" está oculta en la vista predeterminada, así
  * que sin esta excepción la bandeja no distinguiría lo que el usuario tiene que firmar. Es la
  * misma distinción que separa la pestaña "Pendientes de mi firma" del resto.
  *
@@ -99,7 +99,7 @@ const STATUS_APPEARANCE: Record<
  * @example
  * ```ts
  * resolveDocumentStatusBadge(DocumentStatus.PendingSignature, DocumentParticipation.RequiresMySignature);
- * // { label: 'Pendiente de tu firma', tone: 'action', icon: 'sign' }
+ * // { label: 'Por firmar', tone: 'action', icon: 'sign' }
  * resolveDocumentStatusBadge(DocumentStatus.Completed);
  * // { label: 'Completado', tone: 'success', icon: 'check' }
  * ```
@@ -155,7 +155,7 @@ export default function DocumentStatusBadge({
       data-slot="document-status-badge"
       data-tone={tone}
       className={cn(
-        'inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap',
+        'inline-flex w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-tight font-medium whitespace-nowrap',
         TONE_CLASSES[tone],
         className,
       )}
@@ -167,7 +167,7 @@ export default function DocumentStatusBadge({
           icon === 'check' && 'fill-emerald-600 text-white dark:fill-emerald-400 dark:text-emerald-950',
         )}
       />
-      <span className="truncate">{label}</span>
+      <span>{label}</span>
     </span>
   );
 }

@@ -15,7 +15,7 @@ type ParticipationSource = Pick<
 /**
  * Qué le toca a quien mira el documento, separado del estado general.
  *
- * El estado general dice en qué etapa está el documento ("Pendiente de firmas") y es igual para
+ * El estado general dice en qué etapa está el documento ("Pendiente de firma") y es igual para
  * todos; esto dice qué pasa con la persona: si ya firmó, si le toca o si todavía no es su turno.
  *
  * @param document - Estado del documento y datos de la participación de quien consulta.
@@ -112,7 +112,7 @@ const NOTICE_CLASSES: Record<CertificationNotice['tone'], string> = {
 
 /**
  * Estado general del documento y participación de quien lo mira, uno junto al otro y con su
- * rótulo cada uno, para que no se confundan ("Pendiente de firmas" no significa que te falte
+ * rótulo cada uno, para que no se confundan ("Pendiente de firma" no significa que te falte
  * firmar). Con todas las firmas añade el aviso de la certificación.
  *
  * @param props.document - Detalle del documento.

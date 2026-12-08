@@ -1391,7 +1391,7 @@ describe('DocumentViewSection', () => {
      */
     it.each([
       [DocumentStatus.CertificationPending, 'Certificación en proceso', /Estamos certificando el documento/],
-      [DocumentStatus.CertificationFailed, 'Certificación requiere atención', /la certificación del documento se detuvo y requiere atención/],
+      [DocumentStatus.CertificationFailed, 'Observación en certificado', /la certificación del documento se detuvo y requiere atención/],
     ])('con %s muestra el expediente y el aviso de la certificación', (status, label, notice) => {
       renderSignedDocument(status);
 

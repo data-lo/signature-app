@@ -176,7 +176,7 @@ describe('filtros del listado unificado', () => {
 
       expect(chips.map((chip) => chip.label)).toEqual([
         'Creados por mí',
-        'Pendiente de firmas',
+        'Pendiente de firma',
         'Rechazado',
         'Participante: isaay',
         'Creación 2026-01-01 → 2026-12-31',

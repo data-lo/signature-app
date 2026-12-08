@@ -450,7 +450,7 @@ describe('DocumentsView', () => {
 
     // Los estados del panel ya son los estandarizados.
     expect(
-      within(panel).getByRole('button', { name: 'Pendiente de firmas' }),
+      within(panel).getByRole('button', { name: 'Pendiente de firma' }),
     ).toHaveAttribute('aria-pressed', 'false');
 
     const createdByMe = within(panel).getByRole('button', {
@@ -474,7 +474,7 @@ describe('DocumentsView', () => {
 
     await user.click(screen.getByRole('button', { name: /filtros/i }));
     const panel = await screen.findByRole('dialog');
-    await user.click(within(panel).getByRole('button', { name: 'Pendiente de firmas' }));
+    await user.click(within(panel).getByRole('button', { name: 'Pendiente de firma' }));
     await user.click(within(panel).getByRole('button', { name: 'Rechazado' }));
 
     await waitFor(() =>
@@ -496,11 +496,11 @@ describe('DocumentsView', () => {
 
     await user.click(screen.getByRole('button', { name: /filtros/i }));
     const panel = await screen.findByRole('dialog');
-    await user.click(within(panel).getByRole('button', { name: 'Pendiente de firmas' }));
+    await user.click(within(panel).getByRole('button', { name: 'Pendiente de firma' }));
     await user.keyboard('{Escape}');
 
     const chip = await screen.findByRole('button', {
-      name: /quitar filtro: pendiente de firmas/i,
+      name: /quitar filtro: pendiente de firma/i,
     });
     await user.click(chip);
 

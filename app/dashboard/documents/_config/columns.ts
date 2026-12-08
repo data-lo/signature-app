@@ -48,7 +48,7 @@ export const DOCUMENT_COLUMNS: readonly DocumentColumnDefinition[] = [
   },
   { id: 'creator', label: 'Creado por', width: 168 },
   { id: 'participation', label: 'Participación', width: 144 },
-  { id: 'status', label: 'Estado', width: 200 },
+  { id: 'status', label: 'Estado', width: 380 },
   { id: 'lastActivityAt', label: 'Última actividad', width: 152 },
   { id: 'createdAt', label: 'Fecha de creación', width: 144 },
   { id: 'signedAt', label: 'Fecha de firma', width: 144 },

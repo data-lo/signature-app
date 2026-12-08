@@ -253,19 +253,19 @@ describe('DocumentsTable', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} visibleColumns={DEFAULT_VISIBLE_DOCUMENT_COLUMNS} />);
 
       const { columns, minWidth } = grid();
-      expect(minWidth).toBe('1112px');
+      expect(minWidth).toBe('1292px');
       expect(columns).toContainEqual(['document', '360px']);
-      expect(columns).toContainEqual(['creator', 'calc(25% - 110px)']);
+      expect(columns).toContainEqual(['creator', 'calc(25% - 155px)']);
       expect(columns).toContainEqual(['actions', '88px']);
     });
 
     it.each([
-      ['todas las columnas', ALL_COLUMNS, '1448px'],
+      ['todas las columnas', ALL_COLUMNS, '1628px'],
       ['pocas columnas', ['document'], '448px'],
       [
         'columnas intermedias',
         ['index', 'document', 'status', 'signedAt'],
-        '840px',
+        '1020px',
       ],
     ] as [string, DocumentColumnId[], string][])(
       'con %s, el colgroup conserva fijo el ancho de Documento',
@@ -921,9 +921,9 @@ describe('DocumentsTable', () => {
     });
 
     it.each([
-      [DocumentStatus.PendingSignature, 'Pendiente de firmas'],
+      [DocumentStatus.PendingSignature, 'Pendiente de firma'],
       [DocumentStatus.CertificationPending, 'Certificación en proceso'],
-      [DocumentStatus.CertificationFailed, 'Certificación requiere atención'],
+      [DocumentStatus.CertificationFailed, 'Observación en certificado'],
       [DocumentStatus.Completed, 'Completado'],
     ])('muestra la etiqueta de %s', (status, label) => {
       renderWithProviders(<DocumentsTable documents={[buildDoc({ status })]} />, {
@@ -1667,12 +1667,12 @@ describe('DocumentsTable', () => {
       [
         DocumentStatus.PendingSignature,
         DocumentParticipation.RequiresMySignature,
-        'Pendiente de tu firma',
+        'Por firmar',
       ],
       [
         DocumentStatus.PendingSignature,
         DocumentParticipation.CreatedByMe,
-        'Pendiente de firmas',
+        'Pendiente de firma',
       ],
       [
         DocumentStatus.CertificationPending,

@@ -77,7 +77,7 @@ describe('columnas de la tabla de documentos', () => {
     it('calcula el ancho mínimo de las columnas predeterminadas', () => {
       const layout = documentTableLayout(DEFAULT_VISIBLE_DOCUMENT_COLUMNS);
 
-      expect(layout.minWidth).toBe(1112);
+      expect(layout.minWidth).toBe(1292);
       expect(layout.columns.map((column) => column.id)).toEqual([
         ...DEFAULT_VISIBLE_DOCUMENT_COLUMNS,
         'actions',
@@ -85,7 +85,7 @@ describe('columnas de la tabla de documentos', () => {
     });
 
     it('con todas las columnas suma el ancho de cada una', () => {
-      expect(documentTableLayout(ALL_COLUMNS).minWidth).toBe(1448);
+      expect(documentTableLayout(ALL_COLUMNS).minWidth).toBe(1628);
     });
 
     it('con pocas columnas sólo reserva Documento y Acciones', () => {
