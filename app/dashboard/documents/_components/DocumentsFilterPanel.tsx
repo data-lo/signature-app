@@ -3,14 +3,13 @@
 import { Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { DocumentStatus, DocumentView } from '@/lib/enums/document';
+import { DocumentStatus } from '@/lib/enums/document';
 import {
   ARCHIVED_FILTER_LABEL,
+  CREATED_BY_ME_FILTER_LABEL,
   DEFAULT_DOCUMENTS_FILTERS,
   DOCUMENT_STATUS_LABELS,
   DOCUMENT_STATUS_OPTIONS,
-  DOCUMENT_VIEW_LABELS,
-  DOCUMENT_VIEW_OPTIONS,
   type DocumentsFilters,
 } from '../_config/filters';
 
@@ -98,23 +97,16 @@ export default function DocumentsFilterPanel({
 
       <div>
         <FilterLabel>Participación</FilterLabel>
-        {/* Excluyentes entre sí: son cuatro recortes del mismo conjunto, no cuatro casillas.
-          Volver a pulsar el que ya está activo regresa a "Todos", que es el estado sin recorte. */}
+        {/* Antes eran los mismos recortes que ahora son las pestañas de la bandeja ("Todos",
+          "Pendientes de mi firma"…). Lo único que las pestañas no cubren es quién creó el
+          documento, y como filtro aparte se combina con cualquiera de ellas. */}
         <div className="flex flex-wrap gap-1.5">
-          {DOCUMENT_VIEW_OPTIONS.map((view) => (
-            <ToggleChip
-              key={view}
-              active={filters.view === view}
-              onClick={() =>
-                update(
-                  'view',
-                  filters.view === view ? DocumentView.All : view,
-                )
-              }
-            >
-              {DOCUMENT_VIEW_LABELS[view]}
-            </ToggleChip>
-          ))}
+          <ToggleChip
+            active={filters.createdByMe}
+            onClick={() => update('createdByMe', !filters.createdByMe)}
+          >
+            {CREATED_BY_ME_FILTER_LABEL}
+          </ToggleChip>
         </div>
       </div>
 
@@ -201,13 +193,18 @@ export default function DocumentsFilterPanel({
       </div>
 
       <div className="flex items-center justify-end border-t border-border pt-4">
-        {/* Conserva la búsqueda escrita: limpiar los filtros no es abandonar lo que se buscaba. */}
+        {/* Conserva la búsqueda escrita y la pestaña: limpiar los filtros no es abandonar lo que
+          se buscaba ni salir de la vista en la que se está. */}
         <Button
           type="button"
           variant="ghost"
           size="sm"
           onClick={() =>
-            onChange({ ...DEFAULT_DOCUMENTS_FILTERS, search: filters.search })
+            onChange({
+              ...DEFAULT_DOCUMENTS_FILTERS,
+              search: filters.search,
+              view: filters.view,
+            })
           }
         >
           Limpiar filtros

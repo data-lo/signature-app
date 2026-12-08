@@ -16,6 +16,12 @@ interface DataTableDateProps {
   date: string | Date | null | undefined;
   /** Lo que se muestra, atenuado, cuando no hay fecha o no es parseable. */
   emptyLabel?: string;
+  /**
+   * Cómo se escribe la fecha a la vista. Por omisión `formatShortDate` (`DD/MM/YYYY`); la columna
+   * "Última actividad" de Documentos usa `formatActivityDate` ("Hoy, 10:42"). El tooltip sigue
+   * mostrando la fecha completa en cualquier caso.
+   */
+  format?: (date: string | Date) => string;
 }
 
 /**
@@ -26,8 +32,8 @@ interface DataTableDateProps {
  * aviso vacío ni con un valor inválido. El disparador es un botón (el de `TooltipTrigger`) para
  * que el detalle también se alcance con el teclado; como el contenido del tooltip no se anuncia
  * por sí solo, la fecha completa va además en un texto `sr-only` dentro del disparador. El clic
- * sobre la fecha no se detiene: en una tabla con filas seleccionables (Documentos) sigue subiendo
- * a la fila y abre el detalle como cualquier otra celda.
+ * sobre la fecha no se detiene ni abre nada: en Documentos el detalle se abre sólo desde el
+ * enlace del nombre.
  *
  * Nació en la tabla de Documentos (`DocumentDate`) y se movió aquí para que Miembros y Roles
  * muestren sus fechas igual.
@@ -47,17 +53,18 @@ interface DataTableDateProps {
 export function DataTableDate({
   date,
   emptyLabel = EMPTY_DATE_PLACEHOLDER,
+  format = formatShortDate,
 }: DataTableDateProps) {
   const fullDateTime = formatFullDateTime(date);
 
-  if (fullDateTime === null) {
+  if (fullDateTime === null || !date) {
     return <span className="text-muted-foreground">{emptyLabel}</span>;
   }
 
   return (
     <Tooltip>
       <TooltipTrigger className="cursor-[inherit] rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        {formatShortDate(date)}
+        {format(date)}
         <span className="sr-only">, {fullDateTime}</span>
       </TooltipTrigger>
       <TooltipContent>{fullDateTime}</TooltipContent>

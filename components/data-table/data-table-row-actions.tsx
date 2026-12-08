@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { MoreVertical } from 'lucide-react';
+import { MoreHorizontal, MoreVertical } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -23,6 +23,9 @@ import { cn } from '@/lib/utils';
  * @param props.label - Nombre accesible del disparador (p. ej. "Acciones de ana@acme.com").
  * @param props.children - Las opciones del menú.
  * @param props.contentClassName - Clases extra del contenedor de opciones (p. ej. su ancho).
+ * @param props.appearance - `compact` (por omisión): tres puntos verticales sin borde, como en
+ *   Miembros y Roles. `outlined`: `⋯` horizontal en un botón con borde, como en la bandeja de
+ *   Documentos.
  * @returns El menú de la fila.
  *
  * @example
@@ -36,17 +39,27 @@ export function DataTableRowActions({
   label,
   children,
   contentClassName,
+  appearance = 'compact',
 }: {
   label: string;
   children: ReactNode;
   contentClassName?: string;
+  appearance?: 'compact' | 'outlined';
 }) {
+  const isOutlined = appearance === 'outlined';
+  const Icon = isOutlined ? MoreHorizontal : MoreVertical;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon-sm" aria-label={label} />}
+        render={
+          <Button
+            variant={isOutlined ? 'outline' : 'ghost'}
+            size={isOutlined ? 'icon' : 'icon-sm'}
+            aria-label={label}
+          />
+        }
       >
-        <MoreVertical className="size-4" />
+        <Icon className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={cn('w-44', contentClassName)}>
         {children}

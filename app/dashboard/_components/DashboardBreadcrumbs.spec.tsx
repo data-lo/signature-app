@@ -136,7 +136,7 @@ describe('DashboardBreadcrumbs', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('en el alta muestra "Documentos / Crear documento", con el padre enlazado al listado', () => {
+  it('en el alta muestra "Documentos / Solicitar firma", con el padre enlazado al listado', () => {
     mockUsePathname.mockReturnValue('/dashboard/documents/create');
 
     renderWithProviders(<DashboardBreadcrumbs />);
@@ -145,7 +145,7 @@ describe('DashboardBreadcrumbs', () => {
       'href',
       '/dashboard/documents',
     );
-    expect(screen.getByText('Crear documento')).toHaveAttribute(
+    expect(screen.getByText('Solicitar firma')).toHaveAttribute(
       'aria-current',
       'page',
     );

@@ -172,3 +172,90 @@ export function formatFullDateTime(
 
   return `${weekday} ${parts.day} de ${month} ${parts.hour}:${parts.minute}`.toUpperCase();
 }
+
+/** Meses abreviados, en minúscula y sin punto, como en "03 dic 2026". */
+const SHORT_MONTHS = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+/**
+ * Indica si dos fechas caen en el mismo día del calendario local.
+ *
+ * @param a - Primera fecha.
+ * @param b - Segunda fecha.
+ * @returns `true` si comparten año, mes y día en la zona del navegador.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * isSameLocalDay(new Date(2026, 11, 7, 1), new Date(2026, 11, 7, 23)); // true
+ * ```
+ */
+function isSameLocalDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+/**
+ * Fecha de la columna "Última actividad" de la bandeja: relativa cuando es reciente y absoluta
+ * cuando no.
+ *
+ * - Hoy: `"Hoy, 10:42"` (hora de 24 horas).
+ * - Ayer: `"Ayer, 18:05"`.
+ * - Antes (o una fecha futura por desfase de reloj): `"03 dic 2026"`.
+ *
+ * En una bandeja lo que importa de la actividad es qué tan reciente es, y "Hoy" se lee antes que
+ * `07/12/2026`. Pasado ayer, la hora deja de importar y se muestra sólo el día. Se compone a mano
+ * por la misma razón que el resto de este módulo: la salida de `Intl` varía entre runtimes.
+ *
+ * @param isoDate - Fecha ISO tal como la devuelve el backend (`lastActivityAt`).
+ * @param now - Momento de referencia; por omisión, el actual. Existe para las pruebas.
+ * @param fallback - Texto para cuando no hay fecha o no es parseable.
+ * @returns La fecha legible, en la zona horaria del navegador, o `fallback`.
+ *
+ * @throws Nada: una fecha inválida devuelve `fallback`.
+ *
+ * @example
+ * ```ts
+ * const now = new Date(2026, 11, 7, 12, 0);
+ * formatActivityDate(new Date(2026, 11, 7, 10, 42), now); // 'Hoy, 10:42'
+ * formatActivityDate(new Date(2026, 11, 6, 18, 5), now); // 'Ayer, 18:05'
+ * formatActivityDate(new Date(2026, 11, 3, 9, 0), now); // '03 dic 2026'
+ * formatActivityDate(null, now); // '—'
+ * ```
+ */
+export function formatActivityDate(
+  isoDate: string | Date | null | undefined,
+  now: Date = new Date(),
+  fallback: string = EMPTY_DATE_PLACEHOLDER,
+): string {
+  if (!isoDate) return fallback;
+
+  const date = isoDate instanceof Date ? isoDate : new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return fallback;
+
+  const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  if (isSameLocalDay(date, now)) return `Hoy, ${time}`;
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (isSameLocalDay(date, yesterday)) return `Ayer, ${time}`;
+
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${day} ${SHORT_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
