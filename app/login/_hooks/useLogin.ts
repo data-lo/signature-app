@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { AxiosError } from 'axios';
 import apiClient from '@/lib/axios';
 import { setAuthToken } from '@/lib/cookies';
+import { clearDocumentsViewPreferences } from '@/lib/documents-view-preference';
 import {
   getPendingSignatureContext,
   clearPendingSignatureContext,
@@ -25,6 +26,9 @@ export function useLogin() {
     mutationFn: (values: LoginFormValues) => loginRequest(values),
     onSuccess: async (data) => {
       setAuthToken(data.token);
+      // Cada sesión abre Documentos en "Todos": se descarta la pestaña que haya quedado de una
+      // sesión que terminó sin cerrar (token vencido, navegador cerrado).
+      clearDocumentsViewPreferences();
 
       // Ver historia "Notificación por Email para Firma Simple y Vinculación de Cuenta": si el
       // usuario llegó desde /access-document y tuvo que iniciar sesión (Casos B/C — Registro

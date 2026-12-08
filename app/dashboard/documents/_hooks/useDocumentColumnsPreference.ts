@@ -7,6 +7,7 @@ import {
   documentColumnsStorageKey,
   isDefaultDocumentColumns,
   parseStoredDocumentColumns,
+  serializeDocumentColumns,
   setDocumentColumnVisibility,
   type DocumentColumnId,
 } from '../_config/columns';
@@ -96,7 +97,8 @@ function readPreference(storageKey: string | null): string | null {
  * la guarda en memoria.
  *
  * @param storageKey - Clave del usuario; `null` mientras no se le conoce (sólo memoria).
- * @param value - JSON de las columnas visibles, o `null` para volver a la predeterminada.
+ * @param value - JSON de las columnas visibles (ver `serializeDocumentColumns`), o `null` para
+ *   volver a la predeterminada.
  * @returns Nada.
  *
  * @throws Nada: los errores de almacenamiento se resuelven con la copia en memoria.
@@ -181,7 +183,11 @@ export function useDocumentColumnsPreference(): DocumentColumnsPreference {
         DEFAULT_VISIBLE_DOCUMENT_COLUMNS;
       writePreference(
         storageKey,
-        JSON.stringify(setDocumentColumnVisibility(current, columnId, visible)),
+        // Siempre en el formato vigente: una preferencia de la versión 1 queda migrada en cuanto
+        // el usuario toca una columna (antes de eso se migra al leerla).
+        serializeDocumentColumns(
+          setDocumentColumnVisibility(current, columnId, visible),
+        ),
       );
     },
     [storageKey],

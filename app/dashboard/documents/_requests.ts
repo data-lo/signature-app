@@ -5,6 +5,7 @@ import {
   buildDocumentsQueryParams,
   type DocumentsFilters,
 } from './_config/filters';
+import { buildDocumentsSortParams, type DocumentsSort } from './_config/sorting';
 
 /** Dónde está parada la lista dentro del total. Espejo de la respuesta del endpoint unificado. */
 export interface DocumentsPagination {
@@ -111,6 +112,8 @@ export async function restoreArchivedDocumentRequest(
 
 export interface GetDocumentsParams {
   filters?: DocumentsFilters;
+  /** Orden elegido en la tabla; `null` o ausente deja el orden por omisión del backend. */
+  sort?: DocumentsSort | null;
   page?: number;
   limit?: number;
 }
@@ -130,12 +133,15 @@ export interface GetDocumentsParams {
  */
 export async function getDocumentsRequest({
   filters = DEFAULT_DOCUMENTS_FILTERS,
+  sort = null,
   page = 1,
   limit = 25,
 }: GetDocumentsParams): Promise<DocumentsResult> {
   const { data } = await apiClient.get<DocumentsResult>('/api/v1/document', {
     params: {
       ...buildDocumentsQueryParams(filters),
+      // El orden se resuelve en el servidor, antes de paginar (ver `../_config/sorting`).
+      ...buildDocumentsSortParams(sort),
       page,
       limit,
     },

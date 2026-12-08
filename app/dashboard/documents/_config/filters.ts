@@ -10,8 +10,9 @@ import { DocumentStatus, DocumentView } from '@/lib/enums/document';
  */
 export interface DocumentsFilters {
   /**
-   * El recorte principal, lo que antes era la sección. Nunca está vacío: `All` es el valor de
-   * "sin recorte", y por eso el filtro se quita volviendo a él y no borrándolo.
+   * La pestaña de la bandeja (ver `DOCUMENT_INBOX_TABS`). Nunca está vacío: `All` es el valor de
+   * "sin recorte". Las pestañas sólo ofrecen `All`, `RequiresMySignature`, `Pending` y
+   * `Completed`; `CreatedByMe` nunca llega aquí (ver `createdByMe`).
    */
   view: DocumentView;
   /** Búsqueda libre por nombre del documento o participante. Vive en la barra, no en el panel. */
@@ -27,6 +28,14 @@ export interface DocumentsFilters {
    * que creé yo". Así se combina con todo lo demás.
    */
   archived: boolean;
+  /**
+   * Filtro "Creados por mí": sólo lo que el usuario mandó a firmar.
+   *
+   * Antes era una vista más (`view=created_by_me`), excluyente con las demás. Con las pestañas
+   * ocupando `view`, seguir siéndolo impediría pedir "en proceso que creé yo"; como filtro aparte
+   * se combina con cualquier pestaña, la búsqueda y el resto de los filtros.
+   */
+  createdByMe: boolean;
   participant: string;
   createdFrom: string;
   createdTo: string;
@@ -51,6 +60,7 @@ export const DEFAULT_DOCUMENTS_FILTERS: DocumentsFilters = {
   search: '',
   statuses: [],
   archived: false,
+  createdByMe: false,
   participant: '',
   createdFrom: '',
   createdTo: '',
@@ -59,28 +69,49 @@ export const DEFAULT_DOCUMENTS_FILTERS: DocumentsFilters = {
 };
 
 export const DOCUMENT_VIEW_LABELS: Record<DocumentView, string> = {
-  [DocumentView.RequiresMySignature]: 'Requieren mi firma o revisión',
-  [DocumentView.CreatedByMe]: 'Creados por mí',
-  [DocumentView.Completed]: 'Completados',
   [DocumentView.All]: 'Todos',
+  [DocumentView.RequiresMySignature]: 'Pendientes de mi firma',
+  [DocumentView.Pending]: 'Pendientes',
+  [DocumentView.Completed]: 'Completados',
+  [DocumentView.CreatedByMe]: 'Creados por mí',
 };
 
-/** Las opciones de "Participación", en el orden del diseño. `All` es el estado sin recorte. */
-export const DOCUMENT_VIEW_OPTIONS: DocumentView[] = [
-  DocumentView.RequiresMySignature,
-  DocumentView.CreatedByMe,
-  DocumentView.Completed,
+/**
+ * Pestañas de la bandeja, en el orden del diseño. Cada una es un `view` del endpoint, así que lo
+ * que significa cada pestaña lo decide el servidor:
+ *
+ * - **Todos**: todo lo visible, sin recorte.
+ * - **Pendientes de mi firma**: participo como firmante y mi firma sigue pendiente, con el
+ *   documento abierto a firma. No exige que sea mi turno en una firma secuencial. Al firmar, el
+ *   documento sale de aquí.
+ * - **Pendientes**: pendientes (aprobación, firmas o cancelación) en los que participo o que creé.
+ *   Incluye los que esperan mi firma y los que ya firmé pero siguen esperando a otros; deja fuera
+ *   borradores, estados finales y documentos de la organización en los que no participo.
+ * - **Completados**: firmados por todos.
+ */
+export const DOCUMENT_INBOX_TABS: readonly DocumentView[] = [
   DocumentView.All,
+  DocumentView.RequiresMySignature,
+  DocumentView.Pending,
+  DocumentView.Completed,
 ];
+
+/** Rótulo del filtro "Creados por mí", igual en el panel y en su chip. */
+export const CREATED_BY_ME_FILTER_LABEL = DOCUMENT_VIEW_LABELS[DocumentView.CreatedByMe];
 
 /** Rótulo del filtro de archivados, igual en el panel y en su chip. */
 export const ARCHIVED_FILTER_LABEL = 'Archivados';
 
+/**
+ * Rótulos del filtro "Estado del documento". Coinciden con las etiquetas de la columna "Estado"
+ * (ver `resolveDocumentStatusBadge`), salvo "En espera de firma", que en la tabla se parte en
+ * "Pendiente de tu firma" y "En espera de otros" según a quién le falte firmar.
+ */
 export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
-  [DocumentStatus.Created]: 'Creado',
+  [DocumentStatus.Created]: 'Borrador',
   [DocumentStatus.PendingApproval]: 'En espera de aprobación',
   [DocumentStatus.PendingSignature]: 'En espera de firma',
-  [DocumentStatus.Signed]: 'Firmado por todos',
+  [DocumentStatus.Signed]: 'Completado',
   [DocumentStatus.Rejected]: 'Rechazado',
   [DocumentStatus.Expired]: 'Expirado',
   [DocumentStatus.CancellationPending]: 'Cancelación pendiente',
@@ -117,23 +148,29 @@ function formatDateRange(from: string, to: string): string {
 /**
  * Los filtros activos, listos para pintarse como chips.
  *
- * La `view` sólo produce chip cuando NO es la de por omisión: el encabezado de la lista ya dice
- * cuál está aplicada, y un chip "Todos" que reaparece en cuanto se quita —porque quitarlo
- * significa volver al valor por omisión— sería un botón que no hace nada.
+ * La pestaña (`view`) no produce chip: ya se ve seleccionada encima de la tabla, y un chip que la
+ * repitiera sería un segundo control para lo mismo.
+ *
+ * @param filters - Filtros aplicados.
+ * @returns Un chip por filtro activo, en el orden del panel.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * activeFilterChips({ ...DEFAULT_DOCUMENTS_FILTERS, createdByMe: true }); // [{ id: 'createdByMe', … }]
+ * ```
  */
 export function activeFilterChips(
   filters: DocumentsFilters,
 ): ActiveFilterChip[] {
   const chips: ActiveFilterChip[] = [];
 
-  if (filters.view !== DEFAULT_DOCUMENTS_FILTERS.view) {
+  if (filters.createdByMe) {
     chips.push({
-      id: `view:${filters.view}`,
-      label: DOCUMENT_VIEW_LABELS[filters.view],
-      remove: (current) => ({
-        ...current,
-        view: DEFAULT_DOCUMENTS_FILTERS.view,
-      }),
+      id: 'createdByMe',
+      label: CREATED_BY_ME_FILTER_LABEL,
+      remove: (current) => ({ ...current, createdByMe: false }),
     });
   }
 
@@ -200,6 +237,7 @@ export function buildDocumentsQueryParams(
   if (filters.statuses.length) params.statuses = filters.statuses.join(',');
   // Sólo viaja encendido: sin el parámetro el backend ya excluye lo archivado.
   if (filters.archived) params.archived = 'true';
+  if (filters.createdByMe) params.createdByMe = 'true';
   if (filters.participant) params.participant = filters.participant;
   if (filters.createdFrom) params.createdFrom = filters.createdFrom;
   if (filters.createdTo) params.createdTo = filters.createdTo;

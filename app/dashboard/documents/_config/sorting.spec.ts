@@ -1,67 +1,65 @@
 import {
-  DEFAULT_DOCUMENT_NAME_SORT,
-  nextDocumentNameSort,
-  sortDocumentsByName,
+  buildDocumentsSortParams,
+  DEFAULT_DOCUMENTS_SORT,
+  documentsAriaSort,
+  nextDocumentsSort,
 } from './sorting';
 
-describe('ordenamiento local de documentos por nombre', () => {
-  const docs = [
-    { id: '1', fileName: 'contrato 10.pdf' },
-    { id: '2', fileName: 'Árbol.pdf' },
-    { id: '3', fileName: 'contrato 2.pdf' },
-    { id: '4', fileName: 'beta.pdf' },
-  ];
-
-  it('arranca desactivado', () => {
-    expect(DEFAULT_DOCUMENT_NAME_SORT).toBe('none');
+describe('orden de la bandeja (servidor)', () => {
+  it('abre sin orden elegido: manda el del backend', () => {
+    expect(DEFAULT_DOCUMENTS_SORT).toBeNull();
+    expect(buildDocumentsSortParams(DEFAULT_DOCUMENTS_SORT)).toEqual({});
   });
 
-  it('la primera activación ordena ascendente y las siguientes alternan', () => {
-    expect(nextDocumentNameSort('none')).toBe('asc');
-    expect(nextDocumentNameSort('asc')).toBe('desc');
-    expect(nextDocumentNameSort('desc')).toBe('asc');
+  describe('nextDocumentsSort', () => {
+    it('el nombre arranca de A a Z', () => {
+      expect(nextDocumentsSort(null, 'fileName')).toEqual({
+        field: 'fileName',
+        direction: 'asc',
+      });
+    });
+
+    it('la actividad arranca por la más reciente', () => {
+      expect(nextDocumentsSort(null, 'lastActivityAt')).toEqual({
+        field: 'lastActivityAt',
+        direction: 'desc',
+      });
+    });
+
+    it('pulsar la misma columna invierte la dirección y no vuelve a "sin orden"', () => {
+      const asc = nextDocumentsSort(null, 'fileName');
+      const desc = nextDocumentsSort(asc, 'fileName');
+      expect(desc).toEqual({ field: 'fileName', direction: 'desc' });
+      expect(nextDocumentsSort(desc, 'fileName')).toEqual(asc);
+    });
+
+    it('pasar a otra columna arranca con la dirección natural de ésa', () => {
+      expect(
+        nextDocumentsSort({ field: 'fileName', direction: 'asc' }, 'lastActivityAt'),
+      ).toEqual({ field: 'lastActivityAt', direction: 'desc' });
+    });
   });
 
-  it('desactivado, devuelve el mismo arreglo en el orden del backend', () => {
-    expect(sortDocumentsByName(docs, 'none')).toBe(docs);
+  it('aria-sort sólo marca la columna ordenada', () => {
+    const sort = { field: 'lastActivityAt', direction: 'desc' } as const;
+    expect(documentsAriaSort(sort, 'lastActivityAt')).toBe('descending');
+    expect(documentsAriaSort(sort, 'fileName')).toBe('none');
+    expect(documentsAriaSort(null, 'fileName')).toBe('none');
+    expect(
+      documentsAriaSort({ field: 'fileName', direction: 'asc' }, 'fileName'),
+    ).toBe('ascending');
   });
 
-  it('ascendente ignora mayúsculas y acentos y compara los números por valor', () => {
-    expect(sortDocumentsByName(docs, 'asc').map((d) => d.id)).toEqual([
-      '2',
-      '4',
-      '3',
-      '1',
-    ]);
-  });
-
-  it('descendente invierte el orden', () => {
-    expect(sortDocumentsByName(docs, 'desc').map((d) => d.id)).toEqual([
-      '1',
-      '3',
-      '4',
-      '2',
-    ]);
-  });
-
-  it('no modifica el arreglo recibido', () => {
-    const before = docs.map((d) => d.id);
-    sortDocumentsByName(docs, 'asc');
-    expect(docs.map((d) => d.id)).toEqual(before);
-  });
-
-  it('los nombres iguales conservan el orden en que llegaron', () => {
-    const ties = [
-      { id: 'a', fileName: 'igual.pdf' },
-      { id: 'b', fileName: 'IGUAL.pdf' },
-    ];
-    expect(sortDocumentsByName(ties, 'asc').map((d) => d.id)).toEqual([
-      'a',
-      'b',
-    ]);
-    expect(sortDocumentsByName(ties, 'desc').map((d) => d.id)).toEqual([
-      'a',
-      'b',
-    ]);
+  /**
+   * El orden viaja al endpoint para aplicarse al conjunto completo, antes de paginar (no sólo a
+   * la página visible), con los valores que valida el DTO.
+   */
+  it('traduce el orden a sortBy/sortDirection del endpoint', () => {
+    expect(
+      buildDocumentsSortParams({ field: 'lastActivityAt', direction: 'desc' }),
+    ).toEqual({ sortBy: 'lastActivityAt', sortDirection: 'DESC' });
+    expect(
+      buildDocumentsSortParams({ field: 'fileName', direction: 'asc' }),
+    ).toEqual({ sortBy: 'fileName', sortDirection: 'ASC' });
   });
 });
