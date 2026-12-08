@@ -34,8 +34,11 @@ export enum DocumentView {
    * traduce al filtro combinable `createdByMe` y nunca lo manda como vista.
    */
   CreatedByMe = 'created_by_me',
-  /** Enviados y con el flujo abierto: aprobación, firmas o cancelación pendientes. */
-  InProgress = 'in_progress',
+  /**
+   * "Pendientes": pendientes (aprobación, firmas o cancelación) en los que el usuario participa o
+   * que creó, incluidos los que ya firmó y siguen esperando a otros.
+   */
+  Pending = 'pending',
   Completed = 'completed',
   All = 'all',
 }

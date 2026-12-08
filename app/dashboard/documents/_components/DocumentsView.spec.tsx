@@ -159,8 +159,192 @@ describe('DocumentsView', () => {
    * Historia "Actualizar la bandeja de documentos": las pestañas son las vistas, y cada una se
    * combina con la búsqueda y los filtros en vez de reemplazarlos.
    */
+  /** Historia "Recordar la vista seleccionada en Documentos". */
+  describe('recordar la vista', () => {
+    function activate(accountId: string) {
+      act(() => {
+        useAuthStore.setState({
+          activeAccount: {
+            id: accountId,
+            accountType: 'PERSONAL',
+            organizationId: null,
+            roleId: null,
+          },
+        });
+      });
+    }
+
+    function lastCall() {
+      const calls = mockedUseDocuments.mock.calls;
+      return calls[calls.length - 1][0];
+    }
+
+    function stored(accountId: string) {
+      return window.localStorage.getItem(`documents-view:${accountId}`);
+    }
+
+    beforeEach(() => {
+      window.localStorage.clear();
+      activate('acc-1');
+    });
+
+    afterEach(() => {
+      useAuthStore.setState({ activeAccount: null });
+    });
+
+    it('sin vista en la URL ni guardada, muestra "Todos"', async () => {
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      expect(lastCall().filters.view).toBe(DocumentView.All);
+      expect(screen.getByRole('tab', { name: 'Todos' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+    });
+
+    /** No se consulta "Todos" de paso antes de aplicar la pestaña recordada. */
+    it('no consulta hasta saber qué pestaña recordar', async () => {
+      window.localStorage.setItem(
+        'documents-view:acc-1',
+        '{"filter":"completed"}',
+      );
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      const enabledCalls = mockedUseDocuments.mock.calls.filter(
+        ([params]) => params.enabled,
+      );
+      expect(
+        enabledCalls.every(([params]) => params.filters.view === DocumentView.Completed),
+      ).toBe(true);
+    });
+
+    it('conserva la pestaña al salir de Documentos y regresar', async () => {
+      const user = userEvent.setup();
+      const { unmount } = renderWithProviders(<DocumentsView />);
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+
+      await user.click(screen.getByRole('tab', { name: 'Completados' }));
+      await waitFor(() =>
+        expect(stored('acc-1')).toBe('{"filter":"completed"}'),
+      );
+
+      unmount();
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() =>
+        expect(screen.getByRole('tab', { name: 'Completados' })).toHaveAttribute(
+          'aria-selected',
+          'true',
+        ),
+      );
+      expect(lastCall().filters.view).toBe(DocumentView.Completed);
+    });
+
+    /** Sólo la pestaña: ni la búsqueda ni los filtros del panel viajan a `localStorage`. */
+    it('no guarda la búsqueda ni los filtros', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+
+      await user.type(
+        screen.getByRole('searchbox', { name: /buscar por documento/i }),
+        'contrato',
+      );
+      await user.click(screen.getByRole('tab', { name: 'Pendientes' }));
+      await waitFor(() => expect(lastCall().filters.search).toBe('contrato'));
+
+      // Regresión: la búsqueda se aplica tras una pausa y antes lo hacía sobre los filtros de
+      // cuando se tecleó, devolviendo la pestaña a "Todos".
+      expect(lastCall().filters.view).toBe(DocumentView.Pending);
+      expect(stored('acc-1')).toBe('{"filter":"pending"}');
+    });
+
+    it('al cambiar de cuenta muestra la vista de esa cuenta, o "Todos" si no tiene', async () => {
+      window.localStorage.setItem(
+        'documents-view:acc-2',
+        '{"filter":"requires_my_signature"}',
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      await user.click(screen.getByRole('tab', { name: 'Completados' }));
+
+      activate('acc-2');
+      await waitFor(() =>
+        expect(lastCall().filters.view).toBe(DocumentView.RequiresMySignature),
+      );
+      expect(stored('acc-1')).toBe('{"filter":"completed"}');
+
+      activate('acc-3');
+      await waitFor(() => expect(lastCall().filters.view).toBe(DocumentView.All));
+
+      activate('acc-1');
+      await waitFor(() =>
+        expect(lastCall().filters.view).toBe(DocumentView.Completed),
+      );
+      expect(stored('acc-2')).toBe('{"filter":"requires_my_signature"}');
+    });
+
+    it('una vista válida en la URL tiene prioridad y se guarda para la cuenta', async () => {
+      window.localStorage.setItem(
+        'documents-view:acc-1',
+        '{"filter":"pending"}',
+      );
+      searchParams.set('view', DocumentView.Completed);
+
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      expect(lastCall().filters.view).toBe(DocumentView.Completed);
+      await waitFor(() =>
+        expect(stored('acc-1')).toBe('{"filter":"completed"}'),
+      );
+    });
+
+    it('una vista inválida en la URL se ignora y manda la guardada', async () => {
+      window.localStorage.setItem(
+        'documents-view:acc-1',
+        '{"filter":"pending"}',
+      );
+      searchParams.set('view', 'inventada');
+
+      renderWithProviders(<DocumentsView />);
+
+      await waitFor(() => expect(lastCall().filters.view).toBe(DocumentView.Pending));
+    });
+
+    it('al cambiar de vista vuelve a la primera página', async () => {
+      mockedUseDocuments.mockReturnValue({
+        data: {
+          items: [],
+          pagination: { page: 1, limit: 25, total: 60, totalPages: 3 },
+        },
+        isPending: false,
+        isError: false,
+        isSuccess: true,
+        isPlaceholderData: false,
+      });
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+      await waitFor(() => expect(lastCall().enabled).toBe(true));
+      await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+      expect(lastCall().page).toBe(2);
+
+      await user.click(screen.getByRole('tab', { name: 'Completados' }));
+
+      await waitFor(() =>
+        expect(lastCall()).toMatchObject({
+          page: 1,
+          filters: expect.objectContaining({ view: DocumentView.Completed }),
+        }),
+      );
+    });
+  });
+
   describe('pestañas', () => {
-    it('ofrece Todos, Pendientes de mi firma, En proceso y Completados', () => {
+    it('ofrece Todos, Pendientes de mi firma, Pendientes y Completados', () => {
       renderWithProviders(<DocumentsView />);
 
       const tablist = screen.getByRole('tablist', {
@@ -170,7 +354,7 @@ describe('DocumentsView', () => {
         within(tablist)
           .getAllByRole('tab')
           .map((tab) => tab.textContent),
-      ).toEqual(['Todos', 'Pendientes de mi firma', 'En proceso', 'Completados']);
+      ).toEqual(['Todos', 'Pendientes de mi firma', 'Pendientes', 'Completados']);
       within(tablist)
         .getAllByRole('tab')
         .forEach((tab) =>
@@ -180,7 +364,7 @@ describe('DocumentsView', () => {
 
     it.each([
       ['Pendientes de mi firma', DocumentView.RequiresMySignature],
-      ['En proceso', DocumentView.InProgress],
+      ['Pendientes', DocumentView.Pending],
       ['Completados', DocumentView.Completed],
     ])('"%s" consulta view=%s', async (name, view) => {
       const user = userEvent.setup();
@@ -209,11 +393,11 @@ describe('DocumentsView', () => {
       await user.click(within(panel).getByRole('button', { name: 'Creados por mí' }));
       await user.keyboard('{Escape}');
 
-      await user.click(screen.getByRole('tab', { name: 'En proceso' }));
+      await user.click(screen.getByRole('tab', { name: 'Pendientes' }));
 
       await waitFor(() =>
         expect(lastFilters()).toMatchObject({
-          view: DocumentView.InProgress,
+          view: DocumentView.Pending,
           search: 'contrato',
           createdByMe: true,
         }),

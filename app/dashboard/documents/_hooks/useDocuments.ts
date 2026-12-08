@@ -74,6 +74,11 @@ interface UseDocumentsParams {
   sort?: DocumentsSort | null;
   page: number;
   limit?: number;
+  /**
+   * `false` para no consultar todavía (p. ej. mientras la bandeja resuelve la pestaña recordada).
+   * Por omisión `true`; nunca se consulta sin cuenta activa.
+   */
+  enabled?: boolean;
 }
 
 /**
@@ -89,6 +94,7 @@ export function useDocuments({
   sort = null,
   page,
   limit,
+  enabled = true,
 }: UseDocumentsParams) {
   const activeAccountId = useAuthStore((state) => state.activeAccount?.id);
 
@@ -125,6 +131,6 @@ export function useDocuments({
      * desde el store persistido, ver AuthProvider— mandaba la petición sin X-Account-Id y el
      * backend respondía 400 en cada carga inicial del dashboard.
      */
-    enabled: Boolean(activeAccountId),
+    enabled: enabled && Boolean(activeAccountId),
   });
 }

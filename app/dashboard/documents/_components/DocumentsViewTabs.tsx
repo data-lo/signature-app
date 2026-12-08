@@ -14,7 +14,7 @@ interface DocumentsViewTabsProps {
 }
 
 /**
- * Pestañas de la bandeja: Todos, Pendientes de mi firma, En proceso y Completados.
+ * Pestañas de la bandeja: Todos, Pendientes de mi firma, Pendientes y Completados.
  *
  * Cada pestaña es un `view` del endpoint (ver `DOCUMENT_INBOX_TABS`): cambiarla vuelve a pedir la
  * lista con la búsqueda y los filtros que ya estaban, así que se combinan en vez de reemplazarse.

@@ -14,11 +14,11 @@ function filters(overrides: Partial<DocumentsFilters> = {}): DocumentsFilters {
 
 describe('filtros del listado unificado', () => {
   describe('pestañas de la bandeja', () => {
-    it('ofrece Todos, Pendientes de mi firma, En proceso y Completados, en ese orden', () => {
+    it('ofrece Todos, Pendientes de mi firma, Pendientes y Completados, en ese orden', () => {
       expect(DOCUMENT_INBOX_TABS.map((view) => DOCUMENT_VIEW_LABELS[view])).toEqual([
         'Todos',
         'Pendientes de mi firma',
-        'En proceso',
+        'Pendientes',
         'Completados',
       ]);
     });
@@ -27,7 +27,7 @@ describe('filtros del listado unificado', () => {
     it.each([
       [DocumentView.All, 'all'],
       [DocumentView.RequiresMySignature, 'requires_my_signature'],
-      [DocumentView.InProgress, 'in_progress'],
+      [DocumentView.Pending, 'pending'],
       [DocumentView.Completed, 'completed'],
     ])('la pestaña %s viaja como view=%s', (view, expected) => {
       expect(buildDocumentsQueryParams(filters({ view })).view).toBe(expected);
@@ -143,9 +143,9 @@ describe('filtros del listado unificado', () => {
       );
       expect(
         buildDocumentsQueryParams(
-          filters({ view: DocumentView.InProgress, createdByMe: true }),
+          filters({ view: DocumentView.Pending, createdByMe: true }),
         ),
-      ).toEqual({ view: DocumentView.InProgress, createdByMe: 'true' });
+      ).toEqual({ view: DocumentView.Pending, createdByMe: 'true' });
     });
   });
 
@@ -185,7 +185,7 @@ describe('filtros del listado unificado', () => {
 
     it('quitar el chip "Creados por mí" conserva la pestaña y el resto', () => {
       const current = filters({
-        view: DocumentView.InProgress,
+        view: DocumentView.Pending,
         createdByMe: true,
         search: 'contrato',
       });

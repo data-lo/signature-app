@@ -96,7 +96,7 @@ describe('useDocuments', () => {
     setActiveAccount();
     const filters = {
       ...DEFAULT_DOCUMENTS_FILTERS,
-      view: DocumentView.InProgress,
+      view: DocumentView.Pending,
       createdByMe: true,
       search: 'contrato',
     };
@@ -113,6 +113,22 @@ describe('useDocuments', () => {
         limit: 10,
       }),
     );
+  });
+
+  /** La bandeja la apaga mientras resuelve qué pestaña recordar para la cuenta activa. */
+  it('con enabled en false no consulta, aunque haya cuenta activa', async () => {
+    setActiveAccount();
+    const { rerender } = renderHook(
+      ({ enabled }: { enabled: boolean }) =>
+        useDocuments({ page: 1, limit: 25, enabled }),
+      { wrapper, initialProps: { enabled: false } },
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(mockedGetDocumentsRequest).not.toHaveBeenCalled();
+
+    rerender({ enabled: true });
+    await waitFor(() => expect(mockedGetDocumentsRequest).toHaveBeenCalled());
   });
 
   /**

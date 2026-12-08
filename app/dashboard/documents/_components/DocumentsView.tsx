@@ -138,6 +138,7 @@ export default function DocumentsView() {
     page,
     pageSize,
     filters,
+    isViewResolved,
     sort,
     setSort,
     goToPage,
@@ -158,13 +159,15 @@ export default function DocumentsView() {
     if (searchInput === filters.search) return;
 
     const timeout = setTimeout(
-      () => handleFiltersChange({ ...filters, search: searchInput }),
+      // Sobre los filtros VIGENTES al vencer la pausa, no los de cuando se tecleó: si entretanto
+      // se cambió de pestaña o de filtro, una copia vieja los deshacía.
+      () =>
+        handleFiltersChange((current) => ({ ...current, search: searchInput })),
       SEARCH_DEBOUNCE_MS,
     );
     return () => clearTimeout(timeout);
-    // `filters` y `handleFiltersChange` se leen dentro del timeout, pero no van en las
-    // dependencias: incluirlos reprogramaría la pausa en cada cambio de cualquier filtro. La
-    // comparación de arriba es la que corta el ciclo.
+    // `handleFiltersChange` no va en las dependencias: incluirlo reprogramaría la pausa en cada
+    // render. La comparación de arriba es la que corta el ciclo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchInput, filters.search]);
 
@@ -173,6 +176,8 @@ export default function DocumentsView() {
     sort,
     page,
     limit: pageSize,
+    // Se espera a saber qué pestaña recordar para esta cuenta: así no se pide "Todos" de paso.
+    enabled: isViewResolved,
   });
   const result = documentsQuery.data;
   /**

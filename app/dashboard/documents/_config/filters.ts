@@ -11,7 +11,7 @@ import { DocumentStatus, DocumentView } from '@/lib/enums/document';
 export interface DocumentsFilters {
   /**
    * La pestaña de la bandeja (ver `DOCUMENT_INBOX_TABS`). Nunca está vacío: `All` es el valor de
-   * "sin recorte". Las pestañas sólo ofrecen `All`, `RequiresMySignature`, `InProgress` y
+   * "sin recorte". Las pestañas sólo ofrecen `All`, `RequiresMySignature`, `Pending` y
    * `Completed`; `CreatedByMe` nunca llega aquí (ver `createdByMe`).
    */
   view: DocumentView;
@@ -71,7 +71,7 @@ export const DEFAULT_DOCUMENTS_FILTERS: DocumentsFilters = {
 export const DOCUMENT_VIEW_LABELS: Record<DocumentView, string> = {
   [DocumentView.All]: 'Todos',
   [DocumentView.RequiresMySignature]: 'Pendientes de mi firma',
-  [DocumentView.InProgress]: 'En proceso',
+  [DocumentView.Pending]: 'Pendientes',
   [DocumentView.Completed]: 'Completados',
   [DocumentView.CreatedByMe]: 'Creados por mí',
 };
@@ -81,16 +81,18 @@ export const DOCUMENT_VIEW_LABELS: Record<DocumentView, string> = {
  * que significa cada pestaña lo decide el servidor:
  *
  * - **Todos**: todo lo visible, sin recorte.
- * - **Pendientes de mi firma**: abiertos a firma (`PENDING_SIGNATURE`) con mi respuesta de
- *   firmante pendiente. No exige que sea mi turno en una firma secuencial.
- * - **En proceso**: enviados y sin terminar (aprobación, firmas o cancelación pendientes). Incluye
- *   los que esperan mi firma —también están en proceso— y deja fuera los borradores.
+ * - **Pendientes de mi firma**: participo como firmante y mi firma sigue pendiente, con el
+ *   documento abierto a firma. No exige que sea mi turno en una firma secuencial. Al firmar, el
+ *   documento sale de aquí.
+ * - **Pendientes**: pendientes (aprobación, firmas o cancelación) en los que participo o que creé.
+ *   Incluye los que esperan mi firma y los que ya firmé pero siguen esperando a otros; deja fuera
+ *   borradores, estados finales y documentos de la organización en los que no participo.
  * - **Completados**: firmados por todos.
  */
 export const DOCUMENT_INBOX_TABS: readonly DocumentView[] = [
   DocumentView.All,
   DocumentView.RequiresMySignature,
-  DocumentView.InProgress,
+  DocumentView.Pending,
   DocumentView.Completed,
 ];
 
