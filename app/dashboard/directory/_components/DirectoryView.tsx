@@ -5,7 +5,8 @@ import { Plus, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { DataTablePageHeader } from '@/components/data-table/data-table-page-header';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import {
@@ -145,9 +146,12 @@ export default function DirectoryView() {
 
   if (!canRead) {
     return (
-      <p className="text-sm text-muted-foreground">
-        No tienes permisos para ver el directorio de esta cuenta.
-      </p>
+      <div className="flex flex-col gap-4">
+        <PageHeader {...DASHBOARD_PAGES.directory} />
+        <p className="text-sm text-muted-foreground">
+          No tienes permisos para ver el directorio de esta cuenta.
+        </p>
+      </div>
     );
   }
 
@@ -183,9 +187,9 @@ export default function DirectoryView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <DataTablePageHeader
-        title="Directorio"
-        description="Guarda contactos para reutilizarlos al configurar firmantes o testigos."
+      <PageHeader
+        title={DASHBOARD_PAGES.directory.title}
+        description={DASHBOARD_PAGES.directory.description}
         actions={
           canCreate && (
             <Button

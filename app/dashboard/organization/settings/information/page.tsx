@@ -1,4 +1,6 @@
 import { assertPagePermission } from '@/lib/authorization/assert-page-permission.server';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 
 import OrganizationInformationView from './_components/OrganizationInformationView';
 
@@ -12,5 +14,10 @@ import OrganizationInformationView from './_components/OrganizationInformationVi
 export default async function OrganizationInformationPage() {
   await assertPagePermission('ORGANIZATION.READ');
 
-  return <OrganizationInformationView />;
+  return (
+    <>
+      <PageHeader {...DASHBOARD_PAGES.organizationInformation} />
+      <OrganizationInformationView />
+    </>
+  );
 }

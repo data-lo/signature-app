@@ -107,13 +107,13 @@ describe('SmartSearchSettingsCard', () => {
     });
   });
 
-  it('aparece debajo de "Información de la organización" con su advertencia', async () => {
+  it('aparece debajo de "Datos generales" con su advertencia', async () => {
     const { container } = renderView(['ORGANIZATION.READ']);
 
     await findIndexingSwitch();
 
     const cards = container.querySelectorAll('[data-slot="card"]');
-    expect(cards[0]).toHaveTextContent('Información de la organización');
+    expect(cards[0]).toHaveTextContent('Datos generales');
     expect(cards[1]).toHaveTextContent('Búsqueda inteligente');
     expect(screen.getByText(DOCUMENT_INDEXING_WARNING)).toBeInTheDocument();
   });

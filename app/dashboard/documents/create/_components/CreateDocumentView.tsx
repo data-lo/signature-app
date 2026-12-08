@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Accordion } from '@/components/ui/accordion';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { buildCreateDocumentSections } from '../_section-rules';
 import { buildCreateDocumentProgress } from '../_section-progress';
 import { SIGNATURE_POSITION_REQUIRED_TITLE } from '../_schemas';
@@ -114,13 +116,11 @@ export default function CreateDocumentView({
 
   return (
     <PageContainer>
-      <h1 className="text-base font-semibold text-foreground">
-        Solicita la firma de tu documento
-      </h1>
+      <PageHeader {...DASHBOARD_PAGES.documentCreate} />
 
       <Form
         onSubmit={createDocumentForm.handleSubmit}
-        className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-2"
+        className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2"
       >
         <div className="flex flex-col gap-4">
           <Accordion

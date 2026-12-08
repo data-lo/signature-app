@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { BackendRequestError } from '@/lib/server/backend-request';
 import { getOrganizationMembersAction } from '@/app/server-actions/organizations/get-organization-members.server-action';
 import type { OrganizationMember } from '@/lib/api/organization-members';
@@ -49,13 +51,11 @@ export default async function MembersSection({
 
     if (error instanceof BackendRequestError && error.status === 403) {
       return (
-        <PageContainer>
-          <div className="flex max-w-md flex-col gap-1">
-            <h1 className="text-lg font-semibold">Miembros</h1>
-            <p className="text-sm text-muted-foreground">
-              No tienes acceso a los miembros de esta organización.
-            </p>
-          </div>
+        <PageContainer className="flex flex-col gap-4">
+          <PageHeader {...DASHBOARD_PAGES.members} />
+          <p className="text-sm text-muted-foreground">
+            No tienes acceso a los miembros de esta organización.
+          </p>
         </PageContainer>
       );
     }

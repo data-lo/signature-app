@@ -7,7 +7,8 @@ import { Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
-import { DataTablePageHeader } from '@/components/data-table/data-table-page-header';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import DocumentsTable from './DocumentsTable';
 import DocumentsFilterButton from './DocumentsFilterButton';
 import DocumentsFilterChips from './DocumentsFilterChips';
@@ -153,9 +154,10 @@ export default function DocumentsView() {
       {/* Única puerta de entrada al alta desde la navegación: dejó de ser una entrada del
         sidebar, así que se ofrece acá, sobre la bandeja a la que el documento nuevo va a
         parar. La ruta es la misma de siempre y sigue abriéndose por URL directa. */}
-      <DataTablePageHeader
-        className="mb-4"
-        title={DOCUMENTS_SECTIONS.list.label}
+      <PageHeader
+        className="mb-6"
+        title={DASHBOARD_PAGES.documents.title}
+        description={DASHBOARD_PAGES.documents.description}
         actions={
           <Button
             nativeButton={false}
