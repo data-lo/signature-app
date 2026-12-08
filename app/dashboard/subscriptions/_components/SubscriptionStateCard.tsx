@@ -23,6 +23,7 @@ import { useResumeSubscription } from '../_hooks/useResumeSubscription';
 import { formatPeriodEnd } from '../_utils/format-period-end';
 import CancelSubscriptionDialog from './CancelSubscriptionDialog';
 import CreditPurchaseDialog, {
+  SUBSCRIPTION_ACTION_BUTTON_CLASS,
   type CreditOffersStatus,
 } from './CreditPurchaseDialog';
 import { useCreditOffers } from '../_hooks/useCreditOffers';
@@ -283,7 +284,7 @@ function PlanCard({
  */
 function SeePlansButton() {
   return (
-    <Button render={<Link href={PLANS_ROUTE} />} variant="outline">
+    <Button render={<Link href={PLANS_ROUTE} />} variant="outline" className={SUBSCRIPTION_ACTION_BUTTON_CLASS}>
       Ver planes
     </Button>
   );
@@ -297,8 +298,8 @@ function SeePlansButton() {
  * de arriba explica esa espera. Cambiar de cuenta redibuja la tarjeta sola porque la cuenta va en
  * la `queryKey`.
  *
- * **Jerarquía de acciones:** una sola primaria por grupo, "Comprar documentos". "Ver planes" y
- * "Reanudar suscripción" son secundarias y "Cancelar suscripción" conserva su variante
+ * **Jerarquía de acciones:** las compras de documentos y firmas biométricas son primarias.
+ * "Ver planes" y "Reanudar suscripción" son secundarias y "Cancelar suscripción" conserva su variante
  * destructiva atenuada, que no compite con la primaria.
  *
  * **Permisos:** comprar, cancelar y reanudar exigen `BILLING.MANAGE`; "Ver planes" es navegación y
@@ -375,7 +376,7 @@ export default function SubscriptionStateCard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button render={<Link href={PLANS_ROUTE} />} variant="brand">
+          <Button render={<Link href={PLANS_ROUTE} />} variant="brand" className={SUBSCRIPTION_ACTION_BUTTON_CLASS}>
             Ver planes
           </Button>
         </CardContent>

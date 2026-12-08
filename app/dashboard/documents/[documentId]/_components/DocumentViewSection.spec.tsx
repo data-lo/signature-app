@@ -1269,6 +1269,18 @@ describe('DocumentViewSection', () => {
       return renderWithProviders(<DocumentViewSection documentId="doc-1" />);
     }
 
+    it('muestra los pasos antes del visor sin duplicar el estado y la participación', () => {
+      renderFielDocument();
+
+      const steps = screen.getByRole('list', { name: 'Progreso de firma' });
+      const preview = screen.getByLabelText('Vista previa del documento');
+      expect(steps).toHaveClass('lg:col-span-2');
+      expect(preview).toHaveClass('lg:row-start-3');
+      expect(steps.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(screen.queryByText('Documento:')).not.toBeInTheDocument();
+      expect(screen.queryByText('Tu participación:')).not.toBeInTheDocument();
+    });
+
     it('marca el paso anterior y no muestra el vínculo de firma en el flujo guiado', async () => {
       const user = userEvent.setup();
       renderFielDocument();

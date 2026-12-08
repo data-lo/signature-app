@@ -21,6 +21,8 @@ import type {
 /** Estado de la consulta de ofertas que decide cómo se dibuja el botón. */
 export type CreditOffersStatus = 'loading' | 'error' | 'ready';
 
+export const SUBSCRIPTION_ACTION_BUTTON_CLASS = 'h-12 rounded-lg px-5 text-base font-semibold';
+
 /**
  * Acción de compra de UN tipo de crédito: «Comprar documentos» o «Comprar firmas biométricas».
  *
@@ -68,11 +70,11 @@ export default function CreditPurchaseDialog({
   const warningId = useId();
 
   const texts = CREDIT_PURCHASE_TEXTS[creditType];
-  const variant = creditType === 'biometric' ? 'outline' : 'brand';
+  const variant = 'brand';
 
   if (status === 'loading') {
     return (
-      <Button type="button" variant={variant} disabled>
+      <Button type="button" variant={variant} className={SUBSCRIPTION_ACTION_BUTTON_CLASS} disabled>
         <Loader2 className="size-4 animate-spin" aria-hidden />
         {texts.buyLabel}
       </Button>
@@ -86,6 +88,7 @@ export default function CreditPurchaseDialog({
         <Button
           type="button"
           variant={variant}
+          className={SUBSCRIPTION_ACTION_BUTTON_CLASS}
           disabled
           aria-describedby={showWarning ? warningId : undefined}
         >
@@ -111,7 +114,7 @@ export default function CreditPurchaseDialog({
         }
       }}
     >
-      <DialogTrigger render={<Button variant={variant} />}>
+      <DialogTrigger render={<Button variant={variant} className={SUBSCRIPTION_ACTION_BUTTON_CLASS} />}>
         <Plus className="size-4" aria-hidden />
         {texts.buyLabel}
       </DialogTrigger>

@@ -55,18 +55,14 @@ describe('DashboardBreadcrumbs', () => {
       );
     });
 
-    /**
-     * Ocultar el breadcrumb no se lleva el saldo: el indicador y "Comprar documentos" siguen en la
-     * barra aunque no haya jerarquía que mostrar.
-     */
-    it('conserva el acceso para comprar documentos', () => {
+    it('no muestra el acceso de compra en la barra', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents');
 
       renderWithProviders(<DashboardBreadcrumbs />);
 
       expect(
-        screen.getByRole('link', { name: 'Comprar documentos' }),
-      ).toHaveAttribute('href', '/dashboard/subscriptions');
+        screen.queryByRole('link', { name: 'Comprar documentos' }),
+      ).not.toBeInTheDocument();
     });
 
     it('en una ruta desconocida también conserva el saldo, sin breadcrumb', () => {
@@ -77,9 +73,7 @@ describe('DashboardBreadcrumbs', () => {
       expect(
         screen.queryByRole('navigation', { name: 'breadcrumb' }),
       ).not.toBeInTheDocument();
-      expect(
-        screen.getByRole('link', { name: 'Comprar documentos' }),
-      ).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Comprar documentos' })).not.toBeInTheDocument();
     });
   });
 
@@ -111,7 +105,7 @@ describe('DashboardBreadcrumbs', () => {
       expect(screen.queryByText('doc-1')).not.toBeInTheDocument();
     });
 
-    it('en el alta muestra "Documentos / Crear documento", con el padre enlazado al listado', () => {
+    it('en el alta muestra "Documentos / Solicitar firma", con el padre enlazado al listado', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents/create');
 
       renderWithProviders(<DashboardBreadcrumbs />);
@@ -120,7 +114,7 @@ describe('DashboardBreadcrumbs', () => {
         'href',
         '/dashboard/documents',
       );
-      expect(screen.getByText('Crear documento')).toHaveAttribute(
+      expect(screen.getByText('Solicitar firma')).toHaveAttribute(
         'aria-current',
         'page',
       );
@@ -177,7 +171,7 @@ describe('DashboardBreadcrumbs', () => {
       expect(screen.queryByText('org-1')).not.toBeInTheDocument();
     });
 
-    it('acompaña al breadcrumb con el acceso para comprar documentos', () => {
+    it('muestra el breadcrumb sin el acceso de compra', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents/create');
 
       renderWithProviders(<DashboardBreadcrumbs />);
@@ -186,8 +180,8 @@ describe('DashboardBreadcrumbs', () => {
         screen.getByRole('navigation', { name: 'breadcrumb' }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('link', { name: 'Comprar documentos' }),
-      ).toHaveAttribute('href', '/dashboard/subscriptions');
+        screen.queryByRole('link', { name: 'Comprar documentos' }),
+      ).not.toBeInTheDocument();
     });
   });
 
