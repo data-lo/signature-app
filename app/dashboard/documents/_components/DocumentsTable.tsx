@@ -137,11 +137,9 @@ const PARTICIPATION_LABELS: Record<DocumentParticipation, string> = {
 
 /**
  * Lo que muestra "Fecha de firma" cuando no hay fecha que mostrar: el documento todavía no está
- * firmado por todos, o el backend no la informó (endpoint antiguo, dato ilegible). Se lee mejor que
- * un guion en una columna que la mayoría de las veces está vacía. Va sin tooltip (ver
- * `DocumentDate`).
+ * firmado por todos, o el backend no la informó (endpoint antiguo, dato ilegible). Va sin tooltip.
  */
-const UNSIGNED_DATE_LABEL = 'No disponible';
+const UNSIGNED_DATE_LABEL = '-';
 
 /**
  * Consecutivo de un documento dentro del listado completo, contando desde 1.
@@ -170,48 +168,6 @@ export function documentRowIndex(
   rowIndex: number,
 ): number {
   return (Math.max(page, 1) - 1) * pageSize + rowIndex + 1;
-}
-
-/**
- * Columnas fijas al desplazar la tabla en horizontal: "Documento" (y "#" si está visible, que va
- * antes) se quedan pegadas al borde izquierdo para que cada fila siga diciendo de qué documento
- * es. Sólo desde `sm`: en un teléfono, 276 px fijos dejarían para el resto de columnas apenas una
- * franja, y ahí conviene que todo se desplace junto.
- *
- * Una celda pegada tapa a las que pasan por debajo, así que necesita fondo opaco. El encabezado
- * usa `bg-muted/60` sobre la tarjeta: se reproduce el mismo color ya mezclado. Las filas copian
- * el resaltado de hover y el de menú abierto de `TableRow` (vía `group`) para no quedar blancas
- * en medio de una fila gris.
- */
-const STICKY_COLUMN_CLASS = 'sm:sticky sm:z-[1]';
-const STICKY_HEAD_CLASS = `${STICKY_COLUMN_CLASS} sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))]`;
-const STICKY_CELL_CLASS = `${STICKY_COLUMN_CLASS} sm:bg-card sm:group-hover:bg-muted sm:group-has-aria-expanded:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]`;
-/** Línea que separa la última columna fija de las que se desplazan por debajo. */
-const STICKY_EDGE_CLASS = 'sm:shadow-[inset_-1px_0_0_var(--border)]';
-
-/**
- * Clases de posición de una columna fija.
- *
- * "#" va en el borde; "Documento" a su derecha si "#" está visible (48 px, su ancho en
- * `DOCUMENT_COLUMNS`) o en el borde si no.
- *
- * @param columnId - Columna fija: `index` o `document`.
- * @param isIndexShown - Si la columna "#" está visible.
- * @returns Las clases de `left` y, para "Documento", la línea de separación.
- *
- * @throws Nada.
- *
- * @example
- * ```ts
- * stickyColumnOffsetClass('document', true); // 'sm:left-12 sm:shadow-[…]'
- * ```
- */
-function stickyColumnOffsetClass(
-  columnId: 'index' | 'document',
-  isIndexShown: boolean,
-): string {
-  if (columnId === 'index') return 'sm:left-0';
-  return `${isIndexShown ? 'sm:left-12' : 'sm:left-0'} ${STICKY_EDGE_CLASS}`;
 }
 
 /** Id del contenedor de la tabla; las pestañas de la bandeja lo apuntan con `aria-controls`. */
@@ -370,9 +326,6 @@ export default function DocumentsTable({
   const shownColumns = new Set(normalizeVisibleDocumentColumns(visibleColumns));
   const isShown = (columnId: DocumentColumnId) => shownColumns.has(columnId);
   const tableLayout = documentTableLayout(visibleColumns);
-  const isIndexShown = isShown('index');
-  const indexStickyClass = stickyColumnOffsetClass('index', isIndexShown);
-  const documentStickyClass = stickyColumnOffsetClass('document', isIndexShown);
   /**
    * Columnas pintadas, más la de acciones. Lo usan las filas de carga, vacía y error para ocupar
    * todo el ancho con cualquier combinación de columnas visibles.
@@ -436,9 +389,10 @@ export default function DocumentsTable({
           paginación va en su pie (ver `DataTableCard`, que comparten Miembros y Roles). */}
       <DataTableCard data-slot="documents-table-card">
         {/*
-          Una grilla explícita evita que una celda con texto largo (nombre, RFC o estatus) le
+          Una grilla explícita evita que una celda con texto largo (nombre o estatus) le
           quite espacio de forma impredecible a las demás. Se arma sólo con las columnas visibles:
-          "Documento" no lleva ancho y absorbe el espacio libre. El ancho mínimo conserva columnas
+          el nombre conserva su ancho y las demás columnas de datos comparten el espacio sobrante.
+          El ancho mínimo conserva columnas
           legibles; por debajo de él, el contenedor de `Table` ofrece desplazamiento horizontal.
           Ese contenedor es lo único que se desplaza (la pantalla no: ver `DashboardShell`), y
           recibe foco para que las flechas lo desplacen también desde el teclado. Encabezados y
@@ -461,22 +415,20 @@ export default function DocumentsTable({
           }}
           aria-busy={bodyState === 'loading' || undefined}
           style={{ minWidth: tableLayout.minWidth }}
-          className="table-fixed [&_[data-slot=table-head]]:!h-12 [&_[data-slot=table-head]]:!px-4 [&_[data-slot=table-head]]:font-medium [&_[data-slot=table-head]]:text-muted-foreground [&_[data-slot=table-cell]]:!px-4 [&_[data-slot=table-cell]]:!py-4"
+          className="table-fixed [&_[data-slot=table-head]]:!h-14 [&_[data-slot=table-head]]:!px-4 [&_[data-slot=table-head]]:font-medium [&_[data-slot=table-head]]:text-muted-foreground [&_[data-slot=table-cell]:not(:last-child)]:!px-4 [&_[data-slot=table-cell]]:!py-5"
         >
           <colgroup>
             {tableLayout.columns.map((column) => (
               <col
                 key={column.id}
                 data-column={column.id}
-                style={
-                  column.width === null ? undefined : { width: column.width }
-                }
+                style={column.width === null ? undefined : { width: column.width }}
               />
             ))}
           </colgroup>
           <DataTableHeader>
             {isShown('index') && (
-              <TableHead className={`${STICKY_HEAD_CLASS} ${indexStickyClass}`}>
+              <TableHead>
                 {/* Se ve "#", que un lector de pantalla no lee de forma útil: se anuncia "Índice". */}
                 <span aria-hidden="true">#</span>
                 <span className="sr-only">Índice</span>
@@ -485,7 +437,6 @@ export default function DocumentsTable({
             {isShown('document') && (
               <TableHead
                 aria-sort={onSortChange ? nameHeader.ariaSort : undefined}
-                className={`${STICKY_HEAD_CLASS} ${documentStickyClass}`}
               >
                 <SortableHeader {...nameHeader}>Documento</SortableHeader>
               </TableHead>
@@ -504,7 +455,6 @@ export default function DocumentsTable({
             )}
             {isShown('createdAt') && <TableHead>Fecha de creación</TableHead>}
             {isShown('signedAt') && <TableHead>Fecha de firma</TableHead>}
-            {isShown('signatureType') && <TableHead>Tipo de firma</TableHead>}
             <TableHead aria-label="Acciones" />
           </DataTableHeader>
           <TableBody>
@@ -567,13 +517,11 @@ export default function DocumentsTable({
                   // La fila no es un control: el detalle se abre sólo desde el enlace del nombre,
                   // así que clicar en otra celda (una fecha, el estado) no navega. El resaltado de
                   // hover se queda como guía de lectura.
-                  // `group`: las celdas fijas copian el resaltado de la fila (ver
-                  // `STICKY_CELL_CLASS`).
-                  className="group hover:bg-muted"
+                  className="bg-card hover:bg-muted has-aria-expanded:bg-muted"
                 >
                   {isShown('index') && (
                     <TableCell
-                      className={`whitespace-nowrap tabular-nums text-muted-foreground ${STICKY_CELL_CLASS} ${indexStickyClass}`}
+                      className="whitespace-nowrap tabular-nums text-muted-foreground"
                     >
                       {documentRowIndex(page, pageSize, rowIndex)}
                     </TableCell>
@@ -581,18 +529,15 @@ export default function DocumentsTable({
                   {/* El ancho lo decide el `colgroup`: el nombre se recorta dentro de él en una sola
                     línea y el completo va en el tooltip (ver `DocumentFileName`). "Documento" no se
                     puede ocultar (ver `../_config/columns`), así que el enlace al detalle siempre
-                    está. Mientras la columna "Tipo de firma" está oculta —como en la vista
-                    predeterminada—, el tipo se lee debajo del nombre. */}
+                    está. El tipo de firma se lee debajo del nombre. */}
                   {isShown('document') && (
-                    <TableCell
-                      className={`${STICKY_CELL_CLASS} ${documentStickyClass}`}
-                    >
+                    <TableCell>
                       <div className="flex min-w-0 flex-col gap-1">
                         <DocumentFileName
                           fileName={doc.fileName}
                           href={documentDetailHref(doc.id)}
                         />
-                        {!isShown('signatureType') && doc.signatureType && (
+                        {doc.signatureType && (
                           <span className="truncate text-xs text-muted-foreground">
                             {SIGNATURE_TYPE_LABELS[doc.signatureType]}
                           </span>
@@ -602,13 +547,9 @@ export default function DocumentsTable({
                   )}
                   {isShown('creator') && (
                     <TableCell>
-                      <div className="flex flex-col">
-                        <span>{doc.creator}</span>
-                        {doc.creatorRfc && (
-                          <span className="text-xs text-muted-foreground">
-                            RFC: {doc.creatorRfc}
-                          </span>
-                        )}
+                      <div className="flex min-w-0 flex-col">
+                        <span className="truncate">{doc.creator}</span>
+                        {doc.creatorRfc && <span className="truncate text-xs text-muted-foreground">RFC: {doc.creatorRfc}</span>}
                       </div>
                     </TableCell>
                   )}
@@ -640,29 +581,19 @@ export default function DocumentsTable({
                   )}
                   {isShown('createdAt') && (
                     <TableCell className="whitespace-nowrap">
-                      <DataTableDate date={doc.createdAt} />
+                      <DataTableDate date={doc.createdAt} format={formatActivityDate} />
                     </TableCell>
                   )}
                   {isShown('signedAt') && (
                     <TableCell className="whitespace-nowrap">
                       <DataTableDate
                         date={doc.signedAt}
+                        format={formatActivityDate}
                         emptyLabel={UNSIGNED_DATE_LABEL}
                       />
                     </TableCell>
                   )}
-                  {isShown('signatureType') && (
-                    <TableCell className="whitespace-nowrap">
-                      {doc.signatureType ? (
-                        SIGNATURE_TYPE_LABELS[doc.signatureType]
-                      ) : (
-                        // Documento anterior a que el tipo de firma se registrara: un guion dice
-                        // "no se sabe", que es la verdad; suponer "Simple" sería inventar.
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </TableCell>
-                  )}
-                  <TableCell>
+                  <TableCell className="px-4">
                     <div className="flex items-center justify-end">
                       <DocumentRowActions
                         fileName={doc.fileName}

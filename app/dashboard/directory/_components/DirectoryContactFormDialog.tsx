@@ -99,7 +99,7 @@ export default function DirectoryContactFormDialog({
         </DialogHeader>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <FieldGroup>
+          <FieldGroup className="[&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:text-base">
             <TextField
               id="directory-contact-first-name"
               label="Nombre"
@@ -131,12 +131,13 @@ export default function DirectoryContactFormDialog({
             <Button
               type="button"
               variant="outline"
+              className="h-11 rounded-lg px-5 text-base font-semibold"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
             >
               Cancelar
             </Button>
-            <Button type="submit" disabled={!isValid || submitting}>
+            <Button type="submit" className="h-11 rounded-lg px-5 text-base font-semibold" disabled={!isValid || submitting}>
               {submitting
                 ? 'Guardando...'
                 : isEditing

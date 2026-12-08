@@ -186,13 +186,15 @@ export default function DirectoryView() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
+        className="mb-5 gap-5 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
         title={DASHBOARD_PAGES.directory.title}
         description={DASHBOARD_PAGES.directory.description}
         actions={
           canCreate && (
             <Button
+              className="h-12 rounded-lg px-5 text-base font-semibold"
               onClick={() => setFormDialog({ open: true, contact: null })}
             >
               <Plus className="size-4" />
@@ -203,9 +205,9 @@ export default function DirectoryView() {
       />
 
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          className="pl-8"
+          className="h-12 rounded-lg bg-card pl-11 text-base"
           type="search"
           aria-label="Buscar contactos por nombre o correo"
           placeholder="Buscar por nombre o correo"

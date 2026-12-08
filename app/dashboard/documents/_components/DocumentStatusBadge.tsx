@@ -1,4 +1,4 @@
-import { Check, Circle, X } from 'lucide-react';
+import { Ban, CalendarClock, CircleAlert, CircleCheck, CircleX, Clock3, FilePenLine, FileText, ListChecks, Loader } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { DocumentParticipation, DocumentStatus } from '@/lib/enums/document';
@@ -16,7 +16,20 @@ export type DocumentStatusBadgeTone =
   | 'neutral';
 
 /** Ícono que acompaña al texto; refuerza el significado sin depender del color. */
-type DocumentStatusBadgeIcon = 'dot' | 'check' | 'cross';
+type DocumentStatusBadgeIcon = 'sign' | 'process' | 'approval' | 'cancellation' | 'check' | 'rejected' | 'cancelled' | 'expired' | 'draft' | 'attention';
+
+const STATUS_ICONS = {
+  sign: FilePenLine,
+  process: Loader,
+  approval: ListChecks,
+  cancellation: Clock3,
+  check: CircleCheck,
+  rejected: CircleX,
+  cancelled: Ban,
+  expired: CalendarClock,
+  draft: FileText,
+  attention: CircleAlert,
+} satisfies Record<DocumentStatusBadgeIcon, typeof FileText>;
 
 export interface DocumentStatusBadgeView {
   label: string;
@@ -40,25 +53,25 @@ const TONE_CLASSES: Record<DocumentStatusBadgeTone, string> = {
 };
 
 /** Etiqueta de la bandeja cuando la firma que falta es la del usuario. */
-export const MY_PENDING_SIGNATURE_LABEL = 'Pendiente de tu firma';
+export const MY_PENDING_SIGNATURE_LABEL = 'Por firmar';
 
 /** Familia de color e ícono de cada estado; el texto sale de `DOCUMENT_STATUS_LABELS`. */
 const STATUS_APPEARANCE: Record<
   DocumentStatus,
   Pick<DocumentStatusBadgeView, 'tone' | 'icon'>
 > = {
-  [DocumentStatus.Created]: { tone: 'neutral', icon: 'dot' },
-  [DocumentStatus.PendingApproval]: { tone: 'waiting', icon: 'dot' },
-  [DocumentStatus.PendingSignature]: { tone: 'waiting', icon: 'dot' },
+  [DocumentStatus.Created]: { tone: 'neutral', icon: 'draft' },
+  [DocumentStatus.PendingApproval]: { tone: 'waiting', icon: 'approval' },
+  [DocumentStatus.PendingSignature]: { tone: 'waiting', icon: 'process' },
   // Firmado por todos, sin la certificación terminada: todavía no es el verde del final.
-  [DocumentStatus.CertificationPending]: { tone: 'action', icon: 'dot' },
+  [DocumentStatus.CertificationPending]: { tone: 'action', icon: 'process' },
   // Se detuvo y requiere revisión, pero no es un final: punto y no cruz.
-  [DocumentStatus.CertificationFailed]: { tone: 'danger', icon: 'dot' },
+  [DocumentStatus.CertificationFailed]: { tone: 'danger', icon: 'attention' },
   [DocumentStatus.Completed]: { tone: 'success', icon: 'check' },
-  [DocumentStatus.Rejected]: { tone: 'danger', icon: 'cross' },
-  [DocumentStatus.Expired]: { tone: 'neutral', icon: 'dot' },
-  [DocumentStatus.CancellationPending]: { tone: 'action', icon: 'dot' },
-  [DocumentStatus.Cancelled]: { tone: 'neutral', icon: 'cross' },
+  [DocumentStatus.Rejected]: { tone: 'danger', icon: 'rejected' },
+  [DocumentStatus.Expired]: { tone: 'neutral', icon: 'expired' },
+  [DocumentStatus.CancellationPending]: { tone: 'action', icon: 'cancellation' },
+  [DocumentStatus.Cancelled]: { tone: 'neutral', icon: 'cancelled' },
 };
 
 /**
@@ -68,8 +81,8 @@ const STATUS_APPEARANCE: Record<
  * documento" y el detalle (historia "Estandarizar los estados del documento").
  *
  * Única excepción: un documento en `PendingSignature` cuya firma pendiente es la del usuario
- * (`participation` `requires_my_signature`, calculada por el backend por fila) dice **"Pendiente
- * de tu firma"**, en ámbar. La columna "Participación" está oculta en la vista predeterminada, así
+ * (`participation` `requires_my_signature`, calculada por el backend por fila) dice **"Por firmar"**,
+ * en ámbar. La columna "Participación" está oculta en la vista predeterminada, así
  * que sin esta excepción la bandeja no distinguiría lo que el usuario tiene que firmar. Es la
  * misma distinción que separa la pestaña "Pendientes de mi firma" del resto.
  *
@@ -86,9 +99,9 @@ const STATUS_APPEARANCE: Record<
  * @example
  * ```ts
  * resolveDocumentStatusBadge(DocumentStatus.PendingSignature, DocumentParticipation.RequiresMySignature);
- * // { label: 'Pendiente de tu firma', tone: 'action', icon: 'dot' }
- * resolveDocumentStatusBadge(DocumentStatus.PendingSignature);
- * // { label: 'Pendiente de firmas', tone: 'waiting', icon: 'dot' }
+ * // { label: 'Por firmar', tone: 'action', icon: 'sign' }
+ * resolveDocumentStatusBadge(DocumentStatus.Completed);
+ * // { label: 'Completado', tone: 'success', icon: 'check' }
  * ```
  */
 export function resolveDocumentStatusBadge(
@@ -99,7 +112,7 @@ export function resolveDocumentStatusBadge(
     status === DocumentStatus.PendingSignature &&
     participation === DocumentParticipation.RequiresMySignature
   ) {
-    return { label: MY_PENDING_SIGNATURE_LABEL, tone: 'action', icon: 'dot' };
+    return { label: MY_PENDING_SIGNATURE_LABEL, tone: 'action', icon: 'sign' };
   }
   const known = status in STATUS_APPEARANCE ? status : DocumentStatus.Created;
   return { label: DOCUMENT_STATUS_LABELS[known], ...STATUS_APPEARANCE[known] };
@@ -135,14 +148,14 @@ export default function DocumentStatusBadge({
     status,
     participation,
   );
-  const Icon = icon === 'check' ? Check : icon === 'cross' ? X : Circle;
+  const Icon = STATUS_ICONS[icon];
 
   return (
     <span
       data-slot="document-status-badge"
       data-tone={tone}
       className={cn(
-        'inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap',
+        'inline-flex w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-tight font-medium whitespace-nowrap',
         TONE_CLASSES[tone],
         className,
       )}
@@ -150,11 +163,11 @@ export default function DocumentStatusBadge({
       <Icon
         aria-hidden="true"
         className={cn(
-          'shrink-0',
-          icon === 'dot' ? 'size-2 fill-current stroke-none' : 'size-3.5',
+          'size-3.5 shrink-0',
+          icon === 'check' && 'fill-emerald-600 text-white dark:fill-emerald-400 dark:text-emerald-950',
         )}
       />
-      <span className="truncate">{label}</span>
+      <span>{label}</span>
     </span>
   );
 }

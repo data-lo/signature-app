@@ -941,8 +941,8 @@ describe('sin BILLING.MANAGE', () => {
 });
 
 /**
- * Rediseño de la pantalla: jerarquía entre plan, saldo y acciones, con una sola acción primaria
- * por grupo y rótulos en sentence case.
+ * Rediseño de la pantalla: jerarquía entre plan, saldo y acciones, con los dos tipos de compra
+ * presentados con la misma prioridad y rótulos en sentence case.
  */
 describe('jerarquía de la tarjeta', () => {
   beforeEach(() => {
@@ -1036,13 +1036,17 @@ describe('jerarquía de la tarjeta', () => {
         hasActiveSubscription: false,
       },
     ],
-  ] as const)('en %s hay como mucho una acción primaria', async (_, state) => {
+  ] as const)('en %s las acciones principales corresponden a compras de créditos', async (_, state) => {
     givenSubscription(state as Partial<BillingAccess>);
 
     render(<SubscriptionStateCard />, { wrapper });
 
     await screen.findByText(/plan actual/i);
-    expect(primaryActions().length).toBeLessThanOrEqual(1);
+    const actions = primaryActions();
+    expect(actions.length).toBeGreaterThan(0);
+    for (const action of actions) {
+      expect(action).toHaveAccessibleName(/comprar (documentos|firmas biométricas)/i);
+    }
   });
 
   it('sin BILLING.MANAGE no muestra la nota de compra', async () => {

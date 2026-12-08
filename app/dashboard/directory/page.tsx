@@ -18,7 +18,7 @@ export default async function DirectoryPage() {
   await assertPageAnyPermission(DASHBOARD_NAVIGATION.directory.anyPermissions);
 
   return (
-    <PageContainer>
+    <PageContainer className="md:px-10 md:py-10">
       <DirectoryView />
     </PageContainer>
   );

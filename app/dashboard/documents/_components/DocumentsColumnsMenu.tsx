@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Columns3, RotateCcw } from 'lucide-react';
+import { Columns3, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -67,10 +67,9 @@ export default function DocumentsColumnsMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" className="gap-2">
+          <Button variant="outline" aria-label="Personalizar columnas" className="h-12 gap-2 rounded-lg border-border bg-card px-4 text-base text-primary">
             <Columns3 aria-hidden="true" />
-            Personalizar columnas
-            <ChevronDown aria-hidden="true" className="text-muted-foreground" />
+            Columnas
           </Button>
         }
       />

@@ -225,11 +225,9 @@ export default function DocumentView({
     <PageContainer className={guidedSigning
       ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]'
       : 'grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-start'}>
-      {/* El nombre del documento es el título de la pantalla en cualquier rama: es también el
-        último nivel del breadcrumb ("Documentos / contrato.pdf"). Debajo, el estado del documento
-        y la participación de quien lo mira (`DocumentStatusSummary`). */}
+      {/* En la firma guiada los pasos se muestran directamente bajo el nombre del documento. */}
       <PageHeader className="lg:col-span-2" title={document.fileName} description={<>Solicitado por {document.creator}{guidedSigning && !guidedLegacy && ` · Método de firma: ${guidedFiel ? 'FIEL' : 'simple'}`}</>} />
-      <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>
+      {!guidedSigning && <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>}
       {guidedSigning && !guidedLegacy && <ol aria-label="Progreso de firma" className="flex flex-wrap gap-x-8 gap-y-2 border-b border-border text-sm text-muted-foreground lg:col-span-2">
         {(guidedFiel ? ['Revisar documento', 'Preparar FIEL', 'Confirmar firma'] : ['Revisar documento', 'Confirmar firma']).map((label, index) => (
           <li key={label} aria-current={signingStep === index + 1 ? 'step' : undefined} className={signingStep === index + 1 ? 'flex items-center gap-2 border-b-2 border-primary pb-3 font-semibold text-primary' : 'flex items-center gap-2 pb-3'}>

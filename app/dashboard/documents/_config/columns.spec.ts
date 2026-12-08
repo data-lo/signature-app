@@ -24,33 +24,32 @@ describe('columnas de la tabla de documentos', () => {
       'Última actividad',
       'Fecha de creación',
       'Fecha de firma',
-      'Tipo de firma',
     ]);
   });
 
   /**
    * Historia "Actualizar la bandeja de documentos": la vista predeterminada es la del bosquejo,
-   * con "Última actividad" en lugar de las fechas de creación y de firma, que siguen siendo
-   * opcionales en el personalizador.
+   * con "Última actividad" y "Fecha de firma" visibles por defecto.
    */
-  it('abre con Documento, Creado por, Estado y Última actividad', () => {
+  it('abre con Documento, Creado por, Estado, Última actividad y Fecha de firma', () => {
     expect(DEFAULT_VISIBLE_DOCUMENT_COLUMNS).toEqual([
       'document',
       'creator',
       'status',
       'lastActivityAt',
+      'signedAt',
     ]);
     expect(isDefaultDocumentColumns(DEFAULT_VISIBLE_DOCUMENT_COLUMNS)).toBe(
       true,
     );
   });
 
-  it('Fecha de creación y Fecha de firma siguen disponibles como opcionales', () => {
+  it('Fecha de creación sigue disponible como opcional', () => {
     const optional = DOCUMENT_COLUMNS.filter(
       (column) => !DEFAULT_VISIBLE_DOCUMENT_COLUMNS.includes(column.id),
     );
     expect(optional.map((column) => column.id)).toEqual(
-      expect.arrayContaining(['createdAt', 'signedAt']),
+      expect.arrayContaining(['createdAt']),
     );
     expect(optional.every((column) => !column.alwaysVisible)).toBe(true);
   });
@@ -75,10 +74,10 @@ describe('columnas de la tabla de documentos', () => {
   });
 
   describe('documentTableLayout', () => {
-    it('la vista predeterminada cabe en 808px y se desplaza por debajo', () => {
+    it('calcula el ancho mínimo de las columnas predeterminadas', () => {
       const layout = documentTableLayout(DEFAULT_VISIBLE_DOCUMENT_COLUMNS);
 
-      expect(layout.minWidth).toBe(808);
+      expect(layout.minWidth).toBe(1292);
       expect(layout.columns.map((column) => column.id)).toEqual([
         ...DEFAULT_VISIBLE_DOCUMENT_COLUMNS,
         'actions',
@@ -86,16 +85,16 @@ describe('columnas de la tabla de documentos', () => {
     });
 
     it('con todas las columnas suma el ancho de cada una', () => {
-      expect(documentTableLayout(ALL_COLUMNS).minWidth).toBe(1372);
+      expect(documentTableLayout(ALL_COLUMNS).minWidth).toBe(1628);
     });
 
     it('con pocas columnas sólo reserva Documento y Acciones', () => {
       expect(documentTableLayout(['document'])).toEqual({
         columns: [
-          { id: 'document', width: null },
-          { id: 'actions', width: 60 },
+          { id: 'document', width: 360 },
+          { id: 'actions', width: null },
         ],
-        minWidth: 288,
+        minWidth: 448,
       });
     });
 
@@ -103,18 +102,28 @@ describe('columnas de la tabla de documentos', () => {
       expect(documentTableLayout(['signedAt', 'document', 'index'])).toEqual({
         columns: [
           { id: 'index', width: 48 },
-          { id: 'document', width: null },
-          { id: 'signedAt', width: 144 },
-          { id: 'actions', width: 60 },
+          { id: 'document', width: 360 },
+          { id: 'signedAt', width: 'calc(100% - 496px)' },
+          { id: 'actions', width: 88 },
         ],
-        minWidth: 480,
+        minWidth: 640,
       });
     });
 
-    it('Documento es la única columna flexible', () => {
-      const flexible = documentTableLayout(ALL_COLUMNS).columns.filter((column) => column.width === null);
+    it('reparte el espacio sobrante entre las fechas visibles', () => {
+      expect(documentTableLayout(['document', 'createdAt', 'signedAt']).columns).toEqual([
+        { id: 'document', width: 360 },
+        { id: 'createdAt', width: 'calc(50% - 224px)' },
+        { id: 'signedAt', width: 'calc(50% - 224px)' },
+        { id: 'actions', width: 88 },
+      ]);
+    });
 
-      expect(flexible).toEqual([{ id: 'document', width: null }]);
+    it('conserva fijos Documento, índice y acciones al distribuir el espacio', () => {
+      const columns = documentTableLayout(ALL_COLUMNS).columns;
+      expect(columns).toContainEqual({ id: 'document', width: 360 });
+      expect(columns).toContainEqual({ id: 'index', width: 48 });
+      expect(columns).toContainEqual({ id: 'actions', width: 88 });
     });
 
     it('al volver a mostrar una columna recupera su posición y su ancho', () => {
@@ -125,7 +134,7 @@ describe('columnas de la tabla de documentos', () => {
       );
       const restored = setDocumentColumnVisibility(hidden, 'status', true);
 
-      expect(documentTableLayout(hidden).minWidth).toBe(608);
+      expect(documentTableLayout(hidden).minWidth).toBe(912);
       expect(documentTableLayout(restored)).toEqual(
         documentTableLayout(DEFAULT_VISIBLE_DOCUMENT_COLUMNS),
       );
@@ -144,7 +153,6 @@ describe('columnas de la tabla de documentos', () => {
         'lastActivityAt',
         'createdAt',
         'signedAt',
-        'signatureType',
       ]);
     });
 
@@ -218,6 +226,10 @@ describe('columnas de la tabla de documentos', () => {
       expect(
         parseStoredDocumentColumns('{"version":2,"visible":["vieja","status"]}'),
       ).toEqual(['document', 'status']);
+    });
+
+    it('conserva las preferencias existentes al retirar la columna de tipo de firma', () => {
+      expect(parseStoredDocumentColumns('{"version":2,"visible":["document","status","signatureType"]}')).toEqual(['document', 'status']);
     });
   });
 

@@ -16,20 +16,20 @@ describe('resolveDocumentStatusBadge', () => {
         DocumentStatus.PendingSignature,
         DocumentParticipation.RequiresMySignature,
       ),
-    ).toEqual({ label: 'Pendiente de tu firma', tone: 'action', icon: 'dot' });
+    ).toEqual({ label: 'Por firmar', tone: 'action', icon: 'sign' });
     expect(
       resolveDocumentStatusBadge(
         DocumentStatus.PendingSignature,
         DocumentParticipation.CreatedByMe,
       ),
-    ).toEqual({ label: 'Pendiente de firmas', tone: 'waiting', icon: 'dot' });
+    ).toEqual({ label: 'Pendiente de firma', tone: 'waiting', icon: 'process' });
   });
 
   /** Sin participación (respuesta antigua) nunca se le atribuye una firma pendiente. */
   it('sin participación no afirma que falte la firma del usuario', () => {
     expect(
       resolveDocumentStatusBadge(DocumentStatus.PendingSignature).label,
-    ).toBe('Pendiente de firmas');
+    ).toBe('Pendiente de firma');
   });
 
   /** Fuera de `PendingSignature` la participación no cambia la etiqueta. */
@@ -45,11 +45,11 @@ describe('resolveDocumentStatusBadge', () => {
   it.each([
     [DocumentStatus.Created, 'Creado', 'neutral'],
     [DocumentStatus.PendingApproval, 'Pendiente de aprobación', 'waiting'],
-    [DocumentStatus.PendingSignature, 'Pendiente de firmas', 'waiting'],
+    [DocumentStatus.PendingSignature, 'Pendiente de firma', 'waiting'],
     [DocumentStatus.CertificationPending, 'Certificación en proceso', 'action'],
     [
       DocumentStatus.CertificationFailed,
-      'Certificación requiere atención',
+      'Observación en certificado',
       'danger',
     ],
     [DocumentStatus.Completed, 'Completado', 'success'],
@@ -68,6 +68,20 @@ describe('resolveDocumentStatusBadge', () => {
         DOCUMENT_STATUS_LABELS[status],
       );
     }
+  });
+
+  it.each([
+    [DocumentStatus.Created, 'draft'],
+    [DocumentStatus.PendingApproval, 'approval'],
+    [DocumentStatus.CertificationPending, 'process'],
+    [DocumentStatus.CertificationFailed, 'attention'],
+    [DocumentStatus.Completed, 'check'],
+    [DocumentStatus.Rejected, 'rejected'],
+    [DocumentStatus.Expired, 'expired'],
+    [DocumentStatus.CancellationPending, 'cancellation'],
+    [DocumentStatus.Cancelled, 'cancelled'],
+  ])('%s usa el icono %s', (status, icon) => {
+    expect(resolveDocumentStatusBadge(status).icon).toBe(icon);
   });
 
   /** Cada etiqueta tiene texto propio: el significado no depende del color. */

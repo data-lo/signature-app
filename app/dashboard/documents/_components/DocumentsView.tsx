@@ -195,17 +195,19 @@ export default function DocumentsView() {
   const knownTotalPages = result?.pagination.totalPages ?? 1;
 
   return (
-    <PageContainer>
+    <PageContainer className="md:px-10 md:py-10">
       {/* Única puerta de entrada al alta desde la navegación: dejó de ser una entrada del
         sidebar, así que se ofrece acá, sobre la bandeja a la que el documento nuevo va a
         parar. La ruta es la misma de siempre y sigue abriéndose por URL directa. */}
       <PageHeader
-        className="mb-6"
+        className="mb-10 gap-5 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
         eyebrow={eyebrow}
         title={DASHBOARD_PAGES.documents.title}
         description={DASHBOARD_PAGES.documents.description}
         actions={
           <Button
+            size="lg"
+            className="h-12 rounded-lg px-5 text-base font-semibold"
             nativeButton={false}
             render={<Link href={DOCUMENTS_SECTIONS.create.href} />}
           >
@@ -223,11 +225,11 @@ export default function DocumentsView() {
 
       {/* En pantallas angostas el buscador ocupa su propia línea y "Filtros" y "Columnas" bajan
         debajo, en vez de apretarlo hasta lo ilegible o salirse por la derecha. */}
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 flex-1 basis-full sm:basis-0">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            className="h-11 bg-card pl-8"
+            className="h-12 rounded-lg bg-card pl-11 text-base"
             type="search"
             aria-label="Buscar por documento o participante"
             placeholder="Buscar por documento o participante"

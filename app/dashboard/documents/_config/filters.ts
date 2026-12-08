@@ -71,7 +71,7 @@ export const DEFAULT_DOCUMENTS_FILTERS: DocumentsFilters = {
 export const DOCUMENT_VIEW_LABELS: Record<DocumentView, string> = {
   [DocumentView.All]: 'Todos',
   [DocumentView.RequiresMySignature]: 'Pendientes de mi firma',
-  [DocumentView.Pending]: 'Pendientes',
+  [DocumentView.Pending]: 'En proceso',
   [DocumentView.Completed]: 'Completados',
   [DocumentView.CreatedByMe]: 'Creados por mí',
 };
@@ -103,18 +103,17 @@ export const CREATED_BY_ME_FILTER_LABEL = DOCUMENT_VIEW_LABELS[DocumentView.Crea
 export const ARCHIVED_FILTER_LABEL = 'Archivados';
 
 /**
-/**
  * Etiqueta de cada estado del documento: la misma en el listado (`DocumentStatusBadge`), en el
  * filtro "Estado del documento" y en el detalle. Dice la etapa del documento, no qué le toca a
- * quien lo mira, con una sola excepción en la bandeja: "Pendiente de tu firma" cuando la firma que
+ * quien lo mira, con una sola excepción en la bandeja: "Por firmar" cuando la firma que
  * falta es la del usuario (ver `resolveDocumentStatusBadge`).
  */
 export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
   [DocumentStatus.Created]: 'Creado',
   [DocumentStatus.PendingApproval]: 'Pendiente de aprobación',
-  [DocumentStatus.PendingSignature]: 'Pendiente de firmas',
+  [DocumentStatus.PendingSignature]: 'Pendiente de firma',
   [DocumentStatus.CertificationPending]: 'Certificación en proceso',
-  [DocumentStatus.CertificationFailed]: 'Certificación requiere atención',
+  [DocumentStatus.CertificationFailed]: 'Observación en certificado',
   [DocumentStatus.Completed]: 'Completado',
   [DocumentStatus.Rejected]: 'Rechazado',
   [DocumentStatus.Expired]: 'Expirado',

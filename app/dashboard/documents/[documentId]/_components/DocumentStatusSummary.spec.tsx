@@ -71,7 +71,7 @@ describe('DocumentStatusSummary', () => {
     );
 
     expect(screen.getByText('Documento:').nextSibling).toHaveTextContent(
-      'Pendiente de firmas',
+      'Pendiente de firma',
     );
     expect(screen.getByText('Tu participación:').nextSibling).toHaveTextContent(
       'Ya firmaste',

@@ -112,10 +112,10 @@ function useCrumbs(pathname: string): Crumb[] {
 
 /**
  * Barra superior del dashboard: breadcrumbs a la izquierda —sólo en páginas de detalle o
- * subordinadas— y el saldo de documentos con su acceso de compra a la derecha.
+ * subordinadas— y el saldo de documentos a la derecha.
  *
  * **La barra se dibuja siempre**, también en las páginas principales, donde no hay breadcrumb:
- * el saldo y "Comprar documentos" no dependen de la jerarquía de la ruta y no pueden irse con
+ * el saldo no depende de la jerarquía de la ruta y no puede irse con
  * ella. Sin breadcrumb, el saldo queda alineado a la derecha.
  *
  * @returns La barra.
@@ -132,7 +132,7 @@ export default function DashboardBreadcrumbs() {
   const hasCrumbs = crumbs.length > 0;
 
   return (
-    /* La fila se envuelve en móvil en vez de recortarse: con `flex-wrap` el saldo y el botón
+    /* La fila se envuelve en móvil en vez de recortarse: con `flex-wrap` los saldos
        bajan a una segunda línea y nada desborda. En pantallas `sm` y mayores se fuerza una sola
        línea (`sm:flex-nowrap`) y quien cede espacio es el breadcrumb, que trunca su último
        nivel. `min-h-10` y no `h-10`: un breadcrumb de tres niveles no cabe en una línea de
