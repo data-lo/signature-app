@@ -253,7 +253,7 @@ describe('DocumentsView', () => {
         screen.getByRole('searchbox', { name: /buscar por documento/i }),
         'contrato',
       );
-      await user.click(screen.getByRole('tab', { name: 'Pendientes' }));
+      await user.click(screen.getByRole('tab', { name: 'En proceso' }));
       await waitFor(() => expect(lastCall().filters.search).toBe('contrato'));
 
       // Regresión: la búsqueda se aplica tras una pausa y antes lo hacía sobre los filtros de
@@ -345,7 +345,7 @@ describe('DocumentsView', () => {
   });
 
   describe('pestañas', () => {
-    it('ofrece Todos, Pendientes de mi firma, Pendientes y Completados', () => {
+    it('ofrece Todos, Pendientes de mi firma, En proceso y Completados', () => {
       renderWithProviders(<DocumentsView />);
 
       const tablist = screen.getByRole('tablist', {
@@ -355,7 +355,7 @@ describe('DocumentsView', () => {
         within(tablist)
           .getAllByRole('tab')
           .map((tab) => tab.textContent),
-      ).toEqual(['Todos', 'Pendientes de mi firma', 'Pendientes', 'Completados']);
+      ).toEqual(['Todos', 'Pendientes de mi firma', 'En proceso', 'Completados']);
       within(tablist)
         .getAllByRole('tab')
         .forEach((tab) =>
@@ -365,7 +365,7 @@ describe('DocumentsView', () => {
 
     it.each([
       ['Pendientes de mi firma', DocumentView.RequiresMySignature],
-      ['Pendientes', DocumentView.Pending],
+      ['En proceso', DocumentView.Pending],
       ['Completados', DocumentView.Completed],
     ])('"%s" consulta view=%s', async (name, view) => {
       const user = userEvent.setup();
@@ -394,7 +394,7 @@ describe('DocumentsView', () => {
       await user.click(within(panel).getByRole('button', { name: 'Creados por mí' }));
       await user.keyboard('{Escape}');
 
-      await user.click(screen.getByRole('tab', { name: 'Pendientes' }));
+      await user.click(screen.getByRole('tab', { name: 'En proceso' }));
 
       await waitFor(() =>
         expect(lastFilters()).toMatchObject({
@@ -1222,7 +1222,6 @@ describe('DocumentsView', () => {
         'Última actividad',
         'Fecha de creación',
         'Fecha de firma',
-        'Tipo de firma',
       ]);
       expect(
         options
@@ -1233,12 +1232,14 @@ describe('DocumentsView', () => {
         'Creado por',
         'Estado',
         'Última actividad',
+        'Fecha de firma',
       ]);
       expect(headers()).toEqual([
         'Documento',
         'Creado por',
         'Estado',
         'Última actividad',
+        'Fecha de firma',
         '',
       ]);
       expect(
@@ -1296,19 +1297,19 @@ describe('DocumentsView', () => {
       const { unmount } = renderWithProviders(<DocumentsView />);
       const menu = await openMenu(user);
       await user.click(
-        within(menu).getByRole('menuitemcheckbox', { name: 'Fecha de firma' }),
+        within(menu).getByRole('menuitemcheckbox', { name: 'Fecha de creación' }),
       );
 
       expect(JSON.parse(window.localStorage.getItem(storageKey)!)).toEqual({
         version: 2,
-        visible: ['document', 'creator', 'status', 'lastActivityAt', 'signedAt'],
+        visible: ['document', 'creator', 'status', 'lastActivityAt', 'createdAt', 'signedAt'],
       });
 
       unmount();
       renderWithProviders(<DocumentsView />);
 
       expect(headers()).toContain('Fecha de firma');
-      expect(headers()).not.toContain('Fecha de creación');
+      expect(headers()).toContain('Fecha de creación');
     });
 
     /**
@@ -1338,7 +1339,21 @@ describe('DocumentsView', () => {
       renderWithProviders(<DocumentsView />);
 
       expect(headers()).toContain('Última actividad');
-      expect(headers()).toHaveLength(5);
+      expect(headers()).toHaveLength(6);
+    });
+
+    it('al restablecer una preferencia con fecha de creación muestra la fecha de firma predeterminada', async () => {
+      window.localStorage.setItem(storageKey, '{"version":2,"visible":["document","creator","status","lastActivityAt","createdAt"]}');
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsView />);
+
+      expect(headers()).toContain('Fecha de creación');
+      expect(headers()).not.toContain('Fecha de firma');
+      const menu = await openMenu(user);
+      await user.click(within(menu).getByRole('menuitem', { name: /restablecer columnas/i }));
+
+      expect(headers()).toContain('Fecha de firma');
+      expect(headers()).not.toContain('Fecha de creación');
     });
 
     it('"Restablecer columnas" vuelve a la configuración predeterminada', async () => {
@@ -1355,7 +1370,7 @@ describe('DocumentsView', () => {
         within(menu).getByRole('menuitem', { name: /restablecer columnas/i }),
       );
 
-      expect(headers()).toHaveLength(5);
+      expect(headers()).toHaveLength(6);
       expect(window.localStorage.getItem(storageKey)).toBeNull();
     });
 

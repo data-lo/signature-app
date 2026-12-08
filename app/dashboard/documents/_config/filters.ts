@@ -71,7 +71,7 @@ export const DEFAULT_DOCUMENTS_FILTERS: DocumentsFilters = {
 export const DOCUMENT_VIEW_LABELS: Record<DocumentView, string> = {
   [DocumentView.All]: 'Todos',
   [DocumentView.RequiresMySignature]: 'Pendientes de mi firma',
-  [DocumentView.Pending]: 'Pendientes',
+  [DocumentView.Pending]: 'En proceso',
   [DocumentView.Completed]: 'Completados',
   [DocumentView.CreatedByMe]: 'Creados por mí',
 };

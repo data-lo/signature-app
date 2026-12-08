@@ -64,7 +64,7 @@ interface DocumentRowActionsProps {
  *
  * El disparador y el contenedor son los de `DataTableRowActions` (accesible por teclado: Tab
  * hasta el botón, Enter/Espacio o flecha abajo para abrir, flechas para recorrer, Escape para
- * cerrar), en su variante `outlined`.
+ * cerrar), con tres puntos verticales y sin borde.
  *
  * @param props - Ver `DocumentRowActionsProps`.
  * @returns El menú de la fila.
@@ -91,7 +91,7 @@ export default function DocumentRowActions({
   return (
     <DataTableRowActions
       label={`Acciones de ${fileName}`}
-      appearance="outlined"
+      triggerClassName="size-9 cursor-pointer hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary"
     >
       {signHref && (
         <>

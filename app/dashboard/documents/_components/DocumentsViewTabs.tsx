@@ -51,18 +51,18 @@ export default function DocumentsViewTabs({
       }}
       className="mb-5 border-b border-border"
     >
-      <div className="-mb-px overflow-x-auto">
+      <div className="-mb-px overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <TabsList
           variant="line"
           aria-label="Vistas de documentos"
-          className="h-auto gap-6 p-0"
+          className="h-auto gap-7 p-0 group-data-horizontal/tabs:!h-auto sm:gap-8"
         >
           {DOCUMENT_INBOX_TABS.map((view) => (
             <TabsTrigger
               key={view}
               value={view}
               aria-controls={controlsId}
-              className="h-auto flex-none rounded-none px-0 pt-2 pb-3 text-[15px] font-normal text-muted-foreground after:!bottom-0 after:h-[3px] after:rounded-full after:bg-primary hover:text-foreground data-active:font-semibold data-active:text-primary"
+              className="h-auto flex-none rounded-none px-0 pt-2 pb-4 text-base font-normal text-muted-foreground after:!bottom-0 after:h-[2px] after:bg-primary hover:text-foreground data-active:font-semibold data-active:text-primary"
             >
               {DOCUMENT_VIEW_LABELS[view]}
             </TabsTrigger>

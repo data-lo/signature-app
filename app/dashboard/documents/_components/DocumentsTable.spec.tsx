@@ -145,7 +145,7 @@ describe('DocumentsTable', () => {
   });
 
   describe('estructura de la tabla', () => {
-    it('renderiza las columnas en el orden Índice / Documento / Creado por / Participación / Estado / Última actividad / Fecha de creación / Fecha de firma / Tipo de firma / Acciones', () => {
+    it('renderiza las columnas configurables en orden', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
       // Por nombre accesible: el de "Índice" se ve como "#", pero se anuncia como "Índice".
@@ -158,7 +158,6 @@ describe('DocumentsTable', () => {
         'Última actividad',
         'Fecha de creación',
         'Fecha de firma',
-        'Tipo de firma',
         'Acciones',
       ];
 
@@ -198,13 +197,11 @@ describe('DocumentsTable', () => {
       expect(dataCell('Estado')).toHaveTextContent('Rechazado');
     });
 
-    it('muestra el RFC del creador rotulado y como texto secundario debajo de su nombre', () => {
+    it('muestra el RFC del creador debajo de su nombre cuando está disponible', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
       expect(screen.getByText('Creador Uno')).toBeInTheDocument();
-      expect(screen.getByText(/^RFC: CRUN850315HN2$/)).toHaveClass(
-        'text-muted-foreground',
-      );
+      expect(screen.getByText('RFC: CRUN850315HN2')).toHaveClass('text-muted-foreground');
     });
 
     it('omite el RFC (sin dejar hueco ni rótulo suelto) si el creador todavía no lo registró', () => {
@@ -238,7 +235,6 @@ describe('DocumentsTable', () => {
       'lastActivityAt',
       'createdAt',
       'signedAt',
-      'signatureType',
     ];
 
     /** Lo que define la grilla: qué columna va en cada `col`, con qué ancho y el mínimo. */
@@ -253,16 +249,26 @@ describe('DocumentsTable', () => {
       };
     }
 
+    it('mantiene fijo el ancho de Documento en la vista predeterminada', () => {
+      renderWithProviders(<DocumentsTable documents={[buildDoc()]} visibleColumns={DEFAULT_VISIBLE_DOCUMENT_COLUMNS} />);
+
+      const { columns, minWidth } = grid();
+      expect(minWidth).toBe('1112px');
+      expect(columns).toContainEqual(['document', '360px']);
+      expect(columns).toContainEqual(['creator', 'calc(25% - 110px)']);
+      expect(columns).toContainEqual(['actions', '88px']);
+    });
+
     it.each([
-      ['todas las columnas', ALL_COLUMNS, '1372px'],
-      ['pocas columnas', ['document'], '288px'],
+      ['todas las columnas', ALL_COLUMNS, '1448px'],
+      ['pocas columnas', ['document'], '448px'],
       [
         'columnas intermedias',
         ['index', 'document', 'status', 'signedAt'],
-        '680px',
+        '840px',
       ],
     ] as [string, DocumentColumnId[], string][])(
-      'con %s, el colgroup coincide con los encabezados y Documento no lleva ancho',
+      'con %s, el colgroup conserva fijo el ancho de Documento',
       (_, visibleColumns, minWidth) => {
         renderWithProviders(
           <DocumentsTable
@@ -281,8 +287,8 @@ describe('DocumentsTable', () => {
           ...visibleColumns,
           'actions',
         ]);
-        expect(columns).toContainEqual(['document', '']);
-        expect(columns[columns.length - 1]).toEqual(['actions', '60px']);
+        expect(columns).toContainEqual(['document', '360px']);
+        expect(columns[columns.length - 1]).toEqual(['actions', visibleColumns.length === 1 ? '' : '88px']);
       },
     );
 
@@ -314,7 +320,7 @@ describe('DocumentsTable', () => {
       const table = screen.getByRole('table');
 
       await user.click(toggle);
-      expect(grid().minWidth).toBe('1172px');
+      expect(grid().minWidth).toBe('1248px');
       expect(grid().columns.map(([id]) => id)).not.toContain('status');
 
       await user.click(toggle);
@@ -347,19 +353,27 @@ describe('DocumentsTable', () => {
   });
 
   describe('fechas', () => {
-    it('muestra la fecha de creación en formato DD/MM/YYYY', () => {
+    it('muestra la fecha de creación con el formato de última actividad', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
-      expect(dataCell('Fecha de creación')).toHaveTextContent('15/03/2026');
+      expect(dataCell('Fecha de creación')).toHaveTextContent('15 mar 2026');
     });
 
-    it('muestra la fecha de firma en formato DD/MM/YYYY', () => {
+    it('muestra la fecha de firma con el formato de última actividad', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
-      expect(dataCell('Fecha de firma')).toHaveTextContent('10/05/2026');
+      expect(dataCell('Fecha de firma')).toHaveTextContent('10 may 2026');
     });
 
-    it('rellena con ceros los días y meses de un solo dígito', () => {
+    it('muestra Hoy para las fechas de creación y firma del día actual', () => {
+      const today = new Date().toISOString();
+      renderWithProviders(<DocumentsTable documents={[buildDoc({ createdAt: today, signedAt: today })]} />);
+
+      expect(dataCell('Fecha de creación')).toHaveTextContent('Hoy,');
+      expect(dataCell('Fecha de firma')).toHaveTextContent('Hoy,');
+    });
+
+    it('rellena con cero los días de un solo dígito', () => {
       renderWithProviders(
         <DocumentsTable
           documents={[
@@ -368,10 +382,10 @@ describe('DocumentsTable', () => {
         />,
       );
 
-      expect(dataCell('Fecha de creación')).toHaveTextContent('02/01/2026');
+      expect(dataCell('Fecha de creación')).toHaveTextContent('02 ene 2026');
     });
 
-    it('muestra "No disponible" en "Fecha de firma" mientras el documento no está firmado', () => {
+    it('muestra un guion en "Fecha de firma" mientras el documento no está firmado', () => {
       renderWithProviders(
         <DocumentsTable
           documents={[
@@ -383,16 +397,16 @@ describe('DocumentsTable', () => {
         />,
       );
 
-      expect(dataCell('Fecha de firma')).toHaveTextContent('No disponible');
+      expect(dataCell('Fecha de firma')).toHaveTextContent('-');
     });
 
     /** Documentos del endpoint antiguo: la fila se ve completa igual, sin fecha inventada. */
-    it('también muestra "No disponible" si el backend no informa la fecha de firma', () => {
+    it('también muestra un guion si el backend no informa la fecha de firma', () => {
       renderWithProviders(
         <DocumentsTable documents={[buildDoc({ signedAt: undefined })]} />,
       );
 
-      expect(dataCell('Fecha de firma')).toHaveTextContent('No disponible');
+      expect(dataCell('Fecha de firma')).toHaveTextContent('-');
     });
 
     /**
@@ -458,7 +472,7 @@ describe('DocumentsTable', () => {
         const trigger = within(dataCell('Fecha de creación')).getByRole(
           'button',
         );
-        expect(trigger).toHaveTextContent('15/03/2026');
+        expect(trigger).toHaveTextContent('15 mar 2026');
 
         await user.hover(trigger);
 
@@ -489,7 +503,7 @@ describe('DocumentsTable', () => {
 
         expect(
           within(dataCell('Fecha de creación')).getByRole('button', {
-            name: /^15\/03\/2026\s*, DOMINGO 15 DE MARZO 23:55$/,
+            name: /^15 mar 2026\s*, DOMINGO 15 DE MARZO 23:55$/,
           }),
         ).toBeInTheDocument();
       });
@@ -510,10 +524,10 @@ describe('DocumentsTable', () => {
           );
 
           const cell = dataCell('Fecha de firma');
-          expect(cell).toHaveTextContent('No disponible');
+          expect(cell).toHaveTextContent('-');
           expect(within(cell).queryByRole('button')).not.toBeInTheDocument();
 
-          await user.hover(within(cell).getByText('No disponible'));
+          await user.hover(within(cell).getByText('-'));
 
           expect(
             document.querySelector('[data-slot="tooltip-content"]'),
@@ -577,8 +591,8 @@ describe('DocumentsTable', () => {
       const cell = screen.getByRole('cell', {
         name: 'No hay documentos para mostrar.',
       });
-      // Las diez columnas, contando "Índice", "Última actividad" y la de acciones.
-      expect(cell).toHaveAttribute('colspan', '10');
+      // Las nueve columnas, contando "Índice", "Última actividad" y la de acciones.
+      expect(cell).toHaveAttribute('colspan', '9');
     });
 
     it('cargando, muestra el esqueleto, marca la tabla como ocupada y lo anuncia', () => {
@@ -1210,11 +1224,7 @@ describe('DocumentsTable', () => {
     });
   });
 
-  /**
-   * Historia "Mostrar tipo de firma en las tablas de documentos". El valor lo resuelve el backend
-   * a partir de los firmantes del documento; acá solo se traduce a la etiqueta de la columna.
-   */
-  describe('columna Tipo de firma', () => {
+  describe('tipo de firma bajo el nombre', () => {
     it('muestra "Simple" para un documento de firma simple', () => {
       renderWithProviders(
         <DocumentsTable
@@ -1222,7 +1232,7 @@ describe('DocumentsTable', () => {
         />,
       );
 
-      expect(dataCell('Tipo de firma')).toHaveTextContent('Simple');
+      expect(dataCell('Documento')).toHaveTextContent('Simple');
     });
 
     it('muestra "E.Firma" para un documento de firma avanzada', () => {
@@ -1232,17 +1242,15 @@ describe('DocumentsTable', () => {
         />,
       );
 
-      expect(dataCell('Tipo de firma')).toHaveTextContent('E.Firma');
+      expect(dataCell('Documento')).toHaveTextContent('E.Firma');
     });
 
-    // Documentos creados antes de que se registrara el tipo de firma: la fila se sigue viendo
-    // completa, con un guion en vez de un tipo inventado.
-    it('muestra un guion cuando el documento no tiene tipo de firma registrado', () => {
+    it('no inventa un tipo cuando el documento no tiene uno registrado', () => {
       renderWithProviders(
         <DocumentsTable documents={[buildDoc({ signatureType: null })]} />,
       );
 
-      expect(dataCell('Tipo de firma')).toHaveTextContent('—');
+      expect(dataCell('Documento')).not.toHaveTextContent(/Simple|E\.Firma|Biométrica/);
     });
 
     // Criterio "la nueva columna no afecta la visualización, filtros ni acciones existentes".
@@ -1332,7 +1340,7 @@ describe('DocumentsTable', () => {
   describe('desplazamiento horizontal', () => {
     /**
      * jsdom no calcula layout, así que no se puede comprobar que la tabla se desplace: se comprueba
-     * el contrato que lo hace posible (contenedor enfocable y nombrado, columnas fijas con fondo).
+     * el contrato que lo hace posible (contenedor enfocable y nombrado).
      */
     it('el contenedor que desplaza la tabla es una región enfocable con teclado', async () => {
       const user = userEvent.setup();
@@ -1347,7 +1355,7 @@ describe('DocumentsTable', () => {
       expect(region).toHaveFocus();
     });
 
-    it('fija "#" en el borde y "Documento" a su derecha, encabezado y celdas', () => {
+    it('desplaza el índice y el documento junto con las demás columnas', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
       const indexHead = screen.getByRole('columnheader', { name: 'Índice' });
@@ -1356,28 +1364,12 @@ describe('DocumentsTable', () => {
       const [indexCell, documentCell] = within(row).getAllByRole('cell');
 
       for (const element of [indexHead, indexCell]) {
-        expect(element).toHaveClass('sm:sticky', 'sm:left-0');
+        expect(element).not.toHaveClass('sm:sticky');
       }
       for (const element of [documentHead, documentCell]) {
-        expect(element).toHaveClass('sm:sticky', 'sm:left-12');
+        expect(element).not.toHaveClass('sm:sticky');
       }
-      // Fondo opaco: si no, las columnas que pasan por debajo se verían a través.
-      expect(indexCell).toHaveClass('sm:bg-card');
-      expect(documentCell).toHaveClass('sm:bg-card');
-      expect(row).toHaveClass('group');
-    });
-
-    it('sin "#", "Documento" se fija en el borde', () => {
-      renderWithProviders(
-        <DocumentsTable
-          documents={[buildDoc()]}
-          visibleColumns={['document', 'status']}
-        />,
-      );
-
-      expect(
-        screen.getByRole('columnheader', { name: 'Documento' }),
-      ).toHaveClass('sm:sticky', 'sm:left-0');
+      expect(row).toHaveClass('bg-card', 'hover:bg-muted', 'has-aria-expanded:bg-muted');
     });
 
     it('las columnas que no son "#" ni "Documento" se desplazan', () => {
@@ -1572,7 +1564,7 @@ describe('DocumentsTable', () => {
    * Historia "Actualizar la bandeja de documentos": la vista predeterminada es la del bosquejo.
    */
   describe('vista predeterminada de la bandeja', () => {
-    it('muestra Documento, Creado por, Estado, Última actividad y el menú', () => {
+    it('muestra las columnas predeterminadas y el menú', () => {
       renderWithProviders(
         <DocumentsTableBase documents={[buildDoc()]} />,
       );
@@ -1585,6 +1577,7 @@ describe('DocumentsTable', () => {
         'Creado por',
         'Estado',
         'Última actividad',
+        'Fecha de firma',
         '',
       ]);
       expect(
@@ -1592,7 +1585,7 @@ describe('DocumentsTable', () => {
       ).toBeInTheDocument();
     });
 
-    it('con la columna Tipo de firma oculta, el tipo se lee bajo el nombre', () => {
+    it('el tipo se lee bajo el nombre', () => {
       renderWithProviders(
         <DocumentsTableBase
           documents={[buildDoc({ signatureType: SignatureType.BIOMETRIC })]}
@@ -1602,13 +1595,13 @@ describe('DocumentsTable', () => {
       expect(within(dataCell('Documento')).getByText('Biométrica')).toBeInTheDocument();
     });
 
-    it('con la columna Tipo de firma visible no lo repite bajo el nombre', () => {
+    it('no ofrece una columna separada de tipo de firma', () => {
       renderWithProviders(
         <DocumentsTable documents={[buildDoc({ signatureType: SignatureType.Fiel })]} />,
       );
 
-      expect(within(dataCell('Documento')).queryByText('E.Firma')).toBeNull();
-      expect(dataCell('Tipo de firma')).toHaveTextContent('E.Firma');
+      expect(within(dataCell('Documento')).getByText('E.Firma')).toBeInTheDocument();
+      expect(screen.queryByRole('columnheader', { name: 'Tipo de firma' })).not.toBeInTheDocument();
     });
   });
 

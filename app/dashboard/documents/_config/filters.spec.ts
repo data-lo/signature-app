@@ -18,7 +18,7 @@ describe('filtros del listado unificado', () => {
       expect(DOCUMENT_INBOX_TABS.map((view) => DOCUMENT_VIEW_LABELS[view])).toEqual([
         'Todos',
         'Pendientes de mi firma',
-        'Pendientes',
+        'En proceso',
         'Completados',
       ]);
     });

@@ -16,13 +16,13 @@ describe('resolveDocumentStatusBadge', () => {
         DocumentStatus.PendingSignature,
         DocumentParticipation.RequiresMySignature,
       ),
-    ).toEqual({ label: 'Pendiente de tu firma', tone: 'action', icon: 'dot' });
+    ).toEqual({ label: 'Pendiente de tu firma', tone: 'action', icon: 'sign' });
     expect(
       resolveDocumentStatusBadge(
         DocumentStatus.PendingSignature,
         DocumentParticipation.CreatedByMe,
       ),
-    ).toEqual({ label: 'Pendiente de firmas', tone: 'waiting', icon: 'dot' });
+    ).toEqual({ label: 'Pendiente de firmas', tone: 'waiting', icon: 'process' });
   });
 
   /** Sin participación (respuesta antigua) nunca se le atribuye una firma pendiente. */
@@ -68,6 +68,20 @@ describe('resolveDocumentStatusBadge', () => {
         DOCUMENT_STATUS_LABELS[status],
       );
     }
+  });
+
+  it.each([
+    [DocumentStatus.Created, 'draft'],
+    [DocumentStatus.PendingApproval, 'approval'],
+    [DocumentStatus.CertificationPending, 'process'],
+    [DocumentStatus.CertificationFailed, 'attention'],
+    [DocumentStatus.Completed, 'check'],
+    [DocumentStatus.Rejected, 'rejected'],
+    [DocumentStatus.Expired, 'expired'],
+    [DocumentStatus.CancellationPending, 'cancellation'],
+    [DocumentStatus.Cancelled, 'cancelled'],
+  ])('%s usa el icono %s', (status, icon) => {
+    expect(resolveDocumentStatusBadge(status).icon).toBe(icon);
   });
 
   /** Cada etiqueta tiene texto propio: el significado no depende del color. */

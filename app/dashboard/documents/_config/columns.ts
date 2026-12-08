@@ -21,8 +21,7 @@ export type DocumentColumnId =
   | 'status'
   | 'lastActivityAt'
   | 'createdAt'
-  | 'signedAt'
-  | 'signatureType';
+  | 'signedAt';
 
 export interface DocumentColumnDefinition {
   id: DocumentColumnId;
@@ -33,13 +32,8 @@ export interface DocumentColumnDefinition {
    * quedaría sin contexto (fechas y estatus sin saber de qué documento son).
    */
   alwaysVisible?: boolean;
-  /**
-   * Ancho de la columna en píxeles. En la columna flexible es su mínimo: arriba de él absorbe todo
-   * el espacio que sobra.
-   */
+  /** Ancho mínimo de la columna en píxeles. */
   width: number;
-  /** La columna ocupa el espacio disponible. Sólo una, para que el reparto no sea ambiguo. */
-  flexible?: boolean;
 }
 
 /** Columnas de la tabla, en el orden en que se pintan. */
@@ -50,8 +44,7 @@ export const DOCUMENT_COLUMNS: readonly DocumentColumnDefinition[] = [
     id: 'document',
     label: 'Documento',
     alwaysVisible: true,
-    width: 228,
-    flexible: true,
+    width: 360,
   },
   { id: 'creator', label: 'Creado por', width: 168 },
   { id: 'participation', label: 'Participación', width: 144 },
@@ -59,16 +52,15 @@ export const DOCUMENT_COLUMNS: readonly DocumentColumnDefinition[] = [
   { id: 'lastActivityAt', label: 'Última actividad', width: 152 },
   { id: 'createdAt', label: 'Fecha de creación', width: 144 },
   { id: 'signedAt', label: 'Fecha de firma', width: 144 },
-  { id: 'signatureType', label: 'Tipo de firma', width: 84 },
 ];
 
 /** Ancho fijo de la columna de acciones, que no es configurable y se pinta siempre. */
-export const DOCUMENT_ACTIONS_COLUMN_WIDTH = 60;
+export const DOCUMENT_ACTIONS_COLUMN_WIDTH = 88;
 
-/** Una columna del `colgroup`: `width` es `null` en la que absorbe el espacio disponible. */
+/** Ancho fijo, calculado o flexible de una columna del `colgroup`. */
 export interface DocumentTableLayoutColumn {
   id: DocumentColumnId | 'actions';
-  width: number | null;
+  width: number | string | null;
 }
 
 /** Distribución de la tabla para una configuración de columnas visibles. */
@@ -81,18 +73,17 @@ export interface DocumentTableLayout {
 
 /**
  * Configuración con la que abre la tabla si el usuario no guardó otra: la de la bandeja
- * (Documento, Creado por, Estado y Última actividad).
+ * (Documento, Creado por, Estado, Última actividad y Fecha de firma).
  *
- * Antes eran todas las columnas. "Fecha de creación" y "Fecha de firma" ya no van por omisión:
- * "Última actividad" dice lo que se buscaba en ellas —qué se movió y cuándo— en una sola columna.
- * Siguen en el personalizador, igual que "#", "Participación" y "Tipo de firma"; este último se
- * lee bajo el nombre del documento mientras su columna está oculta.
+ * "Fecha de creación", "#" y "Participación" siguen en el personalizador. El tipo de firma
+ * se muestra debajo del nombre del documento.
  */
 export const DEFAULT_VISIBLE_DOCUMENT_COLUMNS: readonly DocumentColumnId[] = [
   'document',
   'creator',
   'status',
   'lastActivityAt',
+  'signedAt',
 ];
 
 const DOCUMENT_COLUMN_IDS = new Set<string>(
@@ -165,8 +156,8 @@ export function normalizeVisibleDocumentColumns(
 /**
  * Calcula el `colgroup` y el ancho mínimo de la tabla para las columnas visibles.
  *
- * Sólo cuenta lo que se pinta: una columna oculta no reserva espacio y su ancho pasa a la columna
- * flexible.
+ * Documento, índice y acciones conservan su ancho. El espacio que excede el mínimo se reparte
+ * por igual entre las demás columnas; si no hay ninguna, lo absorbe la columna de acciones.
  *
  * @param visibleColumns - Columnas visibles, en cualquier orden.
  * @returns Las columnas a pintar, con la de acciones al final, y el ancho mínimo de la tabla.
@@ -176,7 +167,7 @@ export function normalizeVisibleDocumentColumns(
  * @example
  * ```ts
  * documentTableLayout(['document']);
- * // { columns: [{ id: 'document', width: null }, { id: 'actions', width: 60 }], minWidth: 288 }
+ * // { columns: [{ id: 'document', width: 360 }, { id: 'actions', width: null }], minWidth: 448 }
  * ```
  */
 export function documentTableLayout(
@@ -184,19 +175,24 @@ export function documentTableLayout(
 ): DocumentTableLayout {
   const shown = new Set(normalizeVisibleDocumentColumns(visibleColumns));
   const definitions = DOCUMENT_COLUMNS.filter((column) => shown.has(column.id));
+  const minWidth = definitions.reduce(
+    (total, column) => total + column.width,
+    DOCUMENT_ACTIONS_COLUMN_WIDTH,
+  );
+  const expandable = definitions.filter((column) => column.id !== 'document' && column.id !== 'index');
+  const share = expandable.length ? 1 / expandable.length : 0;
 
   return {
     columns: [
       ...definitions.map((column) => ({
         id: column.id,
-        width: column.flexible ? null : column.width,
+        width: expandable.includes(column)
+          ? `calc(${Number((share * 100).toFixed(6))}% ${column.width - minWidth * share < 0 ? '-' : '+'} ${Number(Math.abs(column.width - minWidth * share).toFixed(6))}px)`
+          : column.width,
       })),
-      { id: 'actions' as const, width: DOCUMENT_ACTIONS_COLUMN_WIDTH },
+      { id: 'actions' as const, width: expandable.length ? DOCUMENT_ACTIONS_COLUMN_WIDTH : null },
     ],
-    minWidth: definitions.reduce(
-      (total, column) => total + column.width,
-      DOCUMENT_ACTIONS_COLUMN_WIDTH,
-    ),
+    minWidth,
   };
 }
 
