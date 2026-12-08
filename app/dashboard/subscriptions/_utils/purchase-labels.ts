@@ -41,7 +41,7 @@ export const CREDIT_PURCHASE_TEXTS: Readonly<
 > = {
   document: {
     buyLabel: BUY_DOCUMENTS_LABEL,
-    unavailableMessage: 'No se pueden comprar documentos para este plan',
+    unavailableMessage: 'Aún no hemos habilitado los documentos individuales para este plan.',
     dialogDescription:
       'Elige cuántos paquetes de documentos quieres comprar. No modifica tu plan ni tu suscripción.',
     oneUnit: 'un documento',
@@ -50,7 +50,7 @@ export const CREDIT_PURCHASE_TEXTS: Readonly<
   biometric: {
     buyLabel: BUY_BIOMETRIC_SIGNATURES_LABEL,
     unavailableMessage:
-      'No se pueden comprar firmas biométricas para este plan',
+      'Aún no hemos habilitado la firma biométrica para este plan.',
     dialogDescription:
       'Elige cuántos paquetes de firmas biométricas quieres comprar. No modifica tu plan ni tu suscripción.',
     oneUnit: 'una firma biométrica',

@@ -401,7 +401,10 @@ describe('CreditPurchaseDialog', () => {
         const button = screen.getByRole('button', { name });
         expect(button).toBeDisabled();
         expect(button).toHaveAccessibleDescription(warning);
-        expect(screen.getByText(warning)).toBeVisible();
+        expect(screen.getByText(warning)).toHaveClass('sr-only');
+
+        await userEvent.hover(button.parentElement!);
+        expect(await screen.findByText(warning, { selector: '[data-slot="tooltip-content"]' })).toBeInTheDocument();
 
         await userEvent.click(button);
         expect(

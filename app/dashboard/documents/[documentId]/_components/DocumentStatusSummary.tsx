@@ -1,3 +1,5 @@
+import { Info, TriangleAlert } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   DocumentStatus,
   isFullySignedDocumentStatus,
@@ -89,13 +91,13 @@ export function certificationNotice(
       return {
         tone: 'info',
         message:
-          'Todas las partes han firmado. Estamos certificando el documento; no necesitas hacer nada más.',
+          'Todas las partes han completado su firma. El documento se encuentra en proceso de certificación y no requiere acciones adicionales.',
       };
     case DocumentStatus.CertificationFailed:
       return {
         tone: 'warning',
         message:
-          'Todas las partes han firmado, pero la certificación del documento se detuvo y requiere atención. El documento firmado sigue disponible; nuestro equipo revisará la certificación.',
+          'Todas las partes han firmado, pero hubo una pausa en la certificación. El documento firmado sigue disponible y nuestro equipo ya está revisando el caso.',
       };
     default:
       return null;
@@ -150,14 +152,24 @@ export default function DocumentStatusSummary({
           </div>
         )}
       </dl>
-      {notice && (
+      {notice && (notice.tone === 'info' ? (
+        <Alert role="status" className={`${NOTICE_CLASSES.info} has-[>svg]:gap-x-2`}>
+          <Info aria-hidden="true" />
+          <AlertDescription className="text-sky-900 dark:text-sky-200">{notice.message}</AlertDescription>
+        </Alert>
+      ) : notice.tone === 'warning' ? (
+        <Alert role="status" className={`${NOTICE_CLASSES.warning} has-[>svg]:gap-x-2`}>
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription className="text-amber-900 dark:text-amber-200">{notice.message}</AlertDescription>
+        </Alert>
+      ) : (
         <p
           role="status"
           className={`rounded-lg border px-4 py-3 text-sm ${NOTICE_CLASSES[notice.tone]}`}
         >
           {notice.message}
         </p>
-      )}
+      ))}
     </div>
   );
 }

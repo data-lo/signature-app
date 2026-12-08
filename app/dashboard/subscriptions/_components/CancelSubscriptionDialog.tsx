@@ -46,7 +46,7 @@ export default function CancelSubscriptionDialog({
   return (
     <AlertDialog>
       <AlertDialogTrigger
-        render={<Button variant="destructive" />}
+        render={<Button variant="destructive" className="h-12 rounded-lg px-5 text-base font-semibold" />}
         disabled={disabled}
       >
         Cancelar suscripción

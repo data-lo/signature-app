@@ -1089,7 +1089,9 @@ describe('DocumentViewSection', () => {
     it.each([SignatureType.Fiel, SignatureType.Simple])('bloquea la vista de firma %s cuando el participante ya firmó', (mySignatureType) => {
       mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.PendingSignature, canSign: false, myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Signed, mySignatureType }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-      expect(screen.getByText('Ya has firmado este documento.')).toBeInTheDocument();
+      expect(screen.getByText('Tu firma ya quedó registrada. El proceso continúa a la espera de los demás participantes.')).toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'Progreso de firma' })).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Vista previa del documento')).toHaveClass('lg:row-start-2');
       expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
       expect(screen.getByText('PDF preview: https://minio/file')).toBeInTheDocument();
       expect(screen.queryByText('El proceso de firma aún sigue en curso.')).not.toBeInTheDocument();
@@ -1402,13 +1404,13 @@ describe('DocumentViewSection', () => {
      * certificación, y en los tres casos dice que todas las partes firmaron.
      */
     it.each([
-      [DocumentStatus.CertificationPending, 'Certificación en proceso', /Estamos certificando el documento/],
-      [DocumentStatus.CertificationFailed, 'Observación en certificado', /la certificación del documento se detuvo y requiere atención/],
+      [DocumentStatus.CertificationPending, 'Certificación en proceso', /El documento se encuentra en proceso de certificación/],
+      [DocumentStatus.CertificationFailed, 'Observación en certificado', /hubo una pausa en la certificación/],
     ])('con %s muestra el expediente y el aviso de la certificación', (status, label, notice) => {
       renderSignedDocument(status);
 
       expect(screen.getByText(label)).toBeInTheDocument();
-      expect(screen.getByText(notice)).toHaveTextContent(/Todas las partes han firmado/);
+      expect(screen.getByText(notice)).toHaveTextContent(/Todas las partes han (firmado|completado su firma)/);
       expect(screen.getByRole('button', { name: 'Descargar documento' })).toBeInTheDocument();
     });
 
@@ -1655,11 +1657,12 @@ describe('DocumentViewSection', () => {
       it('muestra el ErrorAlert que pide validar la identidad, sin toast', async () => {
         const user = userEvent.setup();
         renderBiometricSigner(null);
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
         await user.click(screen.getByRole('checkbox', { name: /acepto/i }));
         await tryBiometricSignature(user);
 
-        const alert = await screen.findByRole('alert');
+        const alert = (await screen.findByText(/primero necesitas validar tu identidad/i)).closest('[role=alert]')!;
         expect(alert).toHaveTextContent('Verifica tu identidad');
         expect(alert).toHaveTextContent(
           /primero necesitas validar tu identidad/i,
@@ -1673,11 +1676,12 @@ describe('DocumentViewSection', () => {
       it('no pide la ubicación ni inicia la sesión de Didit', async () => {
         const user = userEvent.setup();
         renderBiometricSigner(null);
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
         await user.click(screen.getByRole('checkbox', { name: /acepto/i }));
         await tryBiometricSignature(user);
 
-        await screen.findByRole('alert');
+        await screen.findByText(/primero necesitas validar tu identidad/i);
         expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
         expect(startMutate).not.toHaveBeenCalled();
       });
@@ -1685,10 +1689,11 @@ describe('DocumentViewSection', () => {
       it('tras validar la identidad, el siguiente intento quita el aviso y sigue con la firma', async () => {
         const user = userEvent.setup();
         renderBiometricSigner(null);
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
         await user.click(screen.getByRole('checkbox', { name: /acepto/i }));
         await tryBiometricSignature(user);
-        await screen.findByRole('alert');
+        await screen.findByText(/primero necesitas validar tu identidad/i);
 
         checkIdentity.mockResolvedValue(true);
         await tryBiometricSignature(user);
@@ -1696,12 +1701,15 @@ describe('DocumentViewSection', () => {
         await waitFor(() =>
           expect(startMutate).toHaveBeenCalledWith(DEFAULT_COORDS),
         );
-        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(screen.queryByText(/primero necesitas validar tu identidad/i)).not.toBeInTheDocument();
       });
     });
 
-    it('al firmante biométrico le ofrece "Firmar con biometría" en vez de "Continuar a firmar"', () => {
+    it('guía la revisión antes de ofrecer la firma biométrica', async () => {
+      const user = userEvent.setup();
       renderBiometricSigner(null);
+      expect(screen.getByLabelText('Progreso de firma')).toHaveTextContent('Revisar documento');
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
       expect(
         screen.getByRole('button', { name: /firmar con biometría/i }),
@@ -1733,8 +1741,10 @@ describe('DocumentViewSection', () => {
       });
     });
 
-    it('sin consentimiento explícito no se puede iniciar', () => {
+    it('sin consentimiento explícito no se puede iniciar', async () => {
+      const user = userEvent.setup();
       renderBiometricSigner(null);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
       expect(
         screen.getByRole('button', { name: /firmar con biometría/i }),
@@ -1744,6 +1754,7 @@ describe('DocumentViewSection', () => {
     it('pide la ubicación y con ella inicia la sesión de Didit', async () => {
       const user = userEvent.setup();
       renderBiometricSigner(null);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
       await user.click(screen.getByRole('checkbox', { name: /acepto/i }));
       await user.click(
@@ -1759,15 +1770,14 @@ describe('DocumentViewSection', () => {
       mockGeolocationError(1);
       const user = userEvent.setup();
       renderBiometricSigner(null);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
       await user.click(screen.getByRole('checkbox', { name: /acepto/i }));
       await user.click(
         screen.getByRole('button', { name: /firmar con biometría/i }),
       );
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        /no diste permiso de ubicación/i,
-      );
+      expect(await screen.findByText(/no diste permiso de ubicación/i)).toBeInTheDocument();
       expect(startMutate).not.toHaveBeenCalled();
     });
 
