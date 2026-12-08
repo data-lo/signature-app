@@ -45,30 +45,20 @@ export default function DocumentsAvailability() {
       {billing && (
         <Badge
           variant={'secondary'}
-          title={availabilityLabel(billing.credits.document.available)}
           className="h-8 bg-primary/10 px-2 text-primary"
         >
-          <Files aria-hidden />
-          <span aria-hidden>{billing.credits.document.available}</span>
-          <span className="sr-only">
-            {availabilityLabel(billing.credits.document.available)}
-          </span>
+          <Files />
+          {availabilityLabel(billing.credits.document.available)}
         </Badge>
       )}
 
       {billing && shouldShowBiometricCredits(billing) && (
         <Badge
           variant={'secondary'}
-          title={biometricAvailabilityLabel(
-            billing.credits.biometric.available,
-          )}
           className="h-8 bg-primary/10 px-2 text-primary"
         >
-          <ScanFace aria-hidden />
-          <span aria-hidden>{billing.credits.biometric.available}</span>
-          <span className="sr-only">
-            {biometricAvailabilityLabel(billing.credits.biometric.available)}
-          </span>
+          <ScanFace />
+          {biometricAvailabilityLabel(billing.credits.biometric.available)}
         </Badge>
       )}
 

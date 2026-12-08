@@ -1,11 +1,13 @@
 'use client';
 
 import { ErrorAlert } from '@/components/ui/error-alert';
+import { useEffect, useState } from 'react';
 import type { FormEventHandler } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
-import { Loader2, Lock } from 'lucide-react';
+import { Check, Loader2, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
 import type { DocumentDetail } from '../_requests';
 import type { DocumentLoadErrorKind } from '../_errors';
@@ -15,6 +17,11 @@ import AdvancedSignatureDialog, {
 } from './AdvancedSignatureDialog';
 import CancellationConfirmDialog from './CancellationConfirmDialog';
 import DocumentParticipantsCard from './DocumentParticipantsCard';
+import GuidedFielSigning from './GuidedFielSigning';
+import GuidedSimpleSigning from './GuidedSimpleSigning';
+import CompletedDocumentView from './CompletedDocumentView';
+import PendingParticipantDocumentView from './PendingParticipantDocumentView';
+import { DocumentStatus, ParticipantRole, ParticipantStatus, SignatureType } from '@/lib/enums/document';
 import DocumentApprovalActions from './DocumentApprovalActions';
 import DocumentPreviewPanel from './DocumentPreviewPanel';
 import DocumentSignaturePanel, {
@@ -134,6 +141,15 @@ export default function DocumentView({
   advancedSignatureDialog,
   signatureSuccessDialog,
 }: DocumentViewProps) {
+  const [signingStep, setSigningStep] = useState<1 | 2 | 3>(1);
+  useEffect(() => { setSigningStep(1); }, [document?.id]);
+  const inProgress = Boolean(document && [DocumentStatus.Created, DocumentStatus.PendingApproval, DocumentStatus.PendingSignature].includes(document.status));
+  const isSigner = Boolean(document && (document.canSign || document.myRole === ParticipantRole.Signer));
+  const guidedFiel = Boolean(inProgress && isSigner && document?.mySignatureType === SignatureType.Fiel);
+  const guidedSimple = Boolean(inProgress && isSigner && document?.mySignatureType === SignatureType.Simple);
+  const guidedLegacy = Boolean(inProgress && isSigner && document?.mySignatureType === null);
+  const guidedSigning = guidedFiel || guidedSimple || guidedLegacy;
+  const blockedSigning = guidedSigning && !document?.canSign;
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -183,14 +199,43 @@ export default function DocumentView({
     );
   }
 
+  if (document.status === DocumentStatus.Signed) {
+    return <>
+      <CompletedDocumentView document={document} file={file} shareAction={<ShareDocumentLinkAction status={share.status} publicUrl={share.publicUrl} onShare={share.onShare} onDismissFallback={share.onDismissFallback} publicLink />} />
+      <SignatureSuccessDialog open={signatureSuccessDialog.open} documentCompleted={signatureSuccessDialog.documentCompleted} onClose={signatureSuccessDialog.onClose} />
+    </>;
+  }
+
+  const isNonSignerParticipant = document.myRole !== null && document.myRole !== ParticipantRole.Signer;
+  const unfinished = [DocumentStatus.Rejected, DocumentStatus.Cancelled, DocumentStatus.Expired, DocumentStatus.CancellationPending].includes(document.status);
+  const useStatusView = document.mySignatureType !== SignatureType.BIOMETRIC &&
+    (unfinished || (inProgress && !document.canSign && !document.canConfirmCancellation && (isNonSignerParticipant || document.myRole === null)));
+  if (useStatusView) {
+    return <>
+      <PendingParticipantDocumentView document={document} file={file} shareAction={<ShareDocumentLinkAction status={share.status} publicUrl={share.publicUrl} onShare={share.onShare} onDismissFallback={share.onDismissFallback} publicLink />} onConfirmCancellationClick={() => cancellation.onOpenConfirmDialog(true)} />
+      <SignatureSuccessDialog open={signatureSuccessDialog.open} documentCompleted={signatureSuccessDialog.documentCompleted} onClose={signatureSuccessDialog.onClose} />
+      <CancellationConfirmDialog open={cancellation.isConfirmDialogOpen} title="¿Confirmar la cancelación del documento?" description="Esta acción no se puede deshacer. El documento se marcará como cancelado para todos los participantes." confirmLabel="Confirmar cancelación" onOpenChange={cancellation.onOpenConfirmDialog} onConfirm={cancellation.onConfirm} confirming={cancellation.isConfirming} />
+    </>;
+  }
+
   return (
-    <PageContainer className="grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-start">
+    <PageContainer className={guidedSigning
+      ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]'
+      : 'grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-start'}>
+      {guidedSigning && <div className="lg:col-span-2"><h1 className="text-3xl font-bold tracking-tight">{document.fileName}</h1><p className="mt-2 text-muted-foreground">Solicitado por {document.creator}{!guidedLegacy && ` · Método de firma: ${guidedFiel ? 'FIEL' : 'simple'}`}</p></div>}
+      {guidedSigning && !guidedLegacy && <ol aria-label="Progreso de firma" className="flex flex-wrap gap-x-8 gap-y-2 border-b border-border text-sm text-muted-foreground lg:col-span-2">
+        {(guidedFiel ? ['Revisar documento', 'Preparar FIEL', 'Confirmar firma'] : ['Revisar documento', 'Confirmar firma']).map((label, index) => (
+          <li key={label} aria-current={signingStep === index + 1 ? 'step' : undefined} className={signingStep === index + 1 ? 'flex items-center gap-2 border-b-2 border-primary pb-3 font-semibold text-primary' : 'flex items-center gap-2 pb-3'}>
+            {index + 1 < signingStep && <><Check aria-hidden="true" className="size-4 text-primary" /><span className="sr-only">Completado: </span></>}{label}
+          </li>
+        ))}
+      </ol>}
       {/**
        * En escritorio este panel se mantiene visible al revisar el PDF. Así la acción de firma no
        * se pierde al navegar un documento largo; en móvil vuelve a ser una columna normal.
        */}
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1">
-        <Card size="sm" className="gap-0 py-0 ring-0">
+      <aside className={`flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1 ${guidedSigning ? `lg:order-2 lg:col-start-2 ${guidedLegacy ? 'lg:row-start-2' : 'lg:row-start-3'}` : ''}`}>
+        {!guidedSigning && <Card size="sm" className="gap-0 py-0 ring-0">
           <DocumentSummaryCard
             fileName={document.fileName}
             creator={document.creator}
@@ -198,7 +243,15 @@ export default function DocumentView({
           <div className="border-t border-border">
             <DocumentParticipantsCard participants={document.participants} />
           </div>
-        </Card>
+        </Card>}
+
+        {guidedSigning && <>
+          {blockedSigning && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{document.myStatus === ParticipantStatus.Signed ? 'Ya has firmado este documento.' : document.myStatus === ParticipantStatus.Pending ? 'Aún no es tu turno para firmar este documento.' : 'La firma no está disponible en este momento.'}</p>}
+          <fieldset disabled={blockedSigning} className={blockedSigning ? 'min-w-0 opacity-60' : 'min-w-0'}>
+            {guidedFiel ? <GuidedFielSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} busy={signing.isRequestingLocation || signing.isSigning} locationError={signing.geoBlockedReason} onSubmit={advancedSignatureDialog.onSubmit} onReject={reject.onOpenForm} canReject={document.canReject} requiresVerification={document.requiresVerification} verificationConfirmed={document.verificationConfirmed} verification={verification} /> : guidedSimple ? <GuidedSimpleSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} needsSetup={needsSimpleSignatureSetup} requiresVerification={document.requiresVerification && !document.verificationConfirmed} verification={verification} signing={signing} canReject={document.canReject} onReject={reject.onOpenForm} /> : <DocumentSignaturePanel needsSimpleSignatureSetup={needsSimpleSignatureSetup} requiresVerification={document.requiresVerification && !document.verificationConfirmed} canReject={document.canReject} verification={verification} signing={signing} onRejectClick={reject.onOpenForm} share={share} />}
+          </fieldset>
+          <div className="rounded-xl border bg-card p-4"><h2 className="font-medium">Participantes ({document.participants.length})</h2><DocumentParticipantsCard participants={document.participants} showStatus={false} /></div>
+        </>}
 
         {/*
           Va antes del panel de firma y no después porque, cuando aparece, es LO ÚNICO que se
@@ -212,7 +265,7 @@ export default function DocumentView({
           myStatus={document.myStatus}
         />
 
-        {document.canSign && !reject.isFormOpen && (
+        {document.canSign && !reject.isFormOpen && !guidedSigning && (
           <DocumentSignaturePanel
             needsSimpleSignatureSetup={needsSimpleSignatureSetup}
             requiresVerification={
@@ -228,22 +281,12 @@ export default function DocumentView({
           />
         )}
 
-        {document.canReject && reject.isFormOpen && (
-          <RejectDocumentForm
-            reasonField={reject.reasonField}
-            errorMessage={reject.errorMessage}
-            isRejecting={reject.isRejecting}
-            onSubmit={reject.onSubmit}
-            onCancel={reject.onCancelForm}
-          />
-        )}
-
-        <DocumentStatusNotices
+        {!blockedSigning && <DocumentStatusNotices
           documentStatus={document.status}
           myStatus={document.myStatus}
           canSign={document.canSign}
           canConfirmCancellation={document.canConfirmCancellation}
-        />
+        />}
 
         {IS_CANCELLATION_REQUEST_ENABLED && document.canRequestCancellation && (
           <Button
@@ -265,7 +308,7 @@ export default function DocumentView({
           </Button>
         )}
 
-        {(!document.canSign || reject.isFormOpen) && (
+        {!document.canSign && !guidedSigning && (
           <ShareDocumentLinkAction
             status={share.status}
             publicUrl={share.publicUrl}
@@ -275,14 +318,32 @@ export default function DocumentView({
         )}
       </aside>
 
-      <DocumentPreviewPanel
-        fileUrl={file.url}
-        isLoading={file.isLoading}
-        isError={file.isError}
-        isRetrying={file.isRetrying}
-        onRetry={file.onRetry}
-        isBlocked={needsSimpleSignatureSetup}
-      />
+      <div aria-label="Vista previa del documento" className={`min-w-0 overflow-hidden ${guidedSigning ? `lg:col-start-1 ${guidedLegacy ? 'lg:row-start-2' : 'lg:row-start-3'}` : ''}`}>
+        <DocumentPreviewPanel
+          fileUrl={file.url}
+          isLoading={file.isLoading}
+          isError={file.isError}
+          isRetrying={file.isRetrying}
+          onRetry={file.onRetry}
+          isBlocked={needsSimpleSignatureSetup}
+        />
+      </div>
+
+      <Dialog open={document.canReject && reject.isFormOpen}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>Rechazar documento</DialogTitle>
+            <DialogDescription>Explica el motivo por el que rechazas este documento.</DialogDescription>
+          </DialogHeader>
+          <RejectDocumentForm
+            reasonField={reject.reasonField}
+            errorMessage={reject.errorMessage}
+            isRejecting={reject.isRejecting}
+            onSubmit={reject.onSubmit}
+            onCancel={reject.onCancelForm}
+          />
+        </DialogContent>
+      </Dialog>
 
       <SignatureRequiredDialog
         open={signatureRequiredDialog.open}

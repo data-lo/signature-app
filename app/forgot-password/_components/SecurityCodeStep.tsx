@@ -6,11 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/ui/field';
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from '@/components/ui/input-otp';
+import { Input } from '@/components/ui/input';
 import { getErrorMessage } from '@/lib/error-handler';
 import { forgotPasswordRequest, verifyResetCodeRequest } from '../_requests';
 import { otpStepSchema, type OtpStepFormValues } from '../_schemas';
@@ -18,15 +14,15 @@ import { Form } from '@/components/form/form';
 
 const RESEND_COOLDOWN_SECONDS = 30;
 
-interface OtpVerificationStepProps {
+interface SecurityCodeStepProps {
   email: string;
   onSuccess: (resetToken: string) => void;
 }
 
-export default function OtpVerificationStep({
+export default function SecurityCodeStep({
   email,
   onSuccess,
-}: OtpVerificationStepProps) {
+}: SecurityCodeStepProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'error'>(
@@ -108,25 +104,20 @@ export default function OtpVerificationStep({
                 control={control}
                 name="code"
                 render={({ field }) => (
-                  <InputOTP
+                  <Input
+                    {...field}
                     id="code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
                     maxLength={6}
-                    value={field.value}
-                    onChange={field.onChange}
-                    aria-label="Código de verificación"
-                  >
-                    <InputOTPGroup className="[&_[data-slot=input-otp-slot]]:size-11 [&_[data-slot=input-otp-slot]]:border-[#d1d1d1] [&_[data-slot=input-otp-slot]]:bg-white [&_[data-slot=input-otp-slot]]:text-lg">
-                      <InputOTPSlot index={0} />
-                      <InputOTPSlot index={1} />
-                      <InputOTPSlot index={2} />
-                      <InputOTPSlot index={3} />
-                      <InputOTPSlot index={4} />
-                      <InputOTPSlot index={5} />
-                    </InputOTPGroup>
-                  </InputOTP>
+                    placeholder="Ingresa el código de 6 dígitos"
+                    aria-invalid={!!errors.code}
+                    aria-describedby={errors.code ? 'code-error' : undefined}
+                  />
                 )}
               />
-              <FieldError errors={errors.code ? [errors.code] : undefined} />
+              <FieldError id="code-error" errors={errors.code ? [errors.code] : undefined} />
             </Field>
 
             {verifyError && <ErrorAlert message={verifyError} />}
@@ -137,10 +128,10 @@ export default function OtpVerificationStep({
 
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={resendState === 'sending' || cooldown > 0}
               onClick={handleResend}
-              className="w-full text-[#3a5895] underline underline-offset-2 hover:text-[#2a407a]"
+              className="h-11 w-full rounded-lg text-base font-semibold"
             >
               {cooldown > 0
                 ? `Reenviar código (${cooldown}s)`

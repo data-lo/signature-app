@@ -51,14 +51,14 @@ describe('ForgotPasswordWizard', () => {
     ).toBeInTheDocument();
     await user.type(
       screen.getByLabelText(/código de verificación/i),
-      '123456',
+      '012345',
     );
     await user.click(
       screen.getByRole('button', { name: /^verificar código$/i }),
     );
     expect(mockedVerifyResetCodeRequest).toHaveBeenCalledWith(
       'ana@empresa.com',
-      '123456',
+      '012345',
     );
 
     // Paso 3: nueva contraseña
@@ -85,5 +85,25 @@ describe('ForgotPasswordWizard', () => {
       ),
     );
     expect(push).toHaveBeenCalledWith('/login?reset=1');
+  });
+
+  it('valida el código antes de enviarlo', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ForgotPasswordWizard />);
+    await user.type(screen.getByLabelText(/correo electrónico/i), 'ana@empresa.com');
+    await user.click(screen.getByRole('button', { name: /enviar código/i }));
+
+    const input = await screen.findByLabelText(/código de verificación/i);
+    await user.type(input, '123');
+    await user.click(screen.getByRole('button', { name: /^verificar código$/i }));
+    expect(await screen.findByText('El código debe tener 6 dígitos')).toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(mockedVerifyResetCodeRequest).not.toHaveBeenCalled();
+
+    await user.clear(input);
+    await user.type(input, 'abc123');
+    await user.click(screen.getByRole('button', { name: /^verificar código$/i }));
+    expect(await screen.findByText('El código solo debe contener números')).toBeInTheDocument();
+    expect(mockedVerifyResetCodeRequest).not.toHaveBeenCalled();
   });
 });

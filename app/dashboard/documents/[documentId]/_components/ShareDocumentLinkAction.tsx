@@ -13,6 +13,8 @@ interface ShareDocumentLinkActionProps {
   onDismissFallback: () => void;
   /** Versión secundaria para acompañar la acción principal de firma. */
   compact?: boolean;
+  /** Etiqueta y tamaño de la acción situada en el encabezado del expediente. */
+  publicLink?: boolean;
 }
 
 const LABELS: Record<ShareLinkStatus, string> = {
@@ -35,26 +37,27 @@ export default function ShareDocumentLinkAction({
   onShare,
   onDismissFallback,
   compact = false,
+  publicLink = false,
 }: ShareDocumentLinkActionProps) {
   const label =
-    compact && status === 'idle' ? 'Copiar enlace' : LABELS[status];
+    publicLink && (status === 'idle' || status === 'copied') ? 'Copiar enlace público' : compact && status === 'idle' ? 'Copiar enlace' : LABELS[status];
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 max-w-full flex-col gap-2">
       <Button
         type="button"
         variant={compact ? 'ghost' : 'outline'}
         className={
           compact
             ? 'w-full text-primary hover:bg-primary/10 hover:text-primary'
-            : 'w-full'
+            : publicLink ? 'h-11 px-4 font-semibold' : 'w-full'
         }
         disabled={status === 'copying'}
         onClick={onShare}
       >
         {status === 'copying' ? (
           <Loader2 className="size-4 animate-spin" />
-        ) : status === 'copied' ? (
+        ) : status === 'copied' && !publicLink ? (
           <Check className="size-4" />
         ) : (
           <Link2 className="size-4" />

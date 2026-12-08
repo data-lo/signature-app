@@ -1,5 +1,8 @@
 import type { GeolocationErrorReason } from './useGeolocation';
 
+export const GEOLOCATION_PERMISSION_INSTRUCTION =
+  'Activa el permiso de ubicación para poder firmar e inténtalo de nuevo.';
+
 /**
  * Por qué no se pudo obtener la ubicación, en palabras del firmante. La comparten todas las
  * pantallas de firma —con cuenta y de invitado— porque sin ubicación ninguna firma se registra.
