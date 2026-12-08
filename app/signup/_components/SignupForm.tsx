@@ -28,9 +28,9 @@ interface SignupFormProps {
   invitationToken?: string;
   /** Clave pública de Cloudflare Turnstile, leída en el servidor (ver `app/signup/page.tsx`). */
   turnstileSiteKey?: string;
-  /** URL de los términos y condiciones (`NEXT_PUBLIC_TERMS_URL`, ver `app/signup/page.tsx`). */
+  /** URL de los términos y condiciones (`TERMS_URL`, leída en `app/signup/page.tsx`). */
   termsUrl?: string;
-  /** URL del aviso de privacidad (`NEXT_PUBLIC_PRIVACY_URL`, ver `app/signup/page.tsx`). */
+  /** URL del aviso de privacidad (`PRIVACY_URL`, leída en `app/signup/page.tsx`). */
   privacyUrl?: string;
 }
 
