@@ -1404,13 +1404,13 @@ describe('DocumentViewSection', () => {
      * certificación, y en los tres casos dice que todas las partes firmaron.
      */
     it.each([
-      [DocumentStatus.CertificationPending, 'Certificación en proceso', /Estamos certificando el documento/],
-      [DocumentStatus.CertificationFailed, 'Observación en certificado', /la certificación del documento se detuvo y requiere atención/],
+      [DocumentStatus.CertificationPending, 'Certificación en proceso', /El documento se encuentra en proceso de certificación/],
+      [DocumentStatus.CertificationFailed, 'Observación en certificado', /hubo una pausa en la certificación/],
     ])('con %s muestra el expediente y el aviso de la certificación', (status, label, notice) => {
       renderSignedDocument(status);
 
       expect(screen.getByText(label)).toBeInTheDocument();
-      expect(screen.getByText(notice)).toHaveTextContent(/Todas las partes han firmado/);
+      expect(screen.getByText(notice)).toHaveTextContent(/Todas las partes han (firmado|completado su firma)/);
       expect(screen.getByRole('button', { name: 'Descargar documento' })).toBeInTheDocument();
     });
 

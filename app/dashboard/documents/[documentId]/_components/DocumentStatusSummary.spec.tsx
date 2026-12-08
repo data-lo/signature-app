@@ -92,7 +92,18 @@ describe('DocumentStatusSummary', () => {
 
     expect(screen.getByText('Certificación en proceso')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Todas las partes han firmado',
+      'Todas las partes han completado su firma. El documento se encuentra en proceso de certificación y no requiere acciones adicionales.',
     );
+    expect(screen.getByRole('status').querySelector('.lucide-info')).toBeInTheDocument();
+  });
+
+  it('muestra el aviso y el icono cuando la certificación falla', () => {
+    render(
+      <DocumentStatusSummary document={{ ...signer, status: DocumentStatus.CertificationFailed }} />,
+    );
+
+    const notice = screen.getByRole('status');
+    expect(notice).toHaveTextContent('Todas las partes han firmado, pero hubo una pausa en la certificación. El documento firmado sigue disponible y nuestro equipo ya está revisando el caso.');
+    expect(notice.querySelector('.lucide-triangle-alert')).toBeInTheDocument();
   });
 });
