@@ -103,15 +103,19 @@ export const CREATED_BY_ME_FILTER_LABEL = DOCUMENT_VIEW_LABELS[DocumentView.Crea
 export const ARCHIVED_FILTER_LABEL = 'Archivados';
 
 /**
- * Rótulos del filtro "Estado del documento". Coinciden con las etiquetas de la columna "Estado"
- * (ver `resolveDocumentStatusBadge`), salvo "En espera de firma", que en la tabla se parte en
- * "Pendiente de tu firma" y "En espera de otros" según a quién le falte firmar.
+/**
+ * Etiqueta de cada estado del documento: la misma en el listado (`DocumentStatusBadge`), en el
+ * filtro "Estado del documento" y en el detalle. Dice la etapa del documento, no qué le toca a
+ * quien lo mira, con una sola excepción en la bandeja: "Pendiente de tu firma" cuando la firma que
+ * falta es la del usuario (ver `resolveDocumentStatusBadge`).
  */
 export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
-  [DocumentStatus.Created]: 'Borrador',
-  [DocumentStatus.PendingApproval]: 'En espera de aprobación',
-  [DocumentStatus.PendingSignature]: 'En espera de firma',
-  [DocumentStatus.Signed]: 'Completado',
+  [DocumentStatus.Created]: 'Creado',
+  [DocumentStatus.PendingApproval]: 'Pendiente de aprobación',
+  [DocumentStatus.PendingSignature]: 'Pendiente de firmas',
+  [DocumentStatus.CertificationPending]: 'Certificación en proceso',
+  [DocumentStatus.CertificationFailed]: 'Certificación requiere atención',
+  [DocumentStatus.Completed]: 'Completado',
   [DocumentStatus.Rejected]: 'Rechazado',
   [DocumentStatus.Expired]: 'Expirado',
   [DocumentStatus.CancellationPending]: 'Cancelación pendiente',
@@ -124,7 +128,9 @@ export const DOCUMENT_STATUS_OPTIONS: DocumentStatus[] = [
   // atascado esperando a su aprobador que uno que ya está circulando entre los firmantes.
   DocumentStatus.PendingApproval,
   DocumentStatus.PendingSignature,
-  DocumentStatus.Signed,
+  DocumentStatus.CertificationPending,
+  DocumentStatus.CertificationFailed,
+  DocumentStatus.Completed,
   DocumentStatus.Rejected,
   DocumentStatus.Expired,
   DocumentStatus.CancellationPending,

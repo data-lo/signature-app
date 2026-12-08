@@ -85,7 +85,7 @@ function buildDoc(overrides: Partial<DocumentListItem> = {}): DocumentListItem {
     creator: 'Creador Uno',
     creatorRfc: 'CRUN850315HN2',
     totalPages: 1,
-    status: DocumentStatus.Signed,
+    status: DocumentStatus.Completed,
     createdAt: new Date(2026, 2, 15, 23, 55).toISOString(),
     signedAt: new Date(2026, 4, 10, 9, 30).toISOString(),
     ...overrides,
@@ -792,7 +792,7 @@ describe('DocumentsTable', () => {
       const user = userEvent.setup();
       renderWithProviders(
         <DocumentsTable
-          documents={[buildDoc({ status: DocumentStatus.Signed })]}
+          documents={[buildDoc({ status: DocumentStatus.Completed })]}
         />,
       );
 
@@ -890,11 +890,40 @@ describe('DocumentsTable', () => {
    * cada documento es lo único que queda por consultar.
    */
   describe('archivar', () => {
+    it.each([
+      DocumentStatus.CertificationPending,
+      DocumentStatus.CertificationFailed,
+    ])('ofrece "Archivar" también con la certificación sin terminar (%s)', async (status) => {
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsTable documents={[buildDoc({ status })]} />, {
+        permissions: DOCUMENT_READER_PERMISSIONS,
+      });
+
+      const menu = await openRowMenu(user);
+
+      expect(
+        within(menu).getByRole('menuitem', { name: 'Archivar' }),
+      ).toBeInTheDocument();
+    });
+
+    it.each([
+      [DocumentStatus.PendingSignature, 'Pendiente de firmas'],
+      [DocumentStatus.CertificationPending, 'Certificación en proceso'],
+      [DocumentStatus.CertificationFailed, 'Certificación requiere atención'],
+      [DocumentStatus.Completed, 'Completado'],
+    ])('muestra la etiqueta de %s', (status, label) => {
+      renderWithProviders(<DocumentsTable documents={[buildDoc({ status })]} />, {
+        permissions: DOCUMENT_READER_PERMISSIONS,
+      });
+
+      expect(screen.getByText(label)).toBeInTheDocument();
+    });
+
     it('ofrece "Archivar" en un documento firmado por todos', async () => {
       const user = userEvent.setup();
       renderWithProviders(
         <DocumentsTable
-          documents={[buildDoc({ status: DocumentStatus.Signed })]}
+          documents={[buildDoc({ status: DocumentStatus.Completed })]}
         />,
         { permissions: DOCUMENT_READER_PERMISSIONS },
       );
@@ -910,7 +939,7 @@ describe('DocumentsTable', () => {
       const user = userEvent.setup();
       renderWithProviders(
         <DocumentsTable
-          documents={[buildDoc({ id: 'doc-9', status: DocumentStatus.Signed })]}
+          documents={[buildDoc({ id: 'doc-9', status: DocumentStatus.Completed })]}
         />,
         { permissions: DOCUMENT_READER_PERMISSIONS },
       );
@@ -955,7 +984,7 @@ describe('DocumentsTable', () => {
       const user = userEvent.setup();
       renderWithProviders(
         <DocumentsTable
-          documents={[buildDoc({ status: DocumentStatus.Signed })]}
+          documents={[buildDoc({ status: DocumentStatus.Completed })]}
         />,
         { permissions: DOCUMENT_READER_PERMISSIONS },
       );
@@ -980,7 +1009,7 @@ describe('DocumentsTable', () => {
             buildDoc({
               id: 'doc-ajeno',
               creator: 'Otra Persona',
-              status: DocumentStatus.Signed,
+              status: DocumentStatus.Completed,
             }),
           ]}
         />,
@@ -999,7 +1028,7 @@ describe('DocumentsTable', () => {
       const user = userEvent.setup();
       renderWithProviders(
         <DocumentsTable
-          documents={[buildDoc({ status: DocumentStatus.Signed })]}
+          documents={[buildDoc({ status: DocumentStatus.Completed })]}
         />,
         { permissions: ['DOCUMENT.READ_OWN'] },
       );
@@ -1016,7 +1045,7 @@ describe('DocumentsTable', () => {
       const user = userEvent.setup();
       renderWithProviders(
         <DocumentsTable
-          documents={[buildDoc({ status: DocumentStatus.Signed })]}
+          documents={[buildDoc({ status: DocumentStatus.Completed })]}
         />,
         { permissions: ['DOCUMENT.CREATE'] },
       );
@@ -1036,7 +1065,7 @@ describe('DocumentsTable', () => {
       const user = userEvent.setup();
       renderWithProviders(
         <DocumentsTable
-          documents={[buildDoc({ status: DocumentStatus.Signed })]}
+          documents={[buildDoc({ status: DocumentStatus.Completed })]}
           canArchiveRows={false}
         />,
         { permissions: DOCUMENT_READER_PERMISSIONS },
@@ -1650,9 +1679,14 @@ describe('DocumentsTable', () => {
       [
         DocumentStatus.PendingSignature,
         DocumentParticipation.CreatedByMe,
-        'En espera de otros',
+        'Pendiente de firmas',
       ],
-      [DocumentStatus.Signed, undefined, 'Completado'],
+      [
+        DocumentStatus.CertificationPending,
+        DocumentParticipation.RequiresMySignature,
+        'Certificación en proceso',
+      ],
+      [DocumentStatus.Completed, undefined, 'Completado'],
     ])('%s con participación %s se rotula "%s"', (status, participation, label) => {
       renderWithProviders(
         <DocumentsTable documents={[buildDoc({ status, participation })]} />,
@@ -1687,7 +1721,7 @@ describe('DocumentsTable', () => {
 
     it.each([
       ['esperando a otros', DocumentStatus.PendingSignature, DocumentParticipation.CreatedByMe],
-      ['completado', DocumentStatus.Signed, DocumentParticipation.Participant],
+      ['completado', DocumentStatus.Completed, DocumentParticipation.Participant],
       ['rechazado', DocumentStatus.Rejected, DocumentParticipation.RequiresMySignature],
     ])('no ofrece "Firmar" en un documento %s', async (_label, status, participation) => {
       const user = userEvent.setup();

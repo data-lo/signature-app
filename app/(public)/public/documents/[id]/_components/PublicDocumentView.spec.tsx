@@ -141,7 +141,7 @@ function buildCompleted(
   return {
     id: 'doc-1',
     fileName: 'contrato.pdf',
-    status: DocumentStatus.Signed,
+    status: DocumentStatus.Completed,
     isCompleted: true,
     sealingPending: false,
     secureUrl: 'https://minio/finalized-documents/doc-1',

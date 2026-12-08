@@ -171,7 +171,7 @@ describe('PublicBiometricSigningFlow', () => {
     mockedGetDocument.mockResolvedValue({
       documentId: 'doc-1',
       fileName: 'contrato.pdf',
-      documentStatus: DocumentStatus.Signed,
+      documentStatus: DocumentStatus.Completed,
       signerStatus: ParticipantStatus.Signed,
       canSign: false,
       fileUrl: 'https://minio/doc.pdf',

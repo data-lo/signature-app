@@ -71,11 +71,11 @@ describe('filtros del listado unificado', () => {
     it('manda varios estatus separados por comas', () => {
       const params = buildDocumentsQueryParams(
         filters({
-          statuses: [DocumentStatus.PendingSignature, DocumentStatus.Signed],
+          statuses: [DocumentStatus.PendingSignature, DocumentStatus.Completed],
         }),
       );
 
-      expect(params.statuses).toBe('PENDING_SIGNATURE,SIGNED');
+      expect(params.statuses).toBe('PENDING_SIGNATURE,COMPLETED');
     });
 
     it('traduce cada filtro a su parámetro del endpoint', () => {
@@ -124,7 +124,7 @@ describe('filtros del listado unificado', () => {
             archived: true,
             view: DocumentView.Completed,
             createdByMe: true,
-            statuses: [DocumentStatus.Signed],
+            statuses: [DocumentStatus.Completed],
             search: 'contrato',
           }),
         ),
@@ -132,7 +132,7 @@ describe('filtros del listado unificado', () => {
         view: DocumentView.Completed,
         archived: 'true',
         createdByMe: 'true',
-        statuses: DocumentStatus.Signed,
+        statuses: DocumentStatus.Completed,
         search: 'contrato',
       });
     });
@@ -176,7 +176,7 @@ describe('filtros del listado unificado', () => {
 
       expect(chips.map((chip) => chip.label)).toEqual([
         'Creados por mí',
-        'En espera de firma',
+        'Pendiente de firmas',
         'Rechazado',
         'Participante: isaay',
         'Creación 2026-01-01 → 2026-12-31',
@@ -221,7 +221,7 @@ describe('filtros del listado unificado', () => {
     it('el filtro de archivados produce su chip, y quitarlo vuelve a los activos', () => {
       const current = filters({
         archived: true,
-        statuses: [DocumentStatus.Signed],
+        statuses: [DocumentStatus.Completed],
       });
       const chip = activeFilterChips(current).find(
         (item) => item.id === 'archived',

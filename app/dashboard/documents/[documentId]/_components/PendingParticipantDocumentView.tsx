@@ -13,6 +13,7 @@ import DocumentPreviewPanel from './DocumentPreviewPanel';
 import DocumentStatusNotices from './DocumentStatusNotices';
 import PendingDocumentNotice from './PendingDocumentNotice';
 import DocumentDetailHeader from './DocumentDetailHeader';
+import DocumentStatusSummary from './DocumentStatusSummary';
 
 interface Props {
   document: DocumentDetail;
@@ -26,6 +27,7 @@ export default function PendingParticipantDocumentView({ document, file, shareAc
   const terminal = [DocumentStatus.Rejected, DocumentStatus.Cancelled, DocumentStatus.Expired].includes(document.status);
   return <PageContainer className="flex flex-col gap-6">
     <DocumentDetailHeader documentId={document.id} fileName={document.fileName} creator={document.creator} shareAction={shareAction} />
+    <DocumentStatusSummary document={document} />
     <PendingDocumentNotice status={document.status} />
     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]">
       <section aria-label="Documento" className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>

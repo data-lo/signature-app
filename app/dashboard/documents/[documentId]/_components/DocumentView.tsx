@@ -22,7 +22,8 @@ import GuidedFielSigning from './GuidedFielSigning';
 import GuidedSimpleSigning from './GuidedSimpleSigning';
 import CompletedDocumentView from './CompletedDocumentView';
 import PendingParticipantDocumentView from './PendingParticipantDocumentView';
-import { DocumentStatus, ParticipantRole, ParticipantStatus, SignatureType } from '@/lib/enums/document';
+import { DocumentStatus, isFullySignedDocumentStatus, ParticipantRole, ParticipantStatus, SignatureType } from '@/lib/enums/document';
+import DocumentStatusSummary from './DocumentStatusSummary';
 import DocumentApprovalActions from './DocumentApprovalActions';
 import DocumentPreviewPanel from './DocumentPreviewPanel';
 import DocumentSignaturePanel, {
@@ -199,7 +200,9 @@ export default function DocumentView({
     );
   }
 
-  if (document.status === DocumentStatus.Signed) {
+  // Con todas las firmas el expediente es el mismo, termine o no la certificación; el resumen de
+  // estado dice cuál de los tres es.
+  if (isFullySignedDocumentStatus(document.status)) {
     return <>
       <CompletedDocumentView document={document} file={file} shareAction={<ShareDocumentLinkAction status={share.status} publicUrl={share.publicUrl} onShare={share.onShare} onDismissFallback={share.onDismissFallback} publicLink />} />
       <SignatureSuccessDialog open={signatureSuccessDialog.open} documentCompleted={signatureSuccessDialog.documentCompleted} onClose={signatureSuccessDialog.onClose} />
@@ -223,8 +226,10 @@ export default function DocumentView({
       ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]'
       : 'grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-start'}>
       {/* El nombre del documento es el título de la pantalla en cualquier rama: es también el
-        último nivel del breadcrumb ("Documentos / contrato.pdf"). */}
+        último nivel del breadcrumb ("Documentos / contrato.pdf"). Debajo, el estado del documento
+        y la participación de quien lo mira (`DocumentStatusSummary`). */}
       <PageHeader className="lg:col-span-2" title={document.fileName} description={<>Solicitado por {document.creator}{guidedSigning && !guidedLegacy && ` · Método de firma: ${guidedFiel ? 'FIEL' : 'simple'}`}</>} />
+      <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>
       {guidedSigning && !guidedLegacy && <ol aria-label="Progreso de firma" className="flex flex-wrap gap-x-8 gap-y-2 border-b border-border text-sm text-muted-foreground lg:col-span-2">
         {(guidedFiel ? ['Revisar documento', 'Preparar FIEL', 'Confirmar firma'] : ['Revisar documento', 'Confirmar firma']).map((label, index) => (
           <li key={label} aria-current={signingStep === index + 1 ? 'step' : undefined} className={signingStep === index + 1 ? 'flex items-center gap-2 border-b-2 border-primary pb-3 font-semibold text-primary' : 'flex items-center gap-2 pb-3'}>

@@ -3,11 +3,12 @@ import { DocumentParticipation, DocumentStatus } from '@/lib/enums/document';
 import DocumentStatusBadge, {
   resolveDocumentStatusBadge,
 } from './DocumentStatusBadge';
+import { DOCUMENT_STATUS_LABELS } from '../_config/filters';
 
 describe('resolveDocumentStatusBadge', () => {
   /**
-   * La misma espera de firmas se dice distinto según a quién le falte firmar: es la distinción
-   * que separa la pestaña "Pendientes de mi firma" del resto.
+   * La única etiqueta que mira la participación: la firma pendiente del usuario se distingue de
+   * la de otros, porque la columna "Participación" está oculta por omisión.
    */
   it('en espera de firmas distingue si la que falta es la del usuario', () => {
     expect(
@@ -21,26 +22,52 @@ describe('resolveDocumentStatusBadge', () => {
         DocumentStatus.PendingSignature,
         DocumentParticipation.CreatedByMe,
       ),
-    ).toEqual({ label: 'En espera de otros', tone: 'waiting', icon: 'dot' });
+    ).toEqual({ label: 'Pendiente de firmas', tone: 'waiting', icon: 'dot' });
   });
 
   /** Sin participación (respuesta antigua) nunca se le atribuye una firma pendiente. */
   it('sin participación no afirma que falte la firma del usuario', () => {
     expect(
       resolveDocumentStatusBadge(DocumentStatus.PendingSignature).label,
-    ).toBe('En espera de otros');
+    ).toBe('Pendiente de firmas');
+  });
+
+  /** Fuera de `PendingSignature` la participación no cambia la etiqueta. */
+  it('la participación no cambia la etiqueta de los demás estados', () => {
+    expect(
+      resolveDocumentStatusBadge(
+        DocumentStatus.CertificationPending,
+        DocumentParticipation.RequiresMySignature,
+      ).label,
+    ).toBe('Certificación en proceso');
   });
 
   it.each([
-    [DocumentStatus.Created, 'Borrador'],
-    [DocumentStatus.PendingApproval, 'En espera de aprobación'],
-    [DocumentStatus.Signed, 'Completado'],
-    [DocumentStatus.Rejected, 'Rechazado'],
-    [DocumentStatus.Expired, 'Expirado'],
-    [DocumentStatus.CancellationPending, 'Cancelación pendiente'],
-    [DocumentStatus.Cancelled, 'Cancelado'],
-  ])('%s se rotula "%s"', (status, label) => {
-    expect(resolveDocumentStatusBadge(status).label).toBe(label);
+    [DocumentStatus.Created, 'Creado', 'neutral'],
+    [DocumentStatus.PendingApproval, 'Pendiente de aprobación', 'waiting'],
+    [DocumentStatus.PendingSignature, 'Pendiente de firmas', 'waiting'],
+    [DocumentStatus.CertificationPending, 'Certificación en proceso', 'action'],
+    [
+      DocumentStatus.CertificationFailed,
+      'Certificación requiere atención',
+      'danger',
+    ],
+    [DocumentStatus.Completed, 'Completado', 'success'],
+    [DocumentStatus.Rejected, 'Rechazado', 'danger'],
+    [DocumentStatus.Expired, 'Expirado', 'neutral'],
+    [DocumentStatus.CancellationPending, 'Cancelación pendiente', 'action'],
+    [DocumentStatus.Cancelled, 'Cancelado', 'neutral'],
+  ])('%s se rotula "%s" con tono %s', (status, label, tone) => {
+    expect(resolveDocumentStatusBadge(status)).toMatchObject({ label, tone });
+  });
+
+  /** Sin la excepción de arriba, la bandeja dice lo mismo que el filtro y el detalle. */
+  it('usa las etiquetas de DOCUMENT_STATUS_LABELS para todos los estados', () => {
+    for (const status of Object.values(DocumentStatus)) {
+      expect(resolveDocumentStatusBadge(status).label).toBe(
+        DOCUMENT_STATUS_LABELS[status],
+      );
+    }
   });
 
   /** Cada etiqueta tiene texto propio: el significado no depende del color. */
@@ -50,11 +77,18 @@ describe('resolveDocumentStatusBadge', () => {
     );
     expect(new Set(labels).size).toBe(labels.length);
   });
+
+  /** Un estado que la app todavía no conoce no rompe la fila. */
+  it('pinta un estado desconocido como borrador', () => {
+    expect(
+      resolveDocumentStatusBadge('SIGNED' as DocumentStatus),
+    ).toMatchObject({ label: 'Creado', tone: 'neutral' });
+  });
 });
 
 describe('DocumentStatusBadge', () => {
   it('muestra el texto y oculta el ícono a los lectores de pantalla', () => {
-    render(<DocumentStatusBadge status={DocumentStatus.Signed} />);
+    render(<DocumentStatusBadge status={DocumentStatus.Completed} />);
 
     const badge = screen
       .getByText('Completado')

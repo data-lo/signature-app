@@ -1,14 +1,56 @@
+/**
+ * Estado general del documento, el mismo del backend (historia "Estandarizar los estados del
+ * documento"). Dice en qué etapa está el documento, no qué le toca a quien lo mira: eso es la
+ * participación (`myStatus`, `canSign`, `participation`).
+ *
+ * `SIGNED` ya no existe: con todas las firmas, el documento queda en `CertificationPending`,
+ * `CertificationFailed` o `Completed` según su certificación NOM-151.
+ */
 export enum DocumentStatus {
   Created = 'CREATED',
   /** Esperando la decisión del aprobador: nadie puede firmar todavía. */
   PendingApproval = 'PENDING_APPROVAL',
-  /** El flujo de firma está abierto. */
+  /** El flujo de firma está abierto y falta al menos una firma. */
   PendingSignature = 'PENDING_SIGNATURE',
-  Signed = 'SIGNED',
+  /** Firmaron todos; la certificación se procesa o espera un reintento automático. */
+  CertificationPending = 'CERTIFICATION_PENDING',
+  /** Firmaron todos; la certificación se detuvo y requiere revisión. */
+  CertificationFailed = 'CERTIFICATION_FAILED',
+  /** Firmaron todos y la certificación terminó (o no le corresponde). Final y exitoso. */
+  Completed = 'COMPLETED',
   Rejected = 'REJECTED',
   Expired = 'EXPIRED',
   CancellationPending = 'CANCELLATION_PENDING',
   Cancelled = 'CANCELLED',
+}
+
+/**
+ * Estados con TODAS las firmas, termine o no la certificación. Un documento en cualquiera de ellos
+ * se muestra como firmado por todos: expediente, descarga del PDF final y archivado.
+ */
+export const FULLY_SIGNED_DOCUMENT_STATUSES: readonly DocumentStatus[] = [
+  DocumentStatus.CertificationPending,
+  DocumentStatus.CertificationFailed,
+  DocumentStatus.Completed,
+];
+
+/**
+ * Indica si el documento ya tiene todas sus firmas.
+ *
+ * @param status - Estado del documento.
+ * @returns `true` en `CertificationPending`, `CertificationFailed` y `Completed`.
+ * @throws Nunca lanza.
+ *
+ * @example
+ * ```ts
+ * isFullySignedDocumentStatus(DocumentStatus.CertificationPending); // true
+ * isFullySignedDocumentStatus(DocumentStatus.PendingSignature); // false
+ * ```
+ */
+export function isFullySignedDocumentStatus(
+  status: DocumentStatus | null | undefined,
+): boolean {
+  return status != null && FULLY_SIGNED_DOCUMENT_STATUSES.includes(status);
 }
 
 export enum ParticipantStatus {

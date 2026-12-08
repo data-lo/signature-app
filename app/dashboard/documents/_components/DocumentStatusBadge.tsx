@@ -2,6 +2,7 @@ import { Check, Circle, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { DocumentParticipation, DocumentStatus } from '@/lib/enums/document';
+import { DOCUMENT_STATUS_LABELS } from '../_config/filters';
 
 /**
  * Familias de color de la etiqueta. Son semánticas, no un color por estado: varios estados
@@ -38,19 +39,46 @@ const TONE_CLASSES: Record<DocumentStatusBadgeTone, string> = {
   neutral: 'bg-[#eeece8] text-[#4a4f57] dark:bg-white/10 dark:text-gray-200',
 };
 
+/** Etiqueta de la bandeja cuando la firma que falta es la del usuario. */
+export const MY_PENDING_SIGNATURE_LABEL = 'Pendiente de tu firma';
+
+/** Familia de color e ícono de cada estado; el texto sale de `DOCUMENT_STATUS_LABELS`. */
+const STATUS_APPEARANCE: Record<
+  DocumentStatus,
+  Pick<DocumentStatusBadgeView, 'tone' | 'icon'>
+> = {
+  [DocumentStatus.Created]: { tone: 'neutral', icon: 'dot' },
+  [DocumentStatus.PendingApproval]: { tone: 'waiting', icon: 'dot' },
+  [DocumentStatus.PendingSignature]: { tone: 'waiting', icon: 'dot' },
+  // Firmado por todos, sin la certificación terminada: todavía no es el verde del final.
+  [DocumentStatus.CertificationPending]: { tone: 'action', icon: 'dot' },
+  // Se detuvo y requiere revisión, pero no es un final: punto y no cruz.
+  [DocumentStatus.CertificationFailed]: { tone: 'danger', icon: 'dot' },
+  [DocumentStatus.Completed]: { tone: 'success', icon: 'check' },
+  [DocumentStatus.Rejected]: { tone: 'danger', icon: 'cross' },
+  [DocumentStatus.Expired]: { tone: 'neutral', icon: 'dot' },
+  [DocumentStatus.CancellationPending]: { tone: 'action', icon: 'dot' },
+  [DocumentStatus.Cancelled]: { tone: 'neutral', icon: 'cross' },
+};
+
 /**
  * Qué etiqueta lleva un documento en la bandeja.
  *
- * La etiqueta habla desde quien mira, no sólo desde el documento: un documento esperando firmas
- * dice **"Pendiente de tu firma"** si la que falta es la del usuario (`participation`
- * `requires_my_signature`, que el backend calcula por fila) y **"En espera de otros"** si no. Es
- * la misma distinción que separa la pestaña "Pendientes de mi firma" del resto.
+ * El texto es el del estado, el mismo de `DOCUMENT_STATUS_LABELS` que usan el filtro "Estado del
+ * documento" y el detalle (historia "Estandarizar los estados del documento").
  *
- * El texto es siempre el que lleva el significado; color e ícono sólo lo refuerzan.
+ * Única excepción: un documento en `PendingSignature` cuya firma pendiente es la del usuario
+ * (`participation` `requires_my_signature`, calculada por el backend por fila) dice **"Pendiente
+ * de tu firma"**, en ámbar. La columna "Participación" está oculta en la vista predeterminada, así
+ * que sin esta excepción la bandeja no distinguiría lo que el usuario tiene que firmar. Es la
+ * misma distinción que separa la pestaña "Pendientes de mi firma" del resto.
+ *
+ * El texto es siempre el que lleva el significado; color e ícono sólo lo refuerzan. Un estado
+ * desconocido (backend más nuevo que la app) se pinta como borrador en vez de romper la fila.
  *
  * @param status - Estado del documento.
  * @param participation - Papel del usuario en el documento; ausente en respuestas antiguas, que
- *   se tratan como "participante" (nunca se le atribuye una firma pendiente que no se conoce).
+ *   nunca se rotulan como firma pendiente del usuario.
  * @returns Texto, familia de color e ícono de la etiqueta.
  *
  * @throws Nada: cubre todos los estados.
@@ -59,35 +87,22 @@ const TONE_CLASSES: Record<DocumentStatusBadgeTone, string> = {
  * ```ts
  * resolveDocumentStatusBadge(DocumentStatus.PendingSignature, DocumentParticipation.RequiresMySignature);
  * // { label: 'Pendiente de tu firma', tone: 'action', icon: 'dot' }
- * resolveDocumentStatusBadge(DocumentStatus.Signed);
- * // { label: 'Completado', tone: 'success', icon: 'check' }
+ * resolveDocumentStatusBadge(DocumentStatus.PendingSignature);
+ * // { label: 'Pendiente de firmas', tone: 'waiting', icon: 'dot' }
  * ```
  */
 export function resolveDocumentStatusBadge(
   status: DocumentStatus,
   participation?: DocumentParticipation,
 ): DocumentStatusBadgeView {
-  switch (status) {
-    case DocumentStatus.PendingSignature:
-      return participation === DocumentParticipation.RequiresMySignature
-        ? { label: 'Pendiente de tu firma', tone: 'action', icon: 'dot' }
-        : { label: 'En espera de otros', tone: 'waiting', icon: 'dot' };
-    case DocumentStatus.PendingApproval:
-      return { label: 'En espera de aprobación', tone: 'waiting', icon: 'dot' };
-    case DocumentStatus.CancellationPending:
-      return { label: 'Cancelación pendiente', tone: 'action', icon: 'dot' };
-    case DocumentStatus.Signed:
-      return { label: 'Completado', tone: 'success', icon: 'check' };
-    case DocumentStatus.Rejected:
-      return { label: 'Rechazado', tone: 'danger', icon: 'cross' };
-    case DocumentStatus.Cancelled:
-      return { label: 'Cancelado', tone: 'neutral', icon: 'cross' };
-    case DocumentStatus.Expired:
-      return { label: 'Expirado', tone: 'neutral', icon: 'dot' };
-    case DocumentStatus.Created:
-    default:
-      return { label: 'Borrador', tone: 'neutral', icon: 'dot' };
+  if (
+    status === DocumentStatus.PendingSignature &&
+    participation === DocumentParticipation.RequiresMySignature
+  ) {
+    return { label: MY_PENDING_SIGNATURE_LABEL, tone: 'action', icon: 'dot' };
   }
+  const known = status in STATUS_APPEARANCE ? status : DocumentStatus.Created;
+  return { label: DOCUMENT_STATUS_LABELS[known], ...STATUS_APPEARANCE[known] };
 }
 
 /**
