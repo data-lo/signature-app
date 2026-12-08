@@ -8,7 +8,9 @@ import { Input } from '@/components/ui/input';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
 import { PageHeader } from '@/components/page-header';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
-import DocumentsTable from './DocumentsTable';
+import { useAuthStore } from '@/lib/store/useAuthStore';
+import DocumentsTable, { DOCUMENTS_TABLE_ID } from './DocumentsTable';
+import DocumentsViewTabs from './DocumentsViewTabs';
 import DocumentsFilterButton from './DocumentsFilterButton';
 import DocumentsFilterChips from './DocumentsFilterChips';
 import DocumentsColumnsMenu from './DocumentsColumnsMenu';
@@ -32,10 +34,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 /** Antetítulo de la bandeja en la cuenta personal. */
 export const PERSONAL_SPACE_LABEL = 'Mi espacio';
-
-/** Texto bajo el título de la bandeja. */
-export const DOCUMENTS_PAGE_DESCRIPTION =
-  'Administra y firma tus documentos en un solo lugar.';
 
 /**
  * Antetítulo de la bandeja: en qué cuenta se está mirando.
@@ -203,6 +201,7 @@ export default function DocumentsView() {
         parar. La ruta es la misma de siempre y sigue abriéndose por URL directa. */}
       <PageHeader
         className="mb-6"
+        eyebrow={eyebrow}
         title={DASHBOARD_PAGES.documents.title}
         description={DASHBOARD_PAGES.documents.description}
         actions={
@@ -214,6 +213,12 @@ export default function DocumentsView() {
             {DOCUMENTS_SECTIONS.create.label}
           </Button>
         }
+      />
+
+      <DocumentsViewTabs
+        value={filters.view}
+        onChange={(view) => handleFiltersChange({ ...filters, view })}
+        controlsId={DOCUMENTS_TABLE_ID}
       />
 
       {/* En pantallas angostas el buscador ocupa su propia línea y "Filtros" y "Columnas" bajan

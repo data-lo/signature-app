@@ -6,6 +6,7 @@ import { DocumentStatus, DocumentView } from '@/lib/enums/document';
 import { act } from '@testing-library/react';
 import { useState } from 'react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
 
 jest.mock('../_hooks/useDocuments');
@@ -822,7 +823,7 @@ describe('DocumentsView', () => {
       screen.getByRole('heading', { level: 1, name: 'Documentos' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Administra y firma tus documentos en un solo lugar.'),
+      screen.getByText(DASHBOARD_PAGES.documents.description),
     ).toBeInTheDocument();
     expect(screen.getByText('Mi espacio')).toBeInTheDocument();
     useAuthStore.setState({ activeAccount: null });

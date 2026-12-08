@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
  * - **Acciones**: se quedan a la derecha mientras el título tenga al menos 16 rem; si no caben,
  *   bajan a su propia línea (`flex-wrap`) en vez de apretar el título.
  *
+ * @param props.eyebrow - Antetítulo opcional sobre el `h1` (p. ej. en qué cuenta se está mirando).
  * @param props.title - Título de la pantalla; se pinta como `h1`.
  * @param props.description - Una o dos frases sobre el propósito de la pantalla.
  * @param props.actions - Botones principales de la pantalla.
@@ -32,11 +33,13 @@ import { cn } from '@/lib/utils';
  * ```
  */
 export function PageHeader({
+  eyebrow,
   title,
   description,
   actions,
   className,
 }: {
+  eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -51,6 +54,11 @@ export function PageHeader({
       )}
     >
       <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+        {eyebrow && (
+          <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase dark:text-blue-300">
+            {eyebrow}
+          </p>
+        )}
         <h1 className="font-heading text-xl font-medium text-foreground [overflow-wrap:anywhere] sm:text-2xl">
           {title}
         </h1>
