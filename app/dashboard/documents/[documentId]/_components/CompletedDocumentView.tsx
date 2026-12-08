@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ErrorAlert } from '@/components/ui/error-alert';
@@ -16,6 +15,7 @@ import { InfoRow } from '@/app/(public)/_components/VerificationLayout';
 import type { DocumentDetail } from '../_requests';
 import DocumentPreviewPanel from './DocumentPreviewPanel';
 import DocumentDetailHeader from './DocumentDetailHeader';
+import DocumentStatusSummary from './DocumentStatusSummary';
 
 interface Props {
   document: DocumentDetail;
@@ -23,7 +23,10 @@ interface Props {
   shareAction: React.ReactNode;
 }
 
-/** Expediente de un documento terminado; la evidencia se consulta solo tras autorizar el detalle. */
+/**
+ * Expediente de un documento firmado por todos (`Completed`, `CertificationPending` o
+ * `CertificationFailed`); la evidencia se consulta solo tras autorizar el detalle.
+ */
 export default function CompletedDocumentView({ document, file, shareAction }: Props) {
   // Un documento puede acabar de firmarse o recibir la constancia después de una consulta pública.
   const evidence = usePublicDocument(document.id, { staleTime: 0 });
@@ -34,9 +37,9 @@ export default function CompletedDocumentView({ document, file, shareAction }: P
   return (
     <PageContainer className="flex flex-col gap-6">
       <DocumentDetailHeader documentId={document.id} fileName={document.fileName} creator={document.creator} shareAction={shareAction} />
-      <div role="status" className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
-        <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><p>Todas las partes han firmado. El proceso ha finalizado.</p>
-      </div>
+      {/* Estado general (Completado, o la certificación en proceso / que requiere atención) y la
+        participación de quien mira, por separado. Los tres estados dicen que firmaron todos. */}
+      <DocumentStatusSummary document={document} />
       <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]">
         <section aria-label="Documento firmado" className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
         <aside aria-label="Expediente del documento" className="flex min-w-0 flex-col gap-4">

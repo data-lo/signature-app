@@ -49,8 +49,10 @@ import type { PermissionKey } from '@/lib/authorization/authorization.types';
 import {
   DocumentParticipation,
   DocumentStatus,
+  isFullySignedDocumentStatus,
   SignatureType,
 } from '@/lib/enums/document';
+import { DOCUMENT_STATUS_LABELS } from '../_config/filters';
 import {
   DEFAULT_DOCUMENTS_PAGE_SIZE,
   DOCUMENTS_PAGE_SIZES,
@@ -104,16 +106,8 @@ export interface DocumentListItem {
   participation?: DocumentParticipation;
 }
 
-const STATUS_LABELS: Record<DocumentStatus, string> = {
-  [DocumentStatus.Created]: 'Creado',
-  [DocumentStatus.PendingApproval]: 'En espera de aprobación',
-  [DocumentStatus.PendingSignature]: 'En espera de firma',
-  [DocumentStatus.Signed]: 'Firmado por todos',
-  [DocumentStatus.Rejected]: 'Rechazado',
-  [DocumentStatus.Expired]: 'Expirado',
-  [DocumentStatus.CancellationPending]: 'Cancelación pendiente',
-  [DocumentStatus.Cancelled]: 'Cancelado',
-};
+/** Las mismas etiquetas que los filtros y el detalle (`DOCUMENT_STATUS_LABELS`). */
+const STATUS_LABELS = DOCUMENT_STATUS_LABELS;
 
 /**
  * Etiquetas cortas a propósito: la tabla ya es ancha y esta columna solo distingue entre los dos
@@ -150,7 +144,10 @@ const STATUS_TONE: Record<DocumentStatus, StatusTone> = {
   [DocumentStatus.Created]: 'warning',
   [DocumentStatus.PendingApproval]: 'warning',
   [DocumentStatus.PendingSignature]: 'warning',
-  [DocumentStatus.Signed]: 'success',
+  // Firmado por todos, sin la certificación terminada: todavía no es el verde del final.
+  [DocumentStatus.CertificationPending]: 'warning',
+  [DocumentStatus.CertificationFailed]: 'danger',
+  [DocumentStatus.Completed]: 'success',
   [DocumentStatus.Rejected]: 'danger',
   [DocumentStatus.Expired]: 'neutral',
   [DocumentStatus.CancellationPending]: 'warning',
@@ -520,8 +517,8 @@ export default function DocumentsTable({
                 archiveMutation.isPending &&
                 archiveMutation.variables === doc.id;
               /**
-               * Sólo se archiva lo que ya está firmado por todos, que es lo único que el backend
-               * deja archivar.
+               * Sólo se archiva lo que ya está firmado por todos —con la certificación terminada o
+               * no—, que es lo único que el backend deja archivar.
                *
                * Antes esta condición tenía una mitad más —la sección tenía que ser "Completados"—
                * porque la acción vivía únicamente en esa pantalla. Con la lista unificada ya no
@@ -535,7 +532,7 @@ export default function DocumentsTable({
               const canArchive =
                 canArchiveRows &&
                 canArchiveDocuments &&
-                doc.status === DocumentStatus.Signed;
+                isFullySignedDocumentStatus(doc.status);
               /**
                * Recuperar pide el mismo permiso que archivar y no mira el estatus: todo lo que
                * aparece en "Archivados" se puede devolver al listado.

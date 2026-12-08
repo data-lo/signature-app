@@ -15,13 +15,13 @@ jest.mock('@/app/(public)/public/documents/[id]/_components/SealDownloads', () =
 
 const document: DocumentDetail = {
   id: 'doc-1', fileName: 'contrato.pdf', fileType: 'application/pdf', totalPages: 3,
-  status: DocumentStatus.Signed, creator: 'Isaay Sosa', secureUrl: '', expiresIn: 0,
+  status: DocumentStatus.Completed, creator: 'Isaay Sosa', secureUrl: '', expiresIn: 0,
   participants: [], myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Signed,
   mySignatureType: SignatureType.Fiel, canSign: false, canReject: false,
   canRequestCancellation: false, canConfirmCancellation: false, requiresVerification: false, verificationConfirmed: false,
 };
 const evidence: PublicDocumentView = {
-  id: 'doc-1', fileName: 'contrato.pdf', status: DocumentStatus.Signed, isCompleted: true,
+  id: 'doc-1', fileName: 'contrato.pdf', status: DocumentStatus.Completed, isCompleted: true,
   secureUrl: null, expiresIn: null, hash: 'hash-del-documento', totalPages: 3, createdBy: 'Isaay Sosa',
   sealingPending: false, conservationRecord: { issuedAt: '2026-12-03T12:00:00Z', tsaCertificate: null, serialNumber: null },
   signers: [{ id: 'signer-1', name: 'Ana Cepeda', signatureType: SignatureType.Fiel, signatureTypeLabel: 'Firma electrónica avanzada', legalBacking: 'Fundamento disponible', ipAddress: '192.0.2.1', signedAt: '2026-12-03T12:00:00Z', otpCode: null, certificateSerialNumber: 'serie-123', electronicSignature: null }],

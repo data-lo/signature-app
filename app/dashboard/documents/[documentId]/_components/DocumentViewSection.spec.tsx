@@ -813,7 +813,7 @@ describe('DocumentViewSection', () => {
   it('no muestra "Solicitar cancelación" aunque el backend lo permita', () => {
     mockedUseDocumentDetail.mockReturnValue({
       data: baseDocument({
-        status: DocumentStatus.Signed,
+        status: DocumentStatus.Completed,
         myRole: ParticipantRole.Creator,
         myStatus: null,
         canRequestCancellation: true,
@@ -1184,7 +1184,7 @@ describe('DocumentViewSection', () => {
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
       await user.click(screen.getByRole('button', { name: 'Firmar' }));
       expect(await screen.findByText(/este documento ha sido firmado y completado correctamente/i)).toBeInTheDocument();
-      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.Signed, canSign: false, mySignatureType: SignatureType.Simple }), isLoading: false, isError: false });
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.Completed, canSign: false, mySignatureType: SignatureType.Simple }), isLoading: false, isError: false });
       act(() => refresh());
       expect(screen.getByText(/este documento ha sido firmado y completado correctamente/i)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Descargar documento', hidden: true })).toBeInTheDocument();
@@ -1367,9 +1367,9 @@ describe('DocumentViewSection', () => {
   describe('compartir el enlace público', () => {
     const PUBLIC_URL = `${window.location.origin}/public/documents/doc-1`;
 
-    function renderSignedDocument() {
+    function renderSignedDocument(status = DocumentStatus.Completed) {
       mockedUseDocumentDetail.mockReturnValue({
-        data: baseDocument({ status: DocumentStatus.Signed }),
+        data: baseDocument({ status }),
         isLoading: false,
         isError: false,
       });
@@ -1383,6 +1383,21 @@ describe('DocumentViewSection', () => {
       expect(screen.getByRole('button', { name: 'Descargar documento' }).parentElement).toContainElement(screen.getByRole('button', { name: 'Copiar enlace público' }));
       expect(screen.getByText('PDF preview: https://minio/file')).toBeInTheDocument();
       expect(mockedUsePublicDocument).toHaveBeenCalledWith('doc-1', { staleTime: 0 });
+    });
+
+    /**
+     * Con todas las firmas el expediente es el mismo; lo que cambia es el aviso de la
+     * certificación, y en los tres casos dice que todas las partes firmaron.
+     */
+    it.each([
+      [DocumentStatus.CertificationPending, 'Certificación en proceso', /Estamos certificando el documento/],
+      [DocumentStatus.CertificationFailed, 'Certificación requiere atención', /la certificación del documento se detuvo y requiere atención/],
+    ])('con %s muestra el expediente y el aviso de la certificación', (status, label, notice) => {
+      renderSignedDocument(status);
+
+      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.getByText(notice)).toHaveTextContent(/Todas las partes han firmado/);
+      expect(screen.getByRole('button', { name: 'Descargar documento' })).toBeInTheDocument();
     });
 
     it('genera la URL de la vista pública del documento y la copia al portapapeles', async () => {

@@ -150,7 +150,7 @@ describe('DocumentsView', () => {
       'true',
     );
     expect(
-      within(panel).getByRole('button', { name: 'En espera de firma' }),
+      within(panel).getByRole('button', { name: 'Pendiente de firmas' }),
     ).toHaveAttribute('aria-pressed', 'false');
 
     const requiresMySignature = within(panel).getByRole('button', {
@@ -171,7 +171,7 @@ describe('DocumentsView', () => {
 
     await user.click(screen.getByRole('button', { name: /filtros/i }));
     const panel = await screen.findByRole('dialog');
-    await user.click(within(panel).getByRole('button', { name: 'En espera de firma' }));
+    await user.click(within(panel).getByRole('button', { name: 'Pendiente de firmas' }));
     await user.click(within(panel).getByRole('button', { name: 'Rechazado' }));
 
     await waitFor(() =>
@@ -193,11 +193,11 @@ describe('DocumentsView', () => {
 
     await user.click(screen.getByRole('button', { name: /filtros/i }));
     const panel = await screen.findByRole('dialog');
-    await user.click(within(panel).getByRole('button', { name: 'En espera de firma' }));
+    await user.click(within(panel).getByRole('button', { name: 'Pendiente de firmas' }));
     await user.keyboard('{Escape}');
 
     const chip = await screen.findByRole('button', {
-      name: /quitar filtro: en espera de firma/i,
+      name: /quitar filtro: pendiente de firmas/i,
     });
     await user.click(chip);
 
@@ -349,7 +349,7 @@ describe('DocumentsView', () => {
           fileName: 'contrato.pdf',
           creator: 'Ana López',
           totalPages: 1,
-          status: DocumentStatus.Signed,
+          status: DocumentStatus.Completed,
           createdAt: '2026-03-15T12:00:00.000Z',
           signedAt: '2026-05-10T12:00:00.000Z',
         },
@@ -386,7 +386,7 @@ describe('DocumentsView', () => {
         fileName: 'contrato.pdf',
         creator: 'Ana López',
         totalPages: 1,
-        status: DocumentStatus.Signed,
+        status: DocumentStatus.Completed,
         createdAt: '2026-03-15T12:00:00.000Z',
         signedAt: '2026-05-10T12:00:00.000Z',
       };
