@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import DocumentCreditPurchaseForm from './DocumentCreditPurchaseForm';
 import { CREDIT_PURCHASE_TEXTS } from '../_utils/purchase-labels';
 import type {
@@ -85,7 +86,10 @@ export default function CreditPurchaseDialog({
     const showWarning = status === 'ready';
     return (
       <div className="flex flex-col items-start gap-2">
-        <Button
+        {showWarning ? <Tooltip><TooltipTrigger render={<span tabIndex={0} aria-label={texts.buyLabel} aria-describedby={warningId} className="inline-flex cursor-not-allowed" />}><Button
+          type="button" variant={variant} className={SUBSCRIPTION_ACTION_BUTTON_CLASS} disabled aria-describedby={warningId}>
+          <Plus className="size-4" aria-hidden />{texts.buyLabel}
+        </Button></TooltipTrigger><TooltipContent>{texts.unavailableMessage}</TooltipContent></Tooltip> : <Button
           type="button"
           variant={variant}
           className={SUBSCRIPTION_ACTION_BUTTON_CLASS}
@@ -94,9 +98,9 @@ export default function CreditPurchaseDialog({
         >
           <Plus className="size-4" aria-hidden />
           {texts.buyLabel}
-        </Button>
+        </Button>}
         {showWarning ? (
-          <p id={warningId} className="text-sm text-muted-foreground">
+          <p id={warningId} className="sr-only">
             {texts.unavailableMessage}
           </p>
         ) : null}

@@ -854,7 +854,7 @@ describe('compra de créditos', () => {
 
     await waitFor(() => expect(documentButton()).toBeEnabled());
     expect(biometricButton()).toBeDisabled();
-    expect(screen.getByText(BIOMETRIC_WARNING)).toBeVisible();
+    expect(screen.getByText(BIOMETRIC_WARNING)).toHaveClass('sr-only');
     expect(screen.queryByText(DOCUMENT_WARNING)).not.toBeInTheDocument();
   });
 
@@ -868,7 +868,7 @@ describe('compra de créditos', () => {
 
     await waitFor(() => expect(biometricButton()).toBeEnabled());
     expect(documentButton()).toBeDisabled();
-    expect(screen.getByText(DOCUMENT_WARNING)).toBeVisible();
+    expect(screen.getByText(DOCUMENT_WARNING)).toHaveClass('sr-only');
     expect(screen.queryByText(BIOMETRIC_WARNING)).not.toBeInTheDocument();
   });
 
@@ -877,8 +877,8 @@ describe('compra de créditos', () => {
 
     await renderCard();
 
-    expect(await screen.findByText(DOCUMENT_WARNING)).toBeVisible();
-    expect(screen.getByText(BIOMETRIC_WARNING)).toBeVisible();
+    expect(await screen.findByText(DOCUMENT_WARNING)).toHaveClass('sr-only');
+    expect(screen.getByText(BIOMETRIC_WARNING)).toHaveClass('sr-only');
     expect(documentButton()).toBeDisabled();
     expect(biometricButton()).toBeDisabled();
     expect(

@@ -86,6 +86,17 @@ describe('BiometricSignaturePanel', () => {
     ).toBeInTheDocument();
   });
 
+  it('presenta la ubicación y sus errores con los avisos e iconos estándar', () => {
+    renderPanel({ geoBlockedReason: 'no diste permiso de ubicación' });
+
+    const notice = screen.getByText(/pediremos tu ubicación/i).closest('[role="alert"]');
+    const error = screen.getByText(/no se puede firmar sin tu ubicación/i).closest('[role="alert"]');
+    expect(notice).toHaveAttribute('data-slot', 'alert');
+    expect(notice?.querySelector('.lucide-map-pinned')).toBeInTheDocument();
+    expect(error).toHaveAttribute('data-slot', 'alert');
+    expect(error?.querySelector('.lucide-circle-alert')).toBeInTheDocument();
+  });
+
   it('pendiente: muestra el encabezado de la verificación y el QR de Didit', () => {
     renderPanel({ session: session() });
 
@@ -139,11 +150,13 @@ describe('BiometricSignaturePanel', () => {
   ])('%s: explica el motivo y ofrece reintentar', async (status, message) => {
     const props = renderPanel({ session: session({ status, url: null }) });
 
-    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    const alert = screen.getByText(message).closest('[role="alert"]');
+    expect(alert).toHaveAttribute('data-slot', 'alert');
+    expect(alert?.querySelector('.lucide-triangle-alert')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('checkbox', { name: /acepto/i }));
-    await userEvent.click(
-      screen.getByRole('button', { name: /volver a intentar/i }),
-    );
+    const retryButton = screen.getByRole('button', { name: 'Reintentar' });
+    expect(retryButton.querySelector('.lucide-rotate-ccw')).toBeInTheDocument();
+    await userEvent.click(retryButton);
     expect(props.onStart).toHaveBeenCalledTimes(1);
   });
 
