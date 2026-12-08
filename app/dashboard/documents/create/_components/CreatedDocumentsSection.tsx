@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { FormSection } from '@/components/form/form-section';
 import type { SectionState } from '../_interfaces/section-state.interface';
 import DocumentsTable from '../../_components/DocumentsTable';
@@ -28,7 +27,7 @@ interface CreatedDocumentsSectionProps {
  *
  * Sin filtros propios: es un vistazo a lo enviado sin salir de la pantalla de creación, y quien
  * necesite buscar o filtrar tiene el listado de documentos, que es el que hace eso. La misma
- * lista, con el recorte "Creados por mí", vive en `/dashboard/documents?view=created_by_me`.
+ * lista, con el filtro "Creados por mí", se abre en `/dashboard/documents?view=created_by_me`.
  */
 export default function CreatedDocumentsSection({
   state,
@@ -38,8 +37,6 @@ export default function CreatedDocumentsSection({
   isChangingPage = false,
   onPageChange,
 }: CreatedDocumentsSectionProps) {
-  const router = useRouter();
-
   if (!state.isEnabled) {
     return null;
   }
@@ -59,7 +56,7 @@ export default function CreatedDocumentsSection({
         onPageChange={onPageChange}
         pageSize={pageSize}
         isLoading={isChangingPage}
-        onRowSelect={(id) => router.push(`/dashboard/documents/${id}`)}
+        // Cada nombre ya enlaza a su detalle; esta tabla no ordena (no pasa `onSortChange`).
       />
     </FormSection>
   );

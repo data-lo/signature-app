@@ -106,6 +106,23 @@ describe('useLogin', () => {
     expect(mockedApiClientPatch).not.toHaveBeenCalled();
   });
 
+  /**
+   * Cada sesión abre Documentos en "Todos", aunque la anterior haya terminado sin cerrar sesión
+   * y dejado su pestaña en `localStorage`.
+   */
+  it('al iniciar sesión descarta las vistas de Documentos de una sesión anterior', async () => {
+    window.localStorage.setItem('documents-view:acc-1', '{"filter":"completed"}');
+    mockedLoginRequest.mockResolvedValue({ token: 'jwt-1', user: {} });
+    const { result } = renderHook(() => useLogin(), { wrapper });
+
+    act(() => {
+      result.current.mutate({ email: 'a@a.com', password: 'secret' });
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(window.localStorage.getItem('documents-view:acc-1')).toBeNull();
+  });
+
   it('sin contexto pendiente ni ruta previa: guarda el token y va al dashboard de documentos', async () => {
     mockedLoginRequest.mockResolvedValue({ token: 'jwt-1', user: {} });
     const { result } = renderHook(() => useLogin(), { wrapper });

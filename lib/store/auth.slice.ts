@@ -2,6 +2,7 @@ import type { StateCreator } from 'zustand';
 import type { CurrentUser } from '@/lib/api/auth';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
 import type { AuthSlice, AuthState } from './types/auth-store.types';
+import { clearDocumentsViewPreferences } from '@/lib/documents-view-preference';
 
 export function derivePersonalConfigured(user: CurrentUser | null): boolean {
   if (!user) return false;
@@ -84,7 +85,10 @@ export const createAuthSlice: StateCreator<AuthState, [], [], AuthSlice> = (
         : state,
     ),
 
-  logout: () =>
+  logout: () => {
+    // La pestaña recordada de Documentos dura lo que la sesión (ver
+    // `documents-view-preference`): la siguiente sesión abre en "Todos".
+    clearDocumentsViewPreferences();
     set({
       authToken: null,
       user: null,
@@ -93,5 +97,6 @@ export const createAuthSlice: StateCreator<AuthState, [], [], AuthSlice> = (
       // Se vacía junto con el resto: son las cuentas del usuario que se va, y dejarlas haría
       // que la siguiente sesión mostrara el plan de la anterior hasta la primera respuesta.
       billingByAccountId: {},
-    }),
+    });
+  },
 });
