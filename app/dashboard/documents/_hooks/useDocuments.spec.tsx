@@ -6,6 +6,7 @@ import { getDocumentsRequest } from '../_requests';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { DocumentView } from '@/lib/enums/document';
 import { DEFAULT_DOCUMENTS_FILTERS } from '../_config/filters';
+import type { DocumentsSort } from '../_config/sorting';
 
 jest.mock('../_requests');
 
@@ -84,6 +85,7 @@ describe('useDocuments', () => {
     await waitFor(() =>
       expect(mockedGetDocumentsRequest).toHaveBeenCalledWith({
         filters: DEFAULT_DOCUMENTS_FILTERS,
+        sort: null,
         page: 1,
         limit: 25,
       }),
@@ -94,7 +96,8 @@ describe('useDocuments', () => {
     setActiveAccount();
     const filters = {
       ...DEFAULT_DOCUMENTS_FILTERS,
-      view: DocumentView.CreatedByMe,
+      view: DocumentView.InProgress,
+      createdByMe: true,
       search: 'contrato',
     };
 
@@ -105,10 +108,38 @@ describe('useDocuments', () => {
     await waitFor(() =>
       expect(mockedGetDocumentsRequest).toHaveBeenCalledWith({
         filters,
+        sort: null,
         page: 2,
         limit: 10,
       }),
     );
+  });
+
+  /**
+   * El orden viaja a la petición y forma parte de la llave: ordenar por "Última actividad" vuelve
+   * a consultar al servidor (que ordena el conjunto completo) en vez de reordenar lo cargado.
+   */
+  it('pasa el orden a la petición y vuelve a consultar al cambiarlo', async () => {
+    setActiveAccount();
+    const { rerender } = renderHook(
+      ({ sort }: { sort: DocumentsSort | null }) =>
+        useDocuments({ sort, page: 1, limit: 25 }),
+      { wrapper, initialProps: { sort: null as DocumentsSort | null } },
+    );
+    await waitFor(() => expect(mockedGetDocumentsRequest).toHaveBeenCalled());
+
+    const sort: DocumentsSort = { field: 'lastActivityAt', direction: 'desc' };
+    rerender({ sort });
+
+    await waitFor(() =>
+      expect(mockedGetDocumentsRequest).toHaveBeenLastCalledWith({
+        filters: DEFAULT_DOCUMENTS_FILTERS,
+        sort,
+        page: 1,
+        limit: 25,
+      }),
+    );
+    expect(mockedGetDocumentsRequest).toHaveBeenCalledTimes(2);
   });
 
   /**
@@ -176,6 +207,7 @@ describe('useDocuments', () => {
       await waitFor(() =>
         expect(mockedGetDocumentsRequest).toHaveBeenLastCalledWith({
           filters: DEFAULT_DOCUMENTS_FILTERS,
+          sort: null,
           page: 2,
           limit: 25,
         }),

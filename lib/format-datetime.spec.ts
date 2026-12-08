@@ -1,5 +1,6 @@
 import {
   EMPTY_DATE_PLACEHOLDER,
+  formatActivityDate,
   formatEpochMillis,
   formatFullDateTime,
   formatLongDateTime,
@@ -168,5 +169,53 @@ describe('formatFullDateTime', () => {
     expect(() =>
       formatFullDateTime(new Date(2026, 0, 1), 'Zona/Inexistente'),
     ).toThrow(RangeError);
+  });
+});
+
+describe('formatActivityDate', () => {
+  /** Mediodía del 7 de diciembre de 2026, hora local. */
+  const now = new Date(2026, 11, 7, 12, 0);
+
+  it('hoy muestra "Hoy" y la hora de 24 horas', () => {
+    expect(formatActivityDate(new Date(2026, 11, 7, 10, 42), now)).toBe(
+      'Hoy, 10:42',
+    );
+    expect(formatActivityDate(new Date(2026, 11, 7, 0, 5), now)).toBe(
+      'Hoy, 00:05',
+    );
+  });
+
+  it('ayer muestra "Ayer" y la hora', () => {
+    expect(formatActivityDate(new Date(2026, 11, 6, 18, 5), now)).toBe(
+      'Ayer, 18:05',
+    );
+  });
+
+  it('"Ayer" cruza el cambio de mes y de año', () => {
+    expect(
+      formatActivityDate(new Date(2026, 11, 31, 9, 0), new Date(2027, 0, 1, 8)),
+    ).toBe('Ayer, 09:00');
+  });
+
+  it('antes de ayer muestra el día con el mes abreviado', () => {
+    expect(formatActivityDate(new Date(2026, 11, 3, 9, 0), now)).toBe(
+      '03 dic 2026',
+    );
+    expect(formatActivityDate(new Date(2026, 10, 27, 9, 0), now)).toBe(
+      '27 nov 2026',
+    );
+  });
+
+  it('una fecha futura (desfase de reloj) se muestra absoluta', () => {
+    expect(formatActivityDate(new Date(2026, 11, 9, 9, 0), now)).toBe(
+      '09 dic 2026',
+    );
+  });
+
+  it('sin fecha o con una ilegible muestra el guion', () => {
+    expect(formatActivityDate(null, now)).toBe(EMPTY_DATE_PLACEHOLDER);
+    expect(formatActivityDate(undefined, now)).toBe(EMPTY_DATE_PLACEHOLDER);
+    expect(formatActivityDate('no-es-fecha', now)).toBe(EMPTY_DATE_PLACEHOLDER);
+    expect(EMPTY_DATE_PLACEHOLDER).toBe('—');
   });
 });

@@ -1,6 +1,8 @@
 import { DocumentStatus, DocumentView } from '@/lib/enums/document';
 import {
   DEFAULT_DOCUMENTS_FILTERS,
+  DOCUMENT_INBOX_TABS,
+  DOCUMENT_VIEW_LABELS,
   activeFilterChips,
   buildDocumentsQueryParams,
   type DocumentsFilters,
@@ -11,6 +13,31 @@ function filters(overrides: Partial<DocumentsFilters> = {}): DocumentsFilters {
 }
 
 describe('filtros del listado unificado', () => {
+  describe('pestañas de la bandeja', () => {
+    it('ofrece Todos, Pendientes de mi firma, En proceso y Completados, en ese orden', () => {
+      expect(DOCUMENT_INBOX_TABS.map((view) => DOCUMENT_VIEW_LABELS[view])).toEqual([
+        'Todos',
+        'Pendientes de mi firma',
+        'En proceso',
+        'Completados',
+      ]);
+    });
+
+    /** Cada pestaña es un `view` del endpoint: el criterio lo decide el servidor. */
+    it.each([
+      [DocumentView.All, 'all'],
+      [DocumentView.RequiresMySignature, 'requires_my_signature'],
+      [DocumentView.InProgress, 'in_progress'],
+      [DocumentView.Completed, 'completed'],
+    ])('la pestaña %s viaja como view=%s', (view, expected) => {
+      expect(buildDocumentsQueryParams(filters({ view })).view).toBe(expected);
+    });
+
+    it('"Creados por mí" ya no es una pestaña', () => {
+      expect(DOCUMENT_INBOX_TABS).not.toContain(DocumentView.CreatedByMe);
+    });
+  });
+
   describe('parámetros de la consulta', () => {
     /**
      * `view` viaja siempre, incluso con su valor por omisión: el backend también tiene un valor
@@ -90,22 +117,35 @@ describe('filtros del listado unificado', () => {
     });
 
     /** Se combina con los demás en vez de reemplazarlos. */
-    it('combina archivados con el recorte, los estados y la búsqueda', () => {
+    it('combina archivados con la pestaña, "Creados por mí", los estados y la búsqueda', () => {
       expect(
         buildDocumentsQueryParams(
           filters({
             archived: true,
-            view: DocumentView.CreatedByMe,
+            view: DocumentView.Completed,
+            createdByMe: true,
             statuses: [DocumentStatus.Signed],
             search: 'contrato',
           }),
         ),
       ).toEqual({
-        view: DocumentView.CreatedByMe,
+        view: DocumentView.Completed,
         archived: 'true',
+        createdByMe: 'true',
         statuses: DocumentStatus.Signed,
         search: 'contrato',
       });
+    });
+
+    it('manda createdByMe=true sólo con el filtro encendido', () => {
+      expect(buildDocumentsQueryParams(filters())).not.toHaveProperty(
+        'createdByMe',
+      );
+      expect(
+        buildDocumentsQueryParams(
+          filters({ view: DocumentView.InProgress, createdByMe: true }),
+        ),
+      ).toEqual({ view: DocumentView.InProgress, createdByMe: 'true' });
     });
   });
 
@@ -115,34 +155,18 @@ describe('filtros del listado unificado', () => {
     });
 
     /**
-     * El recorte por omisión no produce chip: el encabezado de la lista ya dice cuál está
-     * aplicado, y un chip cuyo botón de quitar devuelve al mismo valor sería un botón inerte.
+     * La pestaña no produce chip, sea cual sea: ya se ve seleccionada encima de la tabla, y un
+     * chip que la repitiera sería un segundo control para lo mismo.
      */
-    it('no produce chip para el recorte por omisión', () => {
-      expect(activeFilterChips(filters({ view: DocumentView.All }))).toEqual(
-        [],
-      );
-    });
-
-    /**
-     * Con "Todos" como valor por omisión, "Requieren mi firma o revisión" pasa a ser un recorte
-     * como cualquier otro: se anuncia con su chip, y quitarlo vuelve a "Todos".
-     */
-    it('el recorte "Requieren mi firma" produce chip, y quitarlo vuelve a Todos', () => {
-      const [chip] = activeFilterChips(
-        filters({ view: DocumentView.RequiresMySignature }),
-      );
-
-      expect(chip.label).toBe('Requieren mi firma o revisión');
-      expect(
-        chip.remove(filters({ view: DocumentView.RequiresMySignature })).view,
-      ).toBe(DocumentView.All);
+    it.each(DOCUMENT_INBOX_TABS)('la pestaña %s no produce chip', (view) => {
+      expect(activeFilterChips(filters({ view }))).toEqual([]);
     });
 
     it('produce un chip por cada filtro puesto', () => {
       const chips = activeFilterChips(
         filters({
           view: DocumentView.Completed,
+          createdByMe: true,
           statuses: [DocumentStatus.PendingSignature, DocumentStatus.Rejected],
           participant: 'isaay',
           createdFrom: '2026-01-01',
@@ -151,7 +175,7 @@ describe('filtros del listado unificado', () => {
       );
 
       expect(chips.map((chip) => chip.label)).toEqual([
-        'Completados',
+        'Creados por mí',
         'En espera de firma',
         'Rechazado',
         'Participante: isaay',
@@ -159,11 +183,15 @@ describe('filtros del listado unificado', () => {
       ]);
     });
 
-    it('quitar el chip del recorte vuelve al valor por omisión, no a "sin recorte"', () => {
-      const current = filters({ view: DocumentView.CreatedByMe });
+    it('quitar el chip "Creados por mí" conserva la pestaña y el resto', () => {
+      const current = filters({
+        view: DocumentView.InProgress,
+        createdByMe: true,
+        search: 'contrato',
+      });
       const [chip] = activeFilterChips(current);
 
-      expect(chip.remove(current).view).toBe(DEFAULT_DOCUMENTS_FILTERS.view);
+      expect(chip.remove(current)).toEqual({ ...current, createdByMe: false });
     });
 
     /** Cada estado se quita por separado; los demás siguen puestos. */

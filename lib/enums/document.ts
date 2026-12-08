@@ -29,7 +29,13 @@ export enum ParticipantRole {
 
 export enum DocumentView {
   RequiresMySignature = 'requires_my_signature',
+  /**
+   * Sólo para enlaces viejos (`?view=created_by_me`, "Enviados para firma"): la bandeja lo
+   * traduce al filtro combinable `createdByMe` y nunca lo manda como vista.
+   */
   CreatedByMe = 'created_by_me',
+  /** Enviados y con el flujo abierto: aprobación, firmas o cancelación pendientes. */
+  InProgress = 'in_progress',
   Completed = 'completed',
   All = 'all',
 }
