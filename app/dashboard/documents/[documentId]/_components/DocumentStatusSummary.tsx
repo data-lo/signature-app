@@ -3,60 +3,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   DocumentStatus,
   isFullySignedDocumentStatus,
-  ParticipantRole,
-  ParticipantStatus,
 } from '@/lib/enums/document';
-import { DOCUMENT_STATUS_LABELS } from '../../_config/filters';
 import type { DocumentDetail } from '../_requests';
 
-type ParticipationSource = Pick<
-  DocumentDetail,
-  'status' | 'myRole' | 'myStatus' | 'canSign'
->;
-
-/**
- * Qué le toca a quien mira el documento, separado del estado general.
- *
- * El estado general dice en qué etapa está el documento ("Pendiente de firma") y es igual para
- * todos; esto dice qué pasa con la persona: si ya firmó, si le toca o si todavía no es su turno.
- *
- * @param document - Estado del documento y datos de la participación de quien consulta.
- * @returns La etiqueta, o `null` si no participa (p. ej. un administrador que sólo lo consulta).
- * @throws Nunca lanza.
- *
- * @example
- * ```ts
- * documentParticipationLabel({ status: DocumentStatus.PendingSignature, myRole: ParticipantRole.Signer,
- *   myStatus: ParticipantStatus.Pending, canSign: false }); // 'Aún no es tu turno'
- * ```
- */
-export function documentParticipationLabel(
-  document: ParticipationSource,
-): string | null {
-  const { status, myRole, myStatus, canSign } = document;
-  if (myRole === null || myRole === ParticipantRole.Creator) {
-    return null;
-  }
-
-  if (myStatus === ParticipantStatus.Signed) return 'Ya firmaste';
-  if (myStatus === ParticipantStatus.Approved) return 'Ya aprobaste';
-  if (myStatus === ParticipantStatus.Rejected) return 'Rechazaste el documento';
-
-  if (myRole === ParticipantRole.Reviewer) {
-    return status === DocumentStatus.PendingApproval
-      ? 'Requiere tu aprobación'
-      : null;
-  }
-
-  if (canSign) return 'Requiere tu firma';
-  if (
-    status === DocumentStatus.PendingApproval ||
-    status === DocumentStatus.PendingSignature
-  ) {
-    return 'Aún no es tu turno';
-  }
-  return null;
-}
+type ParticipationSource = Pick<DocumentDetail, 'status'>;
 
 /** Aviso de la certificación de un documento firmado por todos. */
 interface CertificationNotice {
@@ -113,9 +63,7 @@ const NOTICE_CLASSES: Record<CertificationNotice['tone'], string> = {
 };
 
 /**
- * Estado general del documento y participación de quien lo mira, uno junto al otro y con su
- * rótulo cada uno, para que no se confundan ("Pendiente de firma" no significa que te falte
- * firmar). Con todas las firmas añade el aviso de la certificación.
+ * Aviso de certificación para documentos con todas las firmas.
  *
  * @param props.document - Detalle del documento.
  * @returns El resumen.
@@ -131,28 +79,15 @@ export default function DocumentStatusSummary({
 }: {
   document: ParticipationSource;
 }) {
-  const participation = documentParticipationLabel(document);
   const notice = isFullySignedDocumentStatus(document.status)
     ? certificationNotice(document.status)
     : null;
 
+  if (!notice) return null;
+
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <dt className="text-muted-foreground">Documento:</dt>
-          <dd className="font-medium text-foreground">
-            {DOCUMENT_STATUS_LABELS[document.status] ?? document.status}
-          </dd>
-        </div>
-        {participation && (
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <dt className="text-muted-foreground">Tu participación:</dt>
-            <dd className="font-medium text-foreground">{participation}</dd>
-          </div>
-        )}
-      </dl>
-      {notice && (notice.tone === 'info' ? (
+      {notice.tone === 'info' ? (
         <Alert role="status" className={`${NOTICE_CLASSES.info} has-[>svg]:gap-x-2`}>
           <Info aria-hidden="true" />
           <AlertDescription className="text-sky-900 dark:text-sky-200">{notice.message}</AlertDescription>
@@ -169,7 +104,7 @@ export default function DocumentStatusSummary({
         >
           {notice.message}
         </p>
-      ))}
+      )}
     </div>
   );
 }

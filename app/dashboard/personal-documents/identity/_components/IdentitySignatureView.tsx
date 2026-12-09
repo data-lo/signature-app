@@ -4,6 +4,8 @@ import { ErrorAlert } from '@/components/ui/error-alert';
 import { Loader2 } from 'lucide-react';
 import { useIdentityVerification } from '../_hooks/useIdentityVerification';
 import { useStartDiditVerification } from '../_hooks/useStartDiditVerification';
+import { SigningCredentialStatus } from '@/lib/enums/identity';
+import IdentityStepper from './IdentityStepper';
 import DiditVerificationCard from './DiditVerificationCard';
 import SignatureCard from './SignatureCard';
 
@@ -19,7 +21,7 @@ import SignatureCard from './SignatureCard';
  *
  * Esta vista sustituye al flujo anterior de documentos personales, en el que el usuario subía su
  * INE a mano junto con la firma: ahora la identificación la captura y valida Didit, así que la
- * pantalla sólo pide la firma PNG y sólo después de que la identidad quedó aprobada. Los
+ * pantalla permite dibujar la firma sólo después de que la identidad quedó aprobada. Los
  * componentes de aquel flujo siguen en `../../_components` sin consumidor — ver la nota en cada
  * uno.
  */
@@ -59,10 +61,14 @@ export default function IdentitySignatureView() {
   return (
     <div
       id="signature-documents"
-      className="flex w-full flex-col items-start gap-6"
+      className="flex w-full flex-col items-center gap-6"
     >
       {/* La explicación de la pantalla vive en su encabezado (ver la página). */}
-      <div className="flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex w-full max-w-5xl flex-col gap-6">
+        <IdentityStepper
+          identity={status === SigningCredentialStatus.SignaturePending || status === SigningCredentialStatus.Configured ? 'done' : 'active'}
+          signature={status === SigningCredentialStatus.Configured ? 'done' : status === SigningCredentialStatus.SignaturePending ? 'active' : 'blocked'}
+        />
         <DiditVerificationCard
           data={data}
           onStart={() => startMutation.mutate()}

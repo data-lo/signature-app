@@ -88,6 +88,7 @@ describe('IdentitySignatureView', () => {
       await screen.findByRole('button', { name: /iniciar verificación/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/firma · bloqueada/i)).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: /progreso de identidad y firma/i })).toHaveTextContent(/identidad pendiente.*firma bloqueada/i);
     expect(
       screen.getByText(
         /podrás registrar tu firma cuando se apruebe tu identidad/i,
@@ -238,6 +239,7 @@ describe('IdentitySignatureView', () => {
      * El paso 2 ya no es una carga de archivo: la rúbrica se dibuja. Se ofrecen los dos caminos
      * —en esta pantalla o pasando al celular con un QR— y el selector de PNG dejó de existir.
      */
+    expect(screen.getByRole('list', { name: /progreso de identidad y firma/i })).toHaveTextContent(/identidad completada.*firma pendiente/i);
     expect(screen.getByText(/registra tu firma/i)).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /dibujar mi firma/i }),
@@ -260,6 +262,7 @@ describe('IdentitySignatureView', () => {
     expect(
       await screen.findByText('Tu firma ha sido agregada'),
     ).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: /progreso de identidad y firma/i })).toHaveTextContent(/identidad completada.*firma completada/i);
     expect(
       screen.getByRole('button', { name: /eliminar/i }),
     ).toBeInTheDocument();

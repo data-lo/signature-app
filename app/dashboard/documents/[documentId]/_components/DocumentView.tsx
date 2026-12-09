@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { FormEventHandler } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { Check, CircleCheck, Loader2, Lock } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -233,12 +234,21 @@ export default function DocumentView({
       {/* En la firma guiada los pasos se muestran directamente bajo el nombre del documento. */}
       <PageHeader className="lg:col-span-2" title={document.fileName} description={<>Solicitado por {document.creator}{guidedSigning && !guidedLegacy && ` · Método de firma: ${guidedFiel ? 'FIEL' : guidedBiometric ? 'biométrica' : 'simple'}`}</>} />
       {!guidedSigning && <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>}
-      {showSigningSteps && <ol aria-label="Progreso de firma" className="flex flex-wrap gap-x-8 gap-y-2 border-b border-border text-sm text-muted-foreground lg:col-span-2">
-        {(guidedFiel ? ['Revisar documento', 'Preparar FIEL', 'Confirmar firma'] : ['Revisar documento', 'Confirmar firma']).map((label, index) => (
-          <li key={label} aria-current={signingStep === index + 1 ? 'step' : undefined} className={signingStep === index + 1 ? 'flex items-center gap-2 border-b-2 border-primary pb-3 font-semibold text-primary' : 'flex items-center gap-2 pb-3'}>
-            {index + 1 < signingStep && <><Check aria-hidden="true" className="size-4 text-primary" /><span className="sr-only">Completado: </span></>}{label}
-          </li>
-        ))}
+      {showSigningSteps && <ol aria-label="Progreso de firma" className="flex w-full flex-col items-start gap-3 text-sm font-medium text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:col-start-1">
+        {(guidedFiel ? ['Revisar documento', 'Preparar FIEL', 'Confirmar firma'] : ['Revisar documento', 'Confirmar firma']).map((label, index) => {
+          const completed = index + 1 < signingStep;
+          const current = index + 1 === signingStep;
+          return (
+            <li key={label} aria-current={current ? 'step' : undefined} className="flex items-center gap-2">
+              {index > 0 && <span aria-hidden className="mr-1 hidden h-px w-8 bg-border sm:block sm:w-10" />}
+              <span aria-hidden className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-xs', completed ? 'bg-emerald-700 text-white' : current ? 'bg-[#3a5895] text-white' : 'bg-[#e2e6ec] text-[#495667] dark:bg-[#374151] dark:text-[#e5e7eb]')}>
+                {completed ? <Check className="size-4" strokeWidth={2.5} /> : index + 1}
+              </span>
+              {completed && <span className="sr-only">Completado: </span>}
+              <span className={cn(current && 'text-foreground')}>{label}</span>
+            </li>
+          );
+        })}
       </ol>}
       {/**
        * En escritorio este panel se mantiene visible al revisar el PDF. Así la acción de firma no

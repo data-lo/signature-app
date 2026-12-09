@@ -3,12 +3,11 @@
 import { useState } from 'react';
 import { BadgeCheck, LockKeyhole, PencilLine, Signature, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
@@ -19,7 +18,8 @@ import {
 } from '@/lib/hooks/useSignatureCapture';
 import SignatureDrawer from '@/components/signature/SignatureDrawer';
 import { SIGNATURE_DOCUMENT } from '../../_config/personal-documents.config';
-import PersonalDocumentCard from '../../_components/PersonalDocumentCard';
+import DocumentFilePreview from '../../_components/DocumentFilePreview';
+import IdentityStepHeader from './IdentityStepHeader';
 import DeleteConfirmDialog from '../../_components/DeleteConfirmDialog';
 import { useDeleteSignatureImage } from '../_hooks/useDeleteSignatureImage';
 import MobileHandoffPanel from './MobileHandoffPanel';
@@ -27,16 +27,6 @@ import MobileHandoffPanel from './MobileHandoffPanel';
 interface SignatureCardProps {
   status: SigningCredentialStatus;
 }
-
-/**
- * La firma ya registrada se anuncia como tal: la tarjeta de documento personal es la misma que
- * en el resto de la sección, sólo cambia el encabezado para que se lea como una confirmación y
- * no como un pendiente.
- */
-const REGISTERED_SIGNATURE_CONFIG = {
-  ...SIGNATURE_DOCUMENT,
-  label: 'Tu firma ha sido agregada',
-};
 
 /**
  * Paso 2: la rúbrica.
@@ -66,15 +56,16 @@ export default function SignatureCard({ status }: SignatureCardProps) {
 
 function LockedSignature() {
   return (
-    <Card className="border-dashed bg-muted/30 shadow-none">
+    <Card className="rounded-xl bg-muted/30 ring-1 ring-dashed ring-border [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-muted-foreground">
-          <LockKeyhole className="size-5" />
-          Firma · bloqueada
-        </CardTitle>
-        <CardDescription>
-          Podrás registrar tu firma cuando se apruebe tu identidad.
-        </CardDescription>
+        <IdentityStepHeader
+          step={2}
+          icon={<LockKeyhole className="size-5" />}
+          title="Firma · bloqueada"
+          description="Podrás registrar tu firma cuando se apruebe tu identidad."
+          status={<Badge variant="secondary">Bloqueada</Badge>}
+          muted
+        />
       </CardHeader>
     </Card>
   );
@@ -114,44 +105,45 @@ function SignatureCapture() {
   const session = createSession.data;
 
   return (
-    <Card>
+    <Card className="rounded-xl ring-border [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Signature className="size-5 text-primary" aria-hidden />
-          Registra tu firma
-        </CardTitle>
-        <CardDescription>
-          Dibuja tu firma aquí o usa tu celular para trazarla con el dedo.
-        </CardDescription>
+        <IdentityStepHeader
+          step={2}
+          icon={<Signature className="size-5" />}
+          title="Registra tu firma"
+          description="Dibuja tu firma aquí o usa tu celular para trazarla con el dedo."
+          status={<Badge variant="warning">Pendiente</Badge>}
+        />
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="flex flex-col gap-4 sm:pl-[5.75rem]">
         {mode === 'idle' && (
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Button
-              type="button"
-              className="w-full sm:w-auto"
-              onClick={handleDraw}
-              disabled={createSession.isPending}
-            >
-              <PencilLine className="size-4" aria-hidden />
-              Dibujar mi firma
-            </Button>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
               variant="outline"
-              className="w-full sm:w-auto"
+              className="min-h-11 rounded-lg px-4 font-semibold"
               onClick={handleMobile}
               disabled={createSession.isPending}
             >
               <Smartphone className="size-4" aria-hidden />
               Dibujar en mi celular
             </Button>
+            <Button
+              type="button"
+              className="min-h-11 rounded-lg bg-[#3a5895] px-4 font-semibold text-white hover:bg-[#2a407a]"
+              onClick={handleDraw}
+              disabled={createSession.isPending}
+            >
+              <PencilLine className="size-4" aria-hidden />
+              Dibujar mi firma
+            </Button>
           </div>
         )}
 
         {mode === 'draw' && session && (
           <SignatureDrawer
+            alignActions="end"
             saving={saveSignature.isPending}
             onCancel={() => setMode('idle')}
             onSave={(png) =>
@@ -194,20 +186,25 @@ function RegisteredSignature() {
 
   return (
     <>
-      <PersonalDocumentCard
-        config={REGISTERED_SIGNATURE_CONFIG}
-        storedUrl={signature?.secureUrl ?? null}
-        storedTitleIcon={
-          <BadgeCheck
-            className="size-5 text-emerald-600 dark:text-emerald-400"
-            aria-hidden
+      <Card className="rounded-xl ring-border [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+        <CardHeader>
+          <IdentityStepHeader
+            step={2}
+            icon={<BadgeCheck className="size-5" />}
+            title="Tu firma ha sido agregada"
+            description={signature ? 'Documento guardado' : 'No hay una imagen de firma disponible.'}
+            status={<Badge variant="success">Registrada</Badge>}
           />
-        }
-        showOpen={false}
-        deleteVariant="destructive"
-        deleting={deleteMutation.isPending}
-        onDelete={signature ? () => setConfirmingDelete(true) : undefined}
-      />
+        </CardHeader>
+        <CardContent className="flex flex-col items-start gap-4 sm:pl-[5.75rem]">
+          <DocumentFilePreview source={signature?.secureUrl ?? null} label="Tu firma ha sido agregada" emptyMessage="No hay una imagen de firma disponible." />
+          {signature && (
+            <Button type="button" variant="outline" className="min-h-11 self-end rounded-lg px-4 font-semibold" disabled={deleteMutation.isPending} onClick={() => setConfirmingDelete(true)}>
+              Eliminar firma
+            </Button>
+          )}
+        </CardContent>
+      </Card>
 
       <DeleteConfirmDialog
         open={confirmingDelete}

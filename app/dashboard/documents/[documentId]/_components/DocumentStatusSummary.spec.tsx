@@ -1,52 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import {
-  DocumentStatus,
-  ParticipantRole,
-  ParticipantStatus,
-} from '@/lib/enums/document';
+import { DocumentStatus } from '@/lib/enums/document';
 import DocumentStatusSummary, {
   certificationNotice,
-  documentParticipationLabel,
 } from './DocumentStatusSummary';
-
-const signer = {
-  status: DocumentStatus.PendingSignature,
-  myRole: ParticipantRole.Signer,
-  myStatus: ParticipantStatus.Pending,
-  canSign: false,
-};
-
-describe('documentParticipationLabel', () => {
-  it.each([
-    ['ya firmó', { myStatus: ParticipantStatus.Signed }, 'Ya firmaste'],
-    ['le toca', { canSign: true }, 'Requiere tu firma'],
-    ['no es su turno', {}, 'Aún no es tu turno'],
-    [
-      'aprobador con el documento en aprobación',
-      {
-        myRole: ParticipantRole.Reviewer,
-        status: DocumentStatus.PendingApproval,
-      },
-      'Requiere tu aprobación',
-    ],
-    [
-      'aprobador que ya aprobó',
-      { myRole: ParticipantRole.Reviewer, myStatus: ParticipantStatus.Approved },
-      'Ya aprobaste',
-    ],
-    ['rechazó', { myStatus: ParticipantStatus.Rejected }, 'Rechazaste el documento'],
-  ])('%s', (_case, overrides, expected) => {
-    expect(documentParticipationLabel({ ...signer, ...overrides })).toBe(
-      expected,
-    );
-  });
-
-  it('sin participación no muestra nada', () => {
-    expect(
-      documentParticipationLabel({ ...signer, myRole: null, myStatus: null }),
-    ).toBeNull();
-  });
-});
 
 describe('certificationNotice', () => {
   it('sólo aplica a los documentos firmados por todos', () => {
@@ -62,20 +18,15 @@ describe('certificationNotice', () => {
 });
 
 describe('DocumentStatusSummary', () => {
-  /** El ejemplo de la historia: el documento sigue pendiente, pero quien mira ya firmó. */
-  it('muestra por separado el estado del documento y la participación', () => {
+  it('no muestra el resumen del documento ni de la participación', () => {
     render(
       <DocumentStatusSummary
-        document={{ ...signer, myStatus: ParticipantStatus.Signed }}
+        document={{ status: DocumentStatus.PendingSignature }}
       />,
     );
 
-    expect(screen.getByText('Documento:').nextSibling).toHaveTextContent(
-      'Pendiente de firma',
-    );
-    expect(screen.getByText('Tu participación:').nextSibling).toHaveTextContent(
-      'Ya firmaste',
-    );
+    expect(screen.queryByText('Documento:')).not.toBeInTheDocument();
+    expect(screen.queryByText('Tu participación:')).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
@@ -83,14 +34,11 @@ describe('DocumentStatusSummary', () => {
     render(
       <DocumentStatusSummary
         document={{
-          ...signer,
           status: DocumentStatus.CertificationPending,
-          myStatus: ParticipantStatus.Signed,
         }}
       />,
     );
 
-    expect(screen.getByText('Certificación en proceso')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
       'Todas las partes han completado su firma. El documento se encuentra en proceso de certificación y no requiere acciones adicionales.',
     );
@@ -99,7 +47,7 @@ describe('DocumentStatusSummary', () => {
 
   it('muestra el aviso y el icono cuando la certificación falla', () => {
     render(
-      <DocumentStatusSummary document={{ ...signer, status: DocumentStatus.CertificationFailed }} />,
+      <DocumentStatusSummary document={{ status: DocumentStatus.CertificationFailed }} />,
     );
 
     const notice = screen.getByRole('status');
