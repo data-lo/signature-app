@@ -1664,7 +1664,7 @@ describe('DocumentViewSection', () => {
         await user.click(screen.getByRole('checkbox', { name: /acepto/i }));
         await tryBiometricSignature(user);
 
-        const alert = (await screen.findByText(/primero necesitas validar tu identidad/i)).closest('[role=alert]')!;
+        const alert = (await screen.findByText(/primero necesitas validar tu identidad/i)).closest<HTMLElement>('[role=alert]')!;
         expect(alert).toHaveTextContent('Verifica tu identidad');
         expect(alert).toHaveTextContent(
           /primero necesitas validar tu identidad/i,
@@ -1788,7 +1788,7 @@ describe('DocumentViewSection', () => {
         biometricSession({ status: BiometricSignatureStatus.InProgress }),
       );
 
-      expect(screen.getByText(/verifica tu identidad/i)).toBeInTheDocument();
+      expect(screen.getByText(/continúa la validación desde tu celular/i)).toBeInTheDocument();
       expect(
         screen.getByLabelText(/código qr para continuar la verificación/i),
       ).toBeInTheDocument();

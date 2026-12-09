@@ -550,7 +550,7 @@ export default function DocumentsTable({
                     <TableCell>
                       <div className="flex min-w-0 flex-col">
                         <span className="truncate">{doc.creator}</span>
-                        {doc.creatorRfc && <span className="truncate text-xs text-muted-foreground">RFC: {doc.creatorRfc}</span>}
+                        {doc.creatorTaxId && <span className="truncate text-xs text-muted-foreground">RFC: {doc.creatorTaxId}</span>}
                       </div>
                     </TableCell>
                   )}
