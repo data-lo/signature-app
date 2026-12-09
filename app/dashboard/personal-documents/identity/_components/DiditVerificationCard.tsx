@@ -14,14 +14,13 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
 import type { CurrentIdentityVerification } from '../_requests';
 import VerificationQrPanel from './VerificationQrPanel';
 import IdentityVerificationDetails from './IdentityDetailDialog';
+import IdentityStepHeader from './IdentityStepHeader';
 
 interface DiditVerificationCardProps {
   data: CurrentIdentityVerification;
@@ -162,10 +161,10 @@ export default function DiditVerificationCard({
         <StateCard
           tone="primary"
           icon={<ScanFace className="size-5" />}
-          title="Validación de identidad"
+          title="Valida tu identidad"
           description="Verifica tu identidad con tu INE y una selfie en vivo. El proceso toma menos de dos minutos."
         >
-          <CardActions align="end">
+          <CardActions>
             <StartButton
               label="Iniciar verificación"
               onStart={onStart}
@@ -180,71 +179,34 @@ export default function DiditVerificationCard({
 
 type Tone = 'primary' | 'progress' | 'success' | 'danger' | 'muted';
 
-const TONE_STYLES: Record<Tone, { card: string; icon: string }> = {
-  primary: { card: 'border-primary/40', icon: 'text-primary' },
-  progress: { card: 'border-amber-500/50', icon: 'text-amber-600' },
-  success: {
-    card: 'border-emerald-500/50',
-    icon: 'text-emerald-600 dark:text-emerald-400',
-  },
-  danger: { card: 'border-destructive/50', icon: 'text-destructive' },
-  muted: { card: 'border-border', icon: 'text-muted-foreground' },
+const STATUS_LABELS: Record<Tone, React.ReactNode> = {
+  primary: <Badge variant="warning">Pendiente</Badge>,
+  progress: null,
+  success: <Badge variant="success">Verificada</Badge>,
+  danger: <Badge variant="destructive">Requiere atención</Badge>,
+  muted: <Badge variant="secondary">Bloqueada</Badge>,
 };
 
-function StateCard({
-  tone,
-  icon,
-  title,
-  badge,
-  description,
-  children,
-}: {
+function StateCard({ tone, icon, title, badge, description, children }: {
   tone: Tone;
-  /**
-   * Opcional: la tarjeta de verificación pendiente no lleva ninguno. El estado lo comunica el
-   * badge, y el icono animado que había ahí antes sugería un proceso corriendo en el servidor
-   * cuando lo que falta es que el usuario escanee el QR.
-   */
   icon?: React.ReactNode;
   title: string;
   badge?: React.ReactNode;
   description?: string;
   children?: React.ReactNode;
 }) {
-  const styles = TONE_STYLES[tone];
-
   return (
-    <Card className={styles.card}>
+    <Card className="rounded-xl ring-border [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          {icon ? <span className={styles.icon}>{icon}</span> : null}
-          {title}
-          {badge}
-        </CardTitle>
-        {description ? <CardDescription>{description}</CardDescription> : null}
+        <IdentityStepHeader step={1} icon={icon ?? <ScanFace className="size-5" />} title={title} description={description} status={badge ?? STATUS_LABELS[tone]} />
       </CardHeader>
-      {children ? <CardContent>{children}</CardContent> : null}
+      {children ? <CardContent className="sm:pl-[5.75rem]">{children}</CardContent> : null}
     </Card>
   );
 }
 
-/** Fila de acciones centrada, salvo las que se alinean al final de la tarjeta. */
-function CardActions({
-  children,
-  align = 'center',
-}: {
-  children: React.ReactNode;
-  align?: 'center' | 'end';
-}) {
-  return (
-    <div
-      className={`flex flex-wrap gap-2 ${
-        align === 'end' ? 'justify-end' : 'justify-center'
-      }`}
-    >
-      {children}
-    </div>
-  );
+function CardActions({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-wrap justify-end gap-2">{children}</div>;
 }
 
 function StartButton({
@@ -259,7 +221,7 @@ function StartButton({
   icon?: React.ReactNode;
 }) {
   return (
-    <Button type="button" onClick={onStart} disabled={starting}>
+    <Button type="button" className="min-h-11 rounded-lg bg-[#3a5895] px-4 font-semibold text-white hover:bg-[#2a407a]" onClick={onStart} disabled={starting}>
       {starting ? (
         <>
           <Loader2 className="size-4 animate-spin" />

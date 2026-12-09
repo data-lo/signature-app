@@ -1276,7 +1276,9 @@ describe('DocumentViewSection', () => {
 
       const steps = screen.getByRole('list', { name: 'Progreso de firma' });
       const preview = screen.getByLabelText('Vista previa del documento');
-      expect(steps).toHaveClass('lg:col-span-2');
+      expect(steps).toHaveClass('w-full', 'flex-col', 'sm:flex-row', 'sm:justify-center', 'lg:col-start-1');
+      expect(screen.getByText('Confirmar firma').previousElementSibling).toHaveClass('bg-[#e2e6ec]');
+      expect(preview).toHaveClass('lg:col-start-1');
       expect(preview).toHaveClass('lg:row-start-3');
       expect(steps.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(screen.queryByText('Documento:')).not.toBeInTheDocument();
@@ -1293,6 +1295,7 @@ describe('DocumentViewSection', () => {
       expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
       expect(screen.getByRole('complementary')).toHaveClass('lg:col-start-2');
       expect(screen.getByText('Revisar documento').closest('li')).toHaveTextContent('Completado: Revisar documento');
+      expect(screen.getByText('Revisar documento').closest('li')?.querySelector('.lucide-check')).toBeInTheDocument();
       expect(screen.getByText('Preparar FIEL').closest('li')).toHaveAttribute('aria-current', 'step');
       await user.click(screen.getByRole('button', { name: 'Volver a revisar' }));
       expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
@@ -1404,12 +1407,11 @@ describe('DocumentViewSection', () => {
      * certificación, y en los tres casos dice que todas las partes firmaron.
      */
     it.each([
-      [DocumentStatus.CertificationPending, 'Certificación en proceso', /El documento se encuentra en proceso de certificación/],
-      [DocumentStatus.CertificationFailed, 'Observación en certificado', /hubo una pausa en la certificación/],
-    ])('con %s muestra el expediente y el aviso de la certificación', (status, label, notice) => {
+      [DocumentStatus.CertificationPending, /El documento se encuentra en proceso de certificación/],
+      [DocumentStatus.CertificationFailed, /hubo una pausa en la certificación/],
+    ])('con %s muestra el expediente y el aviso de la certificación', (status, notice) => {
       renderSignedDocument(status);
 
-      expect(screen.getByText(label)).toBeInTheDocument();
       expect(screen.getByText(notice)).toHaveTextContent(/Todas las partes han (firmado|completado su firma)/);
       expect(screen.getByRole('button', { name: 'Descargar documento' })).toBeInTheDocument();
     });

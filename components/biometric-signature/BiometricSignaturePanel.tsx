@@ -144,8 +144,9 @@ export default function BiometricSignaturePanel({
         />
         <Label htmlFor={consentId} className="text-xs leading-snug font-normal">
           {verificationScope === 'identity'
-            ? 'Autorizo capturar mi rostro en vivo y compararlo con mi identidad verificada para validar esta firma.'
-            : 'Autorizo capturar mi identificación oficial y mi rostro en vivo para compararlos y validar esta firma.'}
+            ? 'Acepto la captura de mi rostro en vivo y su comparación con mi identidad verificada para validar esta firma.'
+            : 'Acepto la captura de mi identificación oficial y mi rostro en vivo para compararlos y validar esta firma.'}
+          {' '}La imagen de mi rostro se conservará como evidencia y estará disponible en Base64 en la consulta pública del documento.
         </Label>
       </div>
       <Button
@@ -207,18 +208,10 @@ export default function BiometricSignaturePanel({
   // Pendiente o en captura.
   return (
     <div className="flex flex-col gap-5">
-      <div className="space-y-1 text-center">
-        <p className="text-xs font-medium tracking-wide text-amber-700 uppercase dark:text-amber-300">
-          Paso 1 de 1
-        </p>
-        <p role="status" className="text-xl font-semibold tracking-tight">
-          Verifica tu identidad
-        </p>
-      </div>
       {session?.url ? (
         <VerificationQrPanel url={session.url} layout="signing" />
       ) : (
-        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        <p role="status" className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden />
           {kind === 'capturing'
             ? 'Estamos esperando el resultado. Esta pantalla se actualizará sola.'

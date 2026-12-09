@@ -100,11 +100,19 @@ describe('BiometricSignaturePanel', () => {
   it('pendiente: muestra el encabezado de la verificación y el QR de Didit', () => {
     renderPanel({ session: session() });
 
-    expect(screen.getByText(/paso 1 de 1/i)).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(/verifica tu identidad/i);
+    expect(screen.queryByText(/paso 1 de 1/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/inicia la validación de identidad/i)).not.toBeInTheDocument();
     expect(
       screen.getByLabelText(/código qr para continuar la verificación/i),
     ).toBeInTheDocument();
+    const action = screen.getByRole('link', { name: /iniciar validación/i });
+    expect(action).toHaveAttribute('href', 'https://verify.didit.me/session/abc');
+    const warning = screen.getByRole('alert');
+    expect(warning).toHaveTextContent(/continúa la validación desde tu celular/i);
+    expect(warning.querySelector('.lucide-triangle-alert')).toBeInTheDocument();
+    expect(warning).not.toContainElement(screen.getByLabelText(/código qr para continuar/i));
+    expect(warning).not.toContainElement(action);
+    expect(document.querySelector('.lucide-smartphone')).not.toBeInTheDocument();
   });
 
   it('en captura sin URL: avisa que espera el resultado', () => {
@@ -115,7 +123,7 @@ describe('BiometricSignaturePanel', () => {
       }),
     });
 
-    expect(screen.getByRole('status')).toHaveTextContent(/verifica tu identidad/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/esperando el resultado/i);
     expect(screen.getByText(/esperando el resultado/i)).toBeInTheDocument();
   });
 

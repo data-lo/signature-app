@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { BadgeCheck, Loader2, TriangleAlert } from 'lucide-react';
+import { BadgeCheck, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   SignatureCaptureSessionStatus,
@@ -73,7 +73,7 @@ export default function MobileHandoffPanel({
             ? 'El código expiró antes de que se completara la firma.'
             : 'La captura se canceló.'}
         </p>
-        <Button type="button" variant="outline" size="sm" onClick={onDone}>
+        <Button type="button" variant="outline" className="min-h-11 self-end px-4 font-semibold" onClick={onDone}>
           Volver a intentar
         </Button>
       </Panel>
@@ -87,7 +87,7 @@ export default function MobileHandoffPanel({
         <p className="text-sm">
           No se pudo generar el código QR. Inténtalo de nuevo.
         </p>
-        <Button type="button" variant="outline" size="sm" onClick={onDone}>
+        <Button type="button" variant="outline" className="min-h-11 self-end px-4 font-semibold" onClick={onDone}>
           Volver
         </Button>
       </Panel>
@@ -95,43 +95,43 @@ export default function MobileHandoffPanel({
   }
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <p className="text-sm">
-        Escanea el código con tu celular para dibujar ahí tu firma.
-      </p>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col items-center rounded-xl border border-[#e7e8ea] bg-[#f7f5f2] px-5 py-6 dark:border-border dark:bg-muted/30">
+        <div className="flex w-full max-w-sm flex-col items-center gap-4">
+          <div className="w-full space-y-1 text-left">
+            <h3 className="text-base font-semibold">Continúa en tu celular</h3>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Escanea el código con la cámara de tu celular para dibujar tu firma.
+            </p>
+          </div>
 
-      <div className="rounded-lg bg-white p-4">
-        <QRCodeSVG
-          value={session.qrUrl}
-          size={168}
-          // El QR se lee por contraste: se fija el par de colores en vez de heredar el tema,
-          // porque en modo oscuro un código claro sobre fondo oscuro no lo lee ninguna cámara.
-          bgColor="#ffffff"
-          fgColor="#000000"
-          aria-label="Código QR para firmar desde tu celular"
-        />
+          <div className="rounded-lg bg-white p-4 ring-1 ring-black/5">
+            <QRCodeSVG
+              value={session.qrUrl}
+              size={168}
+              // El código y su fondo se mantienen en blanco y negro para asegurar su lectura.
+              bgColor="#ffffff"
+              fgColor="#000000"
+              aria-label="Código QR para firmar desde tu celular"
+            />
+          </div>
+        </div>
       </div>
 
-      <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="size-3.5 animate-spin" aria-hidden />
-        {current === SignatureCaptureSessionStatus.Claimed
-          ? 'Firmando desde el celular...'
-          : 'Esperando a que escanees el código...'}
-      </p>
-
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => {
-          // Se invalida el QR al salir en vez de dejarlo vivo hasta que expire: un código en
-          // pantalla que ya nadie va a usar es un enlace abierto hacia la cuenta.
-          cancelSession.mutate(session.id);
-          onDone();
-        }}
-      >
-        Cancelar
-      </Button>
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 rounded-lg px-4 font-semibold"
+          onClick={() => {
+            // Invalidar el QR al salir evita dejar activa una sesión sin usar.
+            cancelSession.mutate(session.id);
+            onDone();
+          }}
+        >
+          Cancelar
+        </Button>
+      </div>
     </div>
   );
 }

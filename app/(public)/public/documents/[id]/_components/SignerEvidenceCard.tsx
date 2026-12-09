@@ -68,7 +68,9 @@ export function SignerEvidenceCard({
         <InfoRow label="IP" value={signer.ipAddress} />
         <InfoRow label="Sustentada" value={signer.legalBacking} />
 
-        {isAdvanced ? (
+        {signer.signatureType === SignatureType.BIOMETRIC ? (
+          <InfoRow label="Firma electrónica" value={signer.electronicSignature} mono />
+        ) : isAdvanced ? (
           <>
             <InfoRow
               label="Número de serie del certificado"

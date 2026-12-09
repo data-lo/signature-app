@@ -24,16 +24,25 @@ export interface DocumentInfo {
  * <DocumentInfoSection document={data} />
  * ```
  */
-export function DocumentInfoSection({ document }: { document: DocumentInfo }) {
-  return (
-    <VerificationSection title="Información del documento">
-      <div className="flex flex-col">
-        <InfoRow label="ID" value={document.id} mono />
-        <InfoRow label="Nombre del documento" value={document.fileName} />
-        <InfoRow label="Hash" value={document.hash} mono />
-        <InfoRow label="Número de páginas" value={document.totalPages} />
-        <InfoRow label="Creado por" value={document.createdBy} />
-      </div>
-    </VerificationSection>
+export function DocumentInfoSection({ document, unboxed = false }: { document: DocumentInfo; unboxed?: boolean }) {
+  const rows = (
+    <div className="flex flex-col">
+      <InfoRow label="ID" value={document.id} mono />
+      <InfoRow label="Nombre del documento" value={document.fileName} />
+      <InfoRow label="Hash" value={document.hash} mono />
+      <InfoRow label="Número de páginas" value={document.totalPages} />
+      <InfoRow label="Creado por" value={document.createdBy} />
+    </div>
   );
+
+  if (unboxed) {
+    return (
+      <section aria-labelledby="verified-document-info-title" className="space-y-4 border-t border-border pt-5">
+        <h2 id="verified-document-info-title" className="text-base font-semibold">Información del documento</h2>
+        {rows}
+      </section>
+    );
+  }
+
+  return <VerificationSection title="Información del documento">{rows}</VerificationSection>;
 }
