@@ -8,23 +8,12 @@ import {
 } from '../_schemas';
 
 const LABELS = {
-  idle: '<strong>Arrastra tu archivo aquí</strong><br/>o <span class="filepond--label-action">selecciónalo desde tu dispositivo</span>',
+  idle: 'Arrastra tu documento aquí o <span class="filepond--label-action">da clic para seleccionar uno</span>',
   typeNotAllowed: 'Formato no permitido',
-  expectedTypes: 'Selecciona un XML de auditoría o un PDF',
+  expectedTypes: 'Selecciona el PDF final firmado',
   maxSizeExceeded: 'El archivo es demasiado grande',
   maxSize: 'El máximo es {filesize}',
 };
-
-const DROPZONE_CLASSES = [
-  '[&_.filepond--root]:mb-0',
-  '[&_.filepond--panel-root]:rounded-xl',
-  '[&_.filepond--panel-root]:border-2',
-  '[&_.filepond--panel-root]:border-dashed',
-  '[&_.filepond--panel-root]:border-primary/30',
-  '[&_.filepond--panel-root]:bg-primary/5',
-  '[&_.filepond--drop-label]:text-foreground',
-  '[&_.filepond--label-action]:text-primary',
-].join(' ');
 
 interface VerificationFileUploadProps {
   file: File | null;
@@ -36,7 +25,7 @@ interface VerificationFileUploadProps {
 }
 
 /**
- * Zona de carga de la consulta pública: un único XML de auditoría o PDF final.
+ * Zona de carga de la consulta pública: un único PDF final firmado.
  *
  * Sólo configura `FormFileUpload` con los tipos, el tope y los textos de esta pantalla; la regla
  * que habilita el botón vive en `verificationFileSchema`, no en FilePond.
@@ -59,11 +48,9 @@ export function VerificationFileUpload({
   return (
     <FormFileUpload
       name="verificationFile"
-      // La tarjeta ya lo titula "Archivo a verificar": la etiqueta queda sólo para lectores de
+      // La sección ya lo titula "Archivo a verificar": la etiqueta queda sólo para lectores de
       // pantalla, para no repetir el texto en la pantalla.
       label={<span className="sr-only">Archivo a verificar</span>}
-      // Zona de carga del diseño: borde punteado y fondo tenue sobre el panel de FilePond.
-      className={DROPZONE_CLASSES}
       value={file}
       onChange={onFileChange}
       onLoadingChange={onLoadingChange}

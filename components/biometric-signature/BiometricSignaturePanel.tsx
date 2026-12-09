@@ -144,8 +144,9 @@ export default function BiometricSignaturePanel({
         />
         <Label htmlFor={consentId} className="text-xs leading-snug font-normal">
           {verificationScope === 'identity'
-            ? 'Autorizo capturar mi rostro en vivo y compararlo con mi identidad verificada para validar esta firma.'
-            : 'Autorizo capturar mi identificación oficial y mi rostro en vivo para compararlos y validar esta firma.'}
+            ? 'Acepto la captura de mi rostro en vivo y su comparación con mi identidad verificada para validar esta firma.'
+            : 'Acepto la captura de mi identificación oficial y mi rostro en vivo para compararlos y validar esta firma.'}
+          {' '}La imagen de mi rostro se conservará como evidencia y estará disponible en Base64 en la consulta pública del documento.
         </Label>
       </div>
       <Button

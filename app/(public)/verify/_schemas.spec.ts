@@ -10,9 +10,7 @@ function fileOf(name: string, type: string, content: BlobPart = 'x') {
 
 describe('validateVerificationFile', () => {
   it.each([
-    ['XML con application/xml', fileOf('auditoria.xml', 'application/xml')],
-    ['XML con text/xml', fileOf('auditoria.xml', 'text/xml')],
-    ['XML sin tipo MIME', fileOf('auditoria.xml', '')],
+    ['PDF sin tipo MIME', fileOf('contrato.pdf', '')],
     ['PDF final', fileOf('contrato.pdf', 'application/pdf')],
     ['extensión en mayúsculas', fileOf('CONTRATO.PDF', 'application/pdf')],
   ])('acepta %s', (_, file) => {
@@ -27,12 +25,13 @@ describe('validateVerificationFile', () => {
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       ),
     ],
+    ['XML de auditoría', fileOf('auditoria.xml', 'application/xml')],
     ['una imagen', fileOf('foto.png', 'image/png')],
     ['un .xml con tipo de imagen', fileOf('auditoria.xml', 'image/png')],
     ['un PDF sin extensión', fileOf('contrato', 'application/pdf')],
   ])('rechaza %s', (_, file) => {
     expect(validateVerificationFile(file)).toMatch(
-      /XML de auditoría \(\.xml\) o PDF \(\.pdf\)/,
+      /PDF final firmado \(\.pdf\)/,
     );
   });
 

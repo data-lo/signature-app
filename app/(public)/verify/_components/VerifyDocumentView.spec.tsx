@@ -113,7 +113,7 @@ function renderView() {
 }
 
 const verifyButton = () =>
-  screen.getByRole('button', { name: /verificar documento|verificando/i });
+  screen.getByRole('button', { name: /^verificar$|verificando/i });
 
 function httpError(status: number) {
   return new AxiosError(
@@ -130,7 +130,7 @@ function httpError(status: number) {
 
 const VALID_RESULT: DocumentVerificationResult = {
   status: 'VALID',
-  fileType: 'AUDIT_XML',
+  fileType: 'FINAL_PDF',
   document: {
     id: 'doc-1',
     fileName: 'contrato.pdf',
@@ -160,6 +160,7 @@ describe('VerifyDocumentView', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText('Consulta pública')).toBeInTheDocument();
+    expect(screen.getByText('Por ahora, solo aceptamos el archivo PDF final firmado.')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Cómo funciona' }),
     ).toBeInTheDocument();
@@ -180,7 +181,7 @@ describe('VerifyDocumentView', () => {
     );
   });
 
-  it('verifica un XML de auditoría: carga, envía sólo ese archivo y muestra el resultado', async () => {
+  it('verifica un PDF final: carga, envía sólo ese archivo y muestra el resultado', async () => {
     let resolve!: (value: DocumentVerificationResult) => void;
     verifyMock.mockReturnValue(
       new Promise((r) => {
@@ -189,17 +190,15 @@ describe('VerifyDocumentView', () => {
     );
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
-    expect(screen.getByText('Archivo listo para validar')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
+    expect(verifyButton()).toBeEnabled();
     expect(verifyButton()).toBeEnabled();
 
     await userEvent.click(verifyButton());
 
     expect(verifyMock).toHaveBeenCalledTimes(1);
-    expect(verifyMock.mock.calls[0][0]).toBe(XML);
-    expect(
-      await screen.findByText('Procesando el archivo…'),
-    ).toBeInTheDocument();
+    expect(verifyMock.mock.calls[0][0]).toBe(PDF);
+    expect(screen.queryByText('Procesando el archivo…')).not.toBeInTheDocument();
     expect(verifyButton()).toBeDisabled();
     expect(verifyButton()).toHaveTextContent('Verificando…');
 
@@ -212,7 +211,7 @@ describe('VerifyDocumentView', () => {
       within(result).getByText('Documento verificado'),
     ).toBeInTheDocument();
     expect(within(result).getByText('contrato.pdf')).toBeInTheDocument();
-    expect(within(result).getByText('XML de auditoría')).toBeInTheDocument();
+    expect(within(result).getByText('PDF final')).toBeInTheDocument();
     expect(within(result).getByText('a'.repeat(64))).toBeInTheDocument();
     expect(
       within(result).getByRole('link', {
@@ -242,6 +241,14 @@ describe('VerifyDocumentView', () => {
     expect(await screen.findByText('PDF final')).toBeInTheDocument();
   });
 
+  it('rechaza XML y muestra que solo se acepta el PDF final firmado', async () => {
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+    expect(screen.getByText('Solo se acepta el PDF final firmado (.pdf).')).toBeInTheDocument();
+    expect(verifyButton()).toBeDisabled();
+    expect(verifyMock).not.toHaveBeenCalled();
+  });
+
   it('rechaza un formato no permitido y mantiene el botón deshabilitado', async () => {
     renderView();
 
@@ -249,7 +256,7 @@ describe('VerifyDocumentView', () => {
 
     expect(
       screen.getByText(
-        'Sólo se aceptan archivos XML de auditoría (.xml) o PDF (.pdf).',
+        'Solo se acepta el PDF final firmado (.pdf).',
       ),
     ).toBeInTheDocument();
     expect(verifyButton()).toBeDisabled();
@@ -262,7 +269,7 @@ describe('VerifyDocumentView', () => {
   it('vuelve a deshabilitar el botón al quitar el archivo', async () => {
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
     await userEvent.click(
       screen.getByRole('button', { name: 'Quitar archivo' }),
     );
@@ -276,7 +283,7 @@ describe('VerifyDocumentView', () => {
     );
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
     await userEvent.click(verifyButton());
 
     const alert = await screen.findByRole('alert');
@@ -316,7 +323,7 @@ describe('VerifyDocumentView', () => {
     verifyMock.mockResolvedValue({ status });
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
     await userEvent.click(verifyButton());
 
     const result = await screen.findByRole('region', {
@@ -336,6 +343,16 @@ describe('VerifyDocumentView', () => {
     expect(
       within(result).queryByText('Evidencia disponible'),
     ).not.toBeInTheDocument();
+  });
+
+  it('VALID: no repite el mensaje genérico del servidor', async () => {
+    verifyMock.mockResolvedValue({ status: 'VALID', message: 'El archivo corresponde a un documento verificable.' });
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
+    await userEvent.click(verifyButton());
+    const result = await screen.findByRole('region', { name: 'Resultado de la verificación' });
+    expect(within(result).getByRole('status')).toHaveTextContent('El archivo corresponde a un documento firmado en Firmalo que no ha sufrido alteraciones y cuenta con evidencia verificable.');
+    expect(within(result).getByRole('status')).not.toHaveTextContent('El archivo corresponde a un documento verificable.');
   });
 
   it('NOT_FOUND: un solo mensaje, sin "Firmalo" ni el detalle redundante del backend', async () => {
@@ -368,7 +385,7 @@ describe('VerifyDocumentView', () => {
     });
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
     await userEvent.click(verifyButton());
 
     expect(
@@ -380,7 +397,7 @@ describe('VerifyDocumentView', () => {
     verifyMock.mockResolvedValue(VALID_RESULT);
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
     await userEvent.click(verifyButton());
     await screen.findByText('Documento verificado');
 
@@ -391,7 +408,7 @@ describe('VerifyDocumentView', () => {
         screen.queryByText('Documento verificado'),
       ).not.toBeInTheDocument(),
     );
-    expect(screen.getByText('Archivo listo para validar')).toBeInTheDocument();
+    expect(verifyButton()).toBeEnabled();
   });
 
   it('no registra el archivo en la consola', async () => {
@@ -402,7 +419,7 @@ describe('VerifyDocumentView', () => {
     verifyMock.mockRejectedValue(httpError(422));
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
     await userEvent.click(verifyButton());
     await screen.findByRole('alert');
 
@@ -422,10 +439,10 @@ describe('VerifyDocumentView', () => {
    * las secciones compartidas de la vista pública, alimentadas por el mismo recurso público.
    */
   describe('información del documento y constancia', () => {
-    async function verifyValidXml() {
+    async function verifyValidPdf() {
       verifyMock.mockResolvedValue(VALID_RESULT);
       renderView();
-      await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
       await userEvent.click(verifyButton());
       return screen.findByRole('region', {
         name: 'Resultado de la verificación',
@@ -436,12 +453,12 @@ describe('VerifyDocumentView', () => {
       return within(
         within(result)
           .getByRole('heading', { name: title })
-          .closest('[data-slot="card"]') as HTMLElement,
+          .closest('section, [data-slot="card"]') as HTMLElement,
       );
     }
 
     it('muestra la información del documento y la constancia con los datos de la vista pública', async () => {
-      const result = await verifyValidXml();
+      const result = await verifyValidPdf();
 
       await within(result).findByText('Ana López');
       expect(publicDocumentMock).toHaveBeenCalledWith('doc-1');
@@ -475,7 +492,7 @@ describe('VerifyDocumentView', () => {
         sealingPending: true,
       });
 
-      const result = await verifyValidXml();
+      const result = await verifyValidPdf();
 
       expect(
         await within(result).findByText(CONSERVATION_PENDING_MESSAGE),
@@ -493,7 +510,7 @@ describe('VerifyDocumentView', () => {
         sealingPending: false,
       });
 
-      const result = await verifyValidXml();
+      const result = await verifyValidPdf();
 
       expect(
         await within(result).findByText(CONSERVATION_NOT_ISSUED_MESSAGE),
@@ -506,7 +523,7 @@ describe('VerifyDocumentView', () => {
     it('si no se puede consultar la constancia, avisa sin dar la verificación por fallida', async () => {
       publicDocumentMock.mockRejectedValue(httpError(500));
 
-      const result = await verifyValidXml();
+      const result = await verifyValidPdf();
 
       expect(
         await within(result).findByText(CONSERVATION_UNAVAILABLE_MESSAGE),
@@ -523,7 +540,7 @@ describe('VerifyDocumentView', () => {
     it('mientras consulta la constancia lo indica', async () => {
       publicDocumentMock.mockReturnValue(new Promise(() => {}));
 
-      const result = await verifyValidXml();
+      const result = await verifyValidPdf();
 
       expect(
         within(result).getByText('Consultando la constancia de conservación…'),
@@ -534,7 +551,7 @@ describe('VerifyDocumentView', () => {
       verifyMock.mockResolvedValue({ status: 'NOT_FOUND' });
       renderView();
 
-      await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
       await userEvent.click(verifyButton());
       await screen.findByRole('region', {
         name: 'Resultado de la verificación',
@@ -558,7 +575,7 @@ describe('VerifyDocumentView', () => {
     ])(
       'tras una verificación válida, %s no deja datos de la anterior',
       async (_case, nextOutcome) => {
-        const result = await verifyValidXml();
+        const result = await verifyValidPdf();
         await within(result).findByText('Ana López');
 
         nextOutcome();

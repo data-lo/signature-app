@@ -59,46 +59,26 @@ export type DocumentVerificationResult = z.infer<
   typeof documentVerificationResultSchema
 >;
 
-/**
- * Tope de tamaño del archivo: 50 MiB. El XML de auditoría lleva dentro los tres PDFs y las
- * imágenes de los firmantes en Base64, así que pesa bastante más que el PDF final.
- */
+/** Tope de tamaño del PDF final: 50 MiB. */
 export const MAX_VERIFICATION_FILE_SIZE = 50 * 1024 * 1024;
 
-/**
- * Tipos MIME aceptados. Los navegadores reportan un `.xml` como `text/xml` o `application/xml`
- * según el sistema operativo, así que se aceptan los dos.
- */
-export const ACCEPTED_VERIFICATION_MIME_TYPES = [
-  'application/xml',
-  'text/xml',
-  'application/pdf',
-];
+/** Formato admitido actualmente por la pantalla pública. */
+export const ACCEPTED_VERIFICATION_MIME_TYPES = ['application/pdf'];
 
-const ACCEPTED_EXTENSIONS = ['.xml', '.pdf'];
-
-/**
- * Archivo a verificar: un único XML de auditoría o PDF final.
- *
- * Se valida por extensión Y por tipo MIME (si el navegador lo reporta): FilePond ya filtra por
- * tipo, pero esta es la regla que habilita el botón, y no debe depender de un widget de terceros.
- * Un tipo vacío se tolera porque algunos sistemas no asignan MIME a `.xml`; la extensión manda.
- */
+/** Comprueba la extensión, el MIME informado y el tamaño del archivo. */
 export const verificationFileSchema = z
-  .instanceof(File, { message: 'Selecciona un archivo XML o PDF.' })
+  .instanceof(File, { message: 'Selecciona el PDF final firmado.' })
   .refine(
     (file) => {
       const name = file.name.toLowerCase();
-      const hasValidExtension = ACCEPTED_EXTENSIONS.some((extension) =>
-        name.endsWith(extension),
-      );
+      const hasValidExtension = name.endsWith('.pdf');
       const hasValidType =
         file.type === '' ||
         ACCEPTED_VERIFICATION_MIME_TYPES.includes(file.type);
       return hasValidExtension && hasValidType;
     },
     {
-      message: 'Sólo se aceptan archivos XML de auditoría (.xml) o PDF (.pdf).',
+      message: 'Solo se acepta el PDF final firmado (.pdf).',
     },
   )
   .refine((file) => file.size > 0, { message: 'El archivo está vacío.' })
@@ -114,7 +94,7 @@ export const verificationFileSchema = z
  *
  * @example
  * ```ts
- * validateVerificationFile(new File(['x'], 'a.docx')); // 'Sólo se aceptan archivos XML…'
+ * validateVerificationFile(new File(['x'], 'a.docx')); // 'Solo se acepta el PDF final firmado (.pdf).' 
  * ```
  */
 export function validateVerificationFile(file: File | null): string | null {

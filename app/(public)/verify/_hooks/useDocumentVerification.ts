@@ -23,7 +23,7 @@ const FAILURES: Record<
   FORMAT: {
     title: 'No pudimos leer el archivo',
     message:
-      'El archivo no es un XML de auditoría ni un PDF final de Firmalo, o está dañado. Revisa que sea el archivo que descargaste y vuelve a intentarlo.',
+      'El archivo no es un PDF final firmado de Firmalo o está dañado. Revisa que sea el archivo que descargaste y vuelve a intentarlo.',
   },
   NOT_FOUND: {
     title: 'No encontramos evidencia para este archivo',
@@ -85,7 +85,7 @@ function classifyFailure(error: unknown): VerificationFailureKind {
 }
 
 /**
- * Consulta pública de verificación de un XML de auditoría o PDF final.
+ * Consulta pública de verificación de un PDF final firmado.
  *
  * Envía sólo el archivo (ver `verifyDocumentRequest`) y no registra nada de él: ni en consola ni
  * en la telemetría. El resultado vive en la mutación, así que la página no cambia de ruta.

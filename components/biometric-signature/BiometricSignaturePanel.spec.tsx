@@ -108,7 +108,7 @@ describe('BiometricSignaturePanel', () => {
     const action = screen.getByRole('link', { name: /iniciar validación/i });
     expect(action).toHaveAttribute('href', 'https://verify.didit.me/session/abc');
     const warning = screen.getByRole('alert');
-    expect(warning).toHaveTextContent(/la validación de identidad debe hacerse desde tu celular/i);
+    expect(warning).toHaveTextContent(/continúa la validación desde tu celular/i);
     expect(warning.querySelector('.lucide-triangle-alert')).toBeInTheDocument();
     expect(warning).not.toContainElement(screen.getByLabelText(/código qr para continuar/i));
     expect(warning).not.toContainElement(action);

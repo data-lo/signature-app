@@ -43,7 +43,7 @@ export function VerifiedDocumentDetails({
   if (data) {
     return (
       <>
-        <DocumentInfoSection document={data} />
+        <DocumentInfoSection document={data} unboxed />
         <ConservationRecordSection
           conservationRecord={data.conservationRecord}
           sealingPending={data.sealingPending}
@@ -57,6 +57,7 @@ export function VerifiedDocumentDetails({
     <>
       <DocumentInfoSection
         document={{ id: document.id, fileName: document.fileName ?? null }}
+        unboxed
       />
       <VerificationSection title={CONSERVATION_RECORD_TITLE}>
         {isPending && !isError ? (

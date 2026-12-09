@@ -27,7 +27,7 @@ export const SIGNATURE_TYPE_DESCRIPTIONS: Record<DocumentSignatureType, string> 
 export const SIGNATURE_TYPE_OPTIONS: {
   value: DocumentSignatureType;
   label: string;
-}[] = (['SIMPLE', 'ADVANCED', 'BIOMETRIC'] as const).map((value) => ({
+}[] = (['SIMPLE', 'ADVANCED'] as const).map((value) => ({
   value,
   label: SIGNATURE_TYPE_LABELS[value],
 }));

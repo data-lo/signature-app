@@ -16,9 +16,8 @@ import { VerifiedDocumentDetails } from './VerifiedDocumentDetails';
 /**
  * Aviso de cada estado: variante del `VerificationAlert`, título y explicación.
  *
- * `hideBackendDetail` omite el `message` del backend cuando sólo repite la explicación: en
- * `NOT_FOUND` el backend responde "No existe un documento verificable asociado a este archivo",
- * que junto al texto propio se leía como el mismo aviso dos veces.
+ * `hideBackendDetail` evita repetir el mensaje del servidor cuando la pantalla ya comunica
+ * el resultado con un texto propio.
  */
 const STATUS_COPY: Record<
   VerificationStatus,
@@ -33,7 +32,8 @@ const STATUS_COPY: Record<
     variant: 'success',
     title: 'Documento verificado',
     message:
-      'El archivo corresponde a un documento firmado en Firmalo y su evidencia es verificable.',
+      'El archivo corresponde a un documento firmado en Firmalo que no ha sufrido alteraciones y cuenta con evidencia verificable.',
+    hideBackendDetail: true,
   },
   INVALID: {
     variant: 'error',
@@ -58,7 +58,7 @@ const STATUS_COPY: Record<
     variant: 'error',
     title: 'No se pudo procesar el archivo',
     message:
-      'El archivo no tiene un formato válido o no se pudo procesar. Verifica que sea el XML de auditoría o el PDF final que descargaste de Firmalo.',
+      'El archivo no tiene un formato válido o no se pudo procesar. Verifica que sea el PDF final firmado que descargaste de Firmalo.',
   },
 };
 
@@ -120,7 +120,8 @@ export function VerificationResult({
       {isValidWithDocument && <VerifiedDocumentDetails document={document} />}
 
       {isValidWithDocument && (
-        <VerificationSection title="Detalle de la verificación">
+        <section aria-labelledby="verification-details-title" className="space-y-4 border-t border-border pt-5">
+          <h2 id="verification-details-title" className="text-base font-semibold">Detalle de la verificación</h2>
           <div className="flex flex-col">
             <InfoRow
               label="Archivo analizado"
@@ -139,7 +140,7 @@ export function VerificationResult({
           >
             Ver la información pública del documento
           </Link>
-        </VerificationSection>
+        </section>
       )}
 
       {hasEvidence && (
