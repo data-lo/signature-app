@@ -22,7 +22,7 @@ export default function RfcForm({ onSubmit, submitting }: RfcFormProps) {
 
   return (
     <Form
-      onSubmit={handleSubmit((values) => onSubmit(values.rfc.toUpperCase()))}
+      onSubmit={handleSubmit((values) => onSubmit(values.taxId.toUpperCase()))}
       className="flex flex-col gap-4"
     >
       <FieldGroup>
@@ -30,8 +30,8 @@ export default function RfcForm({ onSubmit, submitting }: RfcFormProps) {
           id="join-rfc"
           label="RFC"
           maxLength={13}
-          error={errors.rfc}
-          {...register('rfc')}
+          error={errors.taxId}
+          {...register('taxId')}
         />
       </FieldGroup>
 

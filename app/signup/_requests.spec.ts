@@ -14,7 +14,7 @@ const values: RegisterRequestValues = {
   lastName: 'Gómez',
   email: 'ana@empresa.com',
   nationalId: 'GOMA900101MDFRNN01',
-  rfc: 'GOMA900101ABC',
+  taxId: 'GOMA900101ABC',
   password: 'Password123!',
   confirmPassword: 'Password123!',
   turnstileToken: '0.token-del-widget',
@@ -36,7 +36,7 @@ describe('registerRequest', () => {
 
     const [, body] = mockedPost.mock.calls[0];
     expect(body).not.toHaveProperty('invitationToken');
-    expect(body).toMatchObject({ rfc: 'GOMA900101ABC', turnstileToken: '0.token-del-widget' });
+    expect(body).toMatchObject({ taxId: 'GOMA900101ABC', turnstileToken: '0.token-del-widget' });
   });
 
   it('manda la confirmación de términos y nunca la fecha ni la versión', async () => {

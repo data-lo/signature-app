@@ -11,7 +11,7 @@ const validData = {
   firstName: '',
   lastName: '',
   nationalId: '',
-  rfc: '',
+  taxId: '',
 };
 
 function parse(overrides: Record<string, unknown>) {
@@ -88,11 +88,11 @@ describe('editPreRegistrationSchema', () => {
       parse({
         firstName: 'ana',
         nationalId: 'PELJ850101HDFRNN08',
-        rfc: 'PELJ850101ABC',
+        taxId: 'PELJ850101ABC',
       }),
     ).toMatchObject({
       nationalId: 'PELJ850101HDFRNN08',
-      rfc: 'PELJ850101ABC',
+      taxId: 'PELJ850101ABC',
     });
   });
 

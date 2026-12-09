@@ -3,7 +3,8 @@ import Image from 'next/image';
 import SignupForm from './_components/SignupForm';
 
 interface SignupPageProps {
-  searchParams: Promise<{ rfc?: string; token?: string }>;
+  /** `rfc` es el nombre anterior del parámetro; se acepta para enlaces ya generados. */
+  searchParams: Promise<{ taxId?: string; rfc?: string; token?: string }>;
 }
 
 /**
@@ -20,7 +21,7 @@ interface SignupPageProps {
  * leen en el servidor y viajan como props al formulario.
  */
 export default async function SignupPage({ searchParams }: SignupPageProps) {
-  const { rfc, token } = await searchParams;
+  const { taxId, rfc, token } = await searchParams;
   const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY;
   const termsUrl = process.env.TERMS_URL;
   const privacyUrl = process.env.PRIVACY_URL;
@@ -56,7 +57,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
       <section className="flex items-center justify-center px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
         <div className="w-full max-w-[504px]">
           <SignupForm
-            defaultRfc={rfc}
+            defaultTaxId={taxId ?? rfc}
             invitationToken={token}
             turnstileSiteKey={turnstileSiteKey}
             termsUrl={termsUrl}

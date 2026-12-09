@@ -28,7 +28,7 @@ export const registerSchema = z
       .min(1, 'El correo es obligatorio')
       .email('Correo electrónico inválido'),
     nationalId: z.string().length(18, 'El CURP debe tener 18 caracteres'),
-    rfc: z
+    taxId: z
       .string()
       .min(12, 'El RFC debe tener 12 o 13 caracteres')
       .max(13, 'El RFC debe tener 12 o 13 caracteres')

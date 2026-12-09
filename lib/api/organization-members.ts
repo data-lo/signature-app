@@ -14,7 +14,8 @@ export interface OrganizationMember {
   accountId: string;
   userId: string;
   email: string;
-  rfc: string | null;
+  /** Identificador fiscal del miembro (en México, el RFC). */
+  taxId: string | null;
   role: OrganizationMemberRole | null;
   joinedAt: string | null;
   status: OrganizationMemberStatus;

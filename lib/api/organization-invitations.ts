@@ -21,11 +21,21 @@ export async function getInvitationPreviewRequest(
   return data.data;
 }
 
+/**
+ * Acepta una invitación identificándose con el identificador fiscal (en México, el RFC).
+ *
+ * @param token - Token de la invitación.
+ * @param taxId - Identificador fiscal de quien se une.
+ * @returns Nada; la membresía queda creada.
+ *
+ * @example
+ * await acceptInvitationRequest(token, 'XAXX010101000');
+ */
 export async function acceptInvitationRequest(
   token: string,
-  rfc: string,
+  taxId: string,
 ): Promise<void> {
   await apiClient.post(`/api/v1/organizations/invitations/${token}/accept`, {
-    rfc,
+    taxId,
   });
 }

@@ -15,7 +15,7 @@ const user = {
   lastName: 'Ruiz',
   email: 'ana@correo.com',
   nationalId: 'RUAA800101MDFRRN09',
-  rfc: null,
+  taxId: null,
   phoneNumber: '5512345678',
   secondaryEmail: 'ana.alterno@correo.com',
 } as unknown as CurrentUser;

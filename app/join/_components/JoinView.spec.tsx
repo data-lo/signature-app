@@ -144,7 +144,7 @@ describe('JoinView', () => {
       await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
       expect(push).toHaveBeenCalledWith(
-        '/signup?rfc=XAXX010101000&token=token-1',
+        '/signup?taxId=XAXX010101000&token=token-1',
       );
     });
 
@@ -160,7 +160,7 @@ describe('JoinView', () => {
       await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
       expect(push).toHaveBeenCalledWith(
-        '/signup?rfc=XAXX010101000&token=tok%20en%26x',
+        '/signup?taxId=XAXX010101000&token=tok%20en%26x',
       );
     });
 
@@ -207,7 +207,7 @@ describe('JoinView', () => {
     await user.click(screen.getByRole('button', { name: /^unirse$/i }));
 
     expect(acceptInvitationMutate).toHaveBeenCalledWith(
-      { token: 'token-1', rfc: 'XAXX010101000' },
+      { token: 'token-1', taxId: 'XAXX010101000' },
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     );
     await waitFor(() => expect(push).toHaveBeenCalledWith('/login'));

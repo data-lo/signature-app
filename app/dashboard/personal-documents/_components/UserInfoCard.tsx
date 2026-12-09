@@ -62,7 +62,7 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
           <TextField
             id="rfc"
             label="RFC"
-            value={user.rfc ?? ''}
+            value={user.taxId ?? ''}
             placeholder="No registrado"
             disabled
           />

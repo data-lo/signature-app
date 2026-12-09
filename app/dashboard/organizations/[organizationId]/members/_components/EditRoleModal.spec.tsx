@@ -33,7 +33,7 @@ function memberWithRole(
     accountId: 'account-1',
     userId: 'user-1',
     email: 'miembro@empresa.com',
-    rfc: 'XAXX010101000',
+    taxId: 'XAXX010101000',
     role,
     joinedAt: '2023-10-25T10:00:00Z',
     status: 'active',

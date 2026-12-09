@@ -19,7 +19,7 @@ function buildProfile(overrides: Partial<CurrentUser> = {}): CurrentUser {
     nationalId: 'PELJ850101HDFRNN08',
     phoneNumber: null,
     secondaryEmail: null,
-    rfc: null,
+    taxId: null,
     signatureId: null,
     signingCredentialStatus:
       SigningCredentialStatus.IdentityVerificationRequired,

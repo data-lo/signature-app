@@ -82,7 +82,8 @@ export interface DocumentListItem {
   witnesses: string[];
   creator: string;
   /** RFC de quien creó el documento; null mientras no lo haya registrado en su perfil. */
-  creatorRfc?: string | null;
+  /** Identificador fiscal de quien creó el documento (en México, el RFC). */
+  creatorTaxId?: string | null;
   totalPages: number;
   status: DocumentStatus;
   /**
