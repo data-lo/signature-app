@@ -89,7 +89,7 @@ export default function SignupForm({
   const useFormInstance = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     // La casilla de términos empieza desmarcada: la aceptación tiene que ser un acto explícito.
-    defaultValues: { rfc: defaultRfc ?? '', acceptedTerms: false },
+    defaultValues: { taxId: defaultTaxId ?? '', acceptedTerms: false },
   });
   const {
     control,

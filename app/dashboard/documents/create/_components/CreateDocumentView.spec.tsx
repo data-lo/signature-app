@@ -882,7 +882,7 @@ describe('CreateDocumentView', () => {
 
     /** `mutate` que deja la mutación en error, como React Query tras un 402. */
     function failingMutate(reset = jest.fn()) {
-      const failing = jest.fn(() => {
+      const failing = jest.fn<void, [unknown]>(() => {
         mockedUseCreateDocumentSignatures.mockReturnValue({
           mutate: failing,
           reset,
