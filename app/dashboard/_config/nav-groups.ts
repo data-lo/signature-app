@@ -11,8 +11,8 @@
  * entrada sí es una pantalla. Éstos son agrupadores sin página propia.
  *
  * `management` ("Gestión") agrupa Documentos y Directorio sólo en el menú lateral. No es primer
- * nivel de sus breadcrumbs: las dos entradas son pantallas propias y su breadcrumb empieza por
- * ellas mismas (ver `DashboardBreadcrumbs`).
+ * nivel de ningún breadcrumb: el de las subpáginas de Documentos empieza por "Documentos" (ver
+ * `DashboardBreadcrumbs`).
  *
  * @example
  * ```ts

@@ -29,15 +29,13 @@ function renderCard(
 }
 
 /**
- * Distribución de la tarjeta de Didit: las acciones van centradas en el eje de la tarjeta y los
- * textos —título y descripción— se quedan a la izquierda.
+ * Distribución de la tarjeta de Didit: las acciones se alinean a la derecha.
  *
  * Se afirma sobre las clases porque jsdom no calcula layout. Alcanza para lo que se quiere
- * evitar: que alguien agregue un estado nuevo con la acción pegada al borde izquierdo, o que
- * quite el centrado de los que ya lo tienen.
+ * evitar que las acciones vuelvan a quedar desalineadas entre estados.
  */
 describe('DiditVerificationCard · distribución', () => {
-  it('coloca el inicio de la verificación a la derecha y muestra su icono', () => {
+  it('alinea el inicio de la verificación a la derecha y muestra su icono', () => {
     renderCard(SigningCredentialStatus.IdentityVerificationRequired);
 
     const action = screen.getByRole('button', {
@@ -48,23 +46,23 @@ describe('DiditVerificationCard · distribución', () => {
     expect(action.querySelector('svg')).toHaveClass('lucide-arrow-right');
   });
 
-  it('centra la acción después de un rechazo', () => {
+  it('alinea la acción después de un rechazo a la derecha', () => {
     renderCard(SigningCredentialStatus.IdentityVerificationRetryRequired);
 
     const action = screen.getByRole('button', { name: /intentar nuevamente/i });
 
-    expect(action.parentElement).toHaveClass('flex', 'justify-center');
+    expect(action.parentElement).toHaveClass('flex', 'justify-end');
   });
 
   /** La sesión expiró estando el usuario en la pantalla: no queda un QR muerto, sino la acción. */
-  it('centra la acción cuando la sesión expiró', () => {
+  it('alinea la acción cuando la sesión expiró a la derecha', () => {
     renderCard(SigningCredentialStatus.IdentityVerificationPending);
 
     const action = screen.getByRole('button', {
       name: /iniciar nueva verificación/i,
     });
 
-    expect(action.parentElement).toHaveClass('flex', 'justify-center');
+    expect(action.parentElement).toHaveClass('flex', 'justify-end');
   });
 
   it('muestra los detalles dentro de la card cuando la identidad ya está validada', () => {
@@ -100,7 +98,7 @@ describe('DiditVerificationCard · distribución', () => {
   it('deja el título y la descripción alineados a la izquierda', () => {
     renderCard(SigningCredentialStatus.IdentityVerificationRequired);
 
-    const title = screen.getByText('Validación de identidad');
+    const title = screen.getByText('Valida tu identidad');
     const description = screen.getByText(/verifica tu identidad con tu ine/i);
 
     expect(title.className).not.toMatch(/text-center|justify-center/);

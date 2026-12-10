@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { TextField } from '@/components/form/text-field';
+import { FormCheckbox } from '@/components/form/form-checkbox';
 import {
   TurnstileWidget,
   type TurnstileWidgetHandle,
@@ -27,6 +28,46 @@ interface SignupFormProps {
   invitationToken?: string;
   /** Clave pública de Cloudflare Turnstile, leída en el servidor (ver `app/signup/page.tsx`). */
   turnstileSiteKey?: string;
+  /** URL de los términos y condiciones (`TERMS_URL`, leída en `app/signup/page.tsx`). */
+  termsUrl?: string;
+  /** URL del aviso de privacidad (`PRIVACY_URL`, leída en `app/signup/page.tsx`). */
+  privacyUrl?: string;
+}
+
+/**
+ * Enlace legal dentro de la etiqueta de la casilla de términos.
+ *
+ * Abre en otra pestaña para no perder lo que ya se tecleó en el formulario. Sin URL configurada
+ * se muestra el texto sin enlace, en vez de un `href` vacío que recargaría el registro.
+ *
+ * @param props.href - URL configurada, o nada si falta la variable de entorno.
+ * @param props.children - Texto del enlace.
+ * @returns El enlace, o el texto solo.
+ *
+ * @example
+ * ```tsx
+ * <LegalLink href={termsUrl}>términos y condiciones</LegalLink>
+ * ```
+ */
+function LegalLink({
+  href,
+  children,
+}: {
+  href?: string;
+  children: React.ReactNode;
+}) {
+  if (!href) return <span>{children}</span>;
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-[#3a5895] underline-offset-2 hover:text-[#2a407a] hover:underline focus-visible:underline"
+    >
+      {children}
+    </a>
+  );
 }
 
 const CAPTCHA_REQUIRED_MESSAGE =
@@ -36,6 +77,8 @@ export default function SignupForm({
   defaultTaxId,
   invitationToken,
   turnstileSiteKey,
+  termsUrl,
+  privacyUrl,
 }: SignupFormProps) {
   const [hasPendingSignature, setHasPendingSignature] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -45,9 +88,11 @@ export default function SignupForm({
 
   const useFormInstance = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { taxId: defaultTaxId ?? '' },
+    // La casilla de términos empieza desmarcada: la aceptación tiene que ser un acto explícito.
+    defaultValues: { taxId: defaultTaxId ?? '', acceptedTerms: false },
   });
   const {
+    control,
     register: registerField,
     handleSubmit,
     formState: { errors },
@@ -173,6 +218,19 @@ export default function SignupForm({
               autoComplete="new-password"
               error={errors.confirmPassword}
               {...registerField('confirmPassword')}
+            />
+
+            <FormCheckbox
+              control={control}
+              name="acceptedTerms"
+              id="acceptedTerms"
+              label={
+                <span className="font-normal">
+                  Acepto los{' '}
+                  <LegalLink href={termsUrl}>términos y condiciones</LegalLink>{' '}
+                  y el <LegalLink href={privacyUrl}>aviso de privacidad</LegalLink>
+                </span>
+              }
             />
 
             <TurnstileWidget

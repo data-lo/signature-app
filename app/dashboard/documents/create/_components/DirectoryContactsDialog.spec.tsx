@@ -52,7 +52,7 @@ beforeEach(() => {
 });
 
 /**
- * El modal consulta el Directorio de la cuenta activa (`GET /directory-contacts?email=`) y entrega
+ * El modal consulta el Directorio de la cuenta activa (`GET /directory-contacts?search=`) y entrega
  * el contacto elegido; qué tarjeta se arma con él se prueba en `CollaboratorsFieldArray.spec.tsx`.
  */
 describe('DirectoryContactsDialog', () => {
@@ -62,6 +62,34 @@ describe('DirectoryContactsDialog', () => {
     expect(searchbox()).toHaveValue('');
     expect(screen.getByText('Busca en tu directorio')).toBeInTheDocument();
     expect(mockedSearch).not.toHaveBeenCalled();
+  });
+
+  it('el campo y el estado inicial indican que se busca por nombre o correo', () => {
+    renderDialog();
+
+    expect(
+      screen.getByRole('searchbox', {
+        name: 'Buscar contacto por nombre o correo',
+      }),
+    ).toHaveAttribute('placeholder', 'Buscar por nombre o correo');
+    expect(
+      screen.getByText(
+        'Escribe parte del nombre, los apellidos o el correo de un contacto para encontrarlo.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('busca por nombre completo con una sola consulta tras la pausa entre teclas', async () => {
+    mockedSearch.mockResolvedValue([ANA]);
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(searchbox(), 'Ana García');
+
+    const [first] = await waitFor(resultItems);
+    expect(within(first).getByText('Ana García López')).toBeInTheDocument();
+    expect(mockedSearch).toHaveBeenCalledTimes(1);
+    expect(mockedSearch).toHaveBeenCalledWith('Ana García');
   });
 
   it('busca por lo escrito, recortado, y lista nombre, apellido y correo con sus dos botones', async () => {

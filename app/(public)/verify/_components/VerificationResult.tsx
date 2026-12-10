@@ -6,18 +6,18 @@ import {
   InfoRow,
   VerificationAlert,
   VerificationSection,
-} from '../../public/documents/[id]/_components/VerificationLayout';
+} from '@/app/(public)/_components/VerificationLayout';
 import type {
   DocumentVerificationResult,
   VerificationStatus,
 } from '../_schemas';
+import { VerifiedDocumentDetails } from './VerifiedDocumentDetails';
 
 /**
  * Aviso de cada estado: variante del `VerificationAlert`, título y explicación.
  *
- * `hideBackendDetail` omite el `message` del backend cuando sólo repite la explicación: en
- * `NOT_FOUND` el backend responde "No existe un documento verificable asociado a este archivo",
- * que junto al texto propio se leía como el mismo aviso dos veces.
+ * `hideBackendDetail` evita repetir el mensaje del servidor cuando la pantalla ya comunica
+ * el resultado con un texto propio.
  */
 const STATUS_COPY: Record<
   VerificationStatus,
@@ -32,7 +32,8 @@ const STATUS_COPY: Record<
     variant: 'success',
     title: 'Documento verificado',
     message:
-      'El archivo corresponde a un documento firmado en Firmalo y su evidencia es verificable.',
+      'El archivo corresponde a un documento firmado en Firmalo que no ha sufrido alteraciones y cuenta con evidencia verificable.',
+    hideBackendDetail: true,
   },
   INVALID: {
     variant: 'error',
@@ -57,7 +58,7 @@ const STATUS_COPY: Record<
     variant: 'error',
     title: 'No se pudo procesar el archivo',
     message:
-      'El archivo no tiene un formato válido o no se pudo procesar. Verifica que sea el XML de auditoría o el PDF final que descargaste de Firmalo.',
+      'El archivo no tiene un formato válido o no se pudo procesar. Verifica que sea el PDF final firmado que descargaste de Firmalo.',
   },
 };
 
@@ -69,6 +70,11 @@ const FILE_TYPE_LABELS = {
 /**
  * Resultado de la verificación, en la misma página: aviso del estado y, si llegaron, el documento
  * vinculado y la evidencia.
+ *
+ * En un `VALID` con documento vinculado se muestran, además, «Información del documento» y
+ * «Constancia de conservación» con las secciones compartidas de la vista pública
+ * (`VerifiedDocumentDetails`). En cualquier otro estado no se pinta nada del documento: el
+ * resultado se reemplaza entero en cada verificación, así que nunca quedan datos de una anterior.
  *
  * El texto del aviso es nuestro y siempre el mismo por estado; el `message` del backend sólo se
  * agrega como detalle. Los renglones vacíos se ocultan (ver `InfoRow`).
@@ -88,6 +94,7 @@ export function VerificationResult({
 }) {
   const copy = STATUS_COPY[result.status];
   const { document, evidence } = result;
+  const isValidWithDocument = result.status === 'VALID' && !!document;
   const hasEvidence =
     !!evidence &&
     !!(
@@ -110,10 +117,12 @@ export function VerificationResult({
         )}
       </VerificationAlert>
 
-      {document && (
-        <VerificationSection title="Documento vinculado">
+      {isValidWithDocument && <VerifiedDocumentDetails document={document} />}
+
+      {isValidWithDocument && (
+        <section aria-labelledby="verification-details-title" className="space-y-4 border-t border-border pt-5">
+          <h2 id="verification-details-title" className="text-base font-semibold">Detalle de la verificación</h2>
           <div className="flex flex-col">
-            <InfoRow label="Nombre del documento" value={document.fileName} />
             <InfoRow
               label="Archivo analizado"
               value={result.fileType ? FILE_TYPE_LABELS[result.fileType] : null}
@@ -124,7 +133,6 @@ export function VerificationResult({
                 document.signedAt ? formatLongDateTime(document.signedAt) : null
               }
             />
-            <InfoRow label="Identificador" value={document.id} mono />
           </div>
           <Link
             href={`/public/documents/${document.id}`}
@@ -132,7 +140,7 @@ export function VerificationResult({
           >
             Ver la información pública del documento
           </Link>
-        </VerificationSection>
+        </section>
       )}
 
       {hasEvidence && (

@@ -5,7 +5,8 @@ import { Plus, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { DataTablePageHeader } from '@/components/data-table/data-table-page-header';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import {
@@ -145,9 +146,12 @@ export default function DirectoryView() {
 
   if (!canRead) {
     return (
-      <p className="text-sm text-muted-foreground">
-        No tienes permisos para ver el directorio de esta cuenta.
-      </p>
+      <div className="flex flex-col gap-4">
+        <PageHeader {...DASHBOARD_PAGES.directory} />
+        <p className="text-sm text-muted-foreground">
+          No tienes permisos para ver el directorio de esta cuenta.
+        </p>
+      </div>
     );
   }
 
@@ -182,13 +186,15 @@ export default function DirectoryView() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <DataTablePageHeader
-        title="Directorio"
-        description="Guarda contactos para reutilizarlos al configurar firmantes o testigos."
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        className="mb-5 gap-5 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
+        title={DASHBOARD_PAGES.directory.title}
+        description={DASHBOARD_PAGES.directory.description}
         actions={
           canCreate && (
             <Button
+              className="h-12 rounded-lg px-5 text-base font-semibold"
               onClick={() => setFormDialog({ open: true, contact: null })}
             >
               <Plus className="size-4" />
@@ -199,9 +205,9 @@ export default function DirectoryView() {
       />
 
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          className="pl-8"
+          className="h-12 rounded-lg bg-card pl-11 text-base"
           type="search"
           aria-label="Buscar contactos por nombre o correo"
           placeholder="Buscar por nombre o correo"

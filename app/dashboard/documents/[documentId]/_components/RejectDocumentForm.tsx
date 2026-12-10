@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldError } from '@/components/ui/field';
 import type { FormEventHandler } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
@@ -26,24 +27,26 @@ export default function RejectDocumentForm({
   return (
     <Form
       onSubmit={onSubmit}
-      className="flex flex-col gap-2 rounded-lg border border-border p-4"
+      className="flex flex-col gap-4"
     >
-      <p className="text-sm font-medium text-foreground">
-        ¿Cuál es el problema con el documento?
-      </p>
+      <label htmlFor="rejection-reason" className="text-sm font-medium text-foreground">Motivo del rechazo</label>
       <Textarea
+        id="rejection-reason"
         placeholder="Explica detalladamente por qué rechazas este documento."
+        aria-invalid={Boolean(errorMessage)}
+        aria-describedby={errorMessage ? 'rejection-reason-error' : undefined}
+        disabled={isRejecting}
         {...reasonField}
       />
       {errorMessage && (
-        <p className="text-sm text-destructive">{errorMessage}</p>
+        <FieldError id="rejection-reason-error">{errorMessage}</FieldError>
       )}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isRejecting}>
+          Cancelar
+        </Button>
         <Button type="submit" variant="destructive" disabled={isRejecting}>
           {isRejecting ? 'Rechazando...' : 'Rechazar'}
-        </Button>
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancelar
         </Button>
       </div>
     </Form>

@@ -16,6 +16,7 @@ const dto: RegisterRequestValues = {
   password: 'Password123!',
   confirmPassword: 'Password123!',
   turnstileToken: '0.token-del-widget',
+  acceptedTerms: true,
 };
 
 jest.mock('../_requests');

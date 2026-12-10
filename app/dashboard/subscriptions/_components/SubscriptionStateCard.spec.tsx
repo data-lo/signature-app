@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import SubscriptionStateCard from './SubscriptionStateCard';
+import SubscriptionStateCard, {
+  CREDIT_OFFERS_ERROR_MESSAGE,
+} from './SubscriptionStateCard';
 import {
   cancelSubscriptionRequest,
+  getCreditOffersRequest,
   resumeSubscriptionRequest,
 } from '../_requests';
+import type { CreditOffer } from '../_interfaces/credit-offer.interface';
 import { billingAccessQueryKey } from '@/lib/hooks/useBillingAccess';
 import { getBillingAccessRequest, type BillingAccess } from '@/lib/api/billing';
 import { buildBillingAccess, creditsOf } from '@/lib/api/billing.fixtures';
@@ -20,6 +24,29 @@ jest.mock('@/lib/api/billing');
 const mockedRequest = getBillingAccessRequest as jest.Mock;
 const mockedCancel = cancelSubscriptionRequest as jest.Mock;
 const mockedResume = resumeSubscriptionRequest as jest.Mock;
+const mockedOffers = getCreditOffersRequest as jest.Mock;
+
+const DOCUMENT_OFFER: CreditOffer = {
+  catalogPriceId: 'precio-doc-1',
+  name: 'Documento adicional',
+  quantity: 1,
+  amount: 10000,
+  currency: 'mxn',
+  stripePriceId: 'price_doc',
+};
+
+const BIOMETRIC_OFFER: CreditOffer = {
+  catalogPriceId: 'precio-bio-5',
+  name: 'Paquete biométrico',
+  quantity: 5,
+  amount: 25000,
+  currency: 'mxn',
+  stripePriceId: 'price_bio',
+};
+
+const DOCUMENT_WARNING = 'No se pueden comprar documentos para este plan';
+const BIOMETRIC_WARNING =
+  'No se pueden comprar firmas biométricas para este plan';
 
 const PERSONAL_ACCOUNT_ID = 'cuenta-personal-1';
 const ORGANIZATION_ACCOUNT_ID = 'cuenta-org-1';
@@ -98,6 +125,8 @@ describe('SubscriptionStateCard', () => {
     mockedRequest.mockReset();
     mockedCancel.mockReset();
     mockedResume.mockReset();
+    mockedOffers.mockReset();
+    mockedOffers.mockResolvedValue({ document: null, biometric: null });
     mockedCancel.mockResolvedValue({
       status: 'ACTIVE',
       planType: 'plus',
@@ -732,6 +761,158 @@ describe('SubscriptionStateCard', () => {
 });
 
 /**
+ * Compra de documentos y de firmas biométricas como acciones independientes, cada una con la oferta
+ * de su tipo que devuelve `GET /payments/credit-offers`.
+ */
+describe('compra de créditos', () => {
+  const documentButton = () =>
+    screen.getByRole('button', { name: /comprar documentos/i });
+  const biometricButton = () =>
+    screen.getByRole('button', { name: /comprar firmas biométricas/i });
+
+  beforeEach(() => {
+    queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    mockedRequest.mockReset();
+    mockedOffers.mockReset();
+    givenActiveAccount(PERSONAL_ACCOUNT_ID);
+    // Plan con firma biométrica: se ven los dos saldos y sus dos botones.
+    givenSubscription({
+      hasActiveSubscription: true,
+      currentPlanType: 'premium',
+      status: 'ACTIVE',
+      credits: creditsOf(18, 7),
+    });
+  });
+
+  async function renderCard() {
+    render(<SubscriptionStateCard />, { wrapper });
+    await screen.findByText(/firmas biométricas disponibles/i);
+  }
+
+  it('mientras cargan las ofertas, las dos acciones quedan deshabilitadas', async () => {
+    mockedOffers.mockReturnValue(new Promise(() => {}));
+
+    await renderCard();
+
+    expect(documentButton()).toBeDisabled();
+    expect(biometricButton()).toBeDisabled();
+    expect(screen.queryByText(DOCUMENT_WARNING)).not.toBeInTheDocument();
+    expect(screen.queryByText(BIOMETRIC_WARNING)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(CREDIT_OFFERS_ERROR_MESSAGE),
+    ).not.toBeInTheDocument();
+  });
+
+  it('con ambas ofertas, los dos botones se habilitan y cada uno abre su oferta', async () => {
+    mockedOffers.mockResolvedValue({
+      document: DOCUMENT_OFFER,
+      biometric: BIOMETRIC_OFFER,
+    });
+
+    await renderCard();
+
+    await waitFor(() => expect(documentButton()).toBeEnabled());
+    expect(biometricButton()).toBeEnabled();
+    expect(screen.queryByText(DOCUMENT_WARNING)).not.toBeInTheDocument();
+    expect(screen.queryByText(BIOMETRIC_WARNING)).not.toBeInTheDocument();
+
+    await userEvent.click(biometricButton());
+    const summary = within(
+      await screen.findByLabelText('Resumen de la compra'),
+    );
+    expect(screen.getByText('Paquete biométrico')).toBeInTheDocument();
+    expect(summary.getByText('5 firmas biométricas')).toBeInTheDocument();
+    expect(screen.queryByText('Documento adicional')).not.toBeInTheDocument();
+  });
+
+  it('el botón de documentos abre su oferta y su resumen habla de documentos', async () => {
+    mockedOffers.mockResolvedValue({
+      document: DOCUMENT_OFFER,
+      biometric: BIOMETRIC_OFFER,
+    });
+
+    await renderCard();
+    await waitFor(() => expect(documentButton()).toBeEnabled());
+    await userEvent.click(documentButton());
+
+    const summary = within(
+      await screen.findByLabelText('Resumen de la compra'),
+    );
+    expect(summary.getByText('1 documento')).toBeInTheDocument();
+    expect(screen.queryByText('Paquete biométrico')).not.toBeInTheDocument();
+  });
+
+  it('si sólo falta la oferta biométrica, sólo su botón se deshabilita con su advertencia', async () => {
+    mockedOffers.mockResolvedValue({
+      document: DOCUMENT_OFFER,
+      biometric: null,
+    });
+
+    await renderCard();
+
+    await waitFor(() => expect(documentButton()).toBeEnabled());
+    expect(biometricButton()).toBeDisabled();
+    expect(screen.getByText(BIOMETRIC_WARNING)).toHaveClass('sr-only');
+    expect(screen.queryByText(DOCUMENT_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('si sólo falta la oferta de documentos, sólo su botón se deshabilita con su advertencia', async () => {
+    mockedOffers.mockResolvedValue({
+      document: null,
+      biometric: BIOMETRIC_OFFER,
+    });
+
+    await renderCard();
+
+    await waitFor(() => expect(biometricButton()).toBeEnabled());
+    expect(documentButton()).toBeDisabled();
+    expect(screen.getByText(DOCUMENT_WARNING)).toHaveClass('sr-only');
+    expect(screen.queryByText(BIOMETRIC_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('sin ofertas, los dos botones se deshabilitan y se muestran las dos advertencias', async () => {
+    mockedOffers.mockResolvedValue({ document: null, biometric: null });
+
+    await renderCard();
+
+    expect(await screen.findByText(DOCUMENT_WARNING)).toHaveClass('sr-only');
+    expect(screen.getByText(BIOMETRIC_WARNING)).toHaveClass('sr-only');
+    expect(documentButton()).toBeDisabled();
+    expect(biometricButton()).toBeDisabled();
+    expect(
+      screen.queryByText(CREDIT_OFFERS_ERROR_MESSAGE),
+    ).not.toBeInTheDocument();
+  });
+
+  /** Una falla de consulta no es "este plan no vende esto": se dice con el componente de error. */
+  it('si falla la consulta, muestra el componente de error y no las advertencias de plan', async () => {
+    mockedOffers.mockRejectedValue(new Error('servicio caído'));
+
+    await renderCard();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      CREDIT_OFFERS_ERROR_MESSAGE,
+    );
+    expect(documentButton()).toBeDisabled();
+    expect(biometricButton()).toBeDisabled();
+    expect(screen.queryByText(DOCUMENT_WARNING)).not.toBeInTheDocument();
+    expect(screen.queryByText(BIOMETRIC_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('sin BILLING.MANAGE no consulta ofertas ni muestra botones de compra', async () => {
+    render(<SubscriptionStateCard />, { wrapper: readOnlyWrapper });
+    await screen.findByText(/firmas biométricas disponibles/i);
+
+    expect(mockedOffers).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('button', { name: /comprar/i }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+/**
  * El criterio de la historia: `BILLING.READ` sin `BILLING.MANAGE` deja consultar la pantalla pero
  * no administrar el plan. Que el botón no esté no es lo que protege nada —el endpoint vuelve a
  * exigir el permiso—; lo que evita es ofrecer una acción que va a responder 403.
@@ -760,8 +941,8 @@ describe('sin BILLING.MANAGE', () => {
 });
 
 /**
- * Rediseño de la pantalla: jerarquía entre plan, saldo y acciones, con una sola acción primaria
- * por grupo y rótulos en sentence case.
+ * Rediseño de la pantalla: jerarquía entre plan, saldo y acciones, con los dos tipos de compra
+ * presentados con la misma prioridad y rótulos en sentence case.
  */
 describe('jerarquía de la tarjeta', () => {
   beforeEach(() => {
@@ -855,13 +1036,17 @@ describe('jerarquía de la tarjeta', () => {
         hasActiveSubscription: false,
       },
     ],
-  ] as const)('en %s hay como mucho una acción primaria', async (_, state) => {
+  ] as const)('en %s las acciones principales corresponden a compras de créditos', async (_, state) => {
     givenSubscription(state as Partial<BillingAccess>);
 
     render(<SubscriptionStateCard />, { wrapper });
 
     await screen.findByText(/plan actual/i);
-    expect(primaryActions().length).toBeLessThanOrEqual(1);
+    const actions = primaryActions();
+    expect(actions.length).toBeGreaterThan(0);
+    for (const action of actions) {
+      expect(action).toHaveAccessibleName(/comprar (documentos|firmas biométricas)/i);
+    }
   });
 
   it('sin BILLING.MANAGE no muestra la nota de compra', async () => {

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { DataTablePageHeader } from '@/components/data-table/data-table-page-header';
+import { PageHeader } from '@/components/page-header';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useOrganizationRoles } from '@/lib/hooks/useOrganizationRoles';
@@ -19,7 +20,7 @@ export const ROLES_LOAD_ERROR_MESSAGE =
  * "Roles y permisos" de la organización activa: la tabla de roles, el alta y la edición.
  *
  * Ver con `ROLE.READ`; crear y editar con `ROLE.MANAGE`. La cabecera y la tabla siguen la
- * estructura de Documentos (`DataTablePageHeader`, `RolesTable`): la carga y el error se pintan
+ * estructura de Documentos (`PageHeader`, `RolesTable`): la carga y el error se pintan
  * dentro de la tarjeta de la tabla y no como texto suelto.
  *
  * @returns La pantalla de roles, o el motivo por el que no hay nada que mostrar.
@@ -49,17 +50,23 @@ export default function RolesView() {
 
   if (activeAccount?.accountType !== 'ORGANIZATION') {
     return (
-      <p className="text-sm text-muted-foreground">
-        Selecciona una organización para gestionar sus roles.
-      </p>
+      <div className="flex flex-col gap-4">
+        <PageHeader {...DASHBOARD_PAGES.roles} />
+        <p className="text-sm text-muted-foreground">
+          Selecciona una organización para gestionar sus roles.
+        </p>
+      </div>
     );
   }
 
   if (!canReadRoles) {
     return (
-      <p className="text-sm text-muted-foreground">
-        No tienes permisos para gestionar los roles de esta organización.
-      </p>
+      <div className="flex flex-col gap-4">
+        <PageHeader {...DASHBOARD_PAGES.roles} />
+        <p className="text-sm text-muted-foreground">
+          No tienes permisos para gestionar los roles de esta organización.
+        </p>
+      </div>
     );
   }
 
@@ -83,9 +90,9 @@ export default function RolesView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <DataTablePageHeader
-        title="Roles y permisos"
-        description="Administra los roles de tu organización. Los roles personalizados sólo usan los permisos técnicos del catálogo."
+      <PageHeader
+        title={DASHBOARD_PAGES.roles.title}
+        description={DASHBOARD_PAGES.roles.description}
         actions={
           organizationId &&
           canManageRoles && (

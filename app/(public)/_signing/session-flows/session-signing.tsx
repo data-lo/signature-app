@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -208,9 +209,9 @@ export function SigningDocumentError({ onRetry }: { onRetry: () => void }) {
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardContent className="flex flex-col gap-3 pt-6">
-        <p role="alert" className="text-sm text-destructive">
+        <ErrorAlert message={<>
           No se pudo cargar el documento de tu invitación.
-        </p>
+        </>} />
         <Button type="button" variant="outline" onClick={onRetry}>
           Reintentar
         </Button>

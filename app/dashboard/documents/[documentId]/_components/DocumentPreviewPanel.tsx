@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -41,9 +42,9 @@ export default function DocumentPreviewPanel({
             </div>
           ) : isError || !fileUrl ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-              <p className="text-sm text-destructive">
+              <ErrorAlert message={<>
                 No se pudo cargar el archivo del documento.
-              </p>
+              </>} />
               <Button
                 type="button"
                 variant="outline"

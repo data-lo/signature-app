@@ -10,6 +10,7 @@ import {
   SIGNATURE_TYPE_OPTIONS,
 } from '../_config/signature-type.config';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
+import { Fragment } from 'react';
 
 /**
  * Aviso que aparece al elegir firma Simple sin tener la credencial lista.
@@ -52,7 +53,7 @@ export default function SignatureTypeField({
     signatureType === 'SIMPLE' && !isLoading && !canSignWithSimpleSignature;
 
   return (
-    <>
+    <Fragment>
       <FormSelect
         control={control}
         name="signatureType"
@@ -79,6 +80,6 @@ export default function SignatureTypeField({
           label="Código de seguridad"
         />
       )}
-    </>
+    </Fragment>
   );
 }

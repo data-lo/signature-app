@@ -16,14 +16,19 @@ interface SignupPageProps {
  *
  * La clave del sitio es pública por diseño (el navegador la manda a Cloudflare para pintar el
  * reto); la secreta, `TURNSTILE_SECRET_KEY`, vive solo en signature-server.
+ *
+ * Las URLs de los términos (`TERMS_URL`) y del aviso de privacidad (`PRIVACY_URL`) también se
+ * leen en el servidor y viajan como props al formulario.
  */
 export default async function SignupPage({ searchParams }: SignupPageProps) {
   const { taxId, rfc, token } = await searchParams;
   const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY;
+  const termsUrl = process.env.TERMS_URL;
+  const privacyUrl = process.env.PRIVACY_URL;
 
   return (
-    <main className="min-h-screen bg-white text-[#202733] lg:grid lg:h-dvh lg:min-h-0 lg:grid-cols-2 lg:overflow-hidden">
-      <section className="flex flex-col bg-[#f7f5f2] px-6 py-8 sm:px-12 lg:h-full lg:px-[8.7%] lg:py-16">
+    <main className="min-h-screen bg-white text-[#202733] lg:grid lg:grid-cols-2">
+      <section className="flex flex-col bg-[#f7f5f2] px-6 py-8 sm:px-12 lg:min-h-screen lg:px-[8.7%] lg:py-16">
         <Link href="/" className="flex w-fit items-center gap-4">
           <Image
             src="/isotipo-firmalo.svg"
@@ -49,12 +54,14 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
 
       </section>
 
-      <section className="flex justify-center px-6 py-14 sm:px-12 lg:h-full lg:overflow-y-auto lg:px-16 lg:py-20">
-        <div className="my-auto w-full max-w-[504px]">
+      <section className="flex items-center justify-center px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
+        <div className="w-full max-w-[504px]">
           <SignupForm
             defaultTaxId={taxId ?? rfc}
             invitationToken={token}
             turnstileSiteKey={turnstileSiteKey}
+            termsUrl={termsUrl}
+            privacyUrl={privacyUrl}
           />
         </div>
       </section>

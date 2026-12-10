@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDocumentsCount } from '@/app/_components/DocumentsCountContext';
 import { getErrorMessage } from '@/lib/error-handler';
-import { DocumentView } from '@/lib/enums/document';
 import { useDocuments } from '../../_hooks/useDocuments';
 import { DEFAULT_DOCUMENTS_FILTERS } from '../../_config/filters';
 import type { DocumentsPageSize } from '../../_config/pagination';
@@ -44,7 +43,9 @@ export function useCreatedDocuments({
    * consultar sola.
    */
   const filters = useMemo(
-    () => ({ ...DEFAULT_DOCUMENTS_FILTERS, view: DocumentView.CreatedByMe }),
+    // `createdByMe` y no `view=created_by_me`: la vista sigue aceptándose en el backend, pero la
+    // bandeja ya sólo usa el filtro, y así ambas tablas comparten la misma forma de consultarlo.
+    () => ({ ...DEFAULT_DOCUMENTS_FILTERS, createdByMe: true }),
     [],
   );
 

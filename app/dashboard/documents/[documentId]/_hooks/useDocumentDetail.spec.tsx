@@ -189,7 +189,7 @@ describe('witnessNotificationPollInterval', () => {
     expect(
       witnessNotificationPollInterval(
         buildDetail(ParticipantStatus.Pending, {
-          status: DocumentStatus.Signed,
+          status: DocumentStatus.Completed,
         }),
         1,
       ),

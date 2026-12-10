@@ -1,7 +1,8 @@
 'use client';
 
 import { QRCodeSVG } from 'qrcode.react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, TriangleAlert } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 
 interface VerificationQrPanelProps {
@@ -81,52 +82,56 @@ export default function VerificationQrPanel({
     );
   }
 
+  const qr = (
+    <div className="flex justify-center">
+      <div className="rounded-lg bg-white p-4 ring-1 ring-black/5">
+        <QRCodeSVG
+          value={url}
+          size={168}
+          bgColor="#ffffff"
+          fgColor="#000000"
+          aria-label="Código QR para continuar la verificación en tu celular"
+        />
+      </div>
+    </div>
+  );
+
   const isSigningLayout = layout === 'signing';
+  const button = (
+    <div className={isSigningLayout ? 'flex w-full' : 'flex justify-end'}>
+      <Button
+        variant="default"
+        size={isSigningLayout ? 'lg' : 'sm'}
+        className={isSigningLayout ? 'min-h-11 w-full rounded-lg bg-[#3a5895] px-4 font-semibold text-white hover:bg-[#2a407a]' : 'min-h-11 rounded-lg bg-[#3a5895] px-4 font-semibold text-white hover:bg-[#2a407a]'}
+        render={<a href={url} target="_blank" rel="noopener noreferrer" />}
+      >
+        <ExternalLink className="size-4" />
+        {isSigningLayout ? 'Iniciar validación' : 'Abrir verificación'}
+      </Button>
+    </div>
+  );
+
+  if (isSigningLayout) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription className="text-amber-900 dark:text-amber-200">
+Continúa la validación desde tu celular. Escanea el código QR o, si ya estás en el teléfono, usa el botón.          </AlertDescription>
+        </Alert>
+        {qr}
+        {button}
+      </div>
+    );
+  }
 
   return (
-    <div
-      className={
-        isSigningLayout
-          ? 'flex flex-col items-center gap-5 text-center'
-          : 'flex flex-col gap-4'
-      }
-    >
-      <p className={isSigningLayout ? 'text-sm text-muted-foreground' : 'text-sm'}>
-        Escanea el código QR para iniciar el proceso de verificación, o ábrela
-        en este dispositivo.
+    <div className="flex flex-col gap-4">
+      <p className="text-sm">
+        Escanea el código QR para iniciar el proceso de verificación, o ábrela en este dispositivo.
       </p>
-
-      <div className="flex justify-center">
-        <div className="rounded-lg bg-white p-4">
-          <QRCodeSVG
-            value={url}
-            size={168}
-            // El QR se lee por contraste: se fija el par de colores en vez de heredar el tema,
-            // porque en modo oscuro un código claro sobre fondo oscuro no lo lee ninguna cámara.
-            bgColor="#ffffff"
-            fgColor="#000000"
-            aria-label="Código QR para continuar la verificación en tu celular"
-          />
-        </div>
-      </div>
-
-      <div className={isSigningLayout ? 'flex w-full' : 'flex justify-end'}>
-        <Button
-          variant="default"
-          size={isSigningLayout ? 'lg' : 'sm'}
-          className={isSigningLayout ? 'w-full' : undefined}
-          /**
-           * Un enlace de verdad y no un `onClick` con `window.open`: se puede abrir en otra
-           * pestaña con el clic central, se copia con el menú contextual y los lectores de
-           * pantalla lo anuncian como enlace. `rel="noopener noreferrer"` porque el destino es un
-           * dominio externo (Didit).
-           */
-          render={<a href={url} target="_blank" rel="noopener noreferrer" />}
-        >
-          <ExternalLink className="size-4" />
-          Abrir verificación
-        </Button>
-      </div>
+      {qr}
+      {button}
     </div>
   );
 }

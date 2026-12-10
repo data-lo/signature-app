@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef, useState } from 'react';
 import { Eraser, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,12 +20,14 @@ export default function SignatureDrawer({
   saving = false,
   height,
   saveLabel = 'Guardar mi firma',
+  alignActions = 'default',
 }: {
   onSave: (png: Blob) => void;
   onCancel?: () => void;
   saving?: boolean;
   height?: number;
   saveLabel?: string;
+  alignActions?: 'default' | 'end';
 }) {
   const padRef = useRef<SignaturePadHandle>(null);
   const [hasStroke, setHasStroke] = useState(false);
@@ -65,9 +68,20 @@ export default function SignatureDrawer({
         Dibuja tu firma con el mouse, el dedo o un lápiz óptico.
       </p>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <ErrorAlert message={<>{error}</>} />}
 
-      <div className="flex flex-wrap gap-2">
+      <div className={alignActions === 'end' ? 'flex flex-wrap justify-end gap-2 [&_button]:min-h-11 [&_button]:px-4' : 'flex flex-wrap gap-2'}>
+        {onCancel && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onCancel}
+            disabled={saving}
+          >
+            Cancelar
+          </Button>
+        )}
+
         <Button
           type="button"
           variant="outline"
@@ -80,7 +94,7 @@ export default function SignatureDrawer({
 
         <Button
           type="button"
-          className="flex-1"
+          className={alignActions === 'end' ? 'bg-[#3a5895] font-semibold text-white hover:bg-[#2a407a]' : 'flex-1'}
           onClick={handleSave}
           disabled={!hasStroke || saving}
         >
@@ -93,17 +107,6 @@ export default function SignatureDrawer({
             saveLabel
           )}
         </Button>
-
-        {onCancel && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onCancel}
-            disabled={saving}
-          >
-            Cancelar
-          </Button>
-        )}
       </div>
     </div>
   );

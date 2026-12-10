@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { CheckCircle2, KeyRound, Loader2 } from 'lucide-react';
@@ -236,9 +237,9 @@ export default function PublicAdvancedSigningFlow({
     return (
       <Card className="mx-auto w-full max-w-md">
         <CardContent className="flex flex-col gap-3 pt-6">
-          <p role="alert" className="text-sm text-destructive">
+          <ErrorAlert message={<>
             No se pudo cargar el documento de esta invitación.
-          </p>
+          </>} />
           <Button
             type="button"
             variant="outline"

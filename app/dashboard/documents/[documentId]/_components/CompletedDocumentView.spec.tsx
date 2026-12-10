@@ -1,0 +1,100 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { DocumentStatus, ParticipantRole, ParticipantStatus, SignatureType } from '@/lib/enums/document';
+import type { DocumentDetail } from '../_requests';
+import type { PublicDocumentView } from '@/app/(public)/public/documents/[id]/_requests';
+import { usePublicDocument } from '@/app/(public)/public/documents/[id]/_hooks/usePublicDocument';
+import { useDownloadDocument } from '../../_hooks/useDownloadDocument';
+import CompletedDocumentView from './CompletedDocumentView';
+
+jest.mock('@/app/(public)/public/documents/[id]/_hooks/usePublicDocument');
+jest.mock('../../_hooks/useDownloadDocument');
+jest.mock('./DocumentPreviewPanel', () => function Preview() { return <div>Vista del PDF</div>; });
+jest.mock('@/app/(public)/public/documents/[id]/_components/AuditXmlDownload', () => ({ AuditXmlDownload: () => <button>Descargar XML de auditoría</button> }));
+jest.mock('@/app/(public)/public/documents/[id]/_components/SealDownloads', () => ({ SealDownloads: () => <button>Descargar constancia</button> }));
+
+const document: DocumentDetail = {
+  id: 'doc-1', fileName: 'contrato.pdf', fileType: 'application/pdf', totalPages: 3,
+  status: DocumentStatus.Completed, creator: 'Isaay Sosa', secureUrl: '', expiresIn: 0,
+  participants: [], myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Signed,
+  mySignatureType: SignatureType.Fiel, canSign: false, canReject: false,
+  canRequestCancellation: false, canConfirmCancellation: false, requiresVerification: false, verificationConfirmed: false,
+};
+const evidence: PublicDocumentView = {
+  id: 'doc-1', fileName: 'contrato.pdf', status: DocumentStatus.Completed, isCompleted: true,
+  secureUrl: null, expiresIn: null, hash: 'hash-del-documento', totalPages: 3, createdBy: 'Isaay Sosa',
+  sealingPending: false, conservationRecord: { issuedAt: '2026-12-03T12:00:00Z', tsaCertificate: null, serialNumber: null },
+  signers: [{ id: 'signer-1', name: 'Ana Cepeda', signatureType: SignatureType.Fiel, signatureTypeLabel: 'Firma electrónica avanzada', legalBacking: 'Fundamento disponible', ipAddress: '192.0.2.1', signedAt: '2026-12-03T12:00:00Z', otpCode: null, certificateSerialNumber: 'serie-123', electronicSignature: null }],
+  downloads: { nom151: true, timestamp: false, canonical: false },
+  sealEvidence: { integrityFileBase64: 'abc', timestampFileBase64: null }, integrityTsaCertificate: null,
+};
+const file = { url: 'https://example.test/document.pdf', isLoading: false, isError: false, isRetrying: false, onRetry: jest.fn() };
+const mockEvidence = usePublicDocument as jest.Mock;
+const mockDownload = useDownloadDocument as jest.Mock;
+
+beforeEach(() => {
+  mockEvidence.mockReset();
+  mockDownload.mockReset();
+  mockDownload.mockReturnValue({ isPending: false, mutate: jest.fn() });
+});
+
+it('presenta la evidencia de cada firmante y permite descargar el documento', async () => {
+  const user = userEvent.setup();
+  const download = jest.fn();
+  mockDownload.mockReturnValue({ isPending: false, mutate: download });
+  mockEvidence.mockReturnValue({ data: evidence, isLoading: false, isError: false });
+  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
+  expect(screen.getByText('Todas las partes han firmado. El proceso ha finalizado.')).toBeInTheDocument();
+  expect(screen.getByText('Vista del PDF')).toBeInTheDocument();
+  expect(screen.getByText('Constancia NOM-151 disponible.')).toBeInTheDocument();
+  expect(screen.getByText('hash-del-documento')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Ver información de Ana Cepeda' }));
+  const dialog = screen.getByRole('dialog', { name: 'Información del firmante' });
+  expect(within(dialog).getByText('Ana Cepeda')).toBeVisible();
+  expect(within(dialog).getByText('serie-123')).toBeVisible();
+  await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+  expect(screen.queryByRole('dialog', { name: 'Información del firmante' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Descargar documento' }));
+  expect(download).toHaveBeenCalledWith('doc-1');
+});
+
+it('muestra la evidencia del firmante seleccionado', async () => {
+  const user = userEvent.setup();
+  const otherSigner = { ...evidence.signers[0], id: 'signer-2', name: 'Luis Sosa', certificateSerialNumber: 'serie-456' };
+  mockEvidence.mockReturnValue({ data: { ...evidence, signers: [...evidence.signers, otherSigner] }, isLoading: false, isError: false });
+  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
+  await user.click(screen.getByRole('button', { name: 'Ver información de Luis Sosa' }));
+  const dialog = screen.getByRole('dialog', { name: 'Información del firmante' });
+  expect(within(dialog).getByText('Luis Sosa')).toBeVisible();
+  expect(within(dialog).getByText('serie-456')).toBeVisible();
+  expect(within(dialog).queryByText('serie-123')).not.toBeInTheDocument();
+});
+
+it('distingue la constancia pendiente y permite consultar si ya está disponible', async () => {
+  const user = userEvent.setup();
+  const refetch = jest.fn();
+  mockEvidence.mockReturnValue({ data: { ...evidence, sealingPending: true, conservationRecord: null, sealEvidence: { integrityFileBase64: null, timestampFileBase64: null } }, isLoading: false, isError: false, refetch });
+  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
+  expect(screen.getByText('La constancia de conservación está pendiente de emitirse.')).toBeInTheDocument();
+  expect(screen.queryByText('Constancia NOM-151 disponible.')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Actualizar constancia' }));
+  expect(refetch).toHaveBeenCalledTimes(1);
+});
+
+it('no muestra evidencia como disponible si la respuesta pública aún no está completada', () => {
+  mockEvidence.mockReturnValue({ data: { ...evidence, isCompleted: false }, isLoading: false, isError: false, refetch: jest.fn() });
+  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
+  expect(screen.getByText('La información de verificación aún no está disponible.')).toBeInTheDocument();
+  expect(screen.queryByText('Constancia NOM-151 disponible.')).not.toBeInTheDocument();
+  expect(screen.getByText('Vista del PDF')).toBeInTheDocument();
+});
+
+it('conserva el documento y permite reintentar si falla la consulta del expediente', async () => {
+  const user = userEvent.setup();
+  const refetch = jest.fn();
+  mockEvidence.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch });
+  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
+  expect(screen.getByText('Vista del PDF')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+  expect(refetch).toHaveBeenCalledTimes(1);
+});

@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import {
   Dialog,
   DialogContent,
@@ -108,9 +109,9 @@ export default function DocumentParticipantsDialog({
         )}
 
         {isError && (
-          <p className="text-sm text-destructive">
+          <ErrorAlert message={<>
             No se pudieron cargar los participantes de este documento.
-          </p>
+          </>} />
         )}
 
         {data && (

@@ -1,20 +1,12 @@
 import type { ReactNode } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import DocumentsAvailability, {
-  ADD_DOCUMENTS_LABEL,
-  SUBSCRIPTIONS_ROUTE,
-} from './DocumentsAvailability';
+import DocumentsAvailability from './DocumentsAvailability';
 import { getBillingAccessRequest } from '@/lib/api/billing';
 import { buildBillingAccess, creditsOf } from '@/lib/api/billing.fixtures';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 
 jest.mock('@/lib/api/billing');
-
-let mockPathname = '/dashboard/documents';
-jest.mock('next/navigation', () => ({
-  usePathname: () => mockPathname,
-}));
 
 const mockedRequest = getBillingAccessRequest as jest.Mock;
 
@@ -101,7 +93,7 @@ describe('DocumentsAvailability', () => {
    * Un `0` provisional mientras llega la respuesta diría que la cuenta se quedó sin documentos,
    * que es exactamente lo que no se puede afirmar sin saberlo.
    */
-  it('mientras el saldo no se conoce no escribe ninguna cifra, pero el botón ya está', () => {
+  it('mientras el saldo no se conoce no escribe ninguna cifra', () => {
     mockedRequest.mockReturnValue(new Promise(() => {}));
 
     render(<DocumentsAvailability />, { wrapper });
@@ -109,37 +101,16 @@ describe('DocumentsAvailability', () => {
     expect(
       screen.queryByText(/\d+ documentos?|sin documentos/i),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: ADD_DOCUMENTS_LABEL }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Comprar documentos' })).not.toBeInTheDocument();
   });
 
-  it('se rotula igual que la compra de Suscripciones', () => {
-    expect(ADD_DOCUMENTS_LABEL).toBe('Comprar documentos');
-  });
-
-  it('no se muestra en la propia pantalla de Suscripciones', async () => {
-    mockPathname = SUBSCRIPTIONS_ROUTE;
+  it('no muestra el enlace de compra en la barra', async () => {
     mockedRequest.mockResolvedValue(buildBillingAccess());
 
     render(<DocumentsAvailability />, { wrapper });
 
-    expect(
-      screen.queryByRole('link', { name: ADD_DOCUMENTS_LABEL }),
-    ).not.toBeInTheDocument();
-    await waitFor(() => expect(mockedRequest).toHaveBeenCalled());
-    mockPathname = '/dashboard/documents';
-  });
-
-  it('el botón lleva a Suscripciones', async () => {
-    mockedRequest.mockResolvedValue(buildBillingAccess());
-
-    render(<DocumentsAvailability />, { wrapper });
-
-    expect(
-      screen.getByRole('link', { name: ADD_DOCUMENTS_LABEL }),
-    ).toHaveAttribute('href', SUBSCRIPTIONS_ROUTE);
-    await waitFor(() => expect(mockedRequest).toHaveBeenCalled());
+    await screen.findByText(/documentos/i);
+    expect(screen.queryByRole('link', { name: 'Comprar documentos' })).not.toBeInTheDocument();
   });
 
   describe('firmas biométricas', () => {

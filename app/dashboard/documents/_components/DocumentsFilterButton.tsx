@@ -37,7 +37,7 @@ export default function DocumentsFilterButton({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button variant="outline" className="relative gap-2">
+          <Button variant="outline" className="relative h-12 gap-2 rounded-lg border-border bg-card px-4 text-base text-primary">
             <SlidersHorizontal />
             Filtros
             {activeCount > 0 && (

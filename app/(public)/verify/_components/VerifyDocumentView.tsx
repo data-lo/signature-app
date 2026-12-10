@@ -1,22 +1,22 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import Image from 'next/image';
+import { Loader2, SearchCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import {
-  VerificationAlert,
-  VerificationSection,
-} from '../../public/documents/[id]/_components/VerificationLayout';
 import { useDocumentVerification } from '../_hooks/useDocumentVerification';
 import { validateVerificationFile } from '../_schemas';
 import { VerificationError } from './VerificationError';
 import { VerificationFileUpload } from './VerificationFileUpload';
 import { VerificationResult } from './VerificationResult';
 
+/** Isotipo de Firmalo: el mismo de Login, Signup y la barra lateral (`BRAND_ISOTYPE_SRC`). */
+export const VERIFY_BRAND_LOGO_SRC = '/isotipo-firmalo.svg';
+
 const STEPS = [
-  { title: 'Carga el archivo', description: 'XML de auditoría o PDF final.' },
+  { title: 'Carga el archivo', description: 'Selecciona el PDF final firmado.' },
   {
     title: 'Procesamos el archivo',
     description: 'Identificamos la evidencia disponible para su validación.',
@@ -28,7 +28,7 @@ const STEPS = [
 ];
 
 /**
- * Consulta pública `/verify`: cualquiera carga un XML de auditoría o un PDF final y ve si
+ * Consulta pública `/verify`: cualquiera carga un PDF final firmado y ve si
  * corresponde a un documento firmado en Firmalo, sin iniciar sesión y sin cambiar de ruta.
  *
  * La pantalla no interpreta el archivo: lo valida (tipo, extensión, tamaño) para habilitar el
@@ -36,8 +36,8 @@ const STEPS = [
  * descarta el resultado anterior, para que nunca se lea el resultado de un archivo junto al
  * nombre de otro.
  *
- * Sigue la estructura visual de la vista pública de un documento: fondo `muted`, columna centrada
- * y tarjetas `VerificationSection`.
+ * En escritorio la introducción permanece fija y la consulta se desplaza en la columna derecha.
+ * La marca usa el mismo isotipo que las demás pantallas públicas.
  *
  * @returns La página de verificación.
  *
@@ -66,37 +66,68 @@ export function VerifyDocumentView() {
   };
 
   return (
-    <div className="min-h-screen bg-muted px-4 py-8">
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="min-h-dvh bg-white text-[#202733] lg:grid lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
+      <main className="contents">
+        <section className="flex flex-col gap-10 bg-[#f7f5f2] px-6 py-8 sm:px-12 lg:h-full lg:min-h-0 lg:px-[8.7%] lg:py-16">
         <div className="flex items-center gap-3">
+          <Image
+            src={VERIFY_BRAND_LOGO_SRC}
+            alt="Firmalo"
+            width={40}
+            height={40}
+            priority
+            className="size-9 shrink-0 sm:size-10"
+          />
           <span
             aria-hidden
-            className="flex size-9 items-center justify-center rounded-lg bg-primary text-base font-semibold text-primary-foreground"
+            className="text-xl font-bold tracking-tight text-[#202733] sm:text-2xl"
           >
-            F
-          </span>
-          <span className="text-base font-semibold text-foreground">
             Firmalo
           </span>
         </div>
 
-        <header className="flex flex-col gap-2">
-          <p className="text-xs font-semibold tracking-widest text-primary uppercase">
+        <header className="flex max-w-xl flex-col gap-4 py-6 lg:my-auto lg:py-12">
+          <p className="text-sm font-bold tracking-[0.16em] text-[#3a5895] uppercase">
             Consulta pública
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="text-4xl font-bold leading-[1.12] tracking-tight text-[#202733] sm:text-5xl">
             Verifica la integridad de un documento
           </h1>
-          <p className="text-base text-muted-foreground">
-            Carga el XML de auditoría o el PDF final para comprobar si la
-            evidencia corresponde a un documento firmado en Firmalo.
+          <p className="text-lg leading-relaxed text-[#68717c] sm:text-xl">
+            Comprueba que el PDF final mantenga su integridad y no haya sufrido modificaciones no autorizadas.
           </p>
         </header>
+        </section>
 
-        <VerificationSection
-          title="Archivo a verificar"
-          description="Aceptamos un XML de auditoría o el PDF final firmado."
-        >
+        <section aria-label="Consulta de verificación" className="min-w-0 px-6 py-12 sm:px-12 lg:min-h-0 lg:overflow-y-auto lg:px-16 lg:py-16" tabIndex={0}>
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+        <section aria-labelledby="verification-how-title" className="space-y-5 border-b border-[#e3e4e5] pb-6">
+          <div className="space-y-2">
+            <h2 id="verification-how-title" className="text-lg font-semibold text-[#202733]">Cómo funciona</h2>
+            <p className="text-sm text-[#68717c]">Una consulta simple, sin iniciar sesión.</p>
+          </div>
+          <ol className="flex flex-col gap-2">
+            {STEPS.map((step, index) => (
+              <li key={step.title} className="flex items-stretch gap-4">
+                <span aria-hidden className="flex w-8 shrink-0 flex-col items-center">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#3a5895] text-sm font-semibold text-white">
+                    {index + 1}
+                  </span>
+                  {index < STEPS.length - 1 && <span className="mt-2 w-px flex-1 bg-[#d6deeb]" />}
+                </span>
+                <div className={index < STEPS.length - 1 ? 'space-y-1 pb-4' : 'space-y-1'}>
+                  <p className="text-sm font-semibold text-[#202733]">{step.title}</p>
+                  <p className="text-sm leading-relaxed text-[#68717c]">{step.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section aria-labelledby="verification-file-title" className="flex flex-col gap-4">
+          <div className="space-y-2">
+            <h2 id="verification-file-title" className="text-lg font-semibold text-[#202733]">Archivo a verificar</h2>
+            <p className="text-sm leading-relaxed text-[#68717c]">Por ahora, solo aceptamos el archivo PDF final firmado.</p>
+          </div>
           <form
             onSubmit={handleSubmit}
             className="flex flex-col gap-4"
@@ -113,7 +144,7 @@ export function VerifyDocumentView() {
             <Button
               type="submit"
               size="lg"
-              className="w-full"
+              className="min-h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]"
               disabled={!canVerify}
             >
               {isPending ? (
@@ -122,71 +153,25 @@ export function VerifyDocumentView() {
                   Verificando…
                 </>
               ) : (
-                'Verificar documento'
+                <><SearchCheck className="size-4" aria-hidden />Verificar</>
               )}
             </Button>
 
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <ShieldCheck className="size-4 shrink-0" aria-hidden />
-              El archivo se usa únicamente para comprobar su integridad y
-              evidencia de firma.
-            </p>
 
-            {file &&
-              !fileError &&
-              !isFileLoading &&
-              !result &&
-              !failure &&
-              !isPending && (
-                <VerificationAlert variant="success">
-                  <span className="block font-medium">
-                    Archivo listo para validar
-                  </span>
-                  <span className="block">
-                    El resultado mostrará integridad, documento vinculado y
-                    evidencia disponible.
-                  </span>
-                </VerificationAlert>
-              )}
 
-            {isPending && (
-              <p
-                role="status"
-                className="flex items-center gap-2 text-sm text-muted-foreground"
-              >
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-                Procesando el archivo…
-              </p>
-            )}
           </form>
-        </VerificationSection>
+        </section>
 
         {failure && <VerificationError failure={failure} />}
-        {result && <VerificationResult result={result} />}
+        {result && (
+          <div className="[&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:py-0 [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0 [&_[data-slot=card-header]]:px-0 [&_[data-slot=card-content]]:px-0">
+            <VerificationResult result={result} />
+          </div>
+        )}
 
-        <VerificationSection
-          title="Cómo funciona"
-          description="Una consulta simple, sin iniciar sesión."
-        >
-          <ol className="grid gap-6 sm:grid-cols-3">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="flex flex-col gap-2">
-                <span
-                  aria-hidden
-                  className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
-                >
-                  {index + 1}
-                </span>
-                <span className="text-sm font-medium text-foreground">
-                  {step.title}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {step.description}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </VerificationSection>
+
+        </div>
+        </section>
       </main>
     </div>
   );

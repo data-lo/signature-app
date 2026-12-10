@@ -35,6 +35,10 @@ export interface RegisterRequestValues extends RegisterFormValues {
  * El `invitationToken` se separa antes de enviar: el backend ya no une a nadie a una
  * organización durante el registro, y mandarlo sólo daría la impresión de que lo hace.
  *
+ * De la aceptación de términos viaja sólo `acceptedTerms: true`. La fecha (`terms_accepted_at`)
+ * y la versión (`terms_version`) las fija el backend al crear el usuario; el cliente no las
+ * conoce ni las envía.
+ *
  * @param values - Datos del formulario, token del CAPTCHA y, opcionalmente, el de la invitación.
  * @returns Los datos para continuar a la verificación OTP.
  * @throws {AxiosError} Si el backend rechaza el registro.

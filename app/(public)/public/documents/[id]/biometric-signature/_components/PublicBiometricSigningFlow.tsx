@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -167,9 +168,9 @@ export default function PublicBiometricSigningFlow({
     return (
       <Card className="mx-auto w-full max-w-md">
         <CardContent className="pt-6">
-          <p className="text-sm text-destructive">
+          <ErrorAlert message={<>
             No se pudo cargar el documento de esta invitación.
-          </p>
+          </>} />
         </CardContent>
       </Card>
     );

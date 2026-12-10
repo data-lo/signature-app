@@ -1,9 +1,9 @@
 import apiClient from '@/lib/axios';
 import type { SubscriptionSchedule } from './_interfaces/subscription-state.interface';
 import type {
+  CreditOffers,
   DocumentCreditCheckoutInput,
-  DocumentCreditOffer,
-} from './_interfaces/document-credit-offer.interface';
+} from './_interfaces/credit-offer.interface';
 
 /**
  * Acá NO hay consulta de estado, y es a propósito: la lee `useBillingAccess`
@@ -52,25 +52,36 @@ export async function resumeSubscriptionRequest(): Promise<SubscriptionSchedule>
 }
 
 /**
- * Paquetes de documentos que la cuenta activa puede comprar según su plan vigente.
+ * La oferta de cada tipo de crédito (`document`, `biometric`) que la cuenta activa puede comprar
+ * según su plan vigente: `GET /api/v1/payments/credit-offers`.
  *
  * Sin parámetros: qué ofertas corresponden lo decide por completo el backend a partir del
  * `X-Account-Id` que manda el interceptor. Pasar el plan desde acá permitiría pedir las tarifas
  * de Premium desde una cuenta Free, que es justo lo que la regla impide.
  *
- * Una lista vacía es una respuesta normal —ese plan no tiene paquetes configurados— y no un
- * error: la pantalla la dibuja como tal.
+ * Una llave en `null` es una respuesta normal —ese plan no tiene paquete de ese tipo— y no un
+ * error. Si alguna llave faltara se trata como `null`, para no confundir "sin oferta" con un fallo.
+ *
+ * @returns Las ofertas por tipo, con las dos llaves presentes.
+ *
+ * @throws {AxiosError} Si la consulta falla (p. ej. 500 cuando el catálogo tiene ofertas duplicadas).
+ *
+ * @example
+ * ```ts
+ * const { document, biometric } = await getCreditOffersRequest();
+ * ```
  */
-export async function getDocumentCreditOffersRequest(): Promise<
-  DocumentCreditOffer[]
-> {
+export async function getCreditOffersRequest(): Promise<CreditOffers> {
   const { data } = await apiClient.get<{
     success: boolean;
     message: string;
-    data: DocumentCreditOffer[];
-  }>('/api/v1/payments/document-credit-offers');
+    data: Partial<CreditOffers> | null;
+  }>('/api/v1/payments/credit-offers');
 
-  return data.data;
+  return {
+    document: data.data?.document ?? null,
+    biometric: data.data?.biometric ?? null,
+  };
 }
 
 /**

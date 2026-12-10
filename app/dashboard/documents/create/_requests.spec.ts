@@ -6,14 +6,18 @@ import {
   scrubUploadTransaction,
   uploadAwareTracesSampler,
 } from '@/lib/observability/upload-metrics';
-import { createDocumentSignaturesRequest } from './_requests';
+import {
+  createDocumentSignaturesRequest,
+  searchDirectoryContactsRequest,
+} from './_requests';
 
 jest.mock('@/lib/axios', () => ({
   __esModule: true,
-  default: { post: jest.fn() },
+  default: { post: jest.fn(), get: jest.fn() },
 }));
 
 const mockedPost = apiClient.post as jest.Mock;
+const mockedGet = apiClient.get as jest.Mock;
 
 const baseRequest = {
   file: new File(['%PDF'], 'contrato.pdf', { type: 'application/pdf' }),
@@ -165,6 +169,34 @@ describe('createDocumentSignaturesRequest', () => {
       expect(JSON.stringify(sent[0])).not.toMatch(
         /Contrato|ana@example|López|user-6f1c|doc-6f1c|application\/pdf|6291456/,
       );
+    });
+  });
+});
+
+describe('searchDirectoryContactsRequest', () => {
+  beforeEach(() => {
+    mockedGet.mockReset();
+  });
+
+  it('manda lo escrito en `search` (nombre o correo) y devuelve los contactos', async () => {
+    const contacts = [
+      {
+        id: 'contact-1',
+        firstName: 'Ana',
+        lastName: 'García',
+        email: 'ana@example.com',
+        linkedUserId: null,
+      },
+    ];
+    mockedGet.mockResolvedValue({
+      data: { success: true, message: 'ok', data: contacts },
+    });
+
+    await expect(searchDirectoryContactsRequest('Ana García')).resolves.toEqual(
+      contacts,
+    );
+    expect(mockedGet).toHaveBeenCalledWith('/api/v1/directory-contacts', {
+      params: { search: 'Ana García' },
     });
   });
 });

@@ -1,10 +1,28 @@
 'use client';
 
-import { Archive, ArchiveRestore, FileDown, Share2, Users } from 'lucide-react';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import Link from 'next/link';
+import {
+  Archive,
+  ArchiveRestore,
+  FileDown,
+  PenLine,
+  Share2,
+  Users,
+} from 'lucide-react';
+import {
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { DataTableRowActions } from '@/components/data-table/data-table-row-actions';
 
 interface DocumentRowActionsProps {
+  /** Nombre del documento: completa el nombre accesible del disparador. */
+  fileName: string;
+  /**
+   * Ruta del detalle para firmar. Sólo llega cuando la firma pendiente es del usuario
+   * (`participation` `requires_my_signature`); en cualquier otro caso el menú no ofrece "Firmar".
+   */
+  signHref?: string;
   /** true mientras se resuelve la URL de descarga de ESTE documento (no de otro de la lista). */
   isDownloading?: boolean;
   onDownload: () => void;
@@ -30,18 +48,37 @@ interface DocumentRowActionsProps {
 }
 
 /**
- * Menú de acciones por fila, idéntico en las tres secciones del módulo (Por firmar, Enviados para
- * firma, Completados).
+ * Menú `⋯` de cada fila de la bandeja.
  *
- * Sólo quedan las acciones que hacen algo distinto de abrir el documento: descargar, consultar
- * participantes, compartir y —en Completados— archivar. "Firmar" y "Ver detalle" se retiraron
- * porque ambas llevaban a `/dashboard/documents/:id` y esa navegación ahora la hace el clic sobre
- * la fila entera; tenerlas también en el menú era ofrecer tres caminos al mismo lugar.
+ * Ofrece sólo lo que el usuario puede hacer con ESE documento en su estado actual; lo que no
+ * corresponde no aparece (en vez de aparecer deshabilitado):
  *
- * El disparador y el contenedor son los de `DataTableRowActions`, que comparten las tablas de
- * Miembros y Roles.
+ * - **Firmar**: sólo si la firma pendiente es suya. Lleva al detalle, que es donde se firma.
+ * - **Descargar**, **Ver participantes** y **Compartir**: cualquiera que vea el documento en la
+ *   bandeja (el backend ya filtró por `DOCUMENT.READ_*`).
+ * - **Archivar**: firmado por todos y con permiso de lectura (ver `ARCHIVE_DOCUMENT_PERMISSIONS`).
+ * - **Recuperar**: sólo en el filtro "Archivados".
+ *
+ * Abrir el documento no está aquí: lo hace el enlace del nombre, y repetirlo en el menú sería
+ * ofrecer dos caminos al mismo lugar. "Firmar" sí, porque dice qué se va a hacer al llegar.
+ *
+ * El disparador y el contenedor son los de `DataTableRowActions` (accesible por teclado: Tab
+ * hasta el botón, Enter/Espacio o flecha abajo para abrir, flechas para recorrer, Escape para
+ * cerrar), con tres puntos verticales y sin borde.
+ *
+ * @param props - Ver `DocumentRowActionsProps`.
+ * @returns El menú de la fila.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```tsx
+ * <DocumentRowActions fileName="Contrato.pdf" onDownload={…} onViewParticipants={…} onShare={…} />
+ * ```
  */
 export default function DocumentRowActions({
+  fileName,
+  signHref,
   isDownloading = false,
   onDownload,
   onViewParticipants,
@@ -52,13 +89,23 @@ export default function DocumentRowActions({
   isRestoring = false,
 }: DocumentRowActionsProps) {
   return (
-    <DataTableRowActions label="Acciones del documento">
+    <DataTableRowActions
+      label={`Acciones de ${fileName}`}
+      triggerClassName="size-9 cursor-pointer hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary"
+    >
+      {signHref && (
+        <>
+          <DropdownMenuItem render={<Link href={signHref} />}>
+            <PenLine className="size-4" />
+            Firmar
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+        </>
+      )}
       <DropdownMenuItem disabled={isDownloading} onClick={onDownload}>
         <FileDown className="size-4" />
         {isDownloading ? 'Descargando...' : 'Descargar'}
       </DropdownMenuItem>
-      {/* Consultar quién participa es lo único que queda del grupo "mirar el documento sin
-          salir de la lista": el resto de ese grupo se fue con la navegación por fila. */}
       <DropdownMenuItem onClick={onViewParticipants}>
         <Users className="size-4" />
         Ver participantes
@@ -70,6 +117,7 @@ export default function DocumentRowActions({
       {/* Van al final y separadas del resto por su efecto: las de arriba consultan o copian
           el documento, éstas lo mueven entre el listado y los archivados. Archivar se deshace
           con "Recuperar", desde el filtro "Archivados". */}
+      {(onArchive || onRestore) && <DropdownMenuSeparator />}
       {onArchive && (
         <DropdownMenuItem disabled={isArchiving} onClick={onArchive}>
           <Archive className="size-4" />

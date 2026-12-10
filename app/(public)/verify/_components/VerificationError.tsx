@@ -1,4 +1,4 @@
-import { CircleX } from 'lucide-react';
+import { ErrorAlert } from '@/components/ui/error-alert';
 
 import type { VerificationFailure } from '../_hooks/useDocumentVerification';
 
@@ -23,16 +23,8 @@ export function VerificationError({
   failure: VerificationFailure;
 }) {
   return (
-    <div
-      role="alert"
-      data-failure={failure.kind}
-      className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-    >
-      <CircleX className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <div className="flex flex-col gap-0.5">
-        <p className="font-medium">{failure.title}</p>
-        <p>{failure.message}</p>
-      </div>
+    <div data-failure={failure.kind}>
+      <ErrorAlert title={failure.title} message={failure.message} />
     </div>
   );
 }

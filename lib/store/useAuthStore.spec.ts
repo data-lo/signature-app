@@ -440,5 +440,16 @@ describe('useAuthStore', () => {
 
       expect(useAuthStore.getState()).toMatchObject(RESET_STATE);
     });
+
+    /** Historia "Recordar la vista seleccionada en Documentos": la pestaña dura la sesión. */
+    it('borra las vistas de Documentos recordadas durante la sesión', () => {
+      window.localStorage.setItem('documents-view:account-1', '{"filter":"completed"}');
+      window.localStorage.setItem('documents-view:account-2', '{"filter":"pending"}');
+
+      useAuthStore.getState().logout();
+
+      expect(window.localStorage.getItem('documents-view:account-1')).toBeNull();
+      expect(window.localStorage.getItem('documents-view:account-2')).toBeNull();
+    });
   });
 });

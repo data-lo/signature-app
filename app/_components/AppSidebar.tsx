@@ -46,6 +46,7 @@ import {
   DOCUMENTS_SECTIONS,
 } from '@/app/dashboard/documents/_config/sections';
 import { NAV_GROUP_LABELS } from '@/app/dashboard/_config/nav-groups';
+import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import AccountSwitcher from './AccountSwitcher';
 
 /** Nombre de la marca: texto visible, tooltip y nombre accesible del enlace de inicio. */
@@ -117,8 +118,8 @@ export interface NavGroup {
   /** Identidad estable del grupo; también sirve de `key` cuando no lleva encabezado. */
   key: string;
   /**
-   * Encabezado del grupo, de `NAV_GROUP_LABELS` para que diga exactamente lo mismo en el menú y,
-   * en Pagos, Configuración y Organización, en el primer nivel del breadcrumb de sus pantallas.
+   * Encabezado del grupo, de `NAV_GROUP_LABELS` para que diga exactamente lo mismo en el menú y
+   * en el primer nivel del breadcrumb de las subpáginas de Configuración y Organización.
    * Opcional: un grupo sin encabezado se pinta como entradas sueltas.
    */
   label?: string;
@@ -258,8 +259,8 @@ export const NAV_GROUPS: NavGroup[] = [
       })),
       // En organizaciones la decide `DIRECTORY.READ`.
       {
-        label: DASHBOARD_NAVIGATION.directory.label,
-        href: DASHBOARD_NAVIGATION.directory.href,
+        label: DASHBOARD_PAGES.directory.title,
+        href: DASHBOARD_PAGES.directory.href,
         icon: BookUser,
         isActive: (pathname: string) =>
           isRouteWithin(pathname, DASHBOARD_NAVIGATION.directory.href),
@@ -273,15 +274,15 @@ export const NAV_GROUPS: NavGroup[] = [
     availableWithoutPlan: true,
     items: [
       {
-        label: 'Planes',
-        href: '/dashboard/plans',
+        label: DASHBOARD_PAGES.plans.title,
+        href: DASHBOARD_PAGES.plans.href,
         icon: CreditCard,
         isActive: (pathname) => isRouteWithin(pathname, '/dashboard/plans'),
         anyPermissions: DASHBOARD_NAVIGATION.plans.anyPermissions,
       },
       {
-        label: 'Suscripciones',
-        href: '/dashboard/subscriptions',
+        label: DASHBOARD_PAGES.subscriptions.title,
+        href: DASHBOARD_PAGES.subscriptions.href,
         icon: ReceiptText,
         isActive: (pathname) =>
           isRouteWithin(pathname, '/dashboard/subscriptions'),
@@ -294,8 +295,8 @@ export const NAV_GROUPS: NavGroup[] = [
     label: NAV_GROUP_LABELS.settings,
     items: [
       {
-        label: 'Información personal',
-        href: '/dashboard/personal-documents',
+        label: DASHBOARD_PAGES.personalInformation.title,
+        href: DASHBOARD_PAGES.personalInformation.href,
         icon: User,
         // Su sub-árbol incluye "Identidad y firma", que tiene entrada propia: ahí gana la
         // entrada más específica (ver `resolveActiveNavItemLabel`).
@@ -303,8 +304,8 @@ export const NAV_GROUPS: NavGroup[] = [
           isRouteWithin(pathname, '/dashboard/personal-documents'),
       },
       {
-        label: 'Identidad y firma',
-        href: '/dashboard/personal-documents/identity',
+        label: DASHBOARD_PAGES.identity.title,
+        href: DASHBOARD_PAGES.identity.href,
         icon: IdCard,
         isActive: (pathname) =>
           isRouteWithin(pathname, '/dashboard/personal-documents/identity'),
@@ -323,8 +324,8 @@ export const NAV_GROUPS: NavGroup[] = [
      */
     items: [
       {
-        label: 'Información de la organización',
-        href: '/dashboard/organization/settings/information',
+        label: DASHBOARD_PAGES.organizationInformation.title,
+        href: DASHBOARD_PAGES.organizationInformation.href,
         icon: Building2,
         isActive: (pathname) =>
           isRouteWithin(
@@ -335,7 +336,7 @@ export const NAV_GROUPS: NavGroup[] = [
           DASHBOARD_NAVIGATION.organizationInformation.anyPermissions,
       },
       {
-        label: 'Administrar miembros',
+        label: DASHBOARD_PAGES.members.title,
         // Respaldo inerte: este grupo es `orgOnly`, así que `buildHref` siempre tiene con qué
         // construir el destino real.
         href: '/dashboard/documents',
@@ -349,8 +350,8 @@ export const NAV_GROUPS: NavGroup[] = [
         anyPermissions: DASHBOARD_NAVIGATION.members.anyPermissions,
       },
       {
-        label: 'Roles y permisos',
-        href: '/dashboard/organization/settings/roles',
+        label: DASHBOARD_PAGES.roles.title,
+        href: DASHBOARD_PAGES.roles.href,
         icon: KeyRound,
         isActive: (pathname) =>
           isRouteWithin(pathname, '/dashboard/organization/settings/roles'),
@@ -510,7 +511,12 @@ export default function AppSidebar() {
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
             )}
             <SidebarGroupContent>
-              <SidebarMenu>
+              {/* `SidebarMenu` trae `gap-0`: dos entradas seguidas quedaban pegadas, y con una
+                activa y la otra en hover los dos fondos se tocaban. Se nota sobre todo en Gestión,
+                que antes eran dos grupos sueltos separados por el `p-2` de cada `SidebarGroup`.
+                `gap-1` es el mismo espaciado que usa `SidebarMenuSub` y vale para todos los
+                grupos por igual; contraída, los íconos de `size-8` siguen cabiendo. */}
+              <SidebarMenu className="gap-1">
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton

@@ -138,26 +138,30 @@ export interface DirectoryContact {
 
 /**
  * Busca contactos del Directorio de la cuenta activa (la del `X-Account-Id` que agrega
- * `apiClient`) por fragmento del correo, sin distinguir mayúsculas.
+ * `apiClient`) por fragmento del nombre, los apellidos, el nombre completo o el correo, sin
+ * distinguir mayúsculas.
  *
- * @param email - Fragmento del correo; el backend lo exige no vacío.
- * @returns Los contactos que coinciden (hasta 25), por apellido y nombre.
+ * Usa `search`; el backend todavía acepta `email` como alias obsoleto, pero un backend anterior a
+ * este contrato sólo entiende `email` y responde 400 a `search`: el backend se despliega primero.
+ *
+ * @param search - Fragmento del nombre o del correo; el backend lo exige no vacío.
+ * @returns Los contactos vigentes que coinciden (hasta 25), por apellido y nombre.
  *
  * @throws {AxiosError} 400 si el fragmento está vacío; 403 si la cuenta activa no es del usuario.
  *
  * @example
  * ```ts
- * const contacts = await searchDirectoryContactsRequest('garcia');
+ * const contacts = await searchDirectoryContactsRequest('ana garcía');
  * ```
  */
 export async function searchDirectoryContactsRequest(
-  email: string,
+  search: string,
 ): Promise<DirectoryContact[]> {
   const { data } = await apiClient.get<{
     success: boolean;
     message: string;
     data: DirectoryContact[];
-  }>('/api/v1/directory-contacts', { params: { email } });
+  }>('/api/v1/directory-contacts', { params: { search } });
 
   return data.data;
 }

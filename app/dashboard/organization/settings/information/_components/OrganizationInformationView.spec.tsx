@@ -118,7 +118,7 @@ describe('OrganizationInformationView', () => {
 
     const card = container.querySelector('#organization-info');
     expect(card).toHaveClass('w-full', 'max-w-3xl');
-    expect(card).toHaveTextContent('Información de la organización');
+    expect(card).toHaveTextContent('Datos generales');
     expect(card?.querySelector('[data-slot="card-content"] > div')).toHaveClass(
       'grid',
       'gap-5',

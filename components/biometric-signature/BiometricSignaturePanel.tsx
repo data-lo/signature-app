@@ -1,9 +1,11 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { CheckCircle2, Loader2, ScanFace } from 'lucide-react';
+import { CheckCircle2, Loader2, MapPinned, RotateCcw, ScanFace, TriangleAlert } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { Label } from '@/components/ui/label';
 import { BiometricSignatureStatus } from '@/lib/enums/document';
 import type { BiometricSignatureSession } from '@/lib/biometric-signature';
@@ -122,8 +124,17 @@ export default function BiometricSignaturePanel({
     );
   }
 
-  const startBlock = (label: string) => (
+  const startBlock = (label: string, retry = false) => (
     <div className="flex flex-col gap-3">
+      <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <MapPinned aria-hidden="true" />
+        <AlertDescription className="text-amber-900 dark:text-amber-200">
+          Al confirmar, pediremos tu ubicación como evidencia para completar la firma.
+        </AlertDescription>
+      </Alert>
+      {geoBlockedReason && (
+        <ErrorAlert message={`No se puede firmar sin tu ubicación: ${geoBlockedReason}. Habilita el permiso de ubicación en tu navegador y vuelve a intentarlo.`} />
+      )}
       <div className="flex items-start gap-2">
         <Checkbox
           id={consentId}
@@ -133,33 +144,18 @@ export default function BiometricSignaturePanel({
         />
         <Label htmlFor={consentId} className="text-xs leading-snug font-normal">
           {verificationScope === 'identity'
-            ? 'Acepto que se capture mi rostro en vivo y se compare con mi identidad verificada para autorizar esta firma.'
-            : 'Acepto que se capture una identificación oficial y mi rostro en vivo, y que se comparen entre sí, para autorizar esta firma.'}{' '}
-          Los resultados se conservan como evidencia de la firma; las imágenes
-          no se guardan en esta plataforma.
+            ? 'Acepto la captura de mi rostro en vivo y su comparación con mi identidad verificada para validar esta firma.'
+            : 'Acepto la captura de mi identificación oficial y mi rostro en vivo para compararlos y validar esta firma.'}
+          {' '}La imagen de mi rostro se conservará como evidencia y estará disponible en Base64 en la consulta pública del documento.
         </Label>
       </div>
-      <p className="text-xs text-muted-foreground">
-        También solicitaremos tu ubicación para registrarla como parte de la
-        evidencia de esta firma.
-      </p>
-      {geoBlockedReason && (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
-        >
-          No se puede firmar sin tu ubicación: {geoBlockedReason}. Habilita el
-          permiso de ubicación en tu navegador y vuelve a intentarlo.
-        </div>
-      )}
       <Button
         type="button"
-        size="lg"
-        className="w-full"
+        className="h-11 w-full text-base font-semibold"
         disabled={isBusy || !consented}
         onClick={onStart}
       >
-        <ScanFace className="size-4" aria-hidden />
+        {retry ? <RotateCcw className="size-4" aria-hidden /> : <ScanFace className="size-4" aria-hidden />}
         {isRequestingLocation
           ? 'Obteniendo ubicación...'
           : isStarting
@@ -176,13 +172,11 @@ export default function BiometricSignaturePanel({
   if (kind === 'declined' || kind === 'expired' || kind === 'retry') {
     return (
       <div className="flex flex-col gap-3">
-        <p
-          role="alert"
-          className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-        >
-          {RETRY_MESSAGES[kind]}
-        </p>
-        {startBlock('Volver a intentar')}
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription className="text-amber-900 dark:text-amber-200">{RETRY_MESSAGES[kind]}</AlertDescription>
+        </Alert>
+        {startBlock('Reintentar', true)}
       </div>
     );
   }
@@ -214,18 +208,10 @@ export default function BiometricSignaturePanel({
   // Pendiente o en captura.
   return (
     <div className="flex flex-col gap-5">
-      <div className="space-y-1 text-center">
-        <p className="text-xs font-medium tracking-wide text-amber-700 uppercase dark:text-amber-300">
-          Paso 1 de 1
-        </p>
-        <p role="status" className="text-xl font-semibold tracking-tight">
-          Verifica tu identidad
-        </p>
-      </div>
       {session?.url ? (
         <VerificationQrPanel url={session.url} layout="signing" />
       ) : (
-        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        <p role="status" className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden />
           {kind === 'capturing'
             ? 'Estamos esperando el resultado. Esta pantalla se actualizará sola.'

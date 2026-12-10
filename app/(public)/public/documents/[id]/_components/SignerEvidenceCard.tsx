@@ -3,7 +3,7 @@ import { formatEpochMillis } from '@/lib/format-datetime';
 import { cn } from '@/lib/utils';
 import { SignatureType } from '@/lib/enums/document';
 import type { PublicSigner } from '../_requests';
-import { InfoRow } from './VerificationLayout';
+import { InfoRow } from '@/app/(public)/_components/VerificationLayout';
 
 /**
  * Evidencia de UNA firma en un documento ya completado.
@@ -25,9 +25,11 @@ import { InfoRow } from './VerificationLayout';
 export function SignerEvidenceCard({
   signer,
   highlighted = false,
+  framed = true,
 }: {
   signer: PublicSigner;
   highlighted?: boolean;
+  framed?: boolean;
 }) {
   const isAdvanced = signer.signatureType === SignatureType.Fiel;
   const cardRef = useRef<HTMLDivElement>(null);
@@ -47,7 +49,7 @@ export function SignerEvidenceCard({
       data-signature-type={signer.signatureType ?? undefined}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'rounded-lg border border-border p-4',
+        framed && 'rounded-lg border border-border p-4',
         highlighted &&
           'border-primary bg-primary/5 ring-2 ring-primary/40 dark:bg-primary/10',
       )}
@@ -66,7 +68,9 @@ export function SignerEvidenceCard({
         <InfoRow label="IP" value={signer.ipAddress} />
         <InfoRow label="Sustentada" value={signer.legalBacking} />
 
-        {isAdvanced ? (
+        {signer.signatureType === SignatureType.BIOMETRIC ? (
+          <InfoRow label="Firma electrónica" value={signer.electronicSignature} mono />
+        ) : isAdvanced ? (
           <>
             <InfoRow
               label="Número de serie del certificado"

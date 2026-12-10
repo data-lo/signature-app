@@ -1,8 +1,11 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { Loader2 } from 'lucide-react';
 import { useIdentityVerification } from '../_hooks/useIdentityVerification';
 import { useStartDiditVerification } from '../_hooks/useStartDiditVerification';
+import { SigningCredentialStatus } from '@/lib/enums/identity';
+import IdentityStepper from './IdentityStepper';
 import DiditVerificationCard from './DiditVerificationCard';
 import SignatureCard from './SignatureCard';
 
@@ -18,7 +21,7 @@ import SignatureCard from './SignatureCard';
  *
  * Esta vista sustituye al flujo anterior de documentos personales, en el que el usuario subía su
  * INE a mano junto con la firma: ahora la identificación la captura y valida Didit, así que la
- * pantalla sólo pide la firma PNG y sólo después de que la identidad quedó aprobada. Los
+ * pantalla permite dibujar la firma sólo después de que la identidad quedó aprobada. Los
  * componentes de aquel flujo siguen en `../../_components` sin consumidor — ver la nota en cada
  * uno.
  */
@@ -38,10 +41,10 @@ export default function IdentitySignatureView() {
   if (isError || !data) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-destructive">
+        <ErrorAlert message={<>
           No se pudo cargar el estado de tu identidad. Intenta de nuevo más
           tarde.
-        </p>
+        </>} />
         <button
           type="button"
           className="text-sm underline"
@@ -60,14 +63,12 @@ export default function IdentitySignatureView() {
       id="signature-documents"
       className="flex w-full flex-col items-center gap-6"
     >
-      <header className="w-full max-w-3xl">
-        <p className="text-sm text-muted-foreground">
-          Aquí puedes iniciar el proceso de verificación de identidad y
-          registrar tu firma para firmar de manera simple.
-        </p>
-      </header>
-
-      <div className="flex w-full max-w-3xl flex-col gap-6">
+      {/* La explicación de la pantalla vive en su encabezado (ver la página). */}
+      <div className="flex w-full max-w-5xl flex-col gap-6">
+        <IdentityStepper
+          identity={status === SigningCredentialStatus.SignaturePending || status === SigningCredentialStatus.Configured ? 'done' : 'active'}
+          signature={status === SigningCredentialStatus.Configured ? 'done' : status === SigningCredentialStatus.SignaturePending ? 'active' : 'blocked'}
+        />
         <DiditVerificationCard
           data={data}
           onStart={() => startMutation.mutate()}

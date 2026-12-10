@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import { Loader2, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -48,12 +49,11 @@ export function PdfLoadingMessage({ progress }: { progress: number | null }) {
 export function PdfLoadErrorMessage({ onRetry }: { onRetry: () => void }) {
   return (
     <div
-      role="alert"
       className="mt-20 flex flex-col items-center gap-3 px-6 text-center"
     >
-      <p className="text-sm text-destructive">
+      <ErrorAlert message={<>
         No se pudo cargar el documento. Revisa tu conexión e inténtalo de nuevo.
-      </p>
+      </>} />
       <Button type="button" variant="outline" size="sm" onClick={onRetry}>
         <RotateCw aria-hidden />
         Reintentar

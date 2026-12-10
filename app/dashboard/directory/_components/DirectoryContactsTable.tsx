@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorAlert } from '@/components/ui/error-alert';
 import {
   ChevronLeft,
   ChevronRight,
@@ -203,7 +204,7 @@ export default function DirectoryContactsTable({
               columnCount={columnCount}
               className="text-destructive"
             >
-              <span role="alert">{errorMessage}</span>
+              <ErrorAlert message={errorMessage} />
             </DataTableStateRow>
           )}
           {bodyState === 'loading' && (
@@ -250,7 +251,7 @@ export default function DirectoryContactsTable({
                 {hasActions && (
                   <TableCell>
                     <div className="flex items-center justify-end">
-                      <DataTableRowActions label={`Acciones de ${fullName}`}>
+                      <DataTableRowActions label={`Acciones de ${fullName}`} triggerClassName="size-9 cursor-pointer hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary">
                         {canUpdate && (
                           <DropdownMenuItem onClick={() => onEdit(contact)}>
                             <Pencil className="size-4" />

@@ -46,6 +46,7 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
     screen.getByLabelText(/confirmar contraseña/i),
     'supersecret123',
   );
+  await user.click(screen.getByRole('checkbox', { name: /acepto los/i }));
 }
 
 const mockedUseRegister = useRegister as jest.Mock;
@@ -131,6 +132,7 @@ describe('SignupForm', () => {
       screen.getByLabelText(/confirmar contraseña/i),
       'supersecret123',
     );
+    await user.click(screen.getByRole('checkbox', { name: /acepto los/i }));
     await user.click(screen.getByRole('button', { name: /resolver captcha/i }));
     await user.click(screen.getByRole('button', { name: /crear cuenta/i }));
 
@@ -204,6 +206,7 @@ describe('SignupForm', () => {
         screen.getByLabelText(/confirmar contraseña/i),
         'supersecret123',
       );
+      await user.click(screen.getByRole('checkbox', { name: /acepto los/i }));
       await user.click(
         screen.getByRole('button', { name: /resolver captcha/i }),
       );
@@ -262,6 +265,85 @@ describe('SignupForm', () => {
           taxId: 'PELJ850101ABC',
         }),
       );
+    });
+  });
+
+  /** Historia "Agregar aceptación de términos y enlaces legales al formulario de creación de cuenta". */
+  describe('aceptación de términos', () => {
+    const TERMS_URL = 'https://example.com/terminos';
+    const PRIVACY_URL = 'https://example.com/privacidad';
+
+    function renderForm() {
+      renderWithProviders(
+        <SignupForm
+          turnstileSiteKey={SITE_KEY}
+          termsUrl={TERMS_URL}
+          privacyUrl={PRIVACY_URL}
+        />,
+      );
+    }
+
+    it('la casilla aparece desmarcada al abrir el formulario', () => {
+      renderForm();
+
+      expect(
+        screen.getByRole('checkbox', { name: /acepto los/i }),
+      ).not.toBeChecked();
+    });
+
+    it('sin aceptar los términos muestra el mensaje y no registra', async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      await fillValidForm(user);
+      await user.click(screen.getByRole('checkbox', { name: /acepto los/i }));
+      await user.click(screen.getByRole('button', { name: /resolver captcha/i }));
+      await user.click(screen.getByRole('button', { name: /crear cuenta/i }));
+
+      expect(
+        await screen.findByText(
+          'Debes aceptar los términos y condiciones para crear tu cuenta',
+        ),
+      ).toBeInTheDocument();
+      expect(mutate).not.toHaveBeenCalled();
+    });
+
+    it('cada enlace apunta a su URL configurada, abre en otra pestaña y se subraya al pasar el cursor', () => {
+      renderForm();
+
+      const terms = screen.getByRole('link', { name: 'términos y condiciones' });
+      const privacy = screen.getByRole('link', { name: 'aviso de privacidad' });
+
+      expect(terms).toHaveAttribute('href', TERMS_URL);
+      expect(privacy).toHaveAttribute('href', PRIVACY_URL);
+      for (const link of [terms, privacy]) {
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        expect(link).toHaveClass('hover:underline');
+      }
+    });
+
+    it('sin URL configurada muestra el texto sin enlace', () => {
+      renderWithProviders(<SignupForm turnstileSiteKey={SITE_KEY} />);
+
+      expect(screen.queryByRole('link', { name: 'términos y condiciones' })).toBeNull();
+      expect(screen.getByText('términos y condiciones')).toBeInTheDocument();
+    });
+
+    it('envía sólo la confirmación de aceptación, sin fecha ni versión', async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      await fillValidForm(user);
+      await user.click(screen.getByRole('button', { name: /resolver captcha/i }));
+      await user.click(screen.getByRole('button', { name: /crear cuenta/i }));
+
+      const [payload] = mutate.mock.calls[0];
+      expect(payload.acceptedTerms).toBe(true);
+      expect(payload).not.toHaveProperty('termsAcceptedAt');
+      expect(payload).not.toHaveProperty('termsVersion');
+      expect(payload).not.toHaveProperty('terms_accepted_at');
+      expect(payload).not.toHaveProperty('terms_version');
     });
   });
 });

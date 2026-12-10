@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { BadgeCheck, Loader2, TriangleAlert } from 'lucide-react';
+import { BadgeCheck, Loader2, Signature, TriangleAlert } from 'lucide-react';
+import Image from 'next/image';
 import { getAuthToken } from '@/lib/cookies';
 import { getErrorMessage } from '@/lib/error-handler';
 import {
@@ -123,14 +124,21 @@ export default function MobileSignatureCaptureView() {
   return (
     <Shell>
       <div className="flex w-full flex-col gap-4">
-        <header className="flex flex-col gap-1">
-          <h1 className="font-heading text-lg font-medium">Dibuja tu firma</h1>
-          <p className="text-sm text-muted-foreground">
+        <header className="flex items-start gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#edf1f8] text-[#3a5895]" aria-hidden>
+            <Signature className="size-5" />
+          </span>
+          <div className="space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#3a5895]">Identidad y firma</p>
+          <h1 className="text-xl font-semibold tracking-tight text-[#202733]">Dibuja tu firma</h1>
+          <p className="text-sm leading-relaxed text-[#68717c]">
             Se guardará en tu cuenta y aparecerá en tu computadora.
           </p>
+          </div>
         </header>
 
         <SignatureDrawer
+          alignActions="end"
           height={260}
           saving={saveSignature.isPending}
           saveLabel="Confirmar firma"
@@ -153,9 +161,15 @@ export default function MobileSignatureCaptureView() {
  */
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background p-4">
-      <div className="flex w-full max-w-md flex-col items-center gap-6">
-        {children}
+    <main className="flex min-h-dvh flex-col bg-[#f7f5f2] px-4 py-6 text-[#202733] sm:px-6">
+      <div className="mx-auto flex w-full max-w-md items-center gap-3 font-bold tracking-tight">
+        <Image src="/isotipo-firmalo.svg" alt="" width={32} height={32} className="size-8" />
+        <span className="text-xl">Firmalo</span>
+      </div>
+      <div className="mx-auto flex w-full max-w-md flex-1 items-center py-8">
+        <div className="w-full rounded-xl border border-[#e3e4e5] bg-white p-6 shadow-sm [&_.text-muted-foreground]:text-[#68717c]">
+          {children}
+        </div>
       </div>
     </main>
   );
