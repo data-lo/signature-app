@@ -1808,5 +1808,30 @@ describe('DocumentViewSection', () => {
       const dialog = await screen.findByRole('dialog');
       expect(dialog).toHaveTextContent(/documentos completados/i);
     });
+
+    it('no repite el acuse al volver al documento con la misma sesión en caché', async () => {
+      mockedUseDocumentDetail.mockReturnValue({
+        data: baseDocument({ canSign: true, mySignatureType: SignatureType.BIOMETRIC }),
+        isLoading: false,
+        isError: false,
+      });
+      mockedUseBiometricSignature.mockReturnValue({
+        data: biometricSession({ status: BiometricSignatureStatus.Approved, signatureCompleted: true }),
+        isLoading: false,
+      });
+
+      function Reentry() {
+        const [visible, setVisible] = useState(true);
+        return <><button onClick={() => setVisible(!visible)}>Cambiar vista</button>{visible && <DocumentViewSection documentId="doc-1" />}</>;
+      }
+
+      const user = userEvent.setup();
+      renderWithProviders(<Reentry />);
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: /^cerrar$/i }));
+      await user.click(screen.getByRole('button', { name: 'Cambiar vista' }));
+      await user.click(screen.getByRole('button', { name: 'Cambiar vista' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });
