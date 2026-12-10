@@ -15,8 +15,14 @@ import {
  */
 const publicClient = axios.create({ baseURL: '/api' });
 
-/** Ruta del endpoint de verificación (signature-server). */
-export const VERIFY_DOCUMENT_PATH = '/api/v1/document/public/verify';
+/**
+ * Ruta de la consulta: el puente de Next `app/api/verify-document/route.ts`, que la reenvía en
+ * flujo a `POST /api/v1/document/public/verify` de signature-server.
+ *
+ * Antes iba por el rewrite genérico (`/api/api/v1/...`), que recorta el cuerpo a 25 MB: un XML de
+ * auditoría más grande se quedaba 2 minutos en "Verificando…" y terminaba en error.
+ */
+export const VERIFY_DOCUMENT_PATH = '/verify-document';
 
 /** Nombre del campo multipart que lleva el archivo. */
 export const VERIFY_DOCUMENT_FILE_FIELD = 'file';
@@ -24,11 +30,12 @@ export const VERIFY_DOCUMENT_FILE_FIELD = 'file';
 /**
  * Envía el archivo al backend para que lo identifique y valide su evidencia.
  *
- * @param file - XML de auditoría o PDF final, ya validado por `verificationFileSchema`.
+ * @param file - XML de auditoría o PDF final, ya validado por `validateVerificationFile`.
  * @returns El resultado de la verificación.
  *
- * @throws {AxiosError} Si el backend responde con error (400/415/422 formato, 404 sin evidencia,
- *   413 demasiado grande, 5xx) o no hay conexión.
+ * @throws {AxiosError} Si la consulta no llega a un resultado: 413 demasiado grande, 429 límite
+ *   de consultas, 502/504 servicio no disponible o sin respuesta, otro 4xx/5xx, o sin conexión.
+ *   Un archivo alterado, inválido o sin evidencia NO es un error: llega como 200 con su `status`.
  * @throws {ZodError} Si la respuesta no tiene la forma esperada.
  *
  * @example

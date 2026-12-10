@@ -5,11 +5,11 @@ import { formatLongDateTime } from '@/lib/format-datetime';
 import {
   InfoRow,
   VerificationAlert,
-  VerificationSection,
 } from '@/app/(public)/_components/VerificationLayout';
 import type {
   DocumentVerificationResult,
   VerificationStatus,
+  VerifiedArtifactType,
 } from '../_schemas';
 import { VerifiedDocumentDetails } from './VerifiedDocumentDetails';
 
@@ -17,7 +17,8 @@ import { VerifiedDocumentDetails } from './VerifiedDocumentDetails';
  * Aviso de cada estado: variante del `VerificationAlert`, título y explicación.
  *
  * `hideBackendDetail` evita repetir el mensaje del servidor cuando la pantalla ya comunica
- * el resultado con un texto propio.
+ * el resultado con un texto propio. Hoy todos lo ocultan: cada estado tiene un texto propio que
+ * explica qué pasa con el archivo y qué hacer.
  */
 const STATUS_COPY: Record<
   VerificationStatus,
@@ -35,41 +36,44 @@ const STATUS_COPY: Record<
       'El archivo corresponde a un documento firmado en Firmalo que no ha sufrido alteraciones y cuenta con evidencia verificable.',
     hideBackendDetail: true,
   },
-  INVALID: {
+  COMPROMISED: {
     variant: 'error',
-    title: 'No se pudo comprobar la integridad',
+    title: 'El archivo fue modificado',
     message:
-      'El archivo no coincide con la evidencia registrada: pudo haberse modificado después de firmarse.',
+      'Este XML de auditoría corresponde a un documento de Firmalo, pero no coincide con la evidencia registrada: se alteró después de emitirse. Descarga de nuevo el XML desde la página pública del documento.',
+    hideBackendDetail: true,
   },
   NOT_FOUND: {
     variant: 'warning',
     title: 'Sin evidencia registrada',
     message:
-      'No se encontró evidencia en nuestra plataforma que permita verificar la autenticidad de este archivo.',
+      'No se encontró evidencia en nuestra plataforma que permita verificar la autenticidad de este archivo. Revisa que sea el XML de auditoría o el PDF final original, sin cambios.',
     hideBackendDetail: true,
   },
-  PENDING: {
-    variant: 'warning',
-    title: 'Evidencia pendiente',
+  UNSUPPORTED_FILE: {
+    variant: 'error',
+    title: 'Formato no admitido',
     message:
-      'El documento existe, pero su evidencia o sellado todavía está en proceso. Vuelve a consultarlo más tarde.',
+      'Solo se puede verificar el XML de auditoría (.xml) o el PDF final firmado (.pdf).',
+    hideBackendDetail: true,
   },
-  ERROR: {
+  INVALID_FILE: {
     variant: 'error',
     title: 'No se pudo procesar el archivo',
     message:
-      'El archivo no tiene un formato válido o no se pudo procesar. Verifica que sea el PDF final firmado que descargaste de Firmalo.',
+      'El archivo está dañado, vacío o no es un XML de auditoría ni un PDF final de Firmalo. Descárgalo de nuevo y vuelve a intentarlo.',
+    hideBackendDetail: true,
   },
 };
 
-const FILE_TYPE_LABELS = {
+const ARTIFACT_TYPE_LABELS: Record<VerifiedArtifactType, string> = {
   AUDIT_XML: 'XML de auditoría',
-  FINAL_PDF: 'PDF final',
-} as const;
+  FINAL_DOCUMENT: 'PDF final',
+};
 
 /**
- * Resultado de la verificación, en la misma página: aviso del estado y, si llegaron, el documento
- * vinculado y la evidencia.
+ * Resultado de la verificación, en la misma página: aviso del estado y, si llegó, el documento
+ * vinculado.
  *
  * En un `VALID` con documento vinculado se muestran, además, «Información del documento» y
  * «Constancia de conservación» con las secciones compartidas de la vista pública
@@ -82,6 +86,8 @@ const FILE_TYPE_LABELS = {
  * @param props.result - Respuesta del backend.
  * @returns Las tarjetas del resultado.
  *
+ * @throws Nada.
+ *
  * @example
  * ```tsx
  * {result && <VerificationResult result={result} />}
@@ -93,15 +99,8 @@ export function VerificationResult({
   result: DocumentVerificationResult;
 }) {
   const copy = STATUS_COPY[result.status];
-  const { document, evidence } = result;
+  const { document } = result;
   const isValidWithDocument = result.status === 'VALID' && !!document;
-  const hasEvidence =
-    !!evidence &&
-    !!(
-      evidence.verificationRecordDigest ||
-      evidence.signedHash ||
-      evidence.sealedAt
-    );
 
   return (
     <section
@@ -125,7 +124,11 @@ export function VerificationResult({
           <div className="flex flex-col">
             <InfoRow
               label="Archivo analizado"
-              value={result.fileType ? FILE_TYPE_LABELS[result.fileType] : null}
+              value={
+                result.artifactType
+                  ? ARTIFACT_TYPE_LABELS[result.artifactType]
+                  : null
+              }
             />
             <InfoRow
               label="Firmado el"
@@ -143,31 +146,6 @@ export function VerificationResult({
         </section>
       )}
 
-      {hasEvidence && (
-        <VerificationSection
-          title="Evidencia disponible"
-          description="Huellas registradas al completar el sellado del documento."
-        >
-          <div className="flex flex-col">
-            <InfoRow
-              label="Huella del XML de auditoría (SHA-256)"
-              value={evidence.verificationRecordDigest}
-              mono
-            />
-            <InfoRow
-              label="Huella del PDF firmado (SHA-256)"
-              value={evidence.signedHash}
-              mono
-            />
-            <InfoRow
-              label="Constancia emitida"
-              value={
-                evidence.sealedAt ? formatLongDateTime(evidence.sealedAt) : null
-              }
-            />
-          </div>
-        </VerificationSection>
-      )}
     </section>
   );
 }

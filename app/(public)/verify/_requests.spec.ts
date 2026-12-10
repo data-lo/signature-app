@@ -41,6 +41,8 @@ describe('verifyDocumentRequest', () => {
     expect(post).toHaveBeenCalledTimes(1);
     const [path, body, config] = post.mock.calls[0];
     expect(path).toBe(VERIFY_DOCUMENT_PATH);
+    // El puente de Next que reenvía en flujo, no el rewrite genérico que recorta a 25 MB.
+    expect(VERIFY_DOCUMENT_PATH).toBe('/verify-document');
     expect(body).toBeInstanceOf(FormData);
     const entries = Array.from((body as FormData).entries());
     expect(entries).toHaveLength(1);
@@ -67,7 +69,7 @@ describe('verifyDocumentRequest', () => {
       data: {
         data: {
           status: 'VALID',
-          fileType: 'AUDIT_XML',
+          artifactType: 'AUDIT_XML',
           document: { id: 'doc-1', fileName: 'contrato.pdf' },
         },
       },
@@ -75,7 +77,7 @@ describe('verifyDocumentRequest', () => {
 
     await expect(verifyDocumentRequest(xml)).resolves.toEqual({
       status: 'VALID',
-      fileType: 'AUDIT_XML',
+      artifactType: 'AUDIT_XML',
       document: { id: 'doc-1', fileName: 'contrato.pdf' },
     });
   });

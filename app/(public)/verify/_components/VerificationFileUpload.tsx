@@ -10,7 +10,7 @@ import {
 const LABELS = {
   idle: 'Arrastra tu documento aquí o <span class="filepond--label-action">da clic para seleccionar uno</span>',
   typeNotAllowed: 'Formato no permitido',
-  expectedTypes: 'Selecciona el PDF final firmado',
+  expectedTypes: 'Selecciona el XML de auditoría o el PDF final firmado',
   maxSizeExceeded: 'El archivo es demasiado grande',
   maxSize: 'El máximo es {filesize}',
 };
@@ -25,10 +25,10 @@ interface VerificationFileUploadProps {
 }
 
 /**
- * Zona de carga de la consulta pública: un único PDF final firmado.
+ * Zona de carga de la consulta pública: un único XML de auditoría o PDF final firmado.
  *
  * Sólo configura `FormFileUpload` con los tipos, el tope y los textos de esta pantalla; la regla
- * que habilita el botón vive en `verificationFileSchema`, no en FilePond.
+ * que habilita el botón vive en `validateVerificationFile`, no en FilePond.
  *
  * @param props - Archivo actual, su callback, el aviso de carga local y el error de validación.
  * @returns El campo de carga.

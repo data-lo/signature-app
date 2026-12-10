@@ -15,8 +15,15 @@ import { VerificationResult } from './VerificationResult';
 /** Isotipo de Firmalo: el mismo de Login, Signup y la barra lateral (`BRAND_ISOTYPE_SRC`). */
 export const VERIFY_BRAND_LOGO_SRC = '/isotipo-firmalo.svg';
 
+/** Estado visible mientras se envía y analiza el archivo (anunciado a lectores de pantalla). */
+export const VERIFYING_MESSAGE =
+  'Verificando el archivo. Si es grande, la subida puede tardar unos segundos.';
+
 const STEPS = [
-  { title: 'Carga el archivo', description: 'Selecciona el PDF final firmado.' },
+  {
+    title: 'Carga el archivo',
+    description: 'Selecciona el XML de auditoría o el PDF final firmado.',
+  },
   {
     title: 'Procesamos el archivo',
     description: 'Identificamos la evidencia disponible para su validación.',
@@ -94,7 +101,7 @@ export function VerifyDocumentView() {
             Verifica la integridad de un documento
           </h1>
           <p className="text-lg leading-relaxed text-[#68717c] sm:text-xl">
-            Comprueba que el PDF final mantenga su integridad y no haya sufrido modificaciones no autorizadas.
+            Comprueba que el XML de auditoría o el PDF final mantengan su integridad y no hayan sufrido modificaciones no autorizadas.
           </p>
         </header>
         </section>
@@ -126,7 +133,7 @@ export function VerifyDocumentView() {
         <section aria-labelledby="verification-file-title" className="flex flex-col gap-4">
           <div className="space-y-2">
             <h2 id="verification-file-title" className="text-lg font-semibold text-[#202733]">Archivo a verificar</h2>
-            <p className="text-sm leading-relaxed text-[#68717c]">Por ahora, solo aceptamos el archivo PDF final firmado.</p>
+            <p className="text-sm leading-relaxed text-[#68717c]">Acepta el XML de auditoría (hasta 128 MB) o el PDF final firmado (hasta 25 MB) que descargaste de Firmalo.</p>
           </div>
           <form
             onSubmit={handleSubmit}
@@ -157,8 +164,15 @@ export function VerifyDocumentView() {
               )}
             </Button>
 
-
-
+            {isPending && (
+              <p
+                role="status"
+                className="flex items-center gap-2 text-sm text-[#68717c]"
+              >
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+                {VERIFYING_MESSAGE}
+              </p>
+            )}
           </form>
         </section>
 

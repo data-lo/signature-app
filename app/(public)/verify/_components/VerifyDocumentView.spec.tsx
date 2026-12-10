@@ -5,8 +5,11 @@ import { AxiosError, type AxiosResponse } from 'axios';
 import { FileStatus } from 'filepond';
 
 import { verifyDocumentRequest } from '../_requests';
-import type { DocumentVerificationResult } from '../_schemas';
-import { VerifyDocumentView } from './VerifyDocumentView';
+import {
+  UNSUPPORTED_VERIFICATION_FILE_MESSAGE,
+  type DocumentVerificationResult,
+} from '../_schemas';
+import { VERIFYING_MESSAGE, VerifyDocumentView } from './VerifyDocumentView';
 import {
   getPublicDocumentRequest,
   type PublicDocumentView,
@@ -35,7 +38,7 @@ const DOCX = new File(['PK'], 'contrato.docx', {
 /**
  * FilePond necesita APIs que jsdom no tiene: se reemplaza por botones que disparan sus callbacks
  * con la secuencia real (cargando → IDLE). No aplica la validación de tipo de FilePond, así que el
- * Word llega al componente y prueba la validación propia (`verificationFileSchema`).
+ * Word llega al componente y prueba la validación propia (`validateVerificationFile`).
  */
 jest.mock('react-filepond', () => ({
   registerPlugin: jest.fn(),
@@ -128,18 +131,15 @@ function httpError(status: number) {
   );
 }
 
+/** Respuesta VALID tal como la devuelve signature-server. */
 const VALID_RESULT: DocumentVerificationResult = {
   status: 'VALID',
-  fileType: 'FINAL_PDF',
+  artifactType: 'FINAL_DOCUMENT',
+  message: 'El archivo corresponde a un documento verificable.',
   document: {
     id: 'doc-1',
     fileName: 'contrato.pdf',
     signedAt: '2026-11-19T12:00:00.000Z',
-  },
-  evidence: {
-    verificationRecordDigest: 'a'.repeat(64),
-    signedHash: 'b'.repeat(64),
-    sealedAt: '2026-11-19T12:05:00.000Z',
   },
 };
 
@@ -160,7 +160,11 @@ describe('VerifyDocumentView', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText('Consulta pública')).toBeInTheDocument();
-    expect(screen.getByText('Por ahora, solo aceptamos el archivo PDF final firmado.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Acepta el XML de auditoría (hasta 128 MB) o el PDF final firmado (hasta 25 MB) que descargaste de Firmalo.',
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Cómo funciona' }),
     ).toBeInTheDocument();
@@ -201,6 +205,8 @@ describe('VerifyDocumentView', () => {
     expect(screen.queryByText('Procesando el archivo…')).not.toBeInTheDocument();
     expect(verifyButton()).toBeDisabled();
     expect(verifyButton()).toHaveTextContent('Verificando…');
+    // Estado de carga visible y anunciado mientras se envía y analiza el archivo.
+    expect(screen.getByRole('status')).toHaveTextContent(VERIFYING_MESSAGE);
 
     resolve(VALID_RESULT);
 
@@ -212,7 +218,7 @@ describe('VerifyDocumentView', () => {
     ).toBeInTheDocument();
     expect(within(result).getByText('contrato.pdf')).toBeInTheDocument();
     expect(within(result).getByText('PDF final')).toBeInTheDocument();
-    expect(within(result).getByText('a'.repeat(64))).toBeInTheDocument();
+    expect(screen.queryByText(VERIFYING_MESSAGE)).not.toBeInTheDocument();
     expect(
       within(result).getByRole('link', {
         name: /información pública del documento/i,
@@ -227,26 +233,47 @@ describe('VerifyDocumentView', () => {
     ).toBeInTheDocument();
   });
 
-  it('verifica un PDF final', async () => {
+  /** Criterio 2: un XML de auditoría válido se procesa y su resultado aparece en pantalla. */
+  it('verifica un XML de auditoría y muestra el resultado', async () => {
     verifyMock.mockResolvedValue({
       ...VALID_RESULT,
-      fileType: 'FINAL_PDF',
+      artifactType: 'AUDIT_XML',
     });
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
+    expect(verifyButton()).toBeEnabled();
     await userEvent.click(verifyButton());
 
-    expect(verifyMock.mock.calls[0][0]).toBe(PDF);
-    expect(await screen.findByText('PDF final')).toBeInTheDocument();
+    expect(verifyMock.mock.calls[0][0]).toBe(XML);
+    const result = await screen.findByRole('region', {
+      name: 'Resultado de la verificación',
+    });
+    expect(within(result).getByText('Documento verificado')).toBeInTheDocument();
+    expect(within(result).getByText('XML de auditoría')).toBeInTheDocument();
   });
 
-  it('rechaza XML y muestra que solo se acepta el PDF final firmado', async () => {
+  it('un XML alterado explica que se modificó y qué hacer', async () => {
+    verifyMock.mockResolvedValue({
+      status: 'COMPROMISED',
+      artifactType: 'AUDIT_XML',
+      message:
+        'El archivo cargado no corresponde a la evidencia registrada para este documento. Su integridad no puede validarse.',
+    });
     renderView();
+
     await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
-    expect(screen.getByText('Solo se acepta el PDF final firmado (.pdf).')).toBeInTheDocument();
-    expect(verifyButton()).toBeDisabled();
-    expect(verifyMock).not.toHaveBeenCalled();
+    await userEvent.click(verifyButton());
+
+    const result = await screen.findByRole('region', {
+      name: 'Resultado de la verificación',
+    });
+    const alert = within(result).getByRole('status');
+    expect(alert).toHaveAttribute('data-variant', 'error');
+    expect(alert).toHaveTextContent('El archivo fue modificado');
+    expect(alert).toHaveTextContent(/Descarga de nuevo el XML/);
+    // Nunca el genérico "Ocurrió un error" para un archivo que sí se analizó.
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('rechaza un formato no permitido y mantiene el botón deshabilitado', async () => {
@@ -255,9 +282,7 @@ describe('VerifyDocumentView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cargar Word' }));
 
     expect(
-      screen.getByText(
-        'Solo se acepta el PDF final firmado (.pdf).',
-      ),
+      screen.getByText(UNSUPPORTED_VERIFICATION_FILE_MESSAGE),
     ).toBeInTheDocument();
     expect(verifyButton()).toBeDisabled();
     expect(
@@ -295,8 +320,9 @@ describe('VerifyDocumentView', () => {
 
   it.each([
     [422, 'No pudimos leer el archivo'],
-    [404, 'No encontramos evidencia para este archivo'],
     [413, 'El archivo es demasiado grande'],
+    [429, 'Demasiadas consultas seguidas'],
+    [504, 'El servicio de verificación no respondió'],
     [500, 'No pudimos verificar el archivo'],
   ])(
     'HTTP %i muestra "%s" sin el detalle del backend',
@@ -315,10 +341,10 @@ describe('VerifyDocumentView', () => {
 
   it.each([
     ['VALID', 'success', 'Documento verificado'],
-    ['INVALID', 'error', 'No se pudo comprobar la integridad'],
+    ['COMPROMISED', 'error', 'El archivo fue modificado'],
     ['NOT_FOUND', 'warning', 'Sin evidencia registrada'],
-    ['PENDING', 'warning', 'Evidencia pendiente'],
-    ['ERROR', 'error', 'No se pudo procesar el archivo'],
+    ['UNSUPPORTED_FILE', 'error', 'Formato no admitido'],
+    ['INVALID_FILE', 'error', 'No se pudo procesar el archivo'],
   ] as const)('estado %s: aviso %s "%s"', async (status, variant, title) => {
     verifyMock.mockResolvedValue({ status });
     renderView();
@@ -333,15 +359,12 @@ describe('VerifyDocumentView', () => {
     const alert = within(result).getByRole('status');
     expect(alert).toHaveAttribute('data-variant', variant);
     expect(alert).toHaveTextContent(title);
-    // Sin documento ni evidencia, no se pintan tarjetas vacías.
+    // Sin documento, no se pintan tarjetas vacías.
     expect(
       within(result).queryByText('Información del documento'),
     ).not.toBeInTheDocument();
     expect(
       within(result).queryByText('Detalle de la verificación'),
-    ).not.toBeInTheDocument();
-    expect(
-      within(result).queryByText('Evidencia disponible'),
     ).not.toBeInTheDocument();
   });
 
@@ -378,19 +401,24 @@ describe('VerifyDocumentView', () => {
     expect(alert).not.toHaveTextContent('Firmalo');
   });
 
-  it('muestra el detalle del backend como complemento del estado', async () => {
+  it('un archivo inválido muestra un texto propio, no el del backend', async () => {
     verifyMock.mockResolvedValue({
-      status: 'PENDING',
-      message: 'El sellado sigue en proceso.',
+      status: 'INVALID_FILE',
+      message: 'No fue posible procesar el archivo seleccionado.',
     });
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cargar PDF' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar XML' }));
     await userEvent.click(verifyButton());
 
-    expect(
-      await screen.findByText('El sellado sigue en proceso.'),
-    ).toBeInTheDocument();
+    const result = await screen.findByRole('region', {
+      name: 'Resultado de la verificación',
+    });
+    const alert = within(result).getByRole('status');
+    expect(alert).toHaveTextContent(/dañado, vacío o no es un XML de auditoría/);
+    expect(alert).not.toHaveTextContent(
+      'No fue posible procesar el archivo seleccionado.',
+    );
   });
 
   it('elegir otro archivo descarta el resultado anterior', async () => {

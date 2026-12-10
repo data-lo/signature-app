@@ -2,12 +2,25 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+import { ZodError } from 'zod';
 
 import { verifyDocumentRequest } from '../_requests';
 
-/** Por qué no se obtuvo un resultado de verificación. */
+/**
+ * Por qué no se obtuvo un resultado de verificación.
+ *
+ * Son fallos de la CONSULTA, no del archivo: un archivo alterado, inválido o sin evidencia llega
+ * como respuesta normal con su `status` (ver `VERIFICATION_STATUSES`) y lo explica
+ * `VerificationResult`.
+ */
 export type VerificationFailureKind =
-  'FORMAT' | 'NOT_FOUND' | 'TOO_LARGE' | 'NETWORK' | 'UNKNOWN';
+  | 'FORMAT'
+  | 'TOO_LARGE'
+  | 'RATE_LIMITED'
+  | 'UNAVAILABLE'
+  | 'NETWORK'
+  | 'UNEXPECTED_RESPONSE'
+  | 'UNKNOWN';
 
 /** Fallo de la consulta, listo para mostrar. */
 export interface VerificationFailure {
@@ -23,21 +36,32 @@ const FAILURES: Record<
   FORMAT: {
     title: 'No pudimos leer el archivo',
     message:
-      'El archivo no es un PDF final firmado de Firmalo o está dañado. Revisa que sea el archivo que descargaste y vuelve a intentarlo.',
-  },
-  NOT_FOUND: {
-    title: 'No encontramos evidencia para este archivo',
-    message:
-      'No hay ningún documento firmado en Firmalo que corresponda a este archivo.',
+      'El archivo no es un XML de auditoría ni un PDF final de Firmalo, o está dañado. Revisa que sea el archivo que descargaste y vuelve a intentarlo.',
   },
   TOO_LARGE: {
     title: 'El archivo es demasiado grande',
-    message: 'El archivo supera el tamaño máximo permitido para la consulta.',
+    message:
+      'El XML de auditoría puede pesar hasta 128 MB y el PDF final hasta 25 MB.',
+  },
+  RATE_LIMITED: {
+    title: 'Demasiadas consultas seguidas',
+    message:
+      'Hiciste varias verificaciones en poco tiempo. Espera un minuto y vuelve a intentarlo.',
+  },
+  UNAVAILABLE: {
+    title: 'El servicio de verificación no respondió',
+    message:
+      'No pudimos completar la consulta en este momento. Inténtalo de nuevo en unos minutos.',
   },
   NETWORK: {
     title: 'No pudimos conectar con el servicio',
     message:
       'Revisa tu conexión a internet e inténtalo de nuevo. Tu archivo no se envió.',
+  },
+  UNEXPECTED_RESPONSE: {
+    title: 'No pudimos interpretar el resultado',
+    message:
+      'El servicio respondió algo que esta página no reconoce. Recarga la página e inténtalo de nuevo.',
   },
   UNKNOWN: {
     title: 'No pudimos verificar el archivo',
@@ -55,9 +79,11 @@ const FAILURES: Record<
  * @param error - Lo que lanzó `verifyDocumentRequest`.
  * @returns El tipo de fallo con su título y mensaje.
  *
+ * @throws Nada.
+ *
  * @example
  * ```ts
- * toVerificationFailure(axiosErrorWithStatus(422)).kind; // 'FORMAT'
+ * toVerificationFailure(axiosErrorWithStatus(429)).kind; // 'RATE_LIMITED'
  * ```
  */
 export function toVerificationFailure(error: unknown): VerificationFailure {
@@ -65,33 +91,44 @@ export function toVerificationFailure(error: unknown): VerificationFailure {
   return { kind, ...FAILURES[kind] };
 }
 
+/**
+ * Tipo de fallo según el error.
+ *
+ * @param error - Lo que lanzó `verifyDocumentRequest`.
+ * @returns El tipo de fallo.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * classifyFailure(axiosErrorWithStatus(504)); // 'UNAVAILABLE'
+ * ```
+ */
 function classifyFailure(error: unknown): VerificationFailureKind {
+  // La respuesta llegó pero con una forma que no conocemos (p. ej. un estado nuevo del backend).
+  if (error instanceof ZodError) return 'UNEXPECTED_RESPONSE';
   if (!isAxiosError(error)) return 'UNKNOWN';
-  // Sin respuesta: la petición no llegó (sin red, CORS, servidor caído).
+  // Sin respuesta: la petición no llegó (sin red, servidor de la app caído).
   if (!error.response) return 'NETWORK';
 
-  switch (error.response.status) {
-    case 400:
-    case 415:
-    case 422:
-      return 'FORMAT';
-    case 404:
-      return 'NOT_FOUND';
-    case 413:
-      return 'TOO_LARGE';
-    default:
-      return 'UNKNOWN';
-  }
+  const { status } = error.response;
+  if (status === 400 || status === 415 || status === 422) return 'FORMAT';
+  if (status === 413) return 'TOO_LARGE';
+  if (status === 429) return 'RATE_LIMITED';
+  if (status === 502 || status === 503 || status === 504) return 'UNAVAILABLE';
+  return 'UNKNOWN';
 }
 
 /**
- * Consulta pública de verificación de un PDF final firmado.
+ * Consulta pública de verificación de un XML de auditoría o un PDF final firmado.
  *
  * Envía sólo el archivo (ver `verifyDocumentRequest`) y no registra nada de él: ni en consola ni
  * en la telemetría. El resultado vive en la mutación, así que la página no cambia de ruta.
  *
  * @returns `verify(file)` para consultar, el `result` de una respuesta exitosa, el `failure` de
  *   una fallida, `isPending` mientras se procesa y `reset()` para volver al estado inicial.
+ *
+ * @throws Nada: los errores quedan en `failure`.
  *
  * @example
  * ```tsx

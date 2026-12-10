@@ -21,8 +21,12 @@ describe('toVerificationFailure', () => {
     [400, 'FORMAT'],
     [415, 'FORMAT'],
     [422, 'FORMAT'],
-    [404, 'NOT_FOUND'],
     [413, 'TOO_LARGE'],
+    [429, 'RATE_LIMITED'],
+    [502, 'UNAVAILABLE'],
+    [503, 'UNAVAILABLE'],
+    [504, 'UNAVAILABLE'],
+    [404, 'UNKNOWN'],
     [500, 'UNKNOWN'],
   ])('HTTP %i → %s', (status, kind) => {
     expect(toVerificationFailure(httpError(status)).kind).toBe(kind);
@@ -37,8 +41,14 @@ describe('toVerificationFailure', () => {
     expect(failure.message).toMatch(/conexión/);
   });
 
-  it('una respuesta con forma inesperada es un error desconocido', () => {
-    expect(toVerificationFailure(new ZodError([])).kind).toBe('UNKNOWN');
+  it('una respuesta con forma inesperada lo dice, en vez de un error genérico', () => {
+    expect(toVerificationFailure(new ZodError([])).kind).toBe(
+      'UNEXPECTED_RESPONSE',
+    );
+  });
+
+  it('el límite de consultas explica que hay que esperar', () => {
+    expect(toVerificationFailure(httpError(429)).message).toMatch(/minuto/);
   });
 
   it('nunca muestra el mensaje del backend', () => {
