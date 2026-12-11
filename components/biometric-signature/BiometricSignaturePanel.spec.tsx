@@ -3,6 +3,10 @@ import { render, screen } from '@testing-library/react';
 import { BiometricSignatureStatus } from '@/lib/enums/document';
 import type { BiometricSignatureSession } from '@/lib/biometric-signature';
 import BiometricSignaturePanel, {
+  BIOMETRIC_LINK_EXPIRED_MESSAGE,
+  BIOMETRIC_LINK_RENEWED_MESSAGE,
+  BIOMETRIC_VALIDATION_FAILED_MESSAGE,
+  isLinkExpiredByTime,
   toBiometricSignatureViewKind,
   type BiometricSigningProps,
 } from './BiometricSignaturePanel';
@@ -41,7 +45,7 @@ describe('toBiometricSignatureViewKind', () => {
   it.each([
     [null, 'idle'],
     [BiometricSignatureStatus.Pending, 'pending'],
-    [BiometricSignatureStatus.InProgress, 'capturing'],
+    [BiometricSignatureStatus.InProgress, 'processing'],
     [BiometricSignatureStatus.Approved, 'approved'],
     [BiometricSignatureStatus.Declined, 'declined'],
     [BiometricSignatureStatus.Expired, 'expired'],
@@ -115,7 +119,7 @@ describe('BiometricSignaturePanel', () => {
     expect(document.querySelector('.lucide-smartphone')).not.toBeInTheDocument();
   });
 
-  it('en captura sin URL: avisa que espera el resultado', () => {
+  it('en proceso sin URL: avisa que la validación sigue en proceso, sin botones', () => {
     renderPanel({
       session: session({
         status: BiometricSignatureStatus.InProgress,
@@ -123,8 +127,22 @@ describe('BiometricSignaturePanel', () => {
       }),
     });
 
-    expect(screen.getByRole('status')).toHaveTextContent(/esperando el resultado/i);
-    expect(screen.getByText(/esperando el resultado/i)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /validación de identidad y prueba de vida está en proceso/i,
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('en proceso con la liga vigente: deja volver a abrirla', () => {
+    renderPanel({
+      session: session({ status: BiometricSignatureStatus.InProgress }),
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent(/está en proceso/i);
+    expect(
+      screen.getByRole('link', { name: /vuelve a abrir la verificación/i }),
+    ).toHaveAttribute('href', 'https://verify.didit.me/session/abc');
   });
 
   it('aprobada: indica que se está registrando la firma, sin botones', () => {
@@ -152,11 +170,18 @@ describe('BiometricSignaturePanel', () => {
   });
 
   it.each([
-    [BiometricSignatureStatus.Declined, /fue rechazada/i],
-    [BiometricSignatureStatus.Expired, /expiró/i],
-    [BiometricSignatureStatus.Failed, /no se pudo completar/i],
-  ])('%s: explica el motivo y ofrece reintentar', async (status, message) => {
-    const props = renderPanel({ session: session({ status, url: null }) });
+    [BiometricSignatureStatus.Declined, null, BIOMETRIC_VALIDATION_FAILED_MESSAGE],
+    [BiometricSignatureStatus.Failed, null, BIOMETRIC_VALIDATION_FAILED_MESSAGE],
+    [BiometricSignatureStatus.Expired, null, /se abandonó/i],
+    [
+      BiometricSignatureStatus.Expired,
+      '2020-01-01T00:00:00.000Z',
+      BIOMETRIC_LINK_EXPIRED_MESSAGE,
+    ],
+  ])('%s (vence %s): explica el motivo y ofrece reintentar', async (status, expiresAt, message) => {
+    const props = renderPanel({
+      session: session({ status, url: null, expiresAt }),
+    });
 
     const alert = screen.getByText(message).closest('[role="alert"]');
     expect(alert).toHaveAttribute('data-slot', 'alert');
@@ -174,5 +199,79 @@ describe('BiometricSignaturePanel', () => {
     expect(
       screen.getByRole('button', { name: /obteniendo ubicación/i }),
     ).toBeDisabled();
+  });
+  describe('liga caducada por tiempo', () => {
+    const expiredByTime = session({
+      attemptId: 'attempt-1',
+      status: BiometricSignatureStatus.Expired,
+      url: null,
+      expiresAt: '2020-01-01T00:00:00.000Z',
+    });
+
+    it('distingue el vencimiento por tiempo del abandono', () => {
+      expect(isLinkExpiredByTime(expiredByTime)).toBe(true);
+      expect(
+        isLinkExpiredByTime(session({ status: BiometricSignatureStatus.Expired })),
+      ).toBe(false);
+      expect(
+        isLinkExpiredByTime(
+          session({
+            status: BiometricSignatureStatus.Expired,
+            expiresAt: '2999-01-01T00:00:00.000Z',
+          }),
+        ),
+      ).toBe(false);
+      expect(
+        isLinkExpiredByTime(
+          session({ expiresAt: '2020-01-01T00:00:00.000Z' }),
+        ),
+      ).toBe(false);
+    });
+
+    it('si caduca la liga que pidió en esta pantalla, genera otra una sola vez y avisa', async () => {
+      const onStart = jest.fn();
+      const props = (s: BiometricSignatureSession | null): BiometricSigningProps => ({
+        session: s,
+        isLoading: false,
+        geoBlockedReason: null,
+        isRequestingLocation: false,
+        isStarting: false,
+        onStart,
+        verificationScope: 'document',
+      });
+      const { rerender } = render(<BiometricSignaturePanel {...props(null)} />);
+
+      await userEvent.click(screen.getByRole('checkbox', { name: /acepto/i }));
+      await userEvent.click(screen.getByRole('button', { name: /firmar con biometría/i }));
+      expect(onStart).toHaveBeenCalledTimes(1);
+
+      rerender(<BiometricSignaturePanel {...props(session())} />);
+      rerender(<BiometricSignaturePanel {...props(expiredByTime)} />);
+      expect(onStart).toHaveBeenCalledTimes(2);
+
+      rerender(
+        <BiometricSignaturePanel {...props(session({ attemptId: 'attempt-2' }))} />,
+      );
+      expect(screen.getByText(BIOMETRIC_LINK_RENEWED_MESSAGE)).toBeInTheDocument();
+
+      // La segunda caducidad ya no se renueva sola: espera un clic.
+      rerender(
+        <BiometricSignaturePanel
+          {...props({ ...expiredByTime, attemptId: 'attempt-2' })}
+        />,
+      );
+      expect(onStart).toHaveBeenCalledTimes(2);
+      expect(screen.getByText(BIOMETRIC_LINK_EXPIRED_MESSAGE)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    });
+
+    it('si la pantalla se abre con la liga ya caducada, no genera otra sin un clic', async () => {
+      const props = renderPanel({ session: expiredByTime });
+
+      await userEvent.click(screen.getByRole('checkbox', { name: /acepto/i }));
+
+      expect(props.onStart).not.toHaveBeenCalled();
+      expect(screen.getByText(BIOMETRIC_LINK_EXPIRED_MESSAGE)).toBeInTheDocument();
+    });
   });
 });
