@@ -139,7 +139,7 @@ export function buildCreateDocumentProgress({
     isComplete: hasSigners && hasAllSignaturesPlaced,
     missingMessage:
       hasUsableFile && hasSigners && !hasAllSignaturesPlaced
-        ? `${SIGNATURE_POSITION_REQUIRED_MESSAGE} Falta: ${signersWithoutPosition.join(', ')}.`
+        ? `${SIGNATURE_POSITION_REQUIRED_MESSAGE} Pendiente: ${signersWithoutPosition.join(', ')}.`
         : undefined,
   };
 

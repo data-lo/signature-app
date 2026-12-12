@@ -78,11 +78,12 @@ export default function SmartSearchCard({
       role="group"
       aria-labelledby={TITLE_ID}
       data-slot="smart-search-card"
+      className="rounded-lg border-border shadow-none"
     >
       <CardHeader>
         <CardTitle id={TITLE_ID} className="flex items-center gap-2">
           <Sparkles
-            className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+            className="size-4 shrink-0 text-primary"
             aria-hidden
           />
           Búsqueda Inteligente

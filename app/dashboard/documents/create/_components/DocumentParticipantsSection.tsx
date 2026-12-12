@@ -5,12 +5,12 @@ import { FormSection } from '@/components/form/form-section';
 import type { SectionState } from '../_interfaces/section-state.interface';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
 import CollaboratorsFieldArray from './CollaboratorsFieldArray';
-import IncludeMeAsSignerField from './IncludeMeAsSignerField';
-import RequiresOrderField from './RequiresOrderField';
 
 interface DocumentParticipantsSectionProps {
   state: SectionState;
   control: Control<CreateDocumentSignaturesFormValues>;
+  onLocateSignature: (index: number) => void;
+  canLocateSignature: boolean;
 }
 
 /**
@@ -22,14 +22,15 @@ interface DocumentParticipantsSectionProps {
  * "Requiere firmas en orden" se movió aquí desde la sección de configuración: es el interruptor que
  * hace aparecer las manijas de arrastre y la numeración **dentro de esta misma lista**
  * (`CollaboratorsFieldArray`), y desde el otro acordeón el usuario activaba algo cuyo efecto no
- * podía ver. Va arriba de la lista para que la causa se lea antes que el efecto.
+ * podía ver.
  *
- * El interruptor sigue siendo el mismo campo del formulario (`requiresOrder`), así que el payload
- * enviado al backend no cambia: la mudanza es de ubicación, no de contrato.
+ * Los controles de inclusión y orden se muestran junto a las acciones de participantes.
  */
 export default function DocumentParticipantsSection({
   state,
   control,
+  onLocateSignature,
+  canLocateSignature,
 }: DocumentParticipantsSectionProps) {
   return (
     <FormSection
@@ -40,9 +41,7 @@ export default function DocumentParticipantsSection({
       missingRequirementMessage={state.missingRequirementMessage}
       contentClassName="flex flex-col gap-4"
     >
-      <RequiresOrderField control={control} />
-      <CollaboratorsFieldArray control={control} />
-      <IncludeMeAsSignerField control={control} />
+      <CollaboratorsFieldArray control={control} showParticipantOptions onLocateSignature={onLocateSignature} canLocateSignature={canLocateSignature} />
     </FormSection>
   );
 }

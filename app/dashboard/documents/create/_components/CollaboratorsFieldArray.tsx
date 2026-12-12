@@ -7,7 +7,7 @@ import {
   useWatch,
   type Control,
 } from 'react-hook-form';
-import { BookUser, UserPlus, Eye } from 'lucide-react';
+import { BookUser, Plus } from 'lucide-react';
 import {
   DndContext,
   closestCenter,
@@ -27,6 +27,8 @@ import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import CollaboratorFormItem from './CollaboratorFormItem';
 import DirectoryContactsDialog from './DirectoryContactsDialog';
 import SortableCollaboratorItem from './SortableCollaboratorItem';
+import IncludeMeAsSignerField from './IncludeMeAsSignerField';
+import RequiresOrderField from './RequiresOrderField';
 import { resolveSelfSignerSync } from '../_mappers/self-signer.mapper';
 import {
   collaboratorFromDirectoryContact,
@@ -39,6 +41,9 @@ import {
 
 interface CollaboratorsFieldArrayProps {
   control: Control<CreateDocumentSignaturesFormValues>;
+  showParticipantOptions?: boolean;
+  onLocateSignature?: (index: number) => void;
+  canLocateSignature?: boolean;
 }
 
 /**
@@ -50,6 +55,9 @@ interface CollaboratorsFieldArrayProps {
  */
 export default function CollaboratorsFieldArray({
   control,
+  showParticipantOptions = false,
+  onLocateSignature,
+  canLocateSignature = false,
 }: CollaboratorsFieldArrayProps) {
   const { fields, append, remove, move } = useFieldArray({
     control,
@@ -97,7 +105,7 @@ export default function CollaboratorsFieldArray({
     remove(index);
   }
   // El orden solo cobra sentido cuando hay al menos dos firmantes. El interruptor está justo
-  // encima de esta lista (`DocumentParticipantsSection`) y se puede activar antes, pero los
+  // junto a esta lista (`DocumentParticipantsSection`) y se puede activar antes, pero los
   // controles de arrastre aparecen hasta entonces.
   const canReorder = requiresOrder === true && countSigners(fields) >= 2;
 
@@ -121,40 +129,39 @@ export default function CollaboratorsFieldArray({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-foreground">
-          Participantes
-        </span>
-        <div className="flex gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            variant="outline"
-            size="sm"
+            className="h-9 gap-1.5 px-2 text-xs"
             onClick={() => append(emptySigner())}
           >
-            <UserPlus className="size-3.5" />
+            <Plus className="size-4" />
             Firmante
           </Button>
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            className="h-9 gap-1.5 px-2 text-xs"
             onClick={() => append(emptyWitness())}
           >
-            <Eye className="size-3.5" />
+            <Plus className="size-4" />
             Testigo
           </Button>
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            className="h-9 gap-1.5 px-2 text-xs"
             onClick={() => setIsDirectoryOpen(true)}
           >
-            <BookUser className="size-3.5" />
+            <BookUser className="size-4" />
             Directorio
           </Button>
         </div>
+        {showParticipantOptions && <RequiresOrderField control={control} compact />}
       </div>
+
+      {showParticipantOptions && <IncludeMeAsSignerField control={control} />}
 
       <DirectoryContactsDialog
         open={isDirectoryOpen}
@@ -194,6 +201,8 @@ export default function CollaboratorsFieldArray({
                       isSelf={isSelfSigner(field)}
                       orderIndex={index + 1}
                       dragHandleProps={dragHandleProps}
+                      onLocateSignature={onLocateSignature ? () => onLocateSignature(index) : undefined}
+                      canLocateSignature={canLocateSignature}
                     />
                   )}
                 </SortableCollaboratorItem>
@@ -210,6 +219,8 @@ export default function CollaboratorsFieldArray({
               control={control}
               onRemove={() => handleRemove(index)}
               isSelf={isSelfSigner(field)}
+              onLocateSignature={onLocateSignature ? () => onLocateSignature(index) : undefined}
+              canLocateSignature={canLocateSignature}
             />
           ))}
         </div>

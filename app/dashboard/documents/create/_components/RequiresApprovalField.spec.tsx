@@ -101,6 +101,14 @@ describe('RequiresApprovalField', () => {
     ).toBeInTheDocument();
   });
 
+  it('explica la aprobación en la ayuda', async () => {
+    useAuthStore.setState({ activeAccount: buildActiveAccount() });
+    renderWithProviders(<Harness />);
+
+    act(() => screen.getByRole('button', { name: "¿Qué significa 'Requiere aprobación'?" }).focus());
+    expect(await screen.findByText('Si requiere aprobación, el documento pasará primero por un usuario autorizado de tu organización antes de enviarse a los firmantes.')).toBeInTheDocument();
+  });
+
   it('bug corregido: si la cuenta activa cambia a PERSONAL con el valor ya en true, se fuerza a false (no solo se oculta)', () => {
     useAuthStore.setState({ activeAccount: buildActiveAccount() });
     const { rerender } = renderWithProviders(<Harness defaultValue />);

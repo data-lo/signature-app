@@ -34,6 +34,7 @@ interface SignaturePlacementFieldProps {
   setValue: UseFormSetValue<CreateDocumentSignaturesFormValues>;
   /** Se limita a reenviar el conteo del visor hacia la pantalla (ver `useDocumentFileSelection`). */
   onPageCountChange?: (pageCount: number) => void;
+  highlightedSigner?: number | null;
 }
 
 const REJECT_FLASH_MS = 350;
@@ -75,6 +76,7 @@ export default function SignaturePlacementField({
   getValues,
   setValue,
   onPageCountChange,
+  highlightedSigner = null,
 }: SignaturePlacementFieldProps) {
   const collaborators = useWatch({ control, name: 'collaborators' });
   const [activeDrag, setActiveDrag] = useState<SignatureDragPayload | null>(
@@ -263,6 +265,7 @@ export default function SignaturePlacementField({
           signers={signers}
           rejectedId={rejectedId}
           rejectionNonce={rejectionNonce}
+          highlightedSigner={highlightedSigner}
         />
         <div className="min-h-0 flex-1">
           <SignaturePlacementPdfPreview
