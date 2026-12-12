@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { StepProgress } from '@/components/step-progress';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import BiometricSignaturePanel, { type BiometricSigningProps } from '@/components/biometric-signature/BiometricSignaturePanel';
 import SignatureVerificationCard, { type SignatureVerificationProps } from './SignatureVerificationCard';
@@ -23,7 +24,7 @@ export default function GuidedBiometricSigning({ step, onStepChange, fileName, b
   const busy = Boolean(biometric?.isStarting || biometric?.isRequestingLocation);
   return (
     <section aria-label="Firma guiada" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
-      <p className="text-xs font-semibold tracking-widest text-primary">PASO {step} DE 2</p>
+      <StepProgress step={step} total={2} label="Progreso de firma" />
       {step === 1 ? <>
         <h2 className="text-lg font-semibold">Revisa el documento</h2>
         <p className="text-sm text-muted-foreground">Lee el contenido y verifica que sea correcto. Cuando termines, continúa para confirmar tu firma.</p>

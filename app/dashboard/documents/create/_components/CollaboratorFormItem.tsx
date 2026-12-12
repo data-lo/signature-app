@@ -1,7 +1,7 @@
 'use client';
 
 import { useWatch, type Control } from 'react-hook-form';
-import { GripVertical, X } from 'lucide-react';
+import { FileSearchCorner, GripVertical, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FormInput } from '@/components/form/form-input';
 import { formatPersonName } from '@/lib/format-person-name';
@@ -32,6 +32,8 @@ interface CollaboratorFormItemProps {
   orderIndex?: number;
   /** Solo se pasa junto con `orderIndex`, cuando el reordenamiento por Drag and Drop está activo. */
   dragHandleProps?: DragHandleProps;
+  onLocateSignature?: () => void;
+  canLocateSignature?: boolean;
 }
 
 /**
@@ -57,6 +59,8 @@ export default function CollaboratorFormItem({
   isSelf = false,
   orderIndex,
   dragHandleProps,
+  onLocateSignature,
+  canLocateSignature = false,
 }: CollaboratorFormItemProps) {
   const collaboratorType = useWatch({
     control,
@@ -66,6 +70,7 @@ export default function CollaboratorFormItem({
     control,
     name: `collaborators.${index}.source`,
   });
+  const collaborator = useWatch({ control, name: `collaborators.${index}` });
   const signatureType = useWatch({ control, name: 'signatureType' });
   const isSigner = collaboratorType === 'SIGNER';
   // Elegido del Directorio con usuario vinculado: su identidad la resuelve el backend desde ese
@@ -78,9 +83,9 @@ export default function CollaboratorFormItem({
   const showSignerTaxId = isSigner && signatureType === 'ADVANCED';
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-input p-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {dragHandleProps && (
             <button
               type="button"
@@ -100,11 +105,11 @@ export default function CollaboratorFormItem({
               {orderIndex}
             </span>
           )}
-          <span className="text-xs font-semibold tracking-wide text-muted-foreground">
+          <span className="text-sm font-semibold text-foreground">
             {isSigner ? 'Firmante' : 'Testigo'}
           </span>
           {isSelf && (
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+            <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
               Tú
             </span>
           )}
@@ -114,15 +119,36 @@ export default function CollaboratorFormItem({
             </span>
           )}
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          onClick={onRemove}
-          aria-label={isSelf ? 'Quitarme como firmante' : 'Quitar participante'}
-        >
-          <X className="size-3.5" />
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {collaborator?.collaboratorType === 'SIGNER' && onLocateSignature ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className={`h-10 gap-1.5 px-2 text-xs ${collaborator.signatures.length ? 'text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/50' : 'text-amber-800 hover:bg-amber-50 hover:text-amber-900 dark:text-amber-300 dark:hover:bg-amber-950/50'}`}
+              onClick={onLocateSignature}
+              disabled={!canLocateSignature}
+              title="Ubicar firma"
+              aria-label={`Ubicar firma de ${[collaborator.firstName, collaborator.lastName].filter(Boolean).join(' ') || `firmante ${index + 1}`}: ${collaborator.signatures.length ? 'firma ubicada' : 'firma sin ubicar'}`}
+            >
+              <FileSearchCorner aria-hidden="true" className="size-4" />
+              {collaborator.signatures.length ? 'Firma ubicada' : 'Firma sin ubicar'}
+            </Button>
+          ) : collaborator?.collaboratorType === 'SIGNER' && (
+            <span className={collaborator.signatures.length ? 'rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950/50 dark:text-amber-300'}>
+              {collaborator.signatures.length ? 'Firma ubicada' : 'Firma sin ubicar'}
+            </span>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 text-muted-foreground hover:text-foreground"
+            onClick={onRemove}
+            aria-label={isSelf ? 'Quitarme como firmante' : 'Quitar participante'}
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -161,7 +187,9 @@ export default function CollaboratorFormItem({
       )}
 
       {!isReadOnly && (
-        <AddToDirectoryCheckbox control={control} index={index} />
+        <div className="border-t border-border pt-3">
+          <AddToDirectoryCheckbox control={control} index={index} />
+        </div>
       )}
     </div>
   );

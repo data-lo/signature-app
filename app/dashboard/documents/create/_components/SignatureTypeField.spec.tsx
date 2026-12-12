@@ -23,15 +23,6 @@ function setBiometricPlan(graphSignatureBiometrics: boolean) {
   });
 }
 
-/**
- * Abre el selector con el teclado: jsdom no dispara los PointerEvent con los que @base-ui/react
- * abre el Select con click (ver `form-select.spec.tsx`).
- */
-async function openSelect(user: ReturnType<typeof userEvent.setup>) {
-  screen.getByRole('combobox').focus();
-  await user.keyboard('{Enter}');
-}
-
 const WARNING =
   'Para firmar documentos es necesario configurar tu identidad y firma.';
 
@@ -90,7 +81,7 @@ describe('SignatureTypeField', () => {
 
     render(<Harness signatureType="SIMPLE" />);
 
-    const select = screen.getByRole('combobox');
+    const select = screen.getByRole('radio', { name: 'Firma Grafo' });
 
     expect(select).not.toBeDisabled();
     expect(select).not.toHaveAttribute('aria-disabled', 'true');
@@ -142,14 +133,12 @@ describe('SignatureTypeField', () => {
       setBiometricPlan(true);
 
       render(<Harness />);
-      await openSelect(user);
-
-      const biometricOption = screen.getByRole('option', { name: 'Firma Biométrica' });
+      const biometricOption = screen.getByRole('radio', { name: 'Firma Biométrica' });
       expect(
-        screen.getByRole('option', { name: 'Firma Grafo' }),
+        screen.getByRole('radio', { name: 'Firma Grafo' }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('option', {
+        screen.getByRole('radio', {
           name: 'Firma Electrónica Avanzada (e.firma)',
         }),
       ).toBeInTheDocument();
@@ -158,11 +147,10 @@ describe('SignatureTypeField', () => {
       act(() => screen.getByRole('button', { name: "¿Qué significa 'Código de seguridad'?" }).focus());
       expect(await screen.findByText('Antes de firmar, cada participante deberá ingresar el código de verificación que enviaremos a su correo electrónico.')).toBeInTheDocument();
       expect(screen.getByText('Cada firmante deberá completar una prueba de vida y validar su identidad mediante reconocimiento facial; esta captura respaldará la validez de su firma.')).toBeInTheDocument();
-      expect(screen.getByRole('status')).toHaveTextContent('Nota: Se descontará 1 firma biométrica de tu saldo por cada firmante.');
+      expect(screen.getByRole('alert')).toHaveTextContent('Se descontará 1 firma biométrica de tu saldo por cada firmante.');
 
-      await openSelect(user);
-      await user.click(screen.getByRole('option', { name: 'Firma Grafo' }));
-      expect(screen.getByRole('status')).toHaveTextContent('Cada firmante utilizará su firma registrada y validará su identidad mediante una prueba de vida y un código de verificación enviado a su correo electrónico.');
+      await user.click(screen.getByRole('radio', { name: 'Firma Grafo' }));
+      expect(screen.getByRole('status')).toHaveTextContent('Cada firmante utilizará su firma registrada y validará su identidad mediante una prueba de vida y un código de seguridad enviado a su correo electrónico.');
       expect(screen.getByRole('status')).not.toHaveTextContent('Se descontará 1 firma biométrica');
     });
 

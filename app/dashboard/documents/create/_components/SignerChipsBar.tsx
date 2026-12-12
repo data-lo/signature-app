@@ -13,6 +13,7 @@ interface SignerChipsBarProps {
   signers: SignerChipData[];
   rejectedId: string | null;
   rejectionNonce: number;
+  highlightedSigner?: number | null;
 }
 
 /** Fila de chips arrastrables, uno por firmante — panel lateral de la historia "Ubicación de firmas por usuario". */
@@ -20,6 +21,7 @@ export default function SignerChipsBar({
   signers,
   rejectedId,
   rejectionNonce,
+  highlightedSigner = null,
 }: SignerChipsBarProps) {
   if (signers.length === 0) {
     return (
@@ -44,6 +46,7 @@ export default function SignerChipsBar({
             colorClassName={signer.colorClassName}
             placedCount={signer.placedCount}
             isRejected={isRejected}
+            highlighted={highlightedSigner === signer.collaboratorIndex}
           />
         );
       })}

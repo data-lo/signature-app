@@ -1,7 +1,9 @@
 import { useForm } from 'react-hook-form';
+import { DndContext } from '@dnd-kit/core';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen } from '@/test-utils';
 import SignaturePlacementField from './SignaturePlacementField';
+import SignerChipsBar from './SignerChipsBar';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
 
 // Evita depender de react-pdf/canvas (no disponibles en jsdom) — ver
@@ -41,12 +43,14 @@ const FILE = new File(['contenido'], 'contrato.pdf', {
 
 function Harness({
   onReady,
+  highlightedSigner = null,
 }: {
   onReady: (helpers: {
     getValues: ReturnType<
       typeof useForm<CreateDocumentSignaturesFormValues>
     >['getValues'];
   }) => void;
+  highlightedSigner?: number | null;
 }) {
   const { control, getValues, setValue } =
     useForm<CreateDocumentSignaturesFormValues>({
@@ -79,11 +83,37 @@ function Harness({
       control={control}
       getValues={getValues}
       setValue={setValue}
+      highlightedSigner={highlightedSigner}
     />
   );
 }
 
 describe('SignaturePlacementField', () => {
+  it('resalta solo el firmante elegido', () => {
+    renderWithProviders(
+      <DndContext>
+        <SignerChipsBar
+          signers={[
+            { collaboratorIndex: 0, label: 'Ana', colorClassName: '', placedCount: 0 },
+            { collaboratorIndex: 1, label: 'Luis', colorClassName: '', placedCount: 0 },
+          ]}
+          rejectedId={null}
+          rejectionNonce={0}
+          highlightedSigner={1}
+        />
+      </DndContext>,
+    );
+    expect(screen.getByRole('button', { name: 'Ana' })).not.toHaveClass('ring-4');
+    expect(screen.getByRole('button', { name: 'Luis' })).toHaveClass('ring-4');
+  });
+
+  it('resalta los nombres de los firmantes cuando se solicita', () => {
+    renderWithProviders(<Harness onReady={() => {}} highlightedSigner={0} />);
+    const chip = screen.getAllByRole('button', { name: /ana gómez/i })
+      .find((element) => element.getAttribute('aria-roledescription') === 'draggable');
+    expect(chip).toHaveClass('ring-4');
+  });
+
   it('muestra una caja por cada posición ya colocada, con el nombre del firmante capitalizado', () => {
     renderWithProviders(<Harness onReady={() => {}} />);
 

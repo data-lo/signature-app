@@ -7,10 +7,8 @@ interface DocumentRequestSummaryProps {
 }
 
 /**
- * Resumen fijo de la solicitud: vive debajo de los tres acordeones y se muestra siempre, estén
- * abiertos o contraídos, para que el usuario nunca tenga que abrir una sección solo para
- * recordar qué eligió. Lo que todavía no se sabe se muestra como "Pendiente" (ver
- * `_section-progress.ts`), no se oculta: la ausencia de un dato también es información.
+ * Resumen visible durante la preparación. Los datos que todavía no se conocen se muestran como
+ * "Pendiente" (ver `_section-progress.ts`).
  */
 export default function DocumentRequestSummary({
   summary,
@@ -26,23 +24,27 @@ export default function DocumentRequestSummary({
   return (
     <section
       aria-labelledby="document-request-summary-title"
-      className="rounded-lg border border-border bg-card p-4"
+      className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6"
     >
       <h2
         id="document-request-summary-title"
-        className="text-sm font-medium text-foreground"
+        className="text-base font-semibold tracking-tight text-foreground"
       >
         Resumen de la solicitud
       </h2>
 
-      <dl className="mt-3 flex flex-col gap-2">
+      <p className="mt-1 text-sm text-muted-foreground">
+        Consulta los detalles de tu solicitud mientras la preparas.
+      </p>
+
+      <dl className="mt-4 divide-y divide-border border-t">
         {rows.map(({ label, value }) => (
           <div
             key={label}
-            className="flex items-start justify-between gap-4 text-sm"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-start gap-4 py-3 text-sm"
           >
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="min-w-0 truncate text-right font-medium text-foreground">
+            <dd className="min-w-0 break-words text-right font-medium text-foreground">
               {value}
             </dd>
           </div>
