@@ -64,6 +64,7 @@ export const UNMATCHED_ROUTE = '/[unmatched]';
 export const ROUTE_TEMPLATES: readonly string[] = [
   '/access-document',
   '/dashboard',
+  '/dashboard/billing',
   '/dashboard/directory',
   '/dashboard/documents',
   '/dashboard/documents/[documentId]',
