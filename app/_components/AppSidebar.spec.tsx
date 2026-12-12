@@ -142,7 +142,7 @@ describe('sección Gestión', () => {
       ]),
     ).toEqual([
       ['management', 'Gestión', ['Documentos', 'Directorio']],
-      ['payments', 'Pagos', ['Planes', 'Suscripciones']],
+      ['payments', 'Pagos', ['Planes', 'Suscripciones', 'Facturación']],
       [
         'settings',
         'Configuración',
