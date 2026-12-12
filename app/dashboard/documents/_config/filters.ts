@@ -82,11 +82,12 @@ export const DOCUMENT_VIEW_LABELS: Record<DocumentView, string> = {
  *
  * - **Todos**: todo lo visible, sin recorte.
  * - **Pendientes de mi firma**: participo como firmante y mi firma sigue pendiente, con el
- *   documento abierto a firma. No exige que sea mi turno en una firma secuencial. Al firmar, el
- *   documento sale de aquí.
- * - **Pendientes**: pendientes (aprobación, firmas o cancelación) en los que participo o que creé.
- *   Incluye los que esperan mi firma y los que ya firmé pero siguen esperando a otros; deja fuera
- *   borradores, estados finales y documentos de la organización en los que no participo.
+ *   documento esperando aprobación o firmas. No exige que sea mi turno (ni en una firma secuencial
+ *   ni mientras espera al revisor). Al firmar, el documento sale de aquí y pasa a "En proceso".
+ * - **En proceso**: pendientes (aprobación, firmas o cancelación) en los que participo o que creé y
+ *   en los que ya no me falta firmar: ya firmé y esperan a otros, o participo sin firmar. No se
+ *   solapa con "Pendientes de mi firma"; deja fuera borradores, estados finales (también lo
+ *   firmado por todos) y documentos de la organización en los que no participo.
  * - **Completados**: firmados por todos.
  */
 export const DOCUMENT_INBOX_TABS: readonly DocumentView[] = [
