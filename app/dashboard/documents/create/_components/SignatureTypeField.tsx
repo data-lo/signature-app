@@ -3,6 +3,9 @@
 import { useWatch, type Control } from 'react-hook-form';
 import { FormSelect } from '@/components/form/form-select';
 import { FormCheckbox } from '@/components/form/form-checkbox';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Info } from 'lucide-react';
 import SigningCredentialWarning from '@/components/signing/SigningCredentialWarning';
 import { useSigningCredential } from '@/lib/hooks/useSigningCredential';
 import {
@@ -33,8 +36,8 @@ const SIMPLE_SIGNATURE_WARNING =
  * Simple es una decisión sobre cómo firmarán los participantes, no sobre lo que el creador puede
  * hacer hoy.
  *
- * Biométrica no se ofrece al crear documentos nuevos. Como Avanzada, deja elegir si se pide el
- * código de seguridad.
+ * Biométrica está disponible al crear documentos y, como Avanzada, permite elegir si se pide
+ * el código de seguridad.
  */
 export default function SignatureTypeField({
   control,
@@ -61,12 +64,17 @@ export default function SignatureTypeField({
         label="Tipo de firma"
         options={SIGNATURE_TYPE_OPTIONS}
         placeholder="Selecciona una opción"
-        description={
-          signatureType
-            ? SIGNATURE_TYPE_DESCRIPTIONS[signatureType]
-            : undefined
-        }
       />
+      {signatureType && (
+        <Alert role="status">
+          <AlertDescription>
+            <p>{SIGNATURE_TYPE_DESCRIPTIONS[signatureType]}</p>
+            {signatureType === 'BIOMETRIC' && (
+              <p><strong>Nota:</strong> Se descontará 1 firma biométrica de tu saldo por cada firmante.</p>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
       {showWarning && (
         <SigningCredentialWarning
           message={SIMPLE_SIGNATURE_WARNING}
@@ -77,7 +85,22 @@ export default function SignatureTypeField({
         <FormCheckbox
           control={control}
           name="requiresTwoFactorAuth"
-          label="Código de seguridad"
+          label={
+            <span className="flex items-center gap-1.5">
+              Código de seguridad
+              <Tooltip>
+                <TooltipTrigger
+                  aria-label="¿Qué significa 'Código de seguridad'?"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <Info className="size-3.5" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  Antes de firmar, cada participante deberá ingresar el código de verificación que enviaremos a su correo electrónico.
+                </TooltipContent>
+              </Tooltip>
+            </span>
+          }
         />
       )}
     </Fragment>

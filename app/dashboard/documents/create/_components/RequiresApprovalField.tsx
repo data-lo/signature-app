@@ -14,7 +14,7 @@ import type { CreateDocumentSignaturesFormValues } from '../_schemas';
 import ApproverUserField from './ApproverUserField';
 
 const HELP_TEXT =
-  'Si este documento requiere aprobación, será enviado a un usuario con los permisos necesarios dentro de su organización. Una vez que este usuario lo apruebe, se enviará la notificación a los colaboradores para su firma.';
+  'Si requiere aprobación, el documento pasará primero por un usuario autorizado de tu organización antes de enviarse a los firmantes.';
 
 /**
  * Bug corregido: "Requiere aprobación" depende de que exista alguien con permisos dentro de una
