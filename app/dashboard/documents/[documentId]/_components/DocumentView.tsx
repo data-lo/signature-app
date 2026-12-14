@@ -4,8 +4,7 @@ import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useState } from 'react';
 import type { FormEventHandler } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
-import { Check, CircleCheck, Loader2, Lock } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { CircleCheck, Loader2, Lock } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -157,7 +156,6 @@ export default function DocumentView({
   const guidedLegacy = Boolean(inProgress && isSigner && document?.mySignatureType === null);
   const guidedSigning = guidedFiel || guidedSimple || guidedBiometric || guidedLegacy;
   const blockedSigning = guidedSigning && !document?.canSign;
-  const showSigningSteps = guidedSigning && !guidedLegacy && document?.myStatus !== ParticipantStatus.Signed;
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -231,30 +229,13 @@ export default function DocumentView({
     <PageContainer className={guidedSigning
       ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]'
       : 'grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-start'}>
-      {/* En la firma guiada los pasos se muestran directamente bajo el nombre del documento. */}
       <PageHeader className="lg:col-span-2" title={document.fileName} description={<>Solicitado por {document.creator}{guidedSigning && !guidedLegacy && ` · Método de firma: ${guidedFiel ? 'FIEL' : guidedBiometric ? 'biométrica' : 'simple'}`}</>} />
       {!guidedSigning && <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>}
-      {showSigningSteps && <ol aria-label="Progreso de firma" className="flex w-full flex-col items-start gap-3 text-sm font-medium text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:col-start-1">
-        {(guidedFiel ? ['Revisar documento', 'Preparar FIEL', 'Confirmar firma'] : ['Revisar documento', 'Confirmar firma']).map((label, index) => {
-          const completed = index + 1 < signingStep;
-          const current = index + 1 === signingStep;
-          return (
-            <li key={label} aria-current={current ? 'step' : undefined} className="flex items-center gap-2">
-              {index > 0 && <span aria-hidden className="mr-1 hidden h-px w-8 bg-border sm:block sm:w-10" />}
-              <span aria-hidden className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-xs', completed ? 'bg-emerald-700 text-white' : current ? 'bg-[#3a5895] text-white' : 'bg-[#e2e6ec] text-[#495667] dark:bg-[#374151] dark:text-[#e5e7eb]')}>
-                {completed ? <Check className="size-4" strokeWidth={2.5} /> : index + 1}
-              </span>
-              {completed && <span className="sr-only">Completado: </span>}
-              <span className={cn(current && 'text-foreground')}>{label}</span>
-            </li>
-          );
-        })}
-      </ol>}
       {/**
        * En escritorio este panel se mantiene visible al revisar el PDF. Así la acción de firma no
        * se pierde al navegar un documento largo; en móvil vuelve a ser una columna normal.
        */}
-      <aside className={`flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1 ${guidedSigning ? `lg:order-2 lg:col-start-2 ${showSigningSteps ? 'lg:row-start-3' : 'lg:row-start-2'}` : ''}`}>
+      <aside className={`flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1 ${guidedSigning ? `lg:order-2 lg:col-start-2 lg:row-start-2` : ''}`}>
         {!guidedSigning && <Card size="sm" className="gap-0 py-0 ring-0">
           <DocumentParticipantsCard participants={document.participants} />
         </Card>}
@@ -332,7 +313,7 @@ export default function DocumentView({
         )}
       </aside>
 
-      <div aria-label="Vista previa del documento" className={`min-w-0 overflow-hidden ${guidedSigning ? `lg:col-start-1 ${showSigningSteps ? 'lg:row-start-3' : 'lg:row-start-2'}` : ''}`}>
+      <div aria-label="Vista previa del documento" className={`min-w-0 overflow-hidden ${guidedSigning ? `lg:col-start-1 lg:row-start-2` : ''}`}>
         <DocumentPreviewPanel
           fileUrl={file.url}
           isLoading={file.isLoading}

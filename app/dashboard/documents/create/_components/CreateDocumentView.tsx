@@ -1,20 +1,18 @@
 'use client';
 
-import { useState } from 'react';
-import { Send } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
-import { Accordion } from '@/components/ui/accordion';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
 import { PageHeader } from '@/components/page-header';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { buildCreateDocumentSections } from '../_section-rules';
 import { buildCreateDocumentProgress } from '../_section-progress';
-import { SIGNATURE_POSITION_REQUIRED_TITLE } from '../_schemas';
+import { createDocumentSignaturesSchema, SIGNATURE_POSITION_REQUIRED_TITLE } from '../_schemas';
 import { useDocumentFileSelection } from '../_hooks/useDocumentFileSelection';
 import { useCreateDocumentForm } from '../_hooks/useCreateDocumentForm';
 import { useCreatedDocuments } from '../_hooks/useCreatedDocuments';
-import DocumentSectionAccordionItem from './DocumentSectionAccordionItem';
 import DocumentUploadSection from './DocumentUploadSection';
 import DocumentConfigurationSection from './DocumentConfigurationSection';
 import DocumentParticipantsSection from './DocumentParticipantsSection';
@@ -28,6 +26,7 @@ import DocumentUploadProgress, {
 import SmartSearchCard from './SmartSearchCard';
 import InsufficientBiometricCreditsAlert from './InsufficientBiometricCreditsAlert';
 import { Form } from '@/components/form/form';
+import { StepProgress } from '@/components/step-progress';
 
 interface CreateDocumentViewProps {
   /**
@@ -45,35 +44,34 @@ interface CreateDocumentViewProps {
   showCreatedDocuments?: boolean;
 }
 
-/** Los tres acordeones de la solicitud, en el orden en que se presentan. */
-const UPLOAD_SECTION = 'upload';
-const CONFIGURATION_SECTION = 'configuration';
-const PARTICIPANTS_SECTION = 'participants';
+const STEPS = [
+  { label: 'Documento', title: 'Carga el documento', description: 'Selecciona el PDF que quieres enviar a firma.' },
+  { label: 'Firma', title: 'Configura la firma', description: 'Elige cómo firmarán los participantes.' },
+  { label: 'Participantes', title: 'Añade participantes', description: 'Agrega a las personas y arrastra el nombre de cada firmante a su lugar en el documento.' },
+  { label: 'Revisar', title: 'Revisa la solicitud', description: 'Comprueba los datos antes de enviar el documento.' },
+] as const;
 
-/** Al entrar, el primer paso concentra la atención: cargar el documento. */
-const DEFAULT_OPEN_SECTIONS = [UPLOAD_SECTION];
-
-/**
- * Pantalla de carga y configuración de un documento para enviarlo a firma. Su responsabilidad es
- * componer las secciones y repartirles el estado que produce cada hook especializado: la carga
- * del archivo (`useDocumentFileSelection`), el formulario y su envío (`useCreateDocumentForm`),
- * el listado de documentos creados (`useCreatedDocuments`), las reglas de activación de cada
- * sección (`buildCreateDocumentSections`) y cuánto lleva configurado la solicitud
- * (`buildCreateDocumentProgress`).
- *
- * Las tres secciones se pueden editar en cualquier orden, con un solo panel expandido a la vez.
- * Lo único que depende de todas es el botón "Firmar", que se habilita cuando ya no falta nada.
- * El resumen y ese botón se muestran de forma fija debajo de los acordeones, así que el usuario
- * ve qué eligió sin tener que volver a abrir una sección.
- */
+/** Flujo guiado con el visor del documento disponible durante toda la preparación. */
 export default function CreateDocumentView({
   trackDocumentsCount = true,
   showCreatedDocuments = true,
 }: CreateDocumentViewProps = {}) {
   const [isSentDialogOpen, setIsSentDialogOpen] = useState(false);
-  const [openSections, setOpenSections] = useState<string[]>(
-    DEFAULT_OPEN_SECTIONS,
-  );
+  const [step, setStep] = useState(0);
+  const [attemptedStep, setAttemptedStep] = useState<number | null>(null);
+  const [highlightedSigner, setHighlightedSigner] = useState<number | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const highlightTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (highlightTimeout.current) clearTimeout(highlightTimeout.current);
+  }, []);
+
+  function showSignaturePlacement(index: number) {
+    previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setHighlightedSigner(index);
+    if (highlightTimeout.current) clearTimeout(highlightTimeout.current);
+    highlightTimeout.current = setTimeout(() => setHighlightedSigner(null), 4000);
+  }
   const fileSelection = useDocumentFileSelection();
   const createDocumentForm = useCreateDocumentForm({
     file: fileSelection.file,
@@ -81,11 +79,14 @@ export default function CreateDocumentView({
     // el punto natural para abrir la confirmación sin cambiar el contrato de los hooks.
     onSubmitted: () => {
       fileSelection.clear();
+      setStep(0);
+      setAttemptedStep(null);
       setIsSentDialogOpen(true);
     },
-    onInvalid: () => setOpenSections([PARTICIPANTS_SECTION]),
+    onInvalid: () => setStep(2),
   });
   const createdDocuments = useCreatedDocuments({ trackDocumentsCount });
+  const formValues = useWatch({ control: createDocumentForm.form.control });
 
   const progress = buildCreateDocumentProgress({
     hasFile: fileSelection.file !== null,
@@ -112,121 +113,109 @@ export default function CreateDocumentView({
     createdDocumentsErrorMessage: createdDocuments.errorMessage,
   });
 
-  const isOpen = (section: string) => openSections.includes(section);
+  const completion = [
+    progress.upload.isComplete,
+    progress.configuration.isComplete,
+    progress.participants.isComplete && progress.signaturePlacement.isComplete &&
+      createDocumentSignaturesSchema.safeParse(formValues).success,
+  ];
+  const canContinue = completion.slice(0, step + 1).every(Boolean);
+
+  async function handleContinue() {
+    if (!canContinue) {
+      setAttemptedStep(step);
+      if (step === 2) await createDocumentForm.form.trigger('collaborators');
+      return;
+    }
+    setAttemptedStep(null);
+    setStep(step + 1);
+  }
 
   return (
     <PageContainer>
       <PageHeader {...DASHBOARD_PAGES.documentCreate} />
 
       <Form
-        onSubmit={createDocumentForm.handleSubmit}
+        onSubmit={(event) => {
+          if (step !== 3) {
+            event.preventDefault();
+            return;
+          }
+          createDocumentForm.handleSubmit(event);
+        }}
         className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2"
       >
-        <div className="flex flex-col gap-4">
-          <Accordion
-            multiple={false}
-            value={openSections}
-            onValueChange={(value) => setOpenSections(value as string[])}
-          >
-            <DocumentSectionAccordionItem
-              value={UPLOAD_SECTION}
-              step={1}
-              title="Cargar documento"
-              isComplete={progress.upload.isComplete}
-              collapsedSummary={progress.upload.collapsedSummary}
-              isOpen={isOpen(UPLOAD_SECTION)}
-            >
-              <DocumentUploadSection
-                state={sections.upload}
-                file={fileSelection.file}
-                onFileSelected={fileSelection.select}
-                onLoadingChange={fileSelection.setLoading}
-              />
-            </DocumentSectionAccordionItem>
-
-            <DocumentSectionAccordionItem
-              value={CONFIGURATION_SECTION}
-              step={2}
-              title="Configurar firma"
-              isComplete={progress.configuration.isComplete}
-              collapsedSummary={progress.configuration.collapsedSummary}
-              isOpen={isOpen(CONFIGURATION_SECTION)}
-            >
-              <DocumentConfigurationSection
-                state={sections.configuration}
-                control={createDocumentForm.form.control}
-              />
-            </DocumentSectionAccordionItem>
-
-            <DocumentSectionAccordionItem
-              value={PARTICIPANTS_SECTION}
-              step={3}
-              title="Añadir participantes"
-              isComplete={progress.participants.isComplete}
-              collapsedSummary={progress.participants.collapsedSummary}
-              isOpen={isOpen(PARTICIPANTS_SECTION)}
-            >
-              <DocumentParticipantsSection
-                state={sections.participants}
-                control={createDocumentForm.form.control}
-              />
-            </DocumentSectionAccordionItem>
-          </Accordion>
-
-          <DocumentRequestSummary summary={progress.summary} />
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={!sections.submission.isEnabled}
-          >
-            <Send aria-hidden />
-            {sections.submission.isLoading
-              ? createDocumentForm.uploadProgress === null
-                ? 'Enviando solicitud...'
-                : uploadStatusLabel(createDocumentForm.uploadProgress)
-              : 'Enviar solicitud de firma'}
-          </Button>
-
-          {sections.submission.isLoading &&
-            createDocumentForm.uploadProgress !== null && (
-              <DocumentUploadProgress
-                percent={createDocumentForm.uploadProgress}
-              />
-            )}
-
-          {/*
-            Junto al botón porque es lo que explica por qué sigue deshabilitado. La ubicación se
-            hace en la columna del PDF, que no tiene un lugar propio para este aviso: su estado de
-            error reemplaza la vista previa entera.
-          */}
-          <ErrorAlert
-            title={SIGNATURE_POSITION_REQUIRED_TITLE}
-            message={progress.signaturePlacement.missingMessage}
-          />
-
-          <InsufficientBiometricCreditsAlert
-            credits={createDocumentForm.insufficientBiometricCredits}
-          />
-
-          {sections.submission.hasError && (
-            <ErrorAlert message={sections.submission.errorMessage} />
-          )}
-
-          <SmartSearchCard
+        <div ref={previewRef} className="min-w-0 scroll-mt-4 lg:sticky lg:top-4 lg:col-start-1">
+          <DocumentSignaturePlacementSection
+            state={sections.signaturePlacement}
+            file={fileSelection.file}
             control={createDocumentForm.form.control}
-            isAvailable={createDocumentForm.isDocumentIndexingEnabled}
+            getValues={createDocumentForm.form.getValues}
+            setValue={createDocumentForm.form.setValue}
+            onPageCountChange={fileSelection.setPageCount}
+            highlightedSigner={highlightedSigner}
           />
         </div>
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-2">
+          <section aria-labelledby="create-step-title" className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6">
+            <StepProgress step={step + 1} total={STEPS.length} label="Progreso de la solicitud" />
+            <h2 id="create-step-title" className="mt-3 text-lg font-semibold tracking-tight text-foreground">{STEPS[step].title}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{STEPS[step].description}</p>
 
-        <DocumentSignaturePlacementSection
-          state={sections.signaturePlacement}
-          file={fileSelection.file}
-          control={createDocumentForm.form.control}
-          getValues={createDocumentForm.form.getValues}
-          setValue={createDocumentForm.form.setValue}
-          onPageCountChange={fileSelection.setPageCount}
-        />
+            <div className="mt-5" hidden={step !== 0}>
+              <DocumentUploadSection state={sections.upload} file={fileSelection.file} onFileSelected={fileSelection.select} onLoadingChange={fileSelection.setLoading} />
+            </div>
+            <div className="mt-5" hidden={step !== 1}>
+              <DocumentConfigurationSection state={sections.configuration} control={createDocumentForm.form.control} />
+            </div>
+            <div className="mt-5" hidden={step !== 2}>
+              <div className="mb-4">
+                <p className="text-xs font-semibold tracking-wide text-primary">1. PARTICIPANTES Y TESTIGOS</p>
+              </div>
+              <DocumentParticipantsSection state={sections.participants} control={createDocumentForm.form.control} onLocateSignature={showSignaturePlacement} canLocateSignature={sections.signaturePlacement.isEnabled} />
+            </div>
+            <div className="mt-5" hidden={step !== 3}>
+              <SmartSearchCard control={createDocumentForm.form.control} isAvailable={createDocumentForm.isDocumentIndexingEnabled} />
+              <div className="mt-4 space-y-3">
+                <ErrorAlert title={SIGNATURE_POSITION_REQUIRED_TITLE} message={progress.signaturePlacement.missingMessage} />
+                <InsufficientBiometricCreditsAlert credits={createDocumentForm.insufficientBiometricCredits} />
+                {sections.submission.hasError && <ErrorAlert message={sections.submission.errorMessage} />}
+              </div>
+            </div>
+
+            {step < 3 && attemptedStep === step && !canContinue && (
+              <div className="mt-4">
+                <ErrorAlert message={step === 0 ? 'Carga un documento para continuar.' : step === 1 ? !createDocumentForm.signatureType ? 'Selecciona el tipo de firma para continuar.' : 'Selecciona el usuario que aprobará el documento.' : progress.signaturePlacement.missingMessage ? `Completa los datos de los participantes. ${progress.signaturePlacement.missingMessage}` : 'Completa los datos de los participantes para continuar.'} />
+              </div>
+            )}
+            {step === 3 && !sections.submission.isEnabled && !sections.submission.isLoading && (
+              <p className="mt-4 text-sm text-muted-foreground">Completa el documento, la configuración y las firmas pendientes para enviar.</p>
+            )}
+
+            <div className="mt-5 flex flex-col gap-3 border-t pt-4">
+              {step < 3 ? (
+                <Button key="continue" type="button" className="h-11 w-full" onClick={(event) => { event.preventDefault(); void handleContinue(); }}>Continuar</Button>
+              ) : (
+                <Button key="submit" type="submit" className="h-11 w-full" disabled={!sections.submission.isEnabled}>
+                  {sections.submission.isLoading
+                    ? createDocumentForm.uploadProgress === null ? 'Enviando solicitud...' : uploadStatusLabel(createDocumentForm.uploadProgress)
+                    : 'Enviar solicitud de firma'}
+                </Button>
+              )}
+              {step > 0 && (
+                <Button type="button" variant="outline" className="h-11 w-full border-primary text-primary hover:bg-primary/5 hover:text-primary" onClick={() => { setAttemptedStep(null); setStep(step - 1); }}>
+                  Volver
+                </Button>
+              )}
+            </div>
+            {step === 3 && sections.submission.isLoading && createDocumentForm.uploadProgress !== null && (
+              <DocumentUploadProgress percent={createDocumentForm.uploadProgress} />
+            )}
+          </section>
+
+          <DocumentRequestSummary summary={progress.summary} />
+        </div>
+
       </Form>
 
       <CreatedDocumentsSection

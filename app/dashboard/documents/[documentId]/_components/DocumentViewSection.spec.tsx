@@ -1271,16 +1271,16 @@ describe('DocumentViewSection', () => {
       return renderWithProviders(<DocumentViewSection documentId="doc-1" />);
     }
 
-    it('muestra los pasos antes del visor sin duplicar el estado y la participación', () => {
+    it('muestra el progreso dentro de la tarjeta y mantiene el visor sin duplicar información', () => {
       renderFielDocument();
 
-      const steps = screen.getByRole('list', { name: 'Progreso de firma' });
+      const steps = screen.getByRole('group', { name: 'Progreso de firma' });
       const preview = screen.getByLabelText('Vista previa del documento');
-      expect(steps).toHaveClass('w-full', 'flex-col', 'sm:flex-row', 'sm:justify-center', 'lg:col-start-1');
-      expect(screen.getByText('Confirmar firma').previousElementSibling).toHaveClass('bg-[#e2e6ec]');
+      expect(steps).toHaveTextContent('PASO 1 DE 3');
+      expect(screen.getByRole('region', { name: 'Firma guiada' })).toContainElement(steps);
+      expect(screen.queryByRole('list', { name: 'Progreso de firma' })).not.toBeInTheDocument();
       expect(preview).toHaveClass('lg:col-start-1');
-      expect(preview).toHaveClass('lg:row-start-3');
-      expect(steps.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(preview).toHaveClass('lg:row-start-2');
       expect(screen.queryByText('Documento:')).not.toBeInTheDocument();
       expect(screen.queryByText('Tu participación:')).not.toBeInTheDocument();
     });
@@ -1288,18 +1288,16 @@ describe('DocumentViewSection', () => {
     it('marca el paso anterior y no muestra el vínculo de firma en el flujo guiado', async () => {
       const user = userEvent.setup();
       renderFielDocument();
-      expect(screen.getByRole('list', { name: 'Progreso de firma' })).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Progreso de firma' })).toHaveTextContent('PASO 1 DE 3');
       expect(screen.queryByRole('button', { name: /copiar enlace/i })).not.toBeInTheDocument();
       expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
       expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
       expect(screen.getByRole('complementary')).toHaveClass('lg:col-start-2');
-      expect(screen.getByText('Revisar documento').closest('li')).toHaveTextContent('Completado: Revisar documento');
-      expect(screen.getByText('Revisar documento').closest('li')?.querySelector('.lucide-check')).toBeInTheDocument();
-      expect(screen.getByText('Preparar FIEL').closest('li')).toHaveAttribute('aria-current', 'step');
+      expect(screen.getByRole('group', { name: 'Progreso de firma' })).toHaveTextContent('PASO 2 DE 3');
       await user.click(screen.getByRole('button', { name: 'Volver a revisar' }));
       expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
-      expect(screen.getByText('Revisar documento').closest('li')).not.toHaveTextContent('Completado:');
+      expect(screen.getByRole('group', { name: 'Progreso de firma' })).toHaveTextContent('PASO 1 DE 3');
     });
 
     it('mantiene visible el documento en todos los pasos', async () => {
@@ -1710,7 +1708,7 @@ describe('DocumentViewSection', () => {
     it('guía la revisión antes de ofrecer la firma biométrica', async () => {
       const user = userEvent.setup();
       renderBiometricSigner(null);
-      expect(screen.getByLabelText('Progreso de firma')).toHaveTextContent('Revisar documento');
+      expect(screen.getByLabelText('Progreso de firma')).toHaveTextContent('PASO 1 DE 2');
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
       expect(
@@ -1807,6 +1805,31 @@ describe('DocumentViewSection', () => {
 
       const dialog = await screen.findByRole('dialog');
       expect(dialog).toHaveTextContent(/documentos completados/i);
+    });
+
+    it('no repite el acuse al volver al documento con la misma sesión en caché', async () => {
+      mockedUseDocumentDetail.mockReturnValue({
+        data: baseDocument({ canSign: true, mySignatureType: SignatureType.BIOMETRIC }),
+        isLoading: false,
+        isError: false,
+      });
+      mockedUseBiometricSignature.mockReturnValue({
+        data: biometricSession({ status: BiometricSignatureStatus.Approved, signatureCompleted: true }),
+        isLoading: false,
+      });
+
+      function Reentry() {
+        const [visible, setVisible] = useState(true);
+        return <><button onClick={() => setVisible(!visible)}>Cambiar vista</button>{visible && <DocumentViewSection documentId="doc-1" />}</>;
+      }
+
+      const user = userEvent.setup();
+      renderWithProviders(<Reentry />);
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: /^cerrar$/i }));
+      await user.click(screen.getByRole('button', { name: 'Cambiar vista' }));
+      await user.click(screen.getByRole('button', { name: 'Cambiar vista' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
 });

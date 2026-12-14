@@ -11,6 +11,7 @@ interface SignerChipProps {
   colorClassName: string;
   placedCount: number;
   isRejected: boolean;
+  highlighted?: boolean;
 }
 
 /**
@@ -24,6 +25,7 @@ export default function SignerChip({
   colorClassName,
   placedCount,
   isRejected,
+  highlighted = false,
 }: SignerChipProps) {
   const dndId = `chip-${collaboratorIndex}`;
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -39,6 +41,7 @@ export default function SignerChip({
       className={cn(
         'flex touch-none cursor-grab items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium select-none',
         colorClassName,
+        highlighted && 'ring-4 ring-primary/50 ring-offset-2 ring-offset-background',
         isDragging && 'opacity-60',
         isRejected && 'animate-signature-reject border-destructive',
       )}

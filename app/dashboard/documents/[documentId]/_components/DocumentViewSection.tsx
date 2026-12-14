@@ -86,6 +86,7 @@ export default function DocumentViewSection({
 
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
+  const activeAccountId = useAuthStore((state) => state.activeAccount?.id);
   /**
    * `isPending` y no `isLoading`: la consulta espera a que se hidrate la cuenta activa, y en ese
    * rato está deshabilitada — `isLoading` sería `false` y la vista, sin documento ni error, caería
@@ -295,13 +296,23 @@ export default function DocumentViewSection({
   const biometricSession = biometricSignature.data;
   useEffect(() => {
     if (!biometricSession?.signatureCompleted) return;
+    // El componente se desmonta al volver a la lista, pero la sesión permanece en React Query.
+    // Conservar el acuse por intento evita mostrarlo otra vez al volver a abrir el documento.
+    const receiptKey = [
+      'biometricSignatureReceipt',
+      documentId,
+      activeAccountId,
+      biometricSession.attemptId,
+    ];
     if (
-      acknowledgedBiometricAttemptRef.current === biometricSession.attemptId
+      acknowledgedBiometricAttemptRef.current === biometricSession.attemptId ||
+      queryClient.getQueryData(receiptKey)
     ) {
       return;
     }
 
     acknowledgedBiometricAttemptRef.current = biometricSession.attemptId;
+    queryClient.setQueryData(receiptKey, true);
     setSignatureOutcome({
       id: documentId,
       documentCompleted: biometricSession.documentCompleted,
@@ -311,7 +322,7 @@ export default function DocumentViewSection({
       queryKey: ['documentFileUrl', documentId],
     });
     queryClient.invalidateQueries({ queryKey: ['documents'] });
-  }, [biometricSession, documentId, queryClient]);
+  }, [biometricSession, documentId, activeAccountId, queryClient]);
 
   // Alcance: solo firma simple. Bloquea también la lectura del documento (no solo
   // los botones de firma) porque el usuario puede llegar por URL directa (ej.

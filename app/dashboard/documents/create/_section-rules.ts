@@ -9,7 +9,7 @@ import type { SectionState } from './_interfaces/section-state.interface';
  */
 
 export const MISSING_FILE_MESSAGE =
-  'La previsualización del documento aparecerá aquí';
+  'Aquí verás la vista previa del documento.';
 
 export interface CreateDocumentSectionsParams {
   /** Hay un PDF completamente cargado por FilePond (no uno a medio procesar). */

@@ -5,6 +5,7 @@ import { MapPinned, Signature } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Button } from '@/components/ui/button';
+import { StepProgress } from '@/components/step-progress';
 import { TextField } from '@/components/form/text-field';
 import type { AdvancedSignatureSubmitValues } from './AdvancedSignatureDialog';
 import EfirmaFilePicker from './EfirmaFilePicker';
@@ -46,7 +47,7 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
 
   return (
     <section aria-label="Firma guiada" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
-      <p className="text-xs font-semibold tracking-widest text-primary">PASO {step} DE 3</p>
+      <StepProgress step={step} total={3} label="Progreso de firma" />
       {step === 1 && <>
         <h2 className="text-lg font-semibold">Revisa el documento</h2>
         <p className="text-sm text-muted-foreground">Lee el contenido y verifica que sea correcto. Cuando termines, continúa para preparar tu firma.</p>
