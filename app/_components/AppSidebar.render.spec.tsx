@@ -119,7 +119,7 @@ describe('AppSidebar — sección Gestión', () => {
       within(groupOf('Pagos'))
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Planes', 'Suscripciones']);
+    ).toEqual(['Planes', 'Suscripciones', 'Facturación']);
     expect(
       within(groupOf('Configuración'))
         .getAllByRole('link')

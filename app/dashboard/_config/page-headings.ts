@@ -57,6 +57,12 @@ export const DASHBOARD_PAGES = {
     description:
       'Consulta el estado de tu plan, lo que incluye y los documentos que te quedan.',
   },
+  billing: {
+    title: DASHBOARD_NAVIGATION.billing.label,
+    href: DASHBOARD_NAVIGATION.billing.href,
+    description:
+      'Consulta y actualiza los datos fiscales con los que se emiten las facturas de esta cuenta.',
+  },
   personalInformation: {
     title: 'Información personal',
     href: '/dashboard/personal-documents',

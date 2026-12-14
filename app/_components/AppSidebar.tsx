@@ -8,6 +8,7 @@ import {
   BookUser,
   Building2,
   CreditCard,
+  FileText,
   ReceiptText,
   User,
   IdCard,
@@ -287,6 +288,13 @@ export const NAV_GROUPS: NavGroup[] = [
         isActive: (pathname) =>
           isRouteWithin(pathname, '/dashboard/subscriptions'),
         anyPermissions: DASHBOARD_NAVIGATION.subscriptions.anyPermissions,
+      },
+      {
+        label: DASHBOARD_PAGES.billing.title,
+        href: DASHBOARD_PAGES.billing.href,
+        icon: FileText,
+        isActive: (pathname) => isRouteWithin(pathname, '/dashboard/billing'),
+        anyPermissions: DASHBOARD_NAVIGATION.billing.anyPermissions,
       },
     ],
   },

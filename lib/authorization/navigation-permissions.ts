@@ -40,6 +40,12 @@ export const DASHBOARD_NAVIGATION = {
     href: '/dashboard/subscriptions',
     anyPermissions: ['BILLING.READ'],
   },
+  /** Datos fiscales de la cuenta activa: consultar con `BILLING.READ`, editar con `BILLING.MANAGE`. */
+  billing: {
+    label: 'Facturación',
+    href: '/dashboard/billing',
+    anyPermissions: ['BILLING.READ'],
+  },
   organizationInformation: {
     label: 'Información de la organización',
     href: '/dashboard/organization/settings/information',
