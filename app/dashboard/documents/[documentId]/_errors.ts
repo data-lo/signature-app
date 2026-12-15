@@ -11,7 +11,7 @@ import { isAxiosError } from 'axios';
 export type DocumentLoadErrorKind = 'forbidden' | 'not-found' | 'unavailable';
 
 /**
- * Clasifica el error de `GET /document/:id` (o de su archivo) por su código de respuesta.
+ * Clasifica el error de `GET /signing-workflows/:workflowId` (o de su archivo) por su código de respuesta.
  *
  * @param error - Lo que rechazó la petición.
  * @returns `forbidden` para 403, `not-found` para 404 y `unavailable` para cualquier otra cosa

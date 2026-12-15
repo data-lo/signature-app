@@ -159,13 +159,13 @@ describe('buildApiRequestRecord', () => {
     expect(
       buildApiRequestRecord({
         method: 'post',
-        url: '/api/v1/documents/signatures?draft=1',
+        url: '/api/v1/signing-workflows?draft=1',
         status: 201,
         durationMs: 1840.4,
       }),
     ).toEqual({
       method: 'POST',
-      route: '/api/v1/documents/signatures',
+      route: '/api/v1/signing-workflows',
       status_class: '2xx',
       duration_ms: 1840,
       outcome: 'success',

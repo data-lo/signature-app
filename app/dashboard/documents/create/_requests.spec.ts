@@ -72,7 +72,7 @@ describe('createDocumentSignaturesRequest', () => {
     });
 
     const [url, formData] = mockedPost.mock.calls[0];
-    expect(url).toBe('/api/v1/documents/signatures');
+    expect(url).toBe('/api/v1/signing-workflows');
     expect((formData as FormData).get('file')).toBeInstanceOf(File);
   });
 

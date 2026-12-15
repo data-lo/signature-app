@@ -644,7 +644,7 @@ describe('DocumentViewSection', () => {
 
   /**
    * Rechazar no produce ninguna firma, así que no exige la credencial: el backend dejó de
-   * pedirla para `PATCH /document/:id/reject`. Cuando sí la exigía, un firmante sin identidad
+   * pedirla para `POST /signing-workflows/:workflowId/decline`. Cuando sí la exigía, un firmante sin identidad
    * validada no podía firmar —correcto— pero tampoco declinar, y el documento se quedaba
    * esperando para siempre una respuesta que esa persona no podía dar.
    */
