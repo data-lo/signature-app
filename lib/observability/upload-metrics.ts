@@ -7,7 +7,7 @@ import { isAxiosError } from 'axios';
  * documentos").
  *
  * **Una señal por carga terminada**: una transacción de GlitchTip que va desde que se dispara
- * `POST /api/v1/documents/signatures` hasta que responde o falla. Incluye la subida del archivo,
+ * `POST /api/v1/signing-workflows` hasta que responde o falla. Incluye la subida del archivo,
  * el proxy `/api/*` de Next y la respuesta del backend (axios resuelve con la respuesta completa).
  * No hay eventos por avance de la subida: `onUploadProgress` sigue alimentando sólo la barra.
  *
@@ -27,7 +27,7 @@ export const UPLOAD_OPERATION = 'document_upload';
 export const UPLOAD_OP_PREFIX = 'document.upload';
 
 /** Ruta del endpoint de carga, tal como la llama `createDocumentSignaturesRequest`. */
-export const DOCUMENT_UPLOAD_PATH = '/api/v1/documents/signatures';
+export const DOCUMENT_UPLOAD_PATH = '/api/v1/signing-workflows';
 
 export type FileSizeBucket =
   | 'less_than_1_mb'

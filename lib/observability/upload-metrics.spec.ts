@@ -148,14 +148,21 @@ describe('uploadSignalTags', () => {
 describe('shouldCreateSpanForUploadRequest', () => {
   it('apaga el span automático sólo del endpoint de carga', () => {
     expect(
-      shouldCreateSpanForUploadRequest('/api/api/v1/documents/signatures'),
+      shouldCreateSpanForUploadRequest('/api/api/v1/signing-workflows'),
     ).toBe(false);
     expect(
       shouldCreateSpanForUploadRequest(
-        'https://app.test/api/api/v1/documents/signatures?x=1',
+        'https://app.test/api/api/v1/signing-workflows?x=1',
       ),
     ).toBe(false);
     expect(shouldCreateSpanForUploadRequest('/api/api/v1/document')).toBe(true);
+    // Firmar o consultar un flujo comparte el prefijo, pero no es una carga.
+    expect(
+      shouldCreateSpanForUploadRequest('/api/api/v1/signing-workflows/doc-1/sign'),
+    ).toBe(true);
+    expect(
+      shouldCreateSpanForUploadRequest('/api/api/v1/signing-workflows/doc-1'),
+    ).toBe(true);
   });
 });
 

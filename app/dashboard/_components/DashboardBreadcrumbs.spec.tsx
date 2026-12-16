@@ -120,7 +120,7 @@ describe('DashboardBreadcrumbs', () => {
       );
 
       // `/create` es un solo segmento bajo /dashboard/documents, así que también encaja en el
-      // patrón del detalle: no debe dispararse ningún GET /document/:id.
+      // patrón del detalle: no debe dispararse ningún GET /signing-workflows/:workflowId.
       expect(mockedUseDocumentDetail).toHaveBeenCalledWith(
         '',
         expect.objectContaining({ enabled: false }),

@@ -193,7 +193,7 @@ export default function DocumentSignaturePanel({
 
         Rechazar es negarse a firmar, no firmar: no produce ninguna firma, así que no necesita
         ni el código de 2FA ni la credencial configurada — el backend no pide ninguna de las dos
-        para `PATCH /document/:id/reject`. Las dos veces que estuvo dentro de un bloque
+        para `POST /signing-workflows/:workflowId/decline`. Las dos veces que estuvo dentro de un bloque
         bloqueado el resultado fue el mismo: un firmante sin salida y un documento esperando
         para siempre una respuesta que esa persona no podía dar.
       */}

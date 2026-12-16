@@ -55,7 +55,7 @@ function ParticipantsSection({
  * Acción "Ver participantes" de la tabla de documentos: quiénes están involucrados en el
  * documento, agrupados por su rol.
  *
- * Los datos salen del detalle del documento (`GET /document/:id`, el mismo que alimenta la
+ * Los datos salen del detalle del documento (`GET /signing-workflows/:workflowId`, el mismo que alimenta la
  * pantalla de firma) porque es el único que trae el correo de cada colaborador; el listado solo
  * devuelve nombres. La consulta se dispara al abrir —`enabled`— y react-query la comparte con la
  * pantalla de detalle, así que consultar dos veces el mismo documento no vuelve a pegarle a la
