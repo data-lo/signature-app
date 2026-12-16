@@ -68,6 +68,10 @@ export default function LazyPdfPage({
     <div
       ref={pageRef}
       data-page-number={pageNumber}
+      // La barra de página localiza aquí cada hoja (`VIEWER_PAGE_ATTRIBUTE`, ver
+      // `usePdfViewerControls`). `data-page-number` no sirve: react-pdf también lo pone en su
+      // `<Page>`, dentro de este mismo contenedor.
+      data-viewer-page={pageNumber}
       className="relative bg-white"
       // `minHeight` y no `height`: react-pdf redondea el canvas por su cuenta, y un píxel de
       // diferencia no debe recortar la capa de texto.
