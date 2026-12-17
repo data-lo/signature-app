@@ -1,5 +1,7 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { Check, Link2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,11 +19,11 @@ interface ShareDocumentLinkActionProps {
   publicLink?: boolean;
 }
 
-const LABELS: Record<ShareLinkStatus, string> = {
-  idle: 'Compartir enlace',
-  copying: 'Copiando enlace...',
-  copied: 'Enlace copiado',
-  error: 'Reintentar copia',
+const LABELS: Record<ShareLinkStatus, MessageKey> = {
+  idle: 'documentDetail.share.idle',
+  copying: 'documentDetail.share.copying',
+  copied: 'documentDetail.share.copied',
+  error: 'documentDetail.share.retry',
 };
 
 /**
@@ -39,8 +41,9 @@ export default function ShareDocumentLinkAction({
   compact = false,
   publicLink = false,
 }: ShareDocumentLinkActionProps) {
+  const t = useTranslations();
   const label =
-    publicLink && (status === 'idle' || status === 'copied') ? 'Copiar enlace público' : compact && status === 'idle' ? 'Copiar enlace' : LABELS[status];
+    publicLink && (status === 'idle' || status === 'copied') ? t('documentDetail.share.copyPublic') : compact && status === 'idle' ? t('documentDetail.share.copy') : t(LABELS[status]);
 
   return (
     <div className="flex min-w-0 max-w-full flex-col gap-2">
@@ -71,13 +74,12 @@ export default function ShareDocumentLinkAction({
           className="flex flex-col gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
         >
           <p>
-            No pudimos copiar el enlace automáticamente. Selecciónalo y cópialo
-            manualmente:
+            {t('documentDetail.share.copyFailed')}
           </p>
           <Input
             readOnly
             value={publicUrl}
-            aria-label="Enlace público del documento"
+            aria-label={t('documentDetail.share.publicLink')}
             onFocus={(event) => event.currentTarget.select()}
             className="bg-background font-mono text-xs"
           />
@@ -88,7 +90,7 @@ export default function ShareDocumentLinkAction({
             className="self-end"
             onClick={onDismissFallback}
           >
-            Cerrar
+            {t('common.actions.close')}
           </Button>
         </div>
       )}

@@ -4,6 +4,7 @@ import type {
 } from './authorization.types';
 import { SYSTEM_ROLE_NAME } from './authorization.types';
 import { hasAllPermissions } from './permissions';
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
 
 /**
  * Permisos sin los que no tiene sentido mandar a nadie a Planes.
@@ -32,15 +33,11 @@ export type OrganizationActivationCheck =
   | { ok: false; problem: OrganizationActivationProblem; message: string };
 
 /** Lo que se le dice al usuario en cada caso, sin jerga de permisos ni de cookies. */
-const PROBLEM_MESSAGES: Record<OrganizationActivationProblem, string> = {
-  ACCOUNT_MISMATCH:
-    'La organización se creó, pero no se pudo activar. Elígela en el selector de cuentas para continuar.',
-  NOT_AN_ORGANIZATION:
-    'La organización se creó, pero no se pudo activar. Elígela en el selector de cuentas para continuar.',
-  NOT_OWNER:
-    'La organización se creó, pero no quedaste como su propietario. Contacta a soporte para revisarlo.',
-  MISSING_BILLING_PERMISSIONS:
-    'La organización se creó, pero tu rol no permite contratar su plan. Contacta a soporte para revisarlo.',
+const PROBLEM_MESSAGES: Record<OrganizationActivationProblem, MessageKey> = {
+  ACCOUNT_MISMATCH: 'organization.create.activation.notActivated',
+  NOT_AN_ORGANIZATION: 'organization.create.activation.notActivated',
+  NOT_OWNER: 'organization.create.activation.notOwner',
+  MISSING_BILLING_PERMISSIONS: 'organization.create.activation.missingBillingPermissions',
 };
 
 /**
@@ -61,6 +58,7 @@ const PROBLEM_MESSAGES: Record<OrganizationActivationProblem, string> = {
  *
  * @param expectedAccountId - Membresía que devolvió el alta de la organización.
  * @param context - Contexto de autorización resuelto por el servidor para la cuenta activa.
+ * @param t - Traductor con el que se arma el mensaje; por omisión, el global del idioma activo.
  * @returns `{ ok: true }`, o el problema y el mensaje que se le muestra al usuario.
  *
  * @example
@@ -72,11 +70,12 @@ const PROBLEM_MESSAGES: Record<OrganizationActivationProblem, string> = {
 export function verifyOrganizationOwnerActivation(
   expectedAccountId: string,
   context: AuthorizationContext,
+  t: Translate = translate,
 ): OrganizationActivationCheck {
   const problem = findProblem(expectedAccountId, context);
 
   return problem
-    ? { ok: false, problem, message: PROBLEM_MESSAGES[problem] }
+    ? { ok: false, problem, message: t(PROBLEM_MESSAGES[problem]) }
     : { ok: true };
 }
 

@@ -33,6 +33,30 @@ import {
 } from '@/lib/enums/document';
 
 /**
+ * Botón «Cerrar» de la confirmación, distinto de la X del diálogo.
+ *
+ * La X lleva su nombre accesible en un texto oculto (`sr-only`), que también dice «Cerrar»
+ * ahora que está traducido; el botón de acción lo muestra como texto visible.
+ *
+ * @param scope - `screen` o el resultado de `within(...)` donde buscar.
+ * @returns El botón de acción «Cerrar».
+ * @throws Si no hay un botón de acción «Cerrar» en `scope`.
+ * @example
+ * ```ts
+ * await user.click(closeActionButton(within(dialog)));
+ * ```
+ */
+function closeActionButton(
+  scope: Pick<typeof screen, 'getAllByRole'>,
+): HTMLElement {
+  const button = scope
+    .getAllByRole('button', { name: /^cerrar$/i })
+    .find((candidate) => !candidate.querySelector('.sr-only'));
+  if (!button) throw new Error('No se encontró el botón de acción «Cerrar»');
+  return button;
+}
+
+/**
  * La pantalla navega a "Por firmar" al cerrar el acuse de la firma (ver
  * `handleSignatureReceiptClose`), así que necesita un router. `push` se inspecciona en las
  * pruebas del modal.
@@ -1011,17 +1035,13 @@ describe('DocumentViewSection', () => {
       await sign(false);
 
       expect(push).not.toHaveBeenCalled();
-      expect(
-        screen.getByRole('button', { name: /^cerrar$/i }),
-      ).toBeInTheDocument();
+      expect(closeActionButton(screen)).toBeInTheDocument();
     });
 
     it('al cerrar, sigue con el comportamiento normal de la pantalla y vuelve al listado', async () => {
       const { user, dialog } = await sign(false);
 
-      await user.click(
-        within(dialog).getByRole('button', { name: /^cerrar$/i }),
-      );
+      await user.click(closeActionButton(within(dialog)));
 
       expect(push).toHaveBeenCalledWith(DOCUMENTS_LIST);
       await waitFor(() =>
@@ -1826,7 +1846,7 @@ describe('DocumentViewSection', () => {
       const user = userEvent.setup();
       renderWithProviders(<Reentry />);
       expect(await screen.findByRole('dialog')).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: /^cerrar$/i }));
+      await user.click(closeActionButton(screen));
       await user.click(screen.getByRole('button', { name: 'Cambiar vista' }));
       await user.click(screen.getByRole('button', { name: 'Cambiar vista' }));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

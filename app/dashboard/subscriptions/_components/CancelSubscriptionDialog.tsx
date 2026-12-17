@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,7 +42,9 @@ export default function CancelSubscriptionDialog({
   onConfirm,
   disabled = false,
 }: CancelSubscriptionDialogProps) {
-  const fechaTermino = formatPeriodEnd(currentPeriodEnd);
+  const t = useTranslations('subscriptions.cancelDialog');
+  const locale = useLocale();
+  const fechaTermino = formatPeriodEnd(currentPeriodEnd, locale);
 
   return (
     <AlertDialog>
@@ -49,36 +52,34 @@ export default function CancelSubscriptionDialog({
         render={<Button variant="destructive" className="h-12 rounded-lg px-5 text-base font-semibold" />}
         disabled={disabled}
       >
-        Cancelar suscripción
+        {t('trigger')}
       </AlertDialogTrigger>
 
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Cancelar tu suscripción?</AlertDialogTitle>
+          <AlertDialogTitle>{t('title')}</AlertDialogTitle>
           <AlertDialogDescription
             render={<div />}
             className="flex flex-col gap-2"
           >
             <p>
               {fechaTermino
-                ? `Tu plan seguirá activo hasta el ${fechaTermino}. No se renovará automáticamente y no se te volverá a cobrar.`
-                : 'Tu plan seguirá activo hasta el final del periodo que ya pagaste. No se renovará automáticamente y no se te volverá a cobrar.'}
+                ? t('activeUntil', { date: fechaTermino })
+                : t('activeUntilPeriodEnd')}
             </p>
             <p>
-              Conservas todo lo que incluye tu plan —y los documentos que ya
-              tienes disponibles— hasta esa fecha. Puedes reanudarla mientras el
-              periodo siga vigente.
+              {t('keepBenefits')}
             </p>
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel>Conservar mi plan</AlertDialogCancel>
+          <AlertDialogCancel>{t('keep')}</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             className="bg-destructive/10 text-destructive hover:bg-destructive/20"
           >
-            Sí, cancelar
+            {t('confirm')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

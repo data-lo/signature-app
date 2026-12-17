@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ export default function OrganizationMembersError({
   error,
   reset,
 }: OrganizationMembersErrorProps) {
+  const t = useTranslations('members.errorBoundary');
   useEffect(() => {
     /*
       Mismo mecanismo que el resto del frontend (ver la pantalla de planes): el error completo no
@@ -55,16 +57,15 @@ export default function OrganizationMembersError({
 
         <div className="flex flex-col gap-1">
           <h1 className="font-heading text-2xl font-medium text-foreground">
-            No fue posible cargar los miembros y permisos de la organización.
+            {t('title')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Puede ser un problema temporal. Vuelve a intentarlo; si sigue
-            ocurriendo, avísale al equipo de soporte.
+            {t('description')}
           </p>
         </div>
 
         <Button type="button" onClick={reset}>
-          Reintentar
+          {t('retry')}
         </Button>
       </div>
     </PageContainer>

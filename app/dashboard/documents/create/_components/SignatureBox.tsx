@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { X } from 'lucide-react';
@@ -39,6 +40,7 @@ export default function SignatureBox({
   isRejected,
   onDelete,
 }: SignatureBoxProps) {
+  const t = useTranslations('documentCreate');
   const dndId = `box-${collaboratorIndex}-${id}`;
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
@@ -83,7 +85,7 @@ export default function SignatureBox({
       <span className="truncate px-1">{label}</span>
       <button
         type="button"
-        aria-label="Eliminar firma"
+        aria-label={t('placement.removeSignature')}
         className="absolute -top-2 -right-2 flex size-4 items-center justify-center rounded-full bg-destructive text-white"
         onPointerDown={(event) => event.stopPropagation()}
         onClick={onDelete}

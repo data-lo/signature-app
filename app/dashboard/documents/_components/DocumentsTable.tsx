@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState } from 'react';
 import {
@@ -119,22 +120,22 @@ export interface DocumentListItem {
  * tipos. Los nombres largos ("Firma Electrónica Avanzada (e.firma)") viven en el formulario de
  * creación, donde el usuario está eligiendo y necesita la descripción completa.
  */
-const SIGNATURE_TYPE_LABELS: Record<SignatureType, string> = {
-  [SignatureType.Simple]: 'Simple',
-  [SignatureType.Fiel]: 'E.Firma',
+const SIGNATURE_TYPE_LABELS = {
+  [SignatureType.Simple]: 'documents.signatureTypes.SIMPLE',
+  [SignatureType.Fiel]: 'documents.signatureTypes.FIEL',
   // Sólo para que el mapa siga cubriendo el enum: hoy ningún documento llega con este tipo.
-  [SignatureType.BIOMETRIC]: 'Biométrica',
-};
+  [SignatureType.BIOMETRIC]: 'documents.signatureTypes.BIOMETRIC',
+} as const;
 
 /**
  * Por qué este documento está en mi lista. Es la columna que sustituye a la sección: antes lo
  * decía la pantalla en la que uno estaba, y ahora tiene que decirlo cada fila.
  */
-const PARTICIPATION_LABELS: Record<DocumentParticipation, string> = {
-  [DocumentParticipation.RequiresMySignature]: 'Requiere tu firma',
-  [DocumentParticipation.CreatedByMe]: 'Creado por ti',
-  [DocumentParticipation.Participant]: 'Participas',
-};
+const PARTICIPATION_LABELS = {
+  [DocumentParticipation.RequiresMySignature]: 'documents.participation.requiresMySignature',
+  [DocumentParticipation.CreatedByMe]: 'documents.participation.createdByMe',
+  [DocumentParticipation.Participant]: 'documents.participation.participant',
+} as const;
 
 /**
  * Lo que muestra "Fecha de firma" cuando no hay fecha que mostrar: el documento todavía no está
@@ -175,7 +176,7 @@ export function documentRowIndex(
 export const DOCUMENTS_TABLE_ID = 'documents-table';
 
 /** Lo que dice la tabla cuando la consulta respondió sin documentos. */
-export const EMPTY_DOCUMENTS_MESSAGE = 'No hay documentos para mostrar.';
+export const EMPTY_DOCUMENTS_MESSAGE = 'documents.table.empty';
 
 interface DocumentsTableProps {
   documents: DocumentListItem[];
@@ -324,6 +325,10 @@ export default function DocumentsTable({
   visibleColumns = DEFAULT_VISIBLE_DOCUMENT_COLUMNS,
 }: DocumentsTableProps) {
   /** Normalizada para que "Documento" no pueda faltar aunque el llamador la omita. */
+  const t = useTranslations();
+  const locale = useLocale();
+  const formatActivity = (date: string | Date) =>
+    formatActivityDate(date, undefined, undefined, locale);
   const shownColumns = new Set(normalizeVisibleDocumentColumns(visibleColumns));
   const isShown = (columnId: DocumentColumnId) => shownColumns.has(columnId);
   const tableLayout = documentTableLayout(visibleColumns);
@@ -410,7 +415,7 @@ export default function DocumentsTable({
             id: DOCUMENTS_TABLE_ID,
             tabIndex: 0,
             role: 'region',
-            'aria-label': 'Tabla de documentos',
+            'aria-label': t('documents.table.label'),
             className:
               'outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
           }}
@@ -432,31 +437,31 @@ export default function DocumentsTable({
               <TableHead>
                 {/* Se ve "#", que un lector de pantalla no lee de forma útil: se anuncia "Índice". */}
                 <span aria-hidden="true">#</span>
-                <span className="sr-only">Índice</span>
+                <span className="sr-only">{t('documents.columns.index')}</span>
               </TableHead>
             )}
             {isShown('document') && (
               <TableHead
                 aria-sort={onSortChange ? nameHeader.ariaSort : undefined}
               >
-                <SortableHeader {...nameHeader}>Documento</SortableHeader>
+                <SortableHeader {...nameHeader}>{t('documents.columns.document')}</SortableHeader>
               </TableHead>
             )}
-            {isShown('creator') && <TableHead>Creado por</TableHead>}
-            {isShown('participation') && <TableHead>Participación</TableHead>}
-            {isShown('status') && <TableHead>Estado</TableHead>}
+            {isShown('creator') && <TableHead>{t('documents.columns.creator')}</TableHead>}
+            {isShown('participation') && <TableHead>{t('documents.columns.participation')}</TableHead>}
+            {isShown('status') && <TableHead>{t('documents.columns.status')}</TableHead>}
             {isShown('lastActivityAt') && (
               <TableHead
                 aria-sort={onSortChange ? activityHeader.ariaSort : undefined}
               >
                 <SortableHeader {...activityHeader}>
-                  Última actividad
+                  {t('documents.columns.lastActivityAt')}
                 </SortableHeader>
               </TableHead>
             )}
-            {isShown('createdAt') && <TableHead>Fecha de creación</TableHead>}
-            {isShown('signedAt') && <TableHead>Fecha de firma</TableHead>}
-            <TableHead aria-label="Acciones" />
+            {isShown('createdAt') && <TableHead>{t('documents.columns.createdAt')}</TableHead>}
+            {isShown('signedAt') && <TableHead>{t('documents.columns.signedAt')}</TableHead>}
+            <TableHead aria-label={t('common.table.actions')} />
           </DataTableHeader>
           <TableBody>
             {bodyState === 'error' && (
@@ -470,13 +475,13 @@ export default function DocumentsTable({
             {bodyState === 'loading' && (
               <DataTableLoadingRows
                 columnCount={columnCount}
-                label="Cargando documentos"
+                label={t('documents.table.loading')}
                 rowSlot="documents-loading-row"
               />
             )}
             {bodyState === 'empty' && (
               <DataTableStateRow columnCount={columnCount}>
-                {emptyState ?? EMPTY_DOCUMENTS_MESSAGE}
+                {emptyState ?? t(EMPTY_DOCUMENTS_MESSAGE)}
               </DataTableStateRow>
             )}
             {visibleDocuments.map((doc, rowIndex) => {
@@ -540,7 +545,7 @@ export default function DocumentsTable({
                         />
                         {doc.signatureType && (
                           <span className="truncate text-xs text-muted-foreground">
-                            {SIGNATURE_TYPE_LABELS[doc.signatureType]}
+                            {t(SIGNATURE_TYPE_LABELS[doc.signatureType])}
                           </span>
                         )}
                       </div>
@@ -550,17 +555,17 @@ export default function DocumentsTable({
                     <TableCell>
                       <div className="flex min-w-0 flex-col">
                         <span className="truncate">{doc.creator}</span>
-                        {doc.creatorTaxId && <span className="truncate text-xs text-muted-foreground">RFC: {doc.creatorTaxId}</span>}
+                        {doc.creatorTaxId && <span className="truncate text-xs text-muted-foreground">{t('documents.table.taxId', { taxId: doc.creatorTaxId })}</span>}
                       </div>
                     </TableCell>
                   )}
                   {isShown('participation') && (
                     <TableCell className="whitespace-nowrap">
-                      {
+                      {t(
                         PARTICIPATION_LABELS[
                           doc.participation ?? DocumentParticipation.Participant
-                        ]
-                      }
+                        ],
+                      )}
                     </TableCell>
                   )}
                   {isShown('status') && (
@@ -575,21 +580,21 @@ export default function DocumentsTable({
                     <TableCell className="whitespace-nowrap">
                       <DataTableDate
                         date={doc.lastActivityAt}
-                        format={(date) => formatActivityDate(date)}
+                        format={formatActivity}
                         emptyLabel={EMPTY_DATE_PLACEHOLDER}
                       />
                     </TableCell>
                   )}
                   {isShown('createdAt') && (
                     <TableCell className="whitespace-nowrap">
-                      <DataTableDate date={doc.createdAt} format={formatActivityDate} />
+                      <DataTableDate date={doc.createdAt} format={formatActivity} />
                     </TableCell>
                   )}
                   {isShown('signedAt') && (
                     <TableCell className="whitespace-nowrap">
                       <DataTableDate
                         date={doc.signedAt}
-                        format={formatActivityDate}
+                        format={formatActivity}
                         emptyLabel={UNSIGNED_DATE_LABEL}
                       />
                     </TableCell>
@@ -637,7 +642,7 @@ export default function DocumentsTable({
           className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2"
         >
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span id="documents-page-size-label">Documentos por página</span>
+            <span id="documents-page-size-label">{t('documents.table.pageSize')}</span>
             {/* Controlado: antes era un `defaultValue` sin manejador, así que cambiarlo no pedía
               otra cantidad de documentos. */}
             <Select
@@ -671,7 +676,7 @@ export default function DocumentsTable({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Primera página"
+              aria-label={t('documents.table.firstPage')}
               disabled={!canNavigate || !hasPrevPage}
               onClick={() => requestPage(1)}
             >
@@ -680,7 +685,7 @@ export default function DocumentsTable({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Página anterior"
+              aria-label={t('documents.table.previousPage')}
               disabled={!canNavigate || !hasPrevPage}
               onClick={() => requestPage(page - 1)}
             >
@@ -692,12 +697,12 @@ export default function DocumentsTable({
               className="px-2 text-sm"
             >
               <span className="font-medium text-primary">{page}</span>
-              <span className="text-muted-foreground"> de {lastPage}</span>
+              <span className="text-muted-foreground"> {t('documents.table.ofPages', { lastPage })}</span>
             </span>
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Página siguiente"
+              aria-label={t('documents.table.nextPage')}
               disabled={!canNavigate || !hasNextPage}
               onClick={() => requestPage(page + 1)}
             >
@@ -706,7 +711,7 @@ export default function DocumentsTable({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Última página"
+              aria-label={t('documents.table.lastPage')}
               disabled={!canNavigate || !hasNextPage}
               onClick={() => requestPage(lastPage)}
             >

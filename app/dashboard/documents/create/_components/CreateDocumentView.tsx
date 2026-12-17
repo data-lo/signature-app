@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
@@ -44,18 +46,15 @@ interface CreateDocumentViewProps {
   showCreatedDocuments?: boolean;
 }
 
-const STEPS = [
-  { label: 'Documento', title: 'Carga el documento', description: 'Selecciona el PDF que quieres enviar a firma.' },
-  { label: 'Firma', title: 'Configura la firma', description: 'Elige cómo firmarán los participantes.' },
-  { label: 'Participantes', title: 'Añade participantes', description: 'Agrega a las personas y arrastra el nombre de cada firmante a su lugar en el documento.' },
-  { label: 'Revisar', title: 'Revisa la solicitud', description: 'Comprueba los datos antes de enviar el documento.' },
-] as const;
+const STEPS = ['document', 'signature', 'participants', 'review'] as const;
 
 /** Flujo guiado con el visor del documento disponible durante toda la preparación. */
 export default function CreateDocumentView({
   trackDocumentsCount = true,
   showCreatedDocuments = true,
 }: CreateDocumentViewProps = {}) {
+  const t = useTranslations('documentCreate');
+  const tr = useTranslate();
   const [isSentDialogOpen, setIsSentDialogOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [attemptedStep, setAttemptedStep] = useState<number | null>(null);
@@ -99,7 +98,7 @@ export default function CreateDocumentView({
     signerCount: createDocumentForm.signerCount,
     witnessCount: createDocumentForm.witnessCount,
     signersWithoutPosition: createDocumentForm.signersWithoutPosition,
-  });
+  }, tr);
 
   const sections = buildCreateDocumentSections({
     hasFile: fileSelection.file !== null,
@@ -111,7 +110,7 @@ export default function CreateDocumentView({
     showCreatedDocuments,
     isLoadingCreatedDocuments: createdDocuments.createdDocumentsQuery.isLoading,
     createdDocumentsErrorMessage: createdDocuments.errorMessage,
-  });
+  }, tr);
 
   const completion = [
     progress.upload.isComplete,
@@ -158,9 +157,9 @@ export default function CreateDocumentView({
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-2">
           <section aria-labelledby="create-step-title" className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6">
-            <StepProgress step={step + 1} total={STEPS.length} label="Progreso de la solicitud" />
-            <h2 id="create-step-title" className="mt-3 text-lg font-semibold tracking-tight text-foreground">{STEPS[step].title}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{STEPS[step].description}</p>
+            <StepProgress step={step + 1} total={STEPS.length} label={t('progressLabel')} />
+            <h2 id="create-step-title" className="mt-3 text-lg font-semibold tracking-tight text-foreground">{t(`steps.${STEPS[step]}.title`)}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t(`steps.${STEPS[step]}.description`)}</p>
 
             <div className="mt-5" hidden={step !== 0}>
               <DocumentUploadSection state={sections.upload} file={fileSelection.file} onFileSelected={fileSelection.select} onLoadingChange={fileSelection.setLoading} />
@@ -170,14 +169,14 @@ export default function CreateDocumentView({
             </div>
             <div className="mt-5" hidden={step !== 2}>
               <div className="mb-4">
-                <p className="text-xs font-semibold tracking-wide text-primary">1. PARTICIPANTES Y TESTIGOS</p>
+                <p className="text-xs font-semibold tracking-wide text-primary">{t('participantsHeading')}</p>
               </div>
               <DocumentParticipantsSection state={sections.participants} control={createDocumentForm.form.control} onLocateSignature={showSignaturePlacement} canLocateSignature={sections.signaturePlacement.isEnabled} />
             </div>
             <div className="mt-5" hidden={step !== 3}>
               <SmartSearchCard control={createDocumentForm.form.control} isAvailable={createDocumentForm.isDocumentIndexingEnabled} />
               <div className="mt-4 space-y-3">
-                <ErrorAlert title={SIGNATURE_POSITION_REQUIRED_TITLE} message={progress.signaturePlacement.missingMessage} />
+                <ErrorAlert title={tr(SIGNATURE_POSITION_REQUIRED_TITLE)} message={progress.signaturePlacement.missingMessage} />
                 <InsufficientBiometricCreditsAlert credits={createDocumentForm.insufficientBiometricCredits} />
                 {sections.submission.hasError && <ErrorAlert message={sections.submission.errorMessage} />}
               </div>
@@ -185,26 +184,26 @@ export default function CreateDocumentView({
 
             {step < 3 && attemptedStep === step && !canContinue && (
               <div className="mt-4">
-                <ErrorAlert message={step === 0 ? 'Carga un documento para continuar.' : step === 1 ? !createDocumentForm.signatureType ? 'Selecciona el tipo de firma para continuar.' : 'Selecciona el usuario que aprobará el documento.' : progress.signaturePlacement.missingMessage ? `Completa los datos de los participantes. ${progress.signaturePlacement.missingMessage}` : 'Completa los datos de los participantes para continuar.'} />
+                <ErrorAlert message={step === 0 ? t('continueErrors.upload') : step === 1 ? !createDocumentForm.signatureType ? t('continueErrors.signatureType') : t('continueErrors.reviewer') : progress.signaturePlacement.missingMessage ? t('continueErrors.participantsWithMissing', { missing: progress.signaturePlacement.missingMessage }) : t('continueErrors.participants')} />
               </div>
             )}
             {step === 3 && !sections.submission.isEnabled && !sections.submission.isLoading && (
-              <p className="mt-4 text-sm text-muted-foreground">Completa el documento, la configuración y las firmas pendientes para enviar.</p>
+              <p className="mt-4 text-sm text-muted-foreground">{t('submitHint')}</p>
             )}
 
             <div className="mt-5 flex flex-col gap-3 border-t pt-4">
               {step < 3 ? (
-                <Button key="continue" type="button" className="h-11 w-full" onClick={(event) => { event.preventDefault(); void handleContinue(); }}>Continuar</Button>
+                <Button key="continue" type="button" className="h-11 w-full" onClick={(event) => { event.preventDefault(); void handleContinue(); }}>{t('continue')}</Button>
               ) : (
                 <Button key="submit" type="submit" className="h-11 w-full" disabled={!sections.submission.isEnabled}>
                   {sections.submission.isLoading
-                    ? createDocumentForm.uploadProgress === null ? 'Enviando solicitud...' : uploadStatusLabel(createDocumentForm.uploadProgress)
-                    : 'Enviar solicitud de firma'}
+                    ? createDocumentForm.uploadProgress === null ? t('sending') : uploadStatusLabel(createDocumentForm.uploadProgress, tr)
+                    : t('submit')}
                 </Button>
               )}
               {step > 0 && (
                 <Button type="button" variant="outline" className="h-11 w-full border-primary text-primary hover:bg-primary/5 hover:text-primary" onClick={() => { setAttemptedStep(null); setStep(step - 1); }}>
-                  Volver
+                  {t('back')}
                 </Button>
               )}
             </div>

@@ -1,0 +1,100 @@
+{
+  "documents": {
+    "ine": {
+      "label": "Identificación (INE)",
+      "hint": "PDF, JPG o PNG. Máximo 20MB.",
+      "possessiveName": "tu identificación (INE)"
+    },
+    "signature": {
+      "label": "Firma digital",
+      "hint": "Formato PNG. Máximo 10MB.",
+      "possessiveName": "tu firma digital"
+    }
+  },
+  "validation": {
+    "ineRequired": "La identificación (INE) es obligatoria",
+    "ineFormat": "La identificación debe estar en formato PDF, JPG o PNG",
+    "ineSize": "La identificación debe pesar menos de 20MB",
+    "signatureRequired": "La firma digital es obligatoria",
+    "signatureFormat": "La firma debe estar en formato PNG",
+    "signatureSize": "La firma debe pesar menos de 10MB",
+    "phone": "El teléfono debe tener entre 7 y 15 dígitos",
+    "email": "Correo electrónico inválido",
+    "currentPasswordRequired": "Ingresa tu contraseña actual",
+    "passwordMinLength": "La contraseña debe tener al menos 8 caracteres",
+    "confirmPasswordRequired": "Confirma tu nueva contraseña",
+    "passwordMismatch": "Las contraseñas no coinciden"
+  },
+  "toasts": {
+    "passwordUpdated": "Contraseña actualizada correctamente",
+    "passwordUpdateError": "No se pudo actualizar tu contraseña. Intenta de nuevo.",
+    "ineDeleteError": "Ocurrió un error al eliminar la identificación (INE). Intenta de nuevo.",
+    "signatureDeleteError": "Ocurrió un error al eliminar la firma digital. Intenta de nuevo.",
+    "ineDeleted": "Identificación eliminada correctamente",
+    "signatureDeleted": "Firma eliminada correctamente",
+    "ineSaveError": "Ocurrió un error al guardar la identificación (INE). Intenta de nuevo.",
+    "signatureSaveError": "Ocurrió un error al guardar la firma digital. Intenta de nuevo.",
+    "ineSaved": "Identificación guardada correctamente",
+    "signatureSaved": "Firma guardada correctamente",
+    "contactUpdated": "Información de contacto actualizada correctamente",
+    "contactUpdateError": "Ocurrió un error al actualizar tu información de contacto. Intenta de nuevo.",
+    "sessionExpired": "Tu sesión ha expirado. Inicia sesión de nuevo.",
+    "uploadError": "Ocurrió un error al guardar tus documentos. Intenta de nuevo.",
+    "uploaded": "Tus documentos se guardaron correctamente"
+  },
+  "deleteDialog": {
+    "title": "¿Eliminar {label}?",
+    "description": "Esta acción no se puede deshacer. Tendrás que volver a subir el archivo si lo necesitas de nuevo.",
+    "deleting": "Eliminando...",
+    "confirm": "Eliminar"
+  },
+  "dropzone": {
+    "typeNotAllowed": "Formato de archivo no permitido",
+    "maxSizeExceeded": "El archivo debe pesar menos de {maxSize}MB",
+    "idle": "Arrastra tu archivo aquí o <action>da clic para seleccionar uno</action>"
+  },
+  "preview": {
+    "alt": "Previsualización de {label}",
+    "unsupported": "No se puede previsualizar este formato.",
+    "openInNewTab": "Abrir en una pestaña nueva"
+  },
+  "password": {
+    "title": "Contraseña",
+    "description": "Para cambiarla necesitas escribir la contraseña que usas hoy.",
+    "current": "Contraseña actual",
+    "new": "Nueva contraseña",
+    "confirm": "Confirmar nueva contraseña",
+    "saving": "Guardando...",
+    "save": "Guardar cambios"
+  },
+  "card": {
+    "optional": "(opcional)",
+    "stored": "Documento guardado",
+    "open": "Abrir",
+    "delete": "Eliminar",
+    "emptyPreview": "Aquí verás {name} en cuanto elijas el archivo, antes de guardarlo.",
+    "selectFile": "Selecciona el archivo"
+  },
+  "partial": {
+    "saving": "Guardando...",
+    "save": "Guardar {name}"
+  },
+  "form": {
+    "saving": "Guardando documentos...",
+    "save": "Guardar documentos"
+  },
+  "view": {
+    "loading": "Cargando tu información...",
+    "loadError": "No se pudo cargar tu información. Intenta de nuevo más tarde."
+  },
+  "userInfo": {
+    "title": "Mi información",
+    "name": "Nombre",
+    "email": "Correo",
+    "notRegistered": "No registrado",
+    "phone": "Teléfono",
+    "secondaryEmail": "Correo secundario",
+    "saving": "Guardando...",
+    "save": "Guardar cambios"
+  }
+}

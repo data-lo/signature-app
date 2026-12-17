@@ -1,9 +1,10 @@
+import { translate } from '@/lib/i18n/global-translator';
 import type { ReactNode } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import SubscriptionStateCard, {
-  CREDIT_OFFERS_ERROR_MESSAGE,
+  CREDIT_OFFERS_ERROR_MESSAGE as CREDIT_OFFERS_ERROR_MESSAGE_KEY,
 } from './SubscriptionStateCard';
 import {
   cancelSubscriptionRequest,
@@ -16,7 +17,9 @@ import { getBillingAccessRequest, type BillingAccess } from '@/lib/api/billing';
 import { buildBillingAccess, creditsOf } from '@/lib/api/billing.fixtures';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { PermissionProvider } from '@/components/authorization/PermissionProvider';
-import type { AccountKind } from '@/lib/store/types/auth-store.types';
+import type { AccountKind } from '@/lib/store/types/auth-store.types';
+
+const CREDIT_OFFERS_ERROR_MESSAGE = translate(CREDIT_OFFERS_ERROR_MESSAGE_KEY);
 
 jest.mock('../_requests');
 jest.mock('@/lib/api/billing');

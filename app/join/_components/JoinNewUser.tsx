@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 
 interface JoinNewUserProps {
@@ -31,18 +32,21 @@ export default function JoinNewUser({
   onCreateAccount,
   onUseAnotherRfc,
 }: JoinNewUserProps) {
+  const t = useTranslations('auth.join.newUser');
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium text-foreground">
-          No encontramos una cuenta con este RFC.
+          {t('notFound')}
         </p>
         <p className="text-sm text-muted-foreground">
-          RFC consultado: <strong className="font-mono">{rfc}</strong>
+          {t.rich('checkedTaxId', {
+            rfc,
+            strong: (chunks) => <strong className="font-mono">{chunks}</strong>,
+          })}
         </p>
         <p className="text-sm text-muted-foreground">
-          Crea tu cuenta para unirte. En cuanto termines el registro te
-          agregaremos a la organización.
+          {t('createAccountHint')}
         </p>
       </div>
 
@@ -53,10 +57,10 @@ export default function JoinNewUser({
           className="flex-1"
           onClick={onUseAnotherRfc}
         >
-          Usar otro RFC
+          {t('useAnotherTaxId')}
         </Button>
         <Button type="button" className="flex-1" onClick={onCreateAccount}>
-          Crear cuenta
+          {t('createAccount')}
         </Button>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -59,6 +60,7 @@ export default function ShareDocumentDialog({
   fileName,
   onOpenChange,
 }: ShareDocumentDialogProps) {
+  const t = useTranslations('documents.shareDialog');
   const [copied, setCopied] = useState(false);
   const shareUrl = documentId ? buildPublicDocumentUrl(documentId) : '';
 
@@ -71,21 +73,22 @@ export default function ShareDocumentDialog({
   const handleCopy = async () => {
     if (await copyText(shareUrl)) {
       setCopied(true);
-      toast.success('Enlace copiado');
+      toast.success(t('copied'));
       return;
     }
 
-    toast.error('No se pudo copiar el enlace. Cópialo manualmente.');
+    toast.error(t('copyError'));
   };
 
   return (
     <Dialog open={!!documentId} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Compartir documento</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
-            Cualquiera con este enlace puede consultar la vista pública de
-            {fileName ? ` “${fileName}”` : ' este documento'}.
+            {fileName
+              ? t('descriptionNamed', { fileName })
+              : t('description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -93,7 +96,7 @@ export default function ShareDocumentDialog({
           <Input
             readOnly
             value={shareUrl}
-            aria-label="Enlace público del documento"
+            aria-label={t('linkLabel')}
             onFocus={(event) => event.currentTarget.select()}
             className="font-mono text-xs"
           />
@@ -101,12 +104,12 @@ export default function ShareDocumentDialog({
             {copied ? (
               <>
                 <Check className="size-4" />
-                Enlace copiado
+                {t('copied')}
               </>
             ) : (
               <>
                 <Copy className="size-4" />
-                Copiar enlace
+                {t('copy')}
               </>
             )}
           </Button>

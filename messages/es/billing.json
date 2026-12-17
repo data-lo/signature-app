@@ -1,0 +1,109 @@
+{
+  "satCatalog": {
+    "taxRegimes": {
+      "601": "General de Ley Personas Morales",
+      "603": "Personas Morales con Fines no Lucrativos",
+      "605": "Sueldos y Salarios e Ingresos Asimilados a Salarios",
+      "606": "Arrendamiento",
+      "607": "Régimen de Enajenación o Adquisición de Bienes",
+      "608": "Demás ingresos",
+      "610": "Residentes en el Extranjero sin Establecimiento Permanente en México",
+      "611": "Ingresos por Dividendos (socios y accionistas)",
+      "612": "Personas Físicas con Actividades Empresariales y Profesionales",
+      "614": "Ingresos por intereses",
+      "615": "Régimen de los ingresos por obtención de premios",
+      "616": "Sin obligaciones fiscales",
+      "620": "Sociedades Cooperativas de Producción que optan por diferir sus ingresos",
+      "621": "Incorporación Fiscal",
+      "622": "Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras",
+      "623": "Opcional para Grupos de Sociedades",
+      "624": "Coordinados",
+      "625": "Régimen de las Actividades Empresariales con ingresos a través de Plataformas Tecnológicas",
+      "626": "Régimen Simplificado de Confianza"
+    },
+    "invoiceUsages": {
+      "G01": "Adquisición de mercancías",
+      "G02": "Devoluciones, descuentos o bonificaciones",
+      "G03": "Gastos en general",
+      "I01": "Construcciones",
+      "I02": "Mobiliario y equipo de oficina por inversiones",
+      "I03": "Equipo de transporte",
+      "I04": "Equipo de computo y accesorios",
+      "I05": "Dados, troqueles, moldes, matrices y herramental",
+      "I06": "Comunicaciones telefónicas",
+      "I07": "Comunicaciones satelitales",
+      "I08": "Otra maquinaria y equipo",
+      "D01": "Honorarios médicos, dentales y gastos hospitalarios",
+      "D02": "Gastos médicos por incapacidad o discapacidad",
+      "D03": "Gastos funerales",
+      "D04": "Donativos",
+      "D05": "Intereses reales efectivamente pagados por créditos hipotecarios (casa habitación)",
+      "D06": "Aportaciones voluntarias al SAR",
+      "D07": "Primas por seguros de gastos médicos",
+      "D08": "Gastos de transportación escolar obligatoria",
+      "D09": "Depósitos en cuentas para el ahorro, primas que tengan como base planes de pensiones",
+      "D10": "Pagos por servicios educativos (colegiaturas)",
+      "S01": "Sin efectos fiscales"
+    }
+  },
+  "personTypes": {
+    "NATURAL_PERSON": "Persona física",
+    "LEGAL_PERSON": "Persona moral"
+  },
+  "validation": {
+    "genericTaxId": "No se aceptan RFC genéricos; captura el RFC de quien recibirá la factura.",
+    "naturalTaxIdFormat": "El RFC de una persona física tiene 13 caracteres: 4 letras, la fecha (AAMMDD) y la homoclave.",
+    "legalTaxIdFormat": "El RFC de una persona moral tiene 12 caracteres: 3 letras, la fecha (AAMMDD) y la homoclave.",
+    "taxIdDate": "La fecha contenida en el RFC no es válida.",
+    "personTypeRequired": "Elige el tipo de persona",
+    "legalNameRequired": "La razón social o nombre legal es obligatorio",
+    "legalNameTooLong": "La razón social admite hasta 254 caracteres",
+    "taxIdRequired": "El RFC es obligatorio",
+    "invoiceUsageRequired": "Elige el uso de CFDI",
+    "taxRegimeRequired": "Elige el régimen fiscal",
+    "postalCodeRequired": "El código postal fiscal es obligatorio",
+    "postalCodeFormat": "El código postal debe tener exactamente cinco dígitos",
+    "taxRegimeNotInCatalog": "Elige un régimen fiscal del catálogo",
+    "taxRegimeNotForPerson": "Este régimen fiscal no aplica a {personType, select, NATURAL_PERSON {personas físicas} other {personas morales}}",
+    "invoiceUsageNotInCatalog": "Elige un uso de CFDI del catálogo",
+    "invoiceUsageNotForPerson": "Este uso de CFDI no aplica a {personType, select, NATURAL_PERSON {personas físicas} other {personas morales}}",
+    "invoiceUsageNotForRegime": "Este uso de CFDI no está permitido para el régimen {regime}"
+  },
+  "errors": {
+    "save": "No pudimos guardar tus datos fiscales. Intenta de nuevo en un momento.",
+    "conflict": "Esta cuenta ya tiene datos fiscales registrados. Recargamos la información para que puedas editarla.",
+    "gone": "Los datos fiscales de esta cuenta ya no existen. Recargamos la pantalla para que puedas capturarlos.",
+    "forbiddenUpdate": "No tienes permiso para modificar los datos fiscales de esta cuenta.",
+    "checkFields": "Revisa los campos marcados: el servicio rechazó algunos datos.",
+    "load": "No pudimos cargar los datos fiscales. Vuelve a intentarlo en un momento."
+  },
+  "toasts": {
+    "created": "Datos fiscales guardados correctamente",
+    "updated": "Datos fiscales actualizados correctamente"
+  },
+  "form": {
+    "personType": "Tipo de persona",
+    "personTypePlaceholder": "Selecciona el tipo de persona",
+    "legalName": "Razón social / Nombre legal",
+    "legalNameDescription": "Tal como aparece en la constancia de situación fiscal.",
+    "taxId": "RFC",
+    "taxIdDescription": "Sólo se revisa el formato; no se confirma ante el SAT.",
+    "postalCode": "Código postal fiscal",
+    "taxRegime": "Régimen fiscal",
+    "taxRegimePlaceholder": "Selecciona el régimen fiscal",
+    "invoiceUsage": "Uso de CFDI",
+    "invoiceUsagePlaceholder": "Selecciona el uso de CFDI",
+    "invoiceUsageDescription": "Sólo se listan los usos permitidos para el régimen elegido.",
+    "choosePersonTypeFirst": "Elige primero el tipo de persona.",
+    "saving": "Guardando...",
+    "saveChanges": "Guardar cambios",
+    "save": "Guardar datos fiscales"
+  },
+  "view": {
+    "emptyReadOnly": "Esta cuenta todavía no tiene datos fiscales registrados. Pide a quien administra la facturación que los capture.",
+    "forbidden": "No tienes permisos para consultar los datos fiscales de esta cuenta.",
+    "loading": "Cargando los datos fiscales...",
+    "title": "Datos fiscales",
+    "description": "Con estos datos emitimos las facturas de esta cuenta. Todos los campos son obligatorios."
+  }
+}

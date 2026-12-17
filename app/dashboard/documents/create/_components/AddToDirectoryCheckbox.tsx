@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import type { Control } from 'react-hook-form';
 import { FormCheckbox } from '@/components/form/form-checkbox';
@@ -35,13 +36,14 @@ export default function AddToDirectoryCheckbox({
   // `useId` y no el índice: al reordenar, el índice de una tarjeta cambia y la etiqueta quedaría
   // apuntando al checkbox de otra.
   const checkboxId = useId();
+  const t = useTranslations('documentCreate');
 
   return (
     <FormCheckbox
       control={control}
       name={`collaborators.${index}.addToDirectory`}
       id={checkboxId}
-      label="Agregar al directorio"
+      label={t('participants.addToDirectory')}
     />
   );
 }

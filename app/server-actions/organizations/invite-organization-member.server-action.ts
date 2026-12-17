@@ -1,5 +1,6 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
 import { revalidatePath } from 'next/cache';
 import { backendRequest } from '@/lib/server/backend-request';
 import type { InviteMemberValues } from '@/lib/api/accounts';
@@ -42,10 +43,8 @@ export async function inviteOrganizationMemberAction(
       accountId,
     });
   } catch (error) {
-    return toFailedResult(
-      error,
-      'Ocurrió un error al enviar la invitación. Intenta de nuevo.',
-    );
+    const t = await getTranslations('members.errors');
+    return toFailedResult(error, t('invite'));
   }
 
   revalidatePath(organizationMembersPath(organizationId));

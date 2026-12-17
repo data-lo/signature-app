@@ -1,3 +1,5 @@
+import { INTL_LOCALE, type AppLocale } from '@/i18n/config';
+import { useLocale, useTranslations } from 'next-intl';
 import type { CurrentIdentityVerification } from '../_requests';
 
 interface IdentityDetailDialogProps {
@@ -17,16 +19,19 @@ interface IdentityDetailDialogProps {
 export default function IdentityVerificationDetails({
   data,
 }: IdentityDetailDialogProps) {
+  const t = useTranslations('identity.details');
+  const locale = useLocale();
+  const notAvailable = t('notAvailable');
   return (
-    <section aria-label="Detalle de la verificación de identidad">
+    <section aria-label={t('label')}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
         <DetailRow
-          label="Validada el"
-          value={formatDateTime(data.identityVerifiedAt)}
+          label={t('verifiedAt')}
+          value={formatDateTime(data.identityVerifiedAt, locale) ?? notAvailable}
         />
         <DetailRow
-          label="Verificación"
-          value={data.verification?.id ?? 'No disponible'}
+          label={t('verification')}
+          value={data.verification?.id ?? notAvailable}
         />
       </dl>
     </section>
@@ -42,10 +47,10 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function formatDateTime(value: string | null): string {
-  if (!value) return 'No disponible';
+function formatDateTime(value: string | null, locale: AppLocale): string | null {
+  if (!value) return null;
 
-  return new Date(value).toLocaleString('es-MX', {
+  return new Date(value).toLocaleString(INTL_LOCALE[locale], {
     dateStyle: 'long',
     timeStyle: 'short',
   });

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { useId, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import {
@@ -70,7 +71,13 @@ export default function CreditPurchaseDialog({
   const [formKey, setFormKey] = useState(0);
   const warningId = useId();
 
-  const texts = CREDIT_PURCHASE_TEXTS[creditType];
+  const tr = useTranslate();
+  const textKeys = CREDIT_PURCHASE_TEXTS[creditType];
+  const texts = {
+    buyLabel: tr(textKeys.buyLabel),
+    unavailableMessage: tr(textKeys.unavailableMessage),
+    dialogDescription: tr(textKeys.dialogDescription),
+  };
   const variant = 'brand';
 
   if (status === 'loading') {

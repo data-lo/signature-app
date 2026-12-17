@@ -1,11 +1,14 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import MembersTable, {
-  EMPTY_MEMBERS_MESSAGE,
+  EMPTY_MEMBERS_MESSAGE as EMPTY_MEMBERS_MESSAGE_KEY,
   MEMBER_SECONDARY_COLUMN_CLASS,
 } from './MembersTable';
 import type { OrganizationMember } from '@/lib/api/organization-members';
-import type { RolePermission } from '@/lib/api/roles';
+import type { RolePermission } from '@/lib/api/roles';
+
+const EMPTY_MEMBERS_MESSAGE = translate(EMPTY_MEMBERS_MESSAGE_KEY);
 
 const CATALOG_PERMISSIONS: RolePermission[] = [
   {

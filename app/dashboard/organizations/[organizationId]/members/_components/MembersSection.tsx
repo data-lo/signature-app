@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
 import { PageHeader } from '@/components/page-header';
@@ -38,6 +39,7 @@ interface MembersSectionProps {
 export default async function MembersSection({
   organizationId,
 }: MembersSectionProps) {
+  const t = await getTranslations('members');
   let members: OrganizationMember[];
 
   try {
@@ -54,7 +56,7 @@ export default async function MembersSection({
         <PageContainer className="flex flex-col gap-4">
           <PageHeader {...DASHBOARD_PAGES.members} />
           <p className="text-sm text-muted-foreground">
-            No tienes acceso a los miembros de esta organización.
+            {t('forbidden')}
           </p>
         </PageContainer>
       );

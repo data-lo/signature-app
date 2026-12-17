@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -42,6 +43,7 @@ export default function AdvancedSignatureDialog({
   onSubmit,
   confirming,
 }: AdvancedSignatureDialogProps) {
+  const t = useTranslations('documentDetail');
   const [keyFile, setKeyFile] = useState<File | null>(null);
   const [cerFile, setCerFile] = useState<File | null>(null);
   const [missingFilesError, setMissingFilesError] = useState<string | null>(
@@ -71,7 +73,7 @@ export default function AdvancedSignatureDialog({
   function handleFormSubmit(values: AdvancedSignatureFormValues) {
     if (!keyFile || !cerFile) {
       setMissingFilesError(
-        'Sube tu llave privada (.key) y tu certificado (.cer) para continuar.',
+        t('fiel.missingFiles'),
       );
       return;
     }
@@ -83,10 +85,9 @@ export default function AdvancedSignatureDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Firma con FIEL</DialogTitle>
+          <DialogTitle>{t('fiel.dialogTitle')}</DialogTitle>
           <DialogDescription>
-            Sube tu llave privada (.key) y tu certificado (.cer), e ingresa la
-            contraseña de tu FIEL para completar la firma.
+            {t('fiel.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -96,29 +97,29 @@ export default function AdvancedSignatureDialog({
         >
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium text-foreground">
-              Llave privada (.key)
+              {t('fiel.privateKey')}
             </span>
             <EfirmaFilePicker
               extension="key"
-              fileLabel="llave privada"
+              fileLabel={t('fiel.privateKeyLower')}
               onFileSelected={setKeyFile}
             />
           </div>
 
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium text-foreground">
-              Certificado (.cer)
+              {t('fiel.certificate')}
             </span>
             <EfirmaFilePicker
               extension="cer"
-              fileLabel="certificado"
+              fileLabel={t('fiel.certificateLower')}
               onFileSelected={setCerFile}
             />
           </div>
 
           <TextField
             id="efirma-password"
-            label="Contraseña de FIEL"
+            label={t('fiel.password')}
             type="password"
             autoComplete="current-password"
             error={errors.password}
@@ -136,10 +137,10 @@ export default function AdvancedSignatureDialog({
               onClick={() => onOpenChange(false)}
               disabled={confirming}
             >
-              Cancelar
+              {t('cancel')}
             </Button>
             <Button type="submit" disabled={confirming}>
-              {confirming ? 'Validando y firmando...' : 'Firmar documento'}
+              {confirming ? t('fiel.validatingAndSigning') : t('fiel.signDocument')}
             </Button>
           </DialogFooter>
         </Form>

@@ -1,3 +1,4 @@
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import {
   MAX_DOCUMENT_CREDITS_PER_PURCHASE,
   documentCreditPurchaseSchema,
@@ -50,7 +51,9 @@ describe('documentCreditPurchaseSchema', () => {
     const result = parse(input);
 
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0].message).toBe(message);
+    expect(
+      translate(result.error?.issues[0].message as MessageKey),
+    ).toBe(message);
     expect(result.error?.issues[0].path).toEqual(['quantity']);
   });
 
@@ -60,7 +63,7 @@ describe('documentCreditPurchaseSchema', () => {
       quantity: 1,
     });
 
-    expect(result.error?.issues[0].message).toBe(
+    expect(translate(result.error?.issues[0].message as MessageKey)).toBe(
       'Selecciona un paquete de documentos.',
     );
   });

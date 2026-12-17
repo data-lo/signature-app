@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useWatch, type Control } from 'react-hook-form';
 import { FormCheckbox } from '@/components/form/form-checkbox';
 import { useAuthStore } from '@/lib/store/useAuthStore';
@@ -21,6 +22,7 @@ export default function IncludeMeAsSignerField({
 }: {
   control: Control<CreateDocumentSignaturesFormValues>;
 }) {
+  const t = useTranslations('documentCreate');
   const activeAccount = useAuthStore((state) => state.activeAccount);
   const accountsList = useAuthStore((state) => state.accountsList);
   const includeMeAsSigner = useWatch({ control, name: 'includeMeAsSigner' });
@@ -29,23 +31,25 @@ export default function IncludeMeAsSignerField({
     (entry) => entry.id === activeAccount?.id,
   );
   const isOrganization = activeAccount?.accountType === 'ORGANIZATION';
-  const organizationName = activeEntry?.organizationName ?? 'tu organización';
+  const organizationName = activeEntry?.organizationName ?? t('includeMe.yourOrganization');
 
   return (
     <FormCheckbox
       control={control}
       name="includeMeAsSigner"
       id="includeMeAsSigner"
-      label="Incluirme como firmante"
+      label={t('includeMe.label')}
       description={
         includeMeAsSigner ? (
           isOrganization ? (
             <>
-              Firmarás este documento en nombre de{' '}
-              <strong>{organizationName}</strong>.
+              {t.rich('includeMe.onBehalfOf', {
+                organization: organizationName,
+                strong: (chunks) => <strong>{chunks}</strong>,
+              })}
             </>
           ) : (
-            'Firmarás este documento con tu perfil personal.'
+            t('includeMe.personal')
           )
         ) : undefined
       }

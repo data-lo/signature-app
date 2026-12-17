@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
@@ -42,6 +43,7 @@ import { Form } from '@/components/form/form';
  * ```
  */
 export default function CreateOrganizationForm() {
+  const t = useTranslations('organization.create');
   const {
     register,
     handleSubmit,
@@ -56,10 +58,9 @@ export default function CreateOrganizationForm() {
   return (
     <Card>
       <CardHeader className="border-b">
-        <CardTitle>Datos de la organización</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
         <CardDescription>
-          Usaremos esta información para identificar la organización y su
-          cuenta.
+          {t('description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -71,9 +72,9 @@ export default function CreateOrganizationForm() {
           <FieldGroup>
             <TextField
               id="name"
-              label="Nombre de visualización"
-              placeholder="Ej. Acme"
-              description="Así aparecerá en el selector de cuentas."
+              label={t('displayName')}
+              placeholder={t('displayNamePlaceholder')}
+              description={t('displayNameDescription')}
               required
               error={errors.name}
               {...register('name')}
@@ -81,9 +82,9 @@ export default function CreateOrganizationForm() {
 
             <TextField
               id="organizationName"
-              label="Razón social"
-              placeholder="Ej. Acme Corp S.A. de C.V."
-              description="Usa el nombre legal de la organización."
+              label={t('legalName')}
+              placeholder={t('legalNamePlaceholder')}
+              description={t('legalNameDescription')}
               required
               error={errors.organizationName}
               {...register('organizationName')}
@@ -101,8 +102,8 @@ export default function CreateOrganizationForm() {
                   <Plus aria-hidden />
                 )}
                 {createOrganizationMutation.isPending
-                  ? 'Creando organización...'
-                  : 'Crear organización'}
+                  ? t('creating')
+                  : t('create')}
               </Button>
             </div>
           </FieldGroup>
@@ -115,8 +116,7 @@ export default function CreateOrganizationForm() {
       <CardFooter className="items-start gap-2 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
         <p>
-          Después podrás alternar entre tu cuenta personal y la organización
-          desde el selector de cuentas.
+          {t('switchHint')}
         </p>
       </CardFooter>
     </Card>

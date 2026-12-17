@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { DocumentStatus, DocumentView } from '@/lib/enums/document';
 import {
   DEFAULT_DOCUMENTS_FILTERS,
@@ -15,7 +16,7 @@ function filters(overrides: Partial<DocumentsFilters> = {}): DocumentsFilters {
 describe('filtros del listado unificado', () => {
   describe('pestañas de la bandeja', () => {
     it('ofrece Todos, Pendientes de mi firma, Pendientes y Completados, en ese orden', () => {
-      expect(DOCUMENT_INBOX_TABS.map((view) => DOCUMENT_VIEW_LABELS[view])).toEqual([
+      expect(DOCUMENT_INBOX_TABS.map((view) => translate(DOCUMENT_VIEW_LABELS[view]))).toEqual([
         'Todos',
         'Pendientes de mi firma',
         'En proceso',

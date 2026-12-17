@@ -1,5 +1,7 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, LogIn } from 'lucide-react';
@@ -12,8 +14,8 @@ import {
 } from '@/lib/public-signing-context';
 import type { SigningSession } from './signing-session';
 
-export const PROVISIONED_ACCOUNT_MESSAGE =
-  'Tu cuenta todavía no está activada, así que aún no puedes firmar con ella. Te avisaremos por correo cuando puedas completar tu alta.';
+export const PROVISIONED_ACCOUNT_MESSAGE: MessageKey =
+  'publicSigning.account.provisioned';
 
 interface AccountSigningAccessProps {
   session: SigningSession;
@@ -44,6 +46,7 @@ export default function AccountSigningAccess({
   session,
   description,
 }: AccountSigningAccessProps) {
+  const t = useTranslations();
   const router = useRouter();
   const [redirecting, setRedirecting] = useState(false);
   const { document, signer } = session;
@@ -52,11 +55,11 @@ export default function AccountSigningAccess({
     return (
       <Card className="mx-auto w-full max-w-md">
         <CardHeader>
-          <CardTitle>Cuenta pendiente de activar</CardTitle>
+          <CardTitle>{t('publicSigning.account.pendingActivation')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p role="status" className="text-sm text-muted-foreground">
-            {PROVISIONED_ACCOUNT_MESSAGE}
+            {t(PROVISIONED_ACCOUNT_MESSAGE)}
           </p>
         </CardContent>
       </Card>
@@ -80,7 +83,7 @@ export default function AccountSigningAccess({
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader>
-        <CardTitle>Firma desde tu cuenta</CardTitle>
+        <CardTitle>{t('publicSigning.status.ACCOUNT_REQUIRED.title')}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{description}</p>
@@ -94,7 +97,7 @@ export default function AccountSigningAccess({
           ) : (
             <LogIn className="size-4" aria-hidden />
           )}
-          {hasSession ? 'Continuar con mi cuenta' : 'Iniciar sesión'}
+          {hasSession ? t('publicSigning.account.continue') : t('publicSigning.account.signIn')}
         </Button>
       </CardContent>
     </Card>

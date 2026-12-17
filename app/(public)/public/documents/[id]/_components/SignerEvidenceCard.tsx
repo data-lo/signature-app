@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { formatEpochMillis } from '@/lib/format-datetime';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,7 @@ export function SignerEvidenceCard({
   highlighted?: boolean;
   framed?: boolean;
 }) {
+  const t = useTranslations('publicDocument');
   const isAdvanced = signer.signatureType === SignatureType.Fiel;
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -58,37 +60,37 @@ export function SignerEvidenceCard({
         <h3 className="text-sm font-semibold text-foreground">{signer.name}</h3>
         {highlighted && (
           <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-            Firma del código escaneado
+            {t('evidence.scannedSignature')}
           </span>
         )}
       </div>
 
       <div className="mt-2 flex flex-col">
-        <InfoRow label="Tipo de firma" value={signer.signatureTypeLabel} />
+        <InfoRow label={t('evidence.signatureType')} value={signer.signatureTypeLabel} />
         <InfoRow label="IP" value={signer.ipAddress} />
-        <InfoRow label="Sustentada" value={signer.legalBacking} />
+        <InfoRow label={t('evidence.legalBacking')} value={signer.legalBacking} />
 
         {signer.signatureType === SignatureType.BIOMETRIC ? (
-          <InfoRow label="Firma electrónica" value={signer.electronicSignature} mono />
+          <InfoRow label={t('evidence.electronicSignature')} value={signer.electronicSignature} mono />
         ) : isAdvanced ? (
           <>
             <InfoRow
-              label="Número de serie del certificado"
+              label={t('evidence.certificateSerial')}
               value={signer.certificateSerialNumber}
               mono
             />
             <InfoRow
-              label="Firma electrónica"
+              label={t('evidence.electronicSignature')}
               value={signer.electronicSignature}
               mono
             />
           </>
         ) : (
-          <InfoRow label="OTP Code" value={signer.otpCode} mono />
+          <InfoRow label={t('evidence.otpCode')} value={signer.otpCode} mono />
         )}
 
         <InfoRow
-          label="Fecha de firma"
+          label={t('evidence.signedAt')}
           /**
            * Marca Unix en milisegundos, el MISMO número que imprime la hoja anexada al PDF (ver
            * `formatSheetTimestamp` en signature-server). Antes se formateaba en la zona de quien

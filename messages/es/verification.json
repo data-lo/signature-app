@@ -1,0 +1,121 @@
+{
+  "conservation": {
+    "tsaCertificate": "Certificado (TSA)",
+    "serialNumber": "Número de Serie",
+    "issued": "Emitido",
+    "tsaSerial": "Serie del certificado (TSA)",
+    "tsaIssued": "Emisión del certificado (TSA)",
+    "title": "Constancia de conservación (NOM-151)",
+    "pending": "La constancia de conservación de este documento está pendiente de emitirse. El documento ya está firmado y es válido; su constancia se generará en cuanto el servicio del SAT vuelva a estar disponible.",
+    "notIssued": "Este documento no cuenta con una constancia de conservación emitida por un PSC.",
+    "unavailable": "No pudimos consultar la constancia de conservación en este momento. La verificación del archivo sigue siendo válida; consulta la información pública del documento más tarde.",
+    "loading": "Consultando la constancia de conservación…"
+  },
+  "info": {
+    "fileName": "Nombre del documento",
+    "pages": "Número de páginas",
+    "createdBy": "Creado por",
+    "title": "Información del documento"
+  },
+  "status": {
+    "VALID": {
+      "title": "Documento verificado",
+      "message": "El archivo corresponde a un documento firmado en Firmalo que no ha sufrido alteraciones y cuenta con evidencia verificable."
+    },
+    "INVALID": {
+      "title": "No se pudo comprobar la integridad",
+      "message": "El archivo no coincide con la evidencia registrada: pudo haberse modificado después de firmarse."
+    },
+    "NOT_FOUND": {
+      "title": "Sin evidencia registrada",
+      "message": "No se encontró evidencia en nuestra plataforma que permita verificar la autenticidad de este archivo."
+    },
+    "PENDING": {
+      "title": "Evidencia pendiente",
+      "message": "El documento existe, pero su evidencia o sellado todavía está en proceso. Vuelve a consultarlo más tarde."
+    },
+    "ERROR": {
+      "title": "No se pudo procesar el archivo",
+      "message": "El archivo no tiene un formato válido o no se pudo procesar. Verifica que sea el PDF final firmado que descargaste de Firmalo."
+    }
+  },
+  "failures": {
+    "FORMAT": {
+      "title": "No pudimos leer el archivo",
+      "message": "El archivo no es un PDF final firmado de Firmalo o está dañado. Revisa que sea el archivo que descargaste y vuelve a intentarlo."
+    },
+    "NOT_FOUND": {
+      "title": "No encontramos evidencia para este archivo",
+      "message": "No hay ningún documento firmado en Firmalo que corresponda a este archivo."
+    },
+    "TOO_LARGE": {
+      "title": "El archivo es demasiado grande",
+      "message": "El archivo supera el tamaño máximo permitido para la consulta."
+    },
+    "NETWORK": {
+      "title": "No pudimos conectar con el servicio",
+      "message": "Revisa tu conexión a internet e inténtalo de nuevo. Tu archivo no se envió."
+    },
+    "UNKNOWN": {
+      "title": "No pudimos verificar el archivo",
+      "message": "Ocurrió un error al procesar la consulta. Inténtalo de nuevo más tarde."
+    }
+  },
+  "result": {
+    "details": "Detalle de la verificación",
+    "label": "Resultado de la verificación",
+    "fileAnalyzed": "Archivo analizado",
+    "signedAt": "Firmado el",
+    "viewPublicInformation": "Ver la información pública del documento",
+    "evidence": "Evidencia disponible",
+    "evidenceDescription": "Huellas registradas al completar el sellado del documento.",
+    "auditDigest": "Huella del XML de auditoría (SHA-256)",
+    "pdfDigest": "Huella del PDF firmado (SHA-256)",
+    "sealedAt": "Constancia emitida"
+  },
+  "page": {
+    "eyebrow": "Consulta pública",
+    "title": "Verifica la integridad de un documento",
+    "description": "Comprueba que el PDF final mantenga su integridad y no haya sufrido modificaciones no autorizadas.",
+    "sectionLabel": "Consulta de verificación",
+    "howItWorks": "Cómo funciona",
+    "howItWorksDescription": "Una consulta simple, sin iniciar sesión.",
+    "fileHint": "Por ahora, solo aceptamos el archivo PDF final firmado.",
+    "metaTitle": "Verificar documento | Firmalo",
+    "metaDescription": "Comprueba si un PDF final firmado corresponde a un documento firmado en Firmalo.",
+    "verifying": "Verificando…",
+    "verify": "Verificar"
+  },
+  "upload": {
+    "label": "Archivo a verificar",
+    "idle": "Arrastra tu documento aquí o <action>da clic para seleccionar uno</action>",
+    "typeNotAllowed": "Formato no permitido",
+    "expectedTypes": "Selecciona el PDF final firmado",
+    "maxSizeExceeded": "El archivo es demasiado grande",
+    "maxSize": "El máximo es '{filesize}'"
+  },
+  "steps": {
+    "upload": {
+      "title": "Carga el archivo",
+      "description": "Selecciona el PDF final firmado."
+    },
+    "process": {
+      "title": "Procesamos el archivo",
+      "description": "Identificamos la evidencia disponible para su validación."
+    },
+    "result": {
+      "title": "Consulta el resultado",
+      "description": "Mostramos el estado y los datos verificables."
+    }
+  },
+  "fileTypes": {
+    "AUDIT_XML": "XML de auditoría",
+    "FINAL_PDF": "PDF final"
+  },
+  "validation": {
+    "fileRequired": "Selecciona el PDF final firmado.",
+    "pdfOnly": "Solo se acepta el PDF final firmado (.pdf).",
+    "empty": "El archivo está vacío.",
+    "tooLarge": "El archivo debe pesar menos de 50 MB."
+  }
+}

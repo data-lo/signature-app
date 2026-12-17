@@ -155,7 +155,9 @@ describe('createDocumentSignaturesSchema', () => {
 
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].path).toEqual(['collaborators']);
-    expect(result.error?.issues[0].message).toMatch(/al menos un firmante/i);
+    expect(result.error?.issues[0].message).toBe(
+      'documentCreate.validation.atLeastOneSigner',
+    );
   });
 
   /**

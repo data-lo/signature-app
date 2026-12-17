@@ -1,0 +1,249 @@
+{
+  "toasts": {
+    "codeSent": "Código de verificación enviado a tu correo",
+    "cancelled": "Documento cancelado correctamente",
+    "approved": "Documento aprobado; ya se puede firmar",
+    "rejected": "Documento rechazado",
+    "rejectedSuccessfully": "Documento rechazado correctamente",
+    "cancellationRequested": "Solicitud de cancelación enviada correctamente",
+    "codeVerified": "Código verificado correctamente"
+  },
+  "errors": {
+    "requestCode": "Ocurrió un error al solicitar el código de verificación. Intenta de nuevo.",
+    "startBiometric": "No se pudo iniciar la firma biométrica. Intenta de nuevo.",
+    "sign": "Ocurrió un error al firmar el documento. Intenta de nuevo.",
+    "confirmCancellation": "Ocurrió un error al confirmar la cancelación. Intenta de nuevo.",
+    "approve": "Ocurrió un error al aprobar el documento. Intenta de nuevo.",
+    "reject": "Ocurrió un error al rechazar el documento. Intenta de nuevo.",
+    "requestCancellation": "Ocurrió un error al solicitar la cancelación. Intenta de nuevo.",
+    "invalidCode": "Código de verificación inválido. Intenta de nuevo."
+  },
+  "fiel": {
+    "missingFiles": "Sube tu llave privada (.key) y tu certificado (.cer) para continuar.",
+    "dialogTitle": "Firma con FIEL",
+    "dialogDescription": "Sube tu llave privada (.key) y tu certificado (.cer), e ingresa la contraseña de tu FIEL para completar la firma.",
+    "privateKey": "Llave privada (.key)",
+    "certificate": "Certificado (.cer)",
+    "privateKeyLower": "llave privada",
+    "certificateLower": "certificado",
+    "password": "Contraseña de FIEL",
+    "validatingAndSigning": "Validando y firmando...",
+    "signDocument": "Firmar documento",
+    "prepareToContinue": "Prepara tu FIEL para continuar",
+    "haveReady": "Ten lista tu FIEL:",
+    "certificateChecks": "Validaciones que haremos a tu certificado",
+    "attachAll": "Adjunta tu certificado, llave privada y contraseña.",
+    "security": "Tu llave privada y tu contraseña sólo se usan para esta firma; no las guardamos."
+  },
+  "completed": {
+    "signedDocument": "Documento firmado",
+    "record": "Expediente del documento",
+    "loadingRecord": "Cargando información del expediente...",
+    "recordError": "No se pudo cargar la información del expediente.",
+    "verificationUnavailable": "La información de verificación aún no está disponible.",
+    "refreshInformation": "Actualizar información",
+    "noSigners": "No hay firmantes registrados.",
+    "viewInformation": "Ver información",
+    "conservationRecord": "Constancia de conservación",
+    "conservationAvailable": "Constancia NOM-151 disponible.",
+    "issued": "Emitida",
+    "tsaCertificate": "Certificado (TSA)",
+    "serialNumber": "Número de serie",
+    "conservationPending": "La constancia de conservación está pendiente de emitirse.",
+    "noConservation": "Este documento no cuenta con una constancia de conservación emitida por un PSC.",
+    "refreshing": "Actualizando...",
+    "refreshConservation": "Actualizar constancia",
+    "tsaSerial": "Serie del certificado (TSA)",
+    "tsaIssued": "Emisión del certificado (TSA)",
+    "auditRecord": "Expediente de auditoría",
+    "auditRecordDescription": "Incluye el documento y la evidencia de las firmas.",
+    "signerInformation": "Información del firmante",
+    "signers": "Firmantes",
+    "signerCount": "{count, plural, one {# firmante} other {# firmantes}}",
+    "viewSignerInformation": "Ver información de {name}",
+    "signerEvidence": "Consulta la evidencia de firma de {name}."
+  },
+  "info": {
+    "title": "Información del documento",
+    "pages": "Número de páginas"
+  },
+  "approval": {
+    "title": "Este documento requiere tu aprobación",
+    "description": "Hasta que lo apruebes, los firmantes no reciben la solicitud ni pueden firmarlo.",
+    "reasonOptional": "Motivo del rechazo (opcional)",
+    "reasonPlaceholder": "Explica qué hay que corregir antes de volver a enviarlo.",
+    "confirmReject": "Confirmar rechazo",
+    "approving": "Aprobando...",
+    "approve": "Aprobar"
+  },
+  "rejecting": "Rechazando...",
+  "header": {
+    "preparingDownload": "Preparando descarga...",
+    "download": "Descargar documento",
+    "requestedBy": "Solicitado por {creator}",
+    "signingMethod": "Método de firma: {method, select, FIEL {FIEL} BIOMETRIC {biométrica} other {simple}}"
+  },
+  "loading": "Cargando documento...",
+  "preview": {
+    "retrying": "Reintentando...",
+    "label": "Vista previa del documento",
+    "fileError": "No se pudo cargar el archivo del documento."
+  },
+  "signatureNotConfigured": "Tu firma no ha sido configurada. Por favor confígurala para continuar.",
+  "sign": {
+    "actions": "Acciones de firma",
+    "simpleSetupRequired": "Para firmar documentos con tu firma digital simple, esta debe estar configurada.",
+    "setUpMySignature": "Configurar mi firma",
+    "methodFiel": "Método de firma: FIEL",
+    "locationNotice": "Al confirmar, solicitaremos tu ubicación para registrarla como parte de la evidencia de esta firma. Es obligatoria: sin ella no es posible firmar el documento.",
+    "alreadySigned": "Tu firma ya quedó registrada. El proceso continúa a la espera de los demás participantes.",
+    "unavailable": "La firma no está disponible en este momento.",
+    "gettingLocation": "Obteniendo ubicación...",
+    "signing": "Firmando...",
+    "retryWithLocation": "Reintentar con ubicación",
+    "sign": "Firmar",
+    "continueToSign": "Continuar a firmar",
+    "locationBlocked": "No se puede firmar sin tu ubicación: {reason}. Habilita el permiso de ubicación en tu navegador y vuelve a intentarlo."
+  },
+  "biometricIdentity": {
+    "verify": "Verificar mi identidad",
+    "title": "Verifica tu identidad",
+    "message": "Para firmar con biometría primero necesitas validar tu identidad. Valídala y vuelve a intentarlo."
+  },
+  "rejectDocument": "Rechazar documento",
+  "notices": {
+    "cancellationRequested": "Se solicitó la cancelación de este documento. Está pendiente de confirmación por los firmantes.",
+    "cancelled": "Este documento fue cancelado."
+  },
+  "cancellation": {
+    "confirmTitle": "¿Confirmar la cancelación del documento?",
+    "confirmDescription": "Esta acción no se puede deshacer. El documento se marcará como cancelado para todos los participantes.",
+    "confirm": "Confirmar cancelación",
+    "request": "Solicitar cancelación",
+    "requestTitle": "¿Solicitar cancelación del documento?",
+    "requestDescription": "Se notificará a todos los firmantes. El documento quedará pendiente de su confirmación."
+  },
+  "forbidden": {
+    "title": "No tienes permiso para ver este documento",
+    "description": "Tu rol no incluye la lectura de este documento en ninguna de tus cuentas. Si crees que deberías tener acceso, pídeselo a un administrador de su organización."
+  },
+  "myStatus": {
+    "PENDING": "Aún no es tu turno para firmar este documento.",
+    "APPROVED": "Ya aprobaste este documento.",
+    "SIGNED": "Ya firmaste este documento.",
+    "REJECTED": "Ya rechazaste este documento.",
+    "NOTIFIED": "Te notificamos sobre este documento."
+  },
+  "reject": {
+    "dialogDescription": "Explica el motivo por el que rechazas este documento.",
+    "reason": "Motivo del rechazo",
+    "placeholder": "Explica detalladamente por qué rechazas este documento."
+  },
+  "guided": {
+    "label": "Firma guiada",
+    "progress": "Progreso de firma",
+    "reviewTitle": "Revisa el documento",
+    "reviewFiel": "Lee el contenido y verifica que sea correcto. Cuando termines, continúa para preparar tu firma.",
+    "fielValid": "Asegúrate de contar con tu e.firma vigente antes de continuar.",
+    "prepareFiel": "Prepara tu FIEL",
+    "prepareFielDescription": "Selecciona tus archivos e ingresa la contraseña de tu llave privada.",
+    "privateKeyPassword": "Contraseña de la llave privada",
+    "backToReview": "Volver a revisar",
+    "verifyCode": "Verifica el código de seguridad",
+    "backToFiel": "Volver a mi FIEL",
+    "confirmTitle": "Confirma tu firma",
+    "locationNotice": "Al confirmar, pediremos tu ubicación como evidencia para completar la firma.",
+    "reviewConfirm": "Lee el contenido y verifica que sea correcto. Cuando termines, continúa para confirmar tu firma.",
+    "setUpSimple": "Configura tu firma simple antes de continuar.",
+    "locationBlocked": "No se puede firmar sin tu ubicación: {reason}. Habilita el permiso y vuelve a intentarlo.",
+    "aboutToSignFiel": "Estás por firmar <strong>{fileName}</strong> con tu FIEL.",
+    "aboutToSignSimple": "Estás por firmar <strong>{fileName}</strong> con tu firma simple.",
+    "aboutToSignBiometric": "Estás por firmar <strong>{fileName}</strong> con tu firma biométrica."
+  },
+  "pendingNotice": {
+    "rejected": "Este documento no ha sido completado.",
+    "expired": "El documento expiró antes de completar la firma.",
+    "cancellationPending": "La cancelación del documento está pendiente de confirmación.",
+    "inProgress": "El proceso de firma aún sigue en curso."
+  },
+  "documentLabel": "Documento",
+  "pendingView": {
+    "recordUnavailable": "El expediente completo no está disponible.",
+    "evidenceLater": "La evidencia de firma estará disponible al finalizar el proceso."
+  },
+  "signatureRequired": {
+    "title": "Firma no configurada",
+    "action": "Configurar firma"
+  },
+  "success": {
+    "completedTitle": "Este documento ha sido firmado y completado correctamente.",
+    "signedTitle": "Este documento ha sido firmado por ti.",
+    "completedDescription": "Puedes consultarlo en la sección de documentos completados.",
+    "pendingNotify": "Si hay más participantes pendientes de firma, te notificaremos cuando el documento se haya completado.",
+    "pendingFind": "Podrás consultarlo en la sección de documentos completados cuando todas las firmas hayan sido registradas.",
+    "viewCompleted": "Ver documentos completados"
+  },
+  "verification": {
+    "needCode": "Para autorizar tu firma, necesitas un código de seguridad por correo electrónico.",
+    "enterCode": "Ingresa el código de seguridad enviado a tu correo electrónico para autorizar tu firma.",
+    "willSend": "Para autorizar tu firma, enviaremos un código de seguridad a tu correo electrónico.",
+    "authorizeTitle": "Autoriza tu firma con código de validación",
+    "authorizeDescription": "Te enviaremos un código para validar tu firma",
+    "sending": "Enviando código...",
+    "send": "Enviar código",
+    "validate": "Validar mi firma",
+    "codeLabel": "Código de verificación",
+    "verifying": "Verificando...",
+    "verify": "Verificar código",
+    "resend": "Reenviar código",
+    "undelivered": "El código quedó generado, pero no pudimos enviarte el correo. Intenta reenviarlo o pide apoyo a quien te compartió el documento."
+  },
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "retry": "Reintentar",
+  "continue": "Continuar",
+  "processing": "Procesando...",
+  "rejectAction": "Rechazar",
+  "notFound": "El documento no existe o fue eliminado.",
+  "loadError": "No se pudo cargar el documento. Intenta de nuevo más tarde.",
+  "participants": "Participantes",
+  "participantsCount": "Participantes ({count})",
+  "participantStatus": {
+    "PENDING": "Pendiente",
+    "APPROVED": "Aprobado",
+    "SIGNED": "Firmado",
+    "REJECTED": "Rechazado",
+    "NOTIFIED": "Notificado"
+  },
+  "participantRole": {
+    "SIGNER": "Firmante",
+    "REVIEWER": "Revisor",
+    "WITNESS": "Testigo",
+    "CREATOR": "Creador"
+  },
+  "certification": {
+    "completed": "Todas las partes han firmado. El proceso ha finalizado.",
+    "pending": "Todas las partes han completado su firma. El documento se encuentra en proceso de certificación y no requiere acciones adicionales.",
+    "failed": "Todas las partes han firmado, pero hubo una pausa en la certificación. El documento firmado sigue disponible y nuestro equipo ya está revisando el caso."
+  },
+  "filePicker": {
+    "maxSize": "El archivo debe pesar menos de {maxSize}",
+    "idle": "Arrastra tu {fileLabel} (.{extension}) aquí o <action>da clic para seleccionar uno</action>",
+    "wrongExtension": "El archivo debe tener extensión .{extension}"
+  },
+  "share": {
+    "idle": "Compartir enlace",
+    "copying": "Copiando enlace...",
+    "copied": "Enlace copiado",
+    "retry": "Reintentar copia",
+    "copyPublic": "Copiar enlace público",
+    "copy": "Copiar enlace",
+    "copyFailed": "No pudimos copiar el enlace automáticamente. Selecciónalo y cópialo manualmente:",
+    "copyFailedToast": "No pudimos copiar el enlace automáticamente. Cópialo manualmente.",
+    "publicLink": "Enlace público del documento"
+  },
+  "validation": {
+    "rejectionReasonTooShort": "Describe con más detalle el motivo del rechazo",
+    "fielPasswordRequired": "La contraseña de FIEL es requerida"
+  }
+}

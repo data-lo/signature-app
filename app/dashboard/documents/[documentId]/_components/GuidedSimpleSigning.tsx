@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { MapPinned, Signature } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -23,35 +25,37 @@ interface Props {
 }
 
 export default function GuidedSimpleSigning({ step, onStepChange, fileName, needsSetup, requiresVerification, verification, signing, canReject, onReject }: Props) {
+  const t = useTranslations('documentDetail');
+  const tr = useTranslate();
   const busy = signing.isSigning || signing.isRequestingLocation;
   return (
-    <section aria-label="Firma guiada" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
-      <StepProgress step={step} total={2} label="Progreso de firma" />
+    <section aria-label={t('guided.label')} className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+      <StepProgress step={step} total={2} label={t('guided.progress')} />
       {step === 1 ? <>
-        <h2 className="text-lg font-semibold">Revisa el documento</h2>
-        <p className="text-sm text-muted-foreground">Lee el contenido y verifica que sea correcto. Cuando termines, continúa para confirmar tu firma.</p>
+        <h2 className="text-lg font-semibold">{t('guided.reviewTitle')}</h2>
+        <p className="text-sm text-muted-foreground">{t('guided.reviewConfirm')}</p>
         {needsSetup && <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          <AlertDescription className="text-amber-900 dark:text-amber-200">Configura tu firma simple antes de continuar.</AlertDescription>
+          <AlertDescription className="text-amber-900 dark:text-amber-200">{t('guided.setUpSimple')}</AlertDescription>
         </Alert>}
-        {needsSetup && <Link href="/dashboard/personal-documents/identity" className={buttonVariants({ variant: 'outline', className: 'h-11 w-full' })}>Configurar mi firma</Link>}
+        {needsSetup && <Link href="/dashboard/personal-documents/identity" className={buttonVariants({ variant: 'outline', className: 'h-11 w-full' })}>{t('sign.setUpMySignature')}</Link>}
         <div className="flex flex-col gap-3">
-          <Button type="button" className="h-11 w-full text-base font-semibold" disabled={needsSetup} onClick={() => onStepChange(2)}>Continuar</Button>
-          {canReject && <Button type="button" variant="outline" className="h-11 w-full border-destructive/50 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive" onClick={onReject}>Rechazar documento</Button>}
+          <Button type="button" className="h-11 w-full text-base font-semibold" disabled={needsSetup} onClick={() => onStepChange(2)}>{t('continue')}</Button>
+          {canReject && <Button type="button" variant="outline" className="h-11 w-full border-destructive/50 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive" onClick={onReject}>{t('rejectDocument')}</Button>}
         </div>
       </> : <>
-        <h2 className="text-lg font-semibold">Confirma tu firma</h2>
-        <p className="text-sm text-muted-foreground">Estás por firmar <strong className="text-foreground">{fileName}</strong> con tu firma simple.</p>
+        <h2 className="text-lg font-semibold">{t('guided.confirmTitle')}</h2>
+        <p className="text-sm text-muted-foreground">{t.rich('guided.aboutToSignSimple', { fileName, strong: (chunks) => <strong className="text-foreground">{chunks}</strong> })}</p>
         <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
             <MapPinned aria-hidden="true" />
-            <AlertDescription className="text-amber-900 dark:text-amber-200">Al confirmar, pediremos tu ubicación como evidencia para completar la firma.</AlertDescription>
+            <AlertDescription className="text-amber-900 dark:text-amber-200">{t('guided.locationNotice')}</AlertDescription>
         </Alert>
-        {signing.geoBlockedReason && <ErrorAlert message={signing.geoBlockedReason === GEOLOCATION_ERROR_MESSAGES['permission-denied'] ? GEOLOCATION_PERMISSION_INSTRUCTION : `No se puede firmar sin tu ubicación: ${signing.geoBlockedReason}.`} />}
+        {signing.geoBlockedReason && <ErrorAlert message={signing.geoBlockedReason === tr(GEOLOCATION_ERROR_MESSAGES['permission-denied']) ? tr(GEOLOCATION_PERMISSION_INSTRUCTION) : tr('common.geolocation.cannotSign', { reason: signing.geoBlockedReason })} />}
         {requiresVerification ? <SignatureVerificationCard {...verification} inline /> : <>
           <Button type="button" className="h-11 w-full text-base font-semibold" disabled={busy || needsSetup} onClick={signing.onSign}>
-            <Signature aria-hidden="true" />{signing.isRequestingLocation ? 'Obteniendo ubicación...' : signing.isSigning ? 'Firmando...' : 'Firmar'}
+            <Signature aria-hidden="true" />{signing.isRequestingLocation ? t('sign.gettingLocation') : signing.isSigning ? t('sign.signing') : t('sign.sign')}
           </Button>
         </>}
-        <Button type="button" variant="outline" className="h-11 w-full" disabled={busy} onClick={() => onStepChange(1)}>Volver a revisar</Button>
+        <Button type="button" variant="outline" className="h-11 w-full" disabled={busy} onClick={() => onStepChange(1)}>{t('guided.backToReview')}</Button>
       </>}
     </section>
   );

@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -33,11 +36,11 @@ import { useUpdateOrganization } from '../_hooks/useUpdateOrganization';
 import SmartSearchSettingsCard from './SmartSearchSettingsCard';
 
 /** Lo que se lee donde la organización todavía no capturó un dato. */
-export const EMPTY_FIELD_LABEL = 'Sin capturar';
+export const EMPTY_FIELD_LABEL: MessageKey = 'organization.information.empty';
 
 /** Texto del error. Dice qué hacer, no qué falló por dentro. */
-export const ORGANIZATION_LOAD_ERROR_MESSAGE =
-  'No pudimos cargar la información de la organización. Vuelve a intentarlo en un momento.';
+export const ORGANIZATION_LOAD_ERROR_MESSAGE: MessageKey =
+  'organization.information.loadError';
 
 /**
  * Los campos del perfil, en el orden en que se leen: primero cómo se llama la organización
@@ -49,16 +52,16 @@ export const ORGANIZATION_LOAD_ERROR_MESSAGE =
  */
 const PROFILE_FIELDS: {
   key: OrganizationInformationField;
-  label: string;
+  label: MessageKey;
   example: string;
   type?: string;
 }[] = [
-  { key: 'displayName', label: 'Nombre de visualización', example: 'Acme' },
-  { key: 'name', label: 'Razón social', example: 'Acme Corp S.A. de C.V.' },
-  { key: 'taxId', label: 'RFC', example: 'ACM010101AAA' },
-  { key: 'phoneNumber', label: 'Teléfono', example: '5512345678', type: 'tel' },
-  { key: 'address', label: 'Domicilio', example: 'Av. Reforma 123, CDMX' },
-  { key: 'domainAllowed', label: 'Dominio permitido', example: 'empresa.com' },
+  { key: 'displayName', label: 'organization.information.fields.displayName', example: 'Acme' },
+  { key: 'name', label: 'organization.information.fields.name', example: 'Acme Corp S.A. de C.V.' },
+  { key: 'taxId', label: 'organization.information.fields.taxId', example: 'ACM010101AAA' },
+  { key: 'phoneNumber', label: 'organization.information.fields.phoneNumber', example: '5512345678', type: 'tel' },
+  { key: 'address', label: 'organization.information.fields.address', example: 'Av. Reforma 123, CDMX' },
+  { key: 'domainAllowed', label: 'organization.information.fields.domainAllowed', example: 'empresa.com' },
 ];
 
 /**
@@ -83,6 +86,8 @@ function OrganizationInfoForm({
 }: {
   organization: OrganizationProfile;
 }) {
+  const t = useTranslations('organization.information');
+  const tr = useTranslate();
   const updateMutation = useUpdateOrganization(organization.id);
 
   const {
@@ -114,7 +119,7 @@ function OrganizationInfoForm({
             <TextField
               key={field.key}
               id={`organization-${field.key}`}
-              label={field.label}
+              label={tr(field.label)}
               type={field.type}
               placeholder={field.example}
               error={errors[field.key]}
@@ -130,7 +135,7 @@ function OrganizationInfoForm({
             size="sm"
             disabled={!isDirty || updateMutation.isPending}
           >
-            {updateMutation.isPending ? 'Guardando...' : 'Guardar cambios'}
+            {updateMutation.isPending ? t('saving') : t('save')}
           </Button>
         </div>
       </FieldGroup>
@@ -167,13 +172,14 @@ function OrganizationInfoCard({
   organization: OrganizationProfile;
   canEdit: boolean;
 }) {
+  const t = useTranslations('organization.information');
+  const tr = useTranslate();
   return (
     <Card id="organization-info" className="w-full max-w-3xl scroll-mt-6">
       <CardHeader>
-        <CardTitle>Datos generales</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
         <CardDescription>
-          Los datos con los que tu organización se identifica dentro y fuera de
-          Firmalo.
+          {t('description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -185,9 +191,9 @@ function OrganizationInfoCard({
               <TextField
                 key={field.key}
                 id={`organization-${field.key}`}
-                label={field.label}
+                label={tr(field.label)}
                 value={organization[field.key] ?? ''}
-                placeholder={EMPTY_FIELD_LABEL}
+                placeholder={tr(EMPTY_FIELD_LABEL)}
                 disabled
               />
             ))}
@@ -224,6 +230,8 @@ function OrganizationInfoCard({
  * ```
  */
 export default function OrganizationInformationView() {
+  const t = useTranslations('organization.information');
+  const tr = useTranslate();
   const activeAccount = useAuthStore((state) => state.activeAccount);
   const { can } = usePermissions();
   const canReadOrganization = can('ORGANIZATION.READ');
@@ -237,7 +245,7 @@ export default function OrganizationInformationView() {
   if (activeAccount?.accountType !== 'ORGANIZATION') {
     return (
       <p className="text-sm text-muted-foreground">
-        Selecciona una organización para ver su información.
+        {t('selectOrganization')}
       </p>
     );
   }
@@ -245,7 +253,7 @@ export default function OrganizationInformationView() {
   if (!canReadOrganization) {
     return (
       <p className="text-sm text-muted-foreground">
-        No tienes permisos para ver la información de esta organización.
+        {t('forbidden')}
       </p>
     );
   }
@@ -257,16 +265,14 @@ export default function OrganizationInformationView() {
         className="flex items-center gap-2 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        Cargando la información de la organización...
+        {t('loading')}
       </div>
     );
   }
 
   if (organizationQuery.isError) {
     return (
-      <ErrorAlert message={<>
-        {ORGANIZATION_LOAD_ERROR_MESSAGE}
-      </>} />
+      <ErrorAlert message={tr(ORGANIZATION_LOAD_ERROR_MESSAGE)} />
     );
   }
 

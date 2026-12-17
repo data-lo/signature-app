@@ -1,5 +1,6 @@
 'use client';
 
+import { useFilePondLabels } from './use-file-pond-labels';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FilePond, registerPlugin } from 'react-filepond';
 import { FileStatus } from 'filepond';
@@ -100,6 +101,7 @@ export function FormFileUpload({
   id,
   className,
 }: FormFileUploadProps) {
+  const filePondLabels = useFilePondLabels();
   const fieldId = id ?? `field-${name ?? 'file'}`;
   // FilePond es dueño de su propia lista de archivos: no se puede "vaciar" por props. Cuando el
   // consumidor limpia el valor desde fuera (p. ej. al resetear el formulario tras un envío
@@ -141,6 +143,7 @@ export function FormFileUpload({
           expone un prop de blur propio. */}
       <div id={fieldId} data-slot="form-file-upload" onBlur={onBlur}>
         <FilePond
+          {...filePondLabels}
           key={remountKey}
           name={name}
           disabled={disabled}
@@ -169,16 +172,20 @@ export function FormFileUpload({
           }}
           allowMultiple={false}
           acceptedFileTypes={acceptedFileTypes}
-          labelFileTypeNotAllowed={labelFileTypeNotAllowed}
+          labelFileTypeNotAllowed={
+            labelFileTypeNotAllowed ?? filePondLabels.labelFileTypeNotAllowed
+          }
           // Los tipos de FilePond sólo declaran cadenas, pero su conversor lee una cadena
           // numérica ("20971520") como bytes exactos: así se pasa un límite binario sin
           // que FilePond lo reinterprete con base 1000.
           maxFileSize={
             maxFileSize === undefined ? undefined : String(maxFileSize)
           }
-          labelMaxFileSizeExceeded={labelMaxFileSizeExceeded}
+          labelMaxFileSizeExceeded={
+            labelMaxFileSizeExceeded ?? filePondLabels.labelMaxFileSizeExceeded
+          }
           {...optionalFilePondOptions}
-          labelIdle={labelIdle}
+          labelIdle={labelIdle ?? filePondLabels.labelIdle}
           credits={false}
         />
       </div>

@@ -1,18 +1,20 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
 import { documentConfigurationSchema } from './document-configuration.schema';
 import { documentParticipantsSchema } from './document-participants.schema';
 import { countSigners, isValidOptionalTaxId } from './collaborator.schema';
 import { z } from 'zod';
 
 /** Por qué no se puede enviar la solicitud mientras algún firmante no tenga su firma ubicada. */
-export const SIGNATURE_POSITION_REQUIRED_MESSAGE =
-  'Debes asignar un espacio de firma para cada participante antes de continuar.';
+export const SIGNATURE_POSITION_REQUIRED_MESSAGE: MessageKey =
+  'documentCreate.validation.signaturePositionRequired';
 
 /** Encabezado del aviso de error que acompaña a `SIGNATURE_POSITION_REQUIRED_MESSAGE` junto al botón de envío. */
-export const SIGNATURE_POSITION_REQUIRED_TITLE = 'Falta ubicar la firma';
+export const SIGNATURE_POSITION_REQUIRED_TITLE: MessageKey =
+  'documentCreate.validation.signaturePositionTitle';
 
 /** Por qué no se acepta el RFC capturado para un firmante FIEL. */
-export const SIGNER_TAX_ID_FORMAT_MESSAGE =
-  'Ingresa un RFC válido: 12 o 13 caracteres (letras, fecha AAMMDD y homoclave).';
+export const SIGNER_TAX_ID_FORMAT_MESSAGE: MessageKey =
+  'documentCreate.validation.taxIdFormat';
 
 /**
  * Esquema del formulario completo de la pantalla: la composición de los esquemas de cada sección
@@ -27,7 +29,7 @@ export const createDocumentSignaturesSchema = documentConfigurationSchema
     if (values.signatureType === null) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Selecciona el tipo de firma',
+        message: 'documentCreate.validation.signatureType',
         path: ['signatureType'],
       });
     }
@@ -42,7 +44,7 @@ export const createDocumentSignaturesSchema = documentConfigurationSchema
       ctx.addIssue({
         code: 'custom',
         message:
-          'Agrega al menos un firmante o inclúyete como firmante para continuar.',
+          'documentCreate.validation.atLeastOneSigner',
         path: ['collaborators'],
       });
     }

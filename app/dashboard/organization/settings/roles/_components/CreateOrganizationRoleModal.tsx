@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -35,6 +36,8 @@ export default function CreateOrganizationRoleModal({
   organizationId,
   availablePermissions,
 }: CreateOrganizationRoleModalProps) {
+  const t = useTranslations('organization.roles');
+  const tc = useTranslations('common.actions');
   const [open, setOpen] = useState(false);
   const createRoleMutation = useCreateOrganizationRole(organizationId);
 
@@ -67,14 +70,13 @@ export default function CreateOrganizationRoleModal({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button />}>
         <Plus className="size-4" />
-        Crear rol
+        {t('create')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Crear rol personalizado</DialogTitle>
+          <DialogTitle>{t('createTitle')}</DialogTitle>
           <DialogDescription>
-            Nombra el rol y elige los permisos que otorga dentro de tu
-            organización.
+            {t('createDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -82,14 +84,14 @@ export default function CreateOrganizationRoleModal({
           <FieldGroup>
             <TextField
               id="role-name"
-              label="Nombre"
-              placeholder="Aprobador"
+              label={t('name')}
+              placeholder={t('namePlaceholder')}
               error={errors.name}
               {...register('name')}
             />
 
             <Field>
-              <FieldLabel>Permisos</FieldLabel>
+              <FieldLabel>{t('permissions')}</FieldLabel>
               <Controller
                 control={control}
                 name="permissionKeys"
@@ -111,10 +113,10 @@ export default function CreateOrganizationRoleModal({
               onClick={() => handleOpenChange(false)}
               disabled={createRoleMutation.isPending}
             >
-              Cancelar
+              {tc('cancel')}
             </Button>
             <Button type="submit" disabled={!isValid || createRoleMutation.isPending}>
-              {createRoleMutation.isPending ? 'Creando...' : 'Crear'}
+              {createRoleMutation.isPending ? t('creating') : t('createAction')}
             </Button>
           </DialogFooter>
         </Form>

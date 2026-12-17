@@ -12,6 +12,7 @@
  * construye ni se reescribe, sólo se comprueba y se guarda.
  */
 
+import { translate } from '@/lib/i18n/global-translator';
 import { saveBlobAsFile } from './save-blob-as-file';
 import { logSafeError, logSafeSummary } from '@/lib/observability/safe-log';
 
@@ -29,7 +30,7 @@ export async function downloadCanonicalXml(
   } catch (error) {
     logSafeError('[XML canónico] Error de red al descargar', error);
     throw new CanonicalXmlDownloadError(
-      'No se pudo conectar para obtener el XML canónico. Revisa tu conexión e inténtalo de nuevo.',
+      translate('publicDocument.downloads.canonicalNetwork'),
     );
   }
 
@@ -46,8 +47,8 @@ export async function downloadCanonicalXml(
      */
     throw new CanonicalXmlDownloadError(
       response.status === 404
-        ? 'Este documento no tiene XML canónico disponible.'
-        : 'No se pudo obtener el XML canónico. Inténtalo de nuevo más tarde.',
+        ? translate('publicDocument.downloads.canonicalUnavailable')
+        : translate('publicDocument.downloads.canonicalFailed'),
     );
   }
 
@@ -55,7 +56,7 @@ export async function downloadCanonicalXml(
 
   if (!xml.trim()) {
     throw new CanonicalXmlDownloadError(
-      'El XML canónico llegó vacío, así que no se descargó nada.',
+      translate('publicDocument.downloads.canonicalEmpty'),
     );
   }
 
@@ -74,7 +75,7 @@ function assertParsesAsXml(xml: string): void {
 
   if (parsed.querySelector('parsererror')) {
     throw new CanonicalXmlDownloadError(
-      'El XML canónico del documento no es válido, así que no se descargó.',
+      translate('publicDocument.downloads.canonicalInvalid'),
     );
   }
 }

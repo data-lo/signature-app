@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { CreateDocumentSummary } from '../_section-progress';
 
 interface DocumentRequestSummaryProps {
@@ -13,12 +14,13 @@ interface DocumentRequestSummaryProps {
 export default function DocumentRequestSummary({
   summary,
 }: DocumentRequestSummaryProps) {
+  const t = useTranslations('documentCreate.summary');
   const rows: { label: string; value: string }[] = [
-    { label: 'Documento', value: summary.documentName },
-    { label: 'Páginas', value: summary.pageCount },
-    { label: 'Tipo de firma', value: summary.signatureType },
-    { label: 'Firmantes', value: summary.signerCount },
-    { label: 'Testigos', value: summary.witnessCount },
+    { label: t('document'), value: summary.documentName },
+    { label: t('pages'), value: summary.pageCount },
+    { label: t('signatureType'), value: summary.signatureType },
+    { label: t('signers'), value: summary.signerCount },
+    { label: t('witnesses'), value: summary.witnessCount },
   ];
 
   return (
@@ -30,11 +32,11 @@ export default function DocumentRequestSummary({
         id="document-request-summary-title"
         className="text-base font-semibold tracking-tight text-foreground"
       >
-        Resumen de la solicitud
+        {t('title')}
       </h2>
 
       <p className="mt-1 text-sm text-muted-foreground">
-        Consulta los detalles de tu solicitud mientras la preparas.
+        {t('description')}
       </p>
 
       <dl className="mt-4 divide-y divide-border border-t">

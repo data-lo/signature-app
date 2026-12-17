@@ -1,0 +1,84 @@
+{
+  "owner": {
+    "cannotDeactivate": "La cuenta del propietario (Owner) no se puede desactivar.",
+    "cannotChangeRole": "El rol del propietario (Owner) no se puede cambiar."
+  },
+  "errors": {
+    "invite": "Ocurrió un error al enviar la invitación. Intenta de nuevo.",
+    "remove": "Ocurrió un error al desactivar al miembro. Intenta de nuevo.",
+    "updateRole": "Ocurrió un error al actualizar el rol. Intenta de nuevo."
+  },
+  "validation": {
+    "emailRequired": "El correo es obligatorio",
+    "emailInvalid": "Correo electrónico inválido",
+    "roleRequired": "Selecciona un rol"
+  },
+  "errorBoundary": {
+    "title": "No fue posible cargar los miembros y permisos de la organización.",
+    "description": "Puede ser un problema temporal. Vuelve a intentarlo; si sigue ocurriendo, avísale al equipo de soporte.",
+    "retry": "Reintentar"
+  },
+  "loading": "Cargando los miembros de la organización",
+  "forbidden": "No tienes acceso a los miembros de esta organización.",
+  "rolesLoadError": "No pudimos cargar los roles de la organización. Cierra la ventana y vuelve a abrirla para reintentar.",
+  "empty": {
+    "title": "Aún no has invitado miembros",
+    "description": "Invita miembros a tu organización para colaborar y administrar sus permisos."
+  },
+  "toasts": {
+    "roleUpdated": "Rol actualizado correctamente",
+    "removed": "Miembro desactivado correctamente"
+  },
+  "removeDialog": {
+    "title": "¿Desactivar a este miembro?",
+    "description": "¿Estás seguro de que deseas desactivar a {email} en la organización? Perderá el acceso inmediatamente.",
+    "deactivating": "Desactivando...",
+    "confirm": "Desactivar"
+  },
+  "rolePreview": {
+    "emptyHint": "Selecciona un rol para ver los permisos que otorga.",
+    "loading": "Cargando permisos...",
+    "permissionsOf": "Permisos de",
+    "noPermissions": "Este rol no otorga todavía ninguno de los permisos del catálogo.",
+    "internalPermissions": "{count, plural, one {Además incluye # permiso interno de administración.} other {Además incluye # permisos internos de administración.}}"
+  },
+  "editRole": {
+    "title": "Editar rol",
+    "description": "Selecciona el nuevo rol para {email} dentro de la organización.",
+    "role": "Rol",
+    "rolePlaceholder": "Selecciona un rol",
+    "saving": "Guardando...",
+    "save": "Guardar"
+  },
+  "invite": {
+    "sent": "Invitación enviada correctamente",
+    "title": "Invitar miembro",
+    "description": "Ingresa el correo del nuevo miembro y selecciona su rol dentro de la organización.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "nuevo.miembro@empresa.com",
+    "sending": "Enviando...",
+    "send": "Enviar invitación"
+  },
+  "table": {
+    "empty": "No hay miembros para mostrar.",
+    "taxIdValue": "RFC: {taxId}",
+    "joinedOn": "Ingreso: {date}",
+    "email": "Correo",
+    "taxId": "RFC",
+    "role": "Rol",
+    "status": "Estado",
+    "permissions": "Permisos",
+    "joinedAt": "Fecha de ingreso",
+    "permissionCount": "{count, plural, one {# permiso} other {# permisos}}",
+    "permissionsByRole": "Permisos por el rol {role}",
+    "rowActions": "Acciones de {email}",
+    "editRole": "Editar Rol",
+    "deactivate": "Desactivar"
+  },
+  "status": {
+    "active": "Activo",
+    "pending_invite": "Invitación pendiente",
+    "suspended": "Suspendido",
+    "removed": "Dado de baja"
+  }
+}

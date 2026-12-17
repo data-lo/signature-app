@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ThumbsUp } from 'lucide-react';
@@ -59,12 +61,14 @@ export default function DocumentSentDialog({
   onOpenChange,
 }: DocumentSentDialogProps) {
   const router = useRouter();
+  const t = useTranslations('documentCreate');
+  const tr = useTranslate();
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="sm:max-w-xl">
         <AlertDialogHeader>
-          <AlertDialogTitle>Solicitud de firma enviada</AlertDialogTitle>
+          <AlertDialogTitle>{t('sent.title')}</AlertDialogTitle>
           {/* `render` cambia el <p> por defecto por un <div>: el mensaje son varios párrafos y
               anidarlos dentro de un <p> daría HTML inválido. */}
           <AlertDialogDescription
@@ -72,15 +76,13 @@ export default function DocumentSentDialog({
             className="flex flex-col gap-2"
           >
             <p>
-              Tu solicitud de firma se envió correctamente.
+              {t('sent.success')}
             </p>
             <p>
-              Los participantes recibirán una invitación para revisar y firmar
-              el documento. Te notificaremos por correo cuando el proceso
-              finalice.
+              {t('sent.next')}
             </p>
             <p>
-              Consulta el estado de tu solicitud en{' '}
+              {t('sent.statusPrefix')}{' '}
               {/* El estilo de enlace del componente solo alcanza a los hijos directos de la
                   descripción, y aquí el <a> va dentro de un <p>: se aplica a mano para que se
                   vea como enlace y no como texto plano. */}
@@ -88,7 +90,7 @@ export default function DocumentSentDialog({
                 href={CREATED_BY_ME_DOCUMENTS_HREF}
                 className="font-medium text-emerald-600 hover:underline hover:underline-offset-3 dark:text-emerald-400"
               >
-                {DOCUMENT_VIEW_LABELS[DocumentView.CreatedByMe]}
+                {tr(DOCUMENT_VIEW_LABELS[DocumentView.CreatedByMe])}
               </Link>
               .
             </p>
@@ -100,7 +102,7 @@ export default function DocumentSentDialog({
             onClick={() => router.push(CREATED_BY_ME_DOCUMENTS_HREF)}
           >
             <ThumbsUp aria-hidden />
-            Entendido
+            {t('sent.confirm')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -20,25 +20,25 @@ export const directoryContactSchema = z.object({
   firstName: z
     .string()
     .trim()
-    .min(1, { message: 'Ingresa el nombre del contacto.' })
+    .min(1, { message: 'directory.validation.firstNameRequired' })
     .max(MAX_DIRECTORY_CONTACT_NAME_LENGTH, {
-      message: `El nombre admite hasta ${MAX_DIRECTORY_CONTACT_NAME_LENGTH} caracteres.`,
+      message: 'directory.validation.firstNameTooLong',
     }),
   lastName: z
     .string()
     .trim()
-    .min(1, { message: 'Ingresa el apellido del contacto.' })
+    .min(1, { message: 'directory.validation.lastNameRequired' })
     .max(MAX_DIRECTORY_CONTACT_NAME_LENGTH, {
-      message: `El apellido admite hasta ${MAX_DIRECTORY_CONTACT_NAME_LENGTH} caracteres.`,
+      message: 'directory.validation.lastNameTooLong',
     }),
   email: z
     .string()
     .trim()
-    .min(1, { message: 'Ingresa el correo electrónico del contacto.' })
+    .min(1, { message: 'directory.validation.emailRequired' })
     .max(MAX_DIRECTORY_CONTACT_EMAIL_LENGTH, {
-      message: `El correo admite hasta ${MAX_DIRECTORY_CONTACT_EMAIL_LENGTH} caracteres.`,
+      message: 'directory.validation.emailTooLong',
     })
-    .email({ message: 'Ingresa un correo electrónico válido.' }),
+    .email({ message: 'directory.validation.emailInvalid' }),
 });
 
 export type DirectoryContactFormValues = z.infer<typeof directoryContactSchema>;

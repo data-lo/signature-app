@@ -20,8 +20,8 @@
  * ```
  */
 export const NAV_GROUP_LABELS = {
-  management: 'Gestión',
-  payments: 'Pagos',
-  settings: 'Configuración',
-  organization: 'Organización',
+  management: 'navigation.groups.management',
+  payments: 'navigation.groups.payments',
+  settings: 'navigation.groups.settings',
+  organization: 'navigation.groups.organization',
 } as const;

@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -16,7 +17,7 @@ export function useDeleteOrganizationPermission(organizationId: string | null) {
         permissionId,
       ),
     onSuccess: () => {
-      toast.success('Permiso eliminado correctamente');
+      toast.success(translate('organization.permissions.toasts.deleted'));
       queryClient.invalidateQueries({
         queryKey: ['organizationPermissions', organizationId],
       });
@@ -29,7 +30,7 @@ export function useDeleteOrganizationPermission(organizationId: string | null) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al eliminar el permiso. Intenta de nuevo.',
+          translate('organization.permissions.toasts.deleteError'),
         ),
       );
     },

@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import type { Ref } from 'react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { ErrorAlert } from '@/components/ui/error-alert';
@@ -90,18 +91,6 @@ interface TurnstileWidgetProps {
   ref?: Ref<TurnstileWidgetHandle>;
 }
 
-/** El widget no llegó a montarse: script bloqueado, API ausente o clave rechazada para el dominio. */
-const UNAVAILABLE_MESSAGE =
-  'No se pudo cargar la verificación anti-bots. Revisa tu conexión e intenta de nuevo.';
-
-/** El widget sí se montó, pero el reto de Cloudflare terminó en error (`error-callback`). */
-const CHALLENGE_FAILED_MESSAGE =
-  'La verificación anti-bots no pudo completarse. Intenta de nuevo.';
-
-/** Falta `TURNSTILE_SITE_KEY`: es un problema de despliegue, reintentar no lo arregla. */
-const MISSING_KEY_MESSAGE =
-  'No se pudo cargar la verificación anti-bots. Recarga la página e intenta de nuevo.';
-
 /**
  * Widget de Cloudflare Turnstile (ver historia "Implementar Cloudflare Turnstile en el registro
  * de usuarios"). Solo produce el token; quién puede enviar el formulario y cuándo se reinicia el
@@ -112,6 +101,8 @@ const MISSING_KEY_MESSAGE =
  * → `error-callback` con códigos 300xxx/600xxx), y antes de esto el usuario se quedaba con el
  * widget en blanco o en error, el botón de envío rechazándolo por "completa la verificación" y
  * ninguna forma de reintentar salvo recargar la página a mano.
+ *
+ * Los textos de los avisos están en `common.turnstile` de `messages/`.
  */
 export function TurnstileWidget({
   siteKey,
@@ -120,6 +111,7 @@ export function TurnstileWidget({
   onError,
   ref,
 }: TurnstileWidgetProps) {
+  const t = useTranslations('common.turnstile');
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const [failure, setFailure] = useState<'unavailable' | 'challenge' | null>(
@@ -246,7 +238,7 @@ export function TurnstileWidget({
   if (!siteKey) {
     return (
       <Field>
-        <ErrorAlert message={MISSING_KEY_MESSAGE} />
+        <ErrorAlert message={t('missingKey')} />
       </Field>
     );
   }
@@ -260,8 +252,8 @@ export function TurnstileWidget({
         <>
           <ErrorAlert
             message={failure === 'unavailable'
-              ? UNAVAILABLE_MESSAGE
-              : CHALLENGE_FAILED_MESSAGE}
+              ? t('unavailable')
+              : t('challengeFailed')}
           />
           <Button
             type="button"
@@ -270,7 +262,7 @@ export function TurnstileWidget({
             className="self-start"
             onClick={retry}
           >
-            Reintentar verificación
+            {t('retry')}
           </Button>
         </>
       )}

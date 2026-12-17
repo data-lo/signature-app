@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DocumentView } from '@/lib/enums/document';
 import { DOCUMENT_INBOX_TABS, DOCUMENT_VIEW_LABELS } from '../_config/filters';
@@ -43,6 +44,7 @@ export default function DocumentsViewTabs({
   onChange,
   controlsId,
 }: DocumentsViewTabsProps) {
+  const t = useTranslations();
   return (
     <Tabs
       value={value}
@@ -54,7 +56,7 @@ export default function DocumentsViewTabs({
       <div className="-mb-px overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <TabsList
           variant="line"
-          aria-label="Vistas de documentos"
+          aria-label={t('documents.views.label')}
           className="h-auto gap-7 p-0 group-data-horizontal/tabs:!h-auto sm:gap-8"
         >
           {DOCUMENT_INBOX_TABS.map((view) => (
@@ -64,7 +66,7 @@ export default function DocumentsViewTabs({
               aria-controls={controlsId}
               className="h-auto flex-none rounded-none px-0 pt-2 pb-4 text-base font-normal text-muted-foreground after:!bottom-0 after:h-[2px] after:bg-primary hover:text-foreground data-active:font-semibold data-active:text-primary"
             >
-              {DOCUMENT_VIEW_LABELS[view]}
+              {t(DOCUMENT_VIEW_LABELS[view])}
             </TabsTrigger>
           ))}
         </TabsList>

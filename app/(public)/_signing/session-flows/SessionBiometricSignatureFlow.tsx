@@ -1,5 +1,8 @@
 'use client';
 
+import { GEOLOCATION_UNKNOWN_REASON } from '@/lib/hooks/geolocation-error-messages';
+import { translate } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -44,6 +47,7 @@ export default function SessionBiometricSignatureFlow({
   onSuccess,
   onError,
 }: SignatureFlowProps) {
+  const t = useTranslations('publicSigning');
   const queryClient = useQueryClient();
   const documentQuery = useCurrentSigningDocument();
   const idempotencyKey = useSigningIdempotencyKey();
@@ -64,7 +68,7 @@ export default function SessionBiometricSignatureFlow({
       queryClient.setQueryData(BIOMETRIC_STATUS_KEY, attempt),
     onError: (error) => {
       toast.error(
-        getErrorMessage(error, 'No se pudo iniciar la verificación.'),
+        getErrorMessage(error, t('errors.verificationStartFailed')),
       );
       if (isUnexpectedSigningError(error)) onError({ cause: error });
     },
@@ -81,7 +85,7 @@ export default function SessionBiometricSignatureFlow({
   async function handleStart() {
     const geolocation = await locate();
     if (!geolocation) {
-      setGeoBlockedReason('no se pudo determinar tu ubicación');
+      setGeoBlockedReason(translate(GEOLOCATION_UNKNOWN_REASON));
       return;
     }
     setGeoBlockedReason(null);
@@ -90,7 +94,7 @@ export default function SessionBiometricSignatureFlow({
 
   if (!session.sessionDetails?.canSign && !attempt) return <NothingToSign />;
   if (documentQuery.isLoading)
-    return <SigningPending text="Cargando documento..." />;
+    return <SigningPending text={t('loadingDocument')} />;
   if (!documentQuery.data) {
     return (
       <SigningDocumentError onRetry={() => void documentQuery.refetch()} />
@@ -118,8 +122,8 @@ export default function SessionBiometricSignatureFlow({
           {attempt?.signatureCompleted && (
             <p className="text-sm text-muted-foreground">
               {attempt.documentCompleted
-                ? 'El documento quedó firmado por todos. Puedes cerrar esta página.'
-                : 'Avisaremos a los demás firmantes. Puedes cerrar esta página.'}
+                ? t('completed.all')
+                : t('completed.others')}
             </p>
           )}
         </CardContent>

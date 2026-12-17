@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { translate, type Translate } from '@/lib/i18n/global-translator';
+import { useLocale, useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { FieldError } from '@/components/ui/field';
 import { useMemo } from 'react';
@@ -40,12 +43,17 @@ import type {
  * documentsLabel(10); // "10 documentos"
  * ```
  */
-function documentsLabel(documents: number, biometric = false): string {
-  if (biometric)
-    return documents === 1
-      ? '1 firma biométrica'
-      : `${documents} firmas biométricas`;
-  return documents === 1 ? '1 documento' : `${documents} documentos`;
+function documentsLabel(
+  documents: number,
+  biometric = false,
+  t: Translate = translate,
+): string {
+  return t(
+    biometric
+      ? 'subscriptions.purchaseForm.biometricCount'
+      : 'subscriptions.purchaseForm.documentCount',
+    { count: documents },
+  );
 }
 
 /**
@@ -67,9 +75,12 @@ function OfferSummary({
   offer: CreditOffer;
   creditType: CreditType;
 }) {
+  const t = useTranslations('subscriptions.purchaseForm');
+  const tr = useTranslate();
+  const locale = useLocale();
   return (
     <div
-      aria-label="Paquete a comprar"
+      aria-label={t('offerLabel')}
       className="flex w-full items-baseline justify-between gap-3 rounded-lg border border-primary bg-primary/5 p-3"
     >
       <span className="flex flex-col">
@@ -77,11 +88,11 @@ function OfferSummary({
           {offer.name}
         </span>
         <span className="text-sm text-muted-foreground">
-          {documentsLabel(offer.quantity, creditType === 'biometric')}
+          {documentsLabel(offer.quantity, creditType === 'biometric', tr)}
         </span>
       </span>
       <span className="font-heading text-lg font-medium text-foreground">
-        {formatAmount(offer.amount, offer.currency)}
+        {formatAmount(offer.amount, offer.currency, locale)}
       </span>
     </div>
   );
@@ -122,6 +133,9 @@ export default function DocumentCreditPurchaseForm({
   offer: CreditOffer;
   creditType?: CreditType;
 }) {
+  const t = useTranslations('subscriptions.purchaseForm');
+  const tr = useTranslate();
+  const locale = useLocale();
   const checkout = useCreateDocumentCreditCheckout();
   /** Mismas reglas para los dos tipos; cambian los mensajes (documentos o firmas biométricas). */
   const purchaseSchema = useMemo(
@@ -219,7 +233,7 @@ export default function DocumentCreditPurchaseForm({
           control={control}
           name="quantity"
           id="document-credit-quantity"
-          label="Cantidad"
+          label={t('quantity')}
           type="number"
           inputMode="numeric"
           min={1}
@@ -227,37 +241,41 @@ export default function DocumentCreditPurchaseForm({
           step={1}
           required
           disabled={isBusy}
-          description={`Puedes comprar de 1 a ${MAX_DOCUMENT_CREDITS_PER_PURCHASE} a la vez.`}
+          description={t('quantityDescription', {
+            max: MAX_DOCUMENT_CREDITS_PER_PURCHASE,
+          })}
         />
       </FieldGroup>
 
       {selectedOffer ? (
         <dl
-          aria-label="Resumen de la compra"
+          aria-label={t('summaryLabel')}
           className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 rounded-lg bg-muted/50 p-3 text-sm"
         >
-          <dt className="text-muted-foreground">Precio unitario</dt>
+          <dt className="text-muted-foreground">{t('unitPrice')}</dt>
           <dd className="text-right text-foreground">
-            {formatAmount(selectedOffer.amount, selectedOffer.currency)}
+            {formatAmount(selectedOffer.amount, selectedOffer.currency, locale)}
           </dd>
-          <dt className="text-muted-foreground">Cantidad</dt>
+          <dt className="text-muted-foreground">{t('quantity')}</dt>
           <dd className="text-right text-foreground">{quantity ?? '—'}</dd>
-          <dt className="text-muted-foreground">Recibirás</dt>
+          <dt className="text-muted-foreground">{t('youReceive')}</dt>
           <dd className="text-right text-foreground">
             {quantity === null
               ? '—'
               : documentsLabel(
                   selectedOffer.quantity * quantity,
                   creditType === 'biometric',
+                  tr,
                 )}
           </dd>
-          <dt className="font-medium text-foreground">Total</dt>
+          <dt className="font-medium text-foreground">{t('total')}</dt>
           <dd className="text-right font-heading text-lg font-medium text-foreground">
             {quantity === null
               ? '—'
               : formatAmount(
                   selectedOffer.amount * quantity,
                   selectedOffer.currency,
+                  locale,
                 )}
           </dd>
         </dl>
@@ -277,10 +295,10 @@ export default function DocumentCreditPurchaseForm({
           {isBusy ? (
             <>
               <Loader2 className="size-4 animate-spin" />
-              Redirigiendo a Stripe...
+              {t('redirecting')}
             </>
           ) : (
-            'Continuar al pago'
+            t('continueToPayment')
           )}
         </Button>
       </DialogFooter>

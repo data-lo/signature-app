@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import {
   Dialog,
@@ -78,6 +80,9 @@ export default function EditRoleModal({
   onConfirm,
   confirming,
 }: EditRoleModalProps) {
+  const t = useTranslations('members.editRole');
+  const tc = useTranslations('common.actions');
+  const tr = useTranslate();
   const open = member !== null;
   const rolesQuery = useOrganizationRoles(organizationId, open);
   const [roleId, setRoleId] = useState<string | null>(null);
@@ -97,7 +102,7 @@ export default function EditRoleModal({
   */
   const assignableOptions = assignableRoles.map((role) => ({
     value: role.id,
-    label: formatRoleName(role.name),
+    label: formatRoleName(role.name, tr),
   }));
   const currentRoleIsAssignable = assignableRoles.some(
     (role) => role.id === currentRole?.id,
@@ -106,7 +111,7 @@ export default function EditRoleModal({
     currentRole && !currentRoleIsAssignable
       ? [
           ...assignableOptions,
-          { value: currentRole.id, label: formatRoleName(currentRole.name) },
+          { value: currentRole.id, label: formatRoleName(currentRole.name, tr) },
         ]
       : assignableOptions;
 
@@ -125,33 +130,32 @@ export default function EditRoleModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Editar rol</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
-            Selecciona el nuevo rol para {member?.email} dentro de la
-            organización.
+            {t('description', { email: member?.email ?? '' })}
           </DialogDescription>
         </DialogHeader>
 
         {rolesQuery.isPending ? (
-          <FormSelectSkeleton label="Rol" />
+          <FormSelectSkeleton label={t('role')} />
         ) : rolesQuery.isError ? (
           <MemberRolesLoadError />
         ) : (
           <>
             <Field>
-              <FieldLabel htmlFor="edit-role-select">Rol</FieldLabel>
+              <FieldLabel htmlFor="edit-role-select">{t('role')}</FieldLabel>
               <Select
                 items={roleItems}
                 value={roleId}
                 onValueChange={(value) => setRoleId(value)}
               >
                 <SelectTrigger id="edit-role-select" className="w-full">
-                  <SelectValue placeholder="Selecciona un rol" />
+                  <SelectValue placeholder={t('rolePlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {assignableRoles.map((role) => (
                     <SelectItem key={role.id} value={role.id}>
-                      {formatRoleName(role.name)}
+                      {formatRoleName(role.name, tr)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -172,7 +176,7 @@ export default function EditRoleModal({
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
-            Cancelar
+            {tc('cancel')}
           </Button>
           {/*
             Sin catálogo no hay rol válido que mandar: el envío queda deshabilitado mientras los
@@ -183,7 +187,7 @@ export default function EditRoleModal({
             onClick={handleConfirm}
             disabled={!roleId || !rolesQuery.isSuccess || confirming}
           >
-            {confirming ? 'Guardando...' : 'Guardar'}
+            {confirming ? t('saving') : t('save')}
           </Button>
         </DialogFooter>
       </DialogContent>

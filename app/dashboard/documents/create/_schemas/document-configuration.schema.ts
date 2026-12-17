@@ -1,3 +1,4 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
 import { z } from 'zod';
 
 /**
@@ -19,8 +20,8 @@ export type DocumentSignatureType = (typeof DOCUMENT_SIGNATURE_TYPES)[number];
  * Lo que se muestra cuando el documento requiere aprobación pero todavía no se ha elegido a
  * quién se le pide.
  */
-export const REVIEWER_REQUIRED_MESSAGE =
-  'Selecciona el usuario que aprobará el documento';
+export const REVIEWER_REQUIRED_MESSAGE: MessageKey =
+  'documentCreate.validation.reviewerRequired';
 
 /**
  * Esquema de la sección "Configuración del documento" (`DocumentConfigurationSection`): el tipo de

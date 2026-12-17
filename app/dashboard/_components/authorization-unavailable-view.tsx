@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { PlugZap } from 'lucide-react';
 
@@ -13,8 +14,8 @@ import { Button } from '@/components/ui/button';
  * repite el render del layout en el servidor, que es exactamente lo que falló.
  */
 export default function AuthorizationUnavailableView() {
+  const t = useTranslations('navigation.authorizationUnavailable');
   const router = useRouter();
-
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
       <div className="flex size-14 items-center justify-center rounded-full bg-muted">
@@ -23,14 +24,14 @@ export default function AuthorizationUnavailableView() {
 
       <div className="space-y-1">
         <h1 className="font-heading text-xl font-semibold text-foreground">
-          No pudimos cargar tus accesos
+          {t('title')}
         </h1>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Hubo un problema al conectar con el servidor. Tu sesión sigue activa.
+          {t('description')}
         </p>
       </div>
 
-      <Button onClick={() => router.refresh()}>Reintentar</Button>
+      <Button onClick={() => router.refresh()}>{t('retry')}</Button>
     </div>
   );
 }

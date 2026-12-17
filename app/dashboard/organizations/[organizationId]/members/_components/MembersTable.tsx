@@ -1,5 +1,9 @@
 'use client';
 
+import { permissionDescription } from '@/lib/i18n/permission-labels';
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useLocale, useTranslations } from 'next-intl';
 import { Pencil, Trash2 } from 'lucide-react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import {
@@ -48,7 +52,7 @@ interface MembersTableProps {
 }
 
 /** Lo que dice la tabla cuando no hay miembros que mostrar. */
-export const EMPTY_MEMBERS_MESSAGE = 'No hay miembros para mostrar.';
+export const EMPTY_MEMBERS_MESSAGE: MessageKey = 'members.table.empty';
 
 /**
  * Clases de las columnas secundarias: en pantallas angostas se ocultan y su dato pasa debajo del
@@ -58,12 +62,12 @@ export const MEMBER_SECONDARY_COLUMN_CLASS = 'hidden md:table-cell';
 
 const STATUS_LABELS: Record<
   OrganizationMemberStatus,
-  { label: string; tone: StatusTone }
+  { label: MessageKey; tone: StatusTone }
 > = {
-  active: { label: 'Activo', tone: 'success' },
-  pending_invite: { label: 'Invitación pendiente', tone: 'warning' },
-  suspended: { label: 'Suspendido', tone: 'warning' },
-  removed: { label: 'Dado de baja', tone: 'neutral' },
+  active: { label: 'members.status.active', tone: 'success' },
+  pending_invite: { label: 'members.status.pending_invite', tone: 'warning' },
+  suspended: { label: 'members.status.suspended', tone: 'warning' },
+  removed: { label: 'members.status.removed', tone: 'neutral' },
 };
 
 /**
@@ -109,6 +113,8 @@ function MenuItemLabel({
  * ```
  */
 function MemberIdentityCell({ member }: { member: OrganizationMember }) {
+  const t = useTranslations('members.table');
+  const locale = useLocale();
   return (
     <div className="flex min-w-0 flex-col">
       <span className="truncate">{member.email}</span>
@@ -116,9 +122,13 @@ function MemberIdentityCell({ member }: { member: OrganizationMember }) {
         data-slot="member-mobile-details"
         className="flex flex-col text-xs text-muted-foreground md:hidden"
       >
-        {member.taxId && <span>RFC: {member.taxId}</span>}
+        {member.taxId && <span>{t('taxIdValue', { taxId: member.taxId })}</span>}
         {member.joinedAt && (
-          <span>Ingreso: {formatShortDate(member.joinedAt)}</span>
+          <span>
+            {t('joinedOn', {
+              date: formatShortDate(member.joinedAt, undefined, locale),
+            })}
+          </span>
         )}
       </span>
     </div>
@@ -155,33 +165,38 @@ export default function MembersTable({
   onEditRole,
   onRemove,
 }: MembersTableProps) {
+  const t = useTranslations('members.table');
+  const tr = useTranslate();
+  const locale = useLocale();
   const columnCount = canManage ? 7 : 6;
 
   return (
     <DataTableCard data-slot="members-table-card">
       <Table>
         <DataTableHeader>
-          <TableHead>Correo</TableHead>
-          <TableHead className={MEMBER_SECONDARY_COLUMN_CLASS}>RFC</TableHead>
-          <TableHead>Rol</TableHead>
-          <TableHead>Estado</TableHead>
-          <TableHead>Permisos</TableHead>
+          <TableHead>{t('email')}</TableHead>
           <TableHead className={MEMBER_SECONDARY_COLUMN_CLASS}>
-            Fecha de ingreso
+            {t('taxId')}
+          </TableHead>
+          <TableHead>{t('role')}</TableHead>
+          <TableHead>{t('status')}</TableHead>
+          <TableHead>{t('permissions')}</TableHead>
+          <TableHead className={MEMBER_SECONDARY_COLUMN_CLASS}>
+            {t('joinedAt')}
           </TableHead>
           {canManage && <DataTableActionsHead />}
         </DataTableHeader>
         <TableBody>
           {members.length === 0 && (
             <DataTableStateRow columnCount={columnCount}>
-              {EMPTY_MEMBERS_MESSAGE}
+              {tr(EMPTY_MEMBERS_MESSAGE)}
             </DataTableStateRow>
           )}
           {members.map((member) => {
-            const status = STATUS_LABELS[member.status] ?? {
-              label: member.status,
-              tone: 'neutral' as const,
-            };
+            const knownStatus = STATUS_LABELS[member.status];
+            const status = knownStatus
+              ? { label: tr(knownStatus.label), tone: knownStatus.tone }
+              : { label: member.status, tone: 'neutral' as const };
             const permissions = catalogPermissionsOf(member);
             const isOwner = isOwnerMember(member);
 
@@ -196,7 +211,7 @@ export default function MembersTable({
                   )}
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
-                  {formatRoleName(member.role?.name)}
+                  {formatRoleName(member.role?.name, tr)}
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
                   <StatusIndicator tone={status.tone} label={status.label} />
@@ -214,13 +229,13 @@ export default function MembersTable({
                       <PopoverTrigger
                         render={<Button variant="ghost" size="sm" />}
                       >
-                        {permissions.length}{' '}
-                        {permissions.length === 1 ? 'permiso' : 'permisos'}
+                        {t('permissionCount', { count: permissions.length })}
                       </PopoverTrigger>
                       <PopoverContent align="start" className="w-80">
                         <p className="mb-2 text-sm font-medium">
-                          Permisos por el rol{' '}
-                          {formatRoleName(member.role?.name)}
+                          {t('permissionsByRole', {
+                            role: formatRoleName(member.role?.name, tr),
+                          })}
                         </p>
                         <ul className="flex flex-col gap-1.5">
                           {permissions.map((permission) => (
@@ -228,7 +243,7 @@ export default function MembersTable({
                               key={permission.id}
                               className="text-sm text-muted-foreground"
                             >
-                              {permission.description}
+                              {permissionDescription(permission, locale, tr)}
                             </li>
                           ))}
                         </ul>
@@ -245,7 +260,7 @@ export default function MembersTable({
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">
                       <DataTableRowActions
-                        label={`Acciones de ${member.email}`}
+                        label={t('rowActions', { email: member.email })}
                         contentClassName="w-auto min-w-44"
                       >
                         <DropdownMenuItem
@@ -254,9 +269,9 @@ export default function MembersTable({
                         >
                           <Pencil className="size-4" />
                           <MenuItemLabel
-                            label="Editar Rol"
+                            label={t('editRole')}
                             hint={
-                              isOwner ? OWNER_ROLE_CANNOT_CHANGE_MESSAGE : null
+                              isOwner ? tr(OWNER_ROLE_CANNOT_CHANGE_MESSAGE) : null
                             }
                           />
                         </DropdownMenuItem>
@@ -267,10 +282,10 @@ export default function MembersTable({
                         >
                           <Trash2 className="size-4" />
                           <MenuItemLabel
-                            label="Desactivar"
+                            label={t('deactivate')}
                             hint={
                               isOwner
-                                ? OWNER_CANNOT_BE_DEACTIVATED_MESSAGE
+                                ? tr(OWNER_CANNOT_BE_DEACTIVATED_MESSAGE)
                                 : null
                             }
                           />

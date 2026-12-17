@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 
 /**
@@ -7,8 +8,11 @@ import type { Metadata } from 'next';
  * Sin `Referer`: el token va en la ruta, y sin esto el navegador lo mandaría a cada recurso que
  * cargue la página (el PDF prefirmado, Didit). Tampoco se indexan.
  */
-export const signingPageMetadata: Metadata = {
-  title: 'Firma de documento',
-  referrer: 'no-referrer',
-  robots: { index: false, follow: false },
-};
+export async function generateSigningPageMetadata(): Promise<Metadata> {
+  const t = await getTranslations('publicSigning');
+  return {
+    title: t('pageTitle'),
+    referrer: 'no-referrer',
+    robots: { index: false, follow: false },
+  };
+}

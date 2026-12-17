@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -98,7 +99,7 @@ export function useCreateSignatureCaptureSession() {
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo iniciar la captura de firma. Intenta de nuevo.',
+          translate('signatureCapture.startError'),
         ),
       );
     },
@@ -137,7 +138,7 @@ export function useSaveHandwrittenSignature() {
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo guardar tu firma. Intenta de nuevo.',
+          translate('signatureCapture.saveError'),
         ),
       );
     },

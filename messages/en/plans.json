@@ -1,0 +1,59 @@
+{
+  "errors": {
+    "unauthorized": {
+      "title": "Your session expired",
+      "description": "Sign in again to see the available plans."
+    },
+    "notFound": {
+      "title": "The payments section is not available",
+      "description": "This server doesn't expose the service catalog. If you just switched environments, let the team know: it's not something you can fix from here."
+    },
+    "misconfigured": {
+      "title": "The payment service is not configured",
+      "description": "The server couldn't reach the payment provider because of a configuration problem. Retrying won't help; let the support team know."
+    },
+    "unavailable": {
+      "title": "The payment provider is not responding",
+      "description": "It's a temporary provider problem. No charge was made: wait a few minutes and try again."
+    },
+    "network": {
+      "title": "We couldn't connect",
+      "description": "The server couldn't be reached. Check your connection and try again."
+    },
+    "unknown": {
+      "title": "We couldn't load the plans",
+      "description": "There was a problem communicating with the payment service. No charge was made."
+    }
+  },
+  "interval": {
+    "day": "{count, plural, one {per day} other {every # days}}",
+    "week": "{count, plural, one {per week} other {every # weeks}}",
+    "month": "{count, plural, one {per month} other {every # months}}",
+    "year": "{count, plural, one {per year} other {every # years}}",
+    "unknown": "every {count} {interval}"
+  },
+  "cadence": {
+    "day": "{count, plural, one {Daily plan} other {Plan every # days}}",
+    "week": "{count, plural, one {Weekly plan} other {Plan every # weeks}}",
+    "month": "{count, plural, one {Monthly plan} other {Plan every # months}}",
+    "year": "{count, plural, one {Yearly plan} other {Plan every # years}}",
+    "unknown": "Plan every {count} {interval}",
+    "oneTime": "One-time payment"
+  },
+  "errorBoundary": {
+    "retry": "Retry",
+    "errorCode": "Error code: {status}"
+  },
+  "catalog": {
+    "empty": "There are no services available to purchase yet.",
+    "loading": "Loading services"
+  },
+  "card": {
+    "activePlanTooltip": "You have an active plan",
+    "includes": "Includes",
+    "redirecting": "Redirecting to Stripe...",
+    "buyPlan": "Buy plan",
+    "buy": "Buy",
+    "currentPlan": "Current plan"
+  }
+}

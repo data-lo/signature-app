@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, type ReactNode, type RefObject } from 'react';
 import { Document } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
@@ -96,6 +97,7 @@ export default function PdfDocumentViewer({
   onLoaded,
   renderPage = renderPlainPage,
 }: PdfDocumentViewerProps) {
+  const t = useTranslations('common.pdf');
   const loader = usePdfDocumentLoader(file, onLoaded);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageCount = loader.pageSizes?.length ?? null;
@@ -120,7 +122,7 @@ export default function PdfDocumentViewer({
       <div
         ref={scrollRef}
         role="region"
-        aria-label="Documento"
+        aria-label={t('region')}
         // Enfocable para desplazarse con las flechas del teclado sin hacer clic en la hoja.
         tabIndex={0}
         className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"

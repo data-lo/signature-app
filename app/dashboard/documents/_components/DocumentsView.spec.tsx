@@ -1,6 +1,7 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
-import DocumentsView, { DOCUMENTS_LOAD_ERROR_MESSAGE } from './DocumentsView';
+import DocumentsView, { DOCUMENTS_LOAD_ERROR_MESSAGE as DOCUMENTS_LOAD_ERROR_MESSAGE_KEY } from './DocumentsView';
 import { useDocuments } from '../_hooks/useDocuments';
 import { DocumentStatus, DocumentView } from '@/lib/enums/document';
 import { act } from '@testing-library/react';
@@ -8,6 +9,8 @@ import { useState } from 'react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
+
+const DOCUMENTS_LOAD_ERROR_MESSAGE = translate(DOCUMENTS_LOAD_ERROR_MESSAGE_KEY);
 
 jest.mock('../_hooks/useDocuments');
 const restoreMutate = jest.fn();
@@ -828,7 +831,7 @@ describe('DocumentsView', () => {
       screen.getByRole('heading', { level: 1, name: 'Documentos' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(DASHBOARD_PAGES.documents.description),
+      screen.getByText(translate(DASHBOARD_PAGES.documents.description)),
     ).toBeInTheDocument();
     expect(screen.getByText('Mi espacio')).toBeInTheDocument();
     useAuthStore.setState({ activeAccount: null });

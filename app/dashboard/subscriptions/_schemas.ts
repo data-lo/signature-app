@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import type { CreditType } from './_interfaces/credit-offer.interface';
-import { CREDIT_PURCHASE_TEXTS } from './_utils/purchase-labels';
 
 /**
  * Máximo de unidades de una oferta que se pueden comprar en un solo Checkout.
@@ -32,18 +31,19 @@ export const MAX_DOCUMENT_CREDITS_PER_PURCHASE = 100;
 export function createCreditPurchaseSchema(
   creditType: CreditType = 'document',
 ) {
-  const { oneUnit, pluralUnit } = CREDIT_PURCHASE_TEXTS[creditType];
+  // Claves de mensaje: `FieldError` las traduce al pintar el error.
+  const messages = `subscriptions.validation.${creditType}` as const;
   return z.object({
     catalogPriceId: z
       .string()
-      .min(1, `Selecciona un paquete de ${pluralUnit}.`),
+      .min(1, `${messages}.packageRequired`),
     quantity: z.coerce
-      .number({ error: 'Ingresa una cantidad válida.' })
-      .int('La cantidad debe ser un número entero.')
-      .min(1, `Debes seleccionar al menos ${oneUnit}.`)
+      .number({ error: 'subscriptions.validation.quantityInvalid' })
+      .int('subscriptions.validation.quantityInteger')
+      .min(1, `${messages}.quantityMin`)
       .max(
         MAX_DOCUMENT_CREDITS_PER_PURCHASE,
-        `Puedes comprar máximo ${MAX_DOCUMENT_CREDITS_PER_PURCHASE} ${pluralUnit}.`,
+        `${messages}.quantityMax`,
       ),
   });
 }

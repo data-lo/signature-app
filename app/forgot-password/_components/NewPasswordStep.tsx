@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
@@ -21,6 +22,7 @@ export default function NewPasswordStep({
   resetToken,
   onSuccess,
 }: NewPasswordStepProps) {
+  const t = useTranslations('auth.forgotPassword.resetStep');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
 
@@ -44,7 +46,7 @@ export default function NewPasswordStep({
       setResetError(
         getErrorMessage(
           error,
-          'No se pudo actualizar la contraseña. Intenta de nuevo.',
+          t('error'),
         ),
       );
       setIsSubmitting(false);
@@ -54,15 +56,15 @@ export default function NewPasswordStep({
   return (
     <>
       <div>
-        <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">Nueva contraseña</h2>
+        <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">{t('title')}</h2>
       </div>
       <div className="mt-8">
         <Form onSubmit={handleSubmit(onSubmit)}>
-          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_button[aria-label='Mostrar_contraseña']]:text-[#68717c] [&_button[aria-label='Ocultar_contraseña']]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
+          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_[data-password-toggle]]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
             <PasswordInput
               id="newPassword"
-              label="Nueva contraseña"
-              description="Mínimo 8 caracteres."
+              label={t('newPasswordLabel')}
+              description={t('newPasswordHint')}
               autoComplete="new-password"
               error={errors.newPassword}
               {...register('newPassword')}
@@ -70,7 +72,7 @@ export default function NewPasswordStep({
 
             <PasswordInput
               id="confirmPassword"
-              label="Confirmar contraseña"
+              label={t('confirmPasswordLabel')}
               autoComplete="new-password"
               error={errors.confirmPassword}
               {...register('confirmPassword')}
@@ -79,7 +81,7 @@ export default function NewPasswordStep({
             {resetError && <ErrorAlert message={resetError} />}
 
             <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]">
-              {isSubmitting ? 'Actualizando...' : 'Actualizar contraseña'}
+              {isSubmitting ? t('submitting') : t('submit')}
             </Button>
           </FieldGroup>
         </Form>

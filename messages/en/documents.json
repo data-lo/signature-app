@@ -1,0 +1,138 @@
+{
+  "columns": {
+    "index": "Index",
+    "document": "Document",
+    "creator": "Created by",
+    "participation": "Participation",
+    "status": "Status",
+    "lastActivityAt": "Last activity",
+    "createdAt": "Created on",
+    "signedAt": "Signed on",
+    "customize": "Customize columns",
+    "button": "Columns",
+    "visible": "Visible columns",
+    "alwaysVisible": "Always visible",
+    "reset": "Reset columns"
+  },
+  "views": {
+    "all": "All",
+    "requiresMySignature": "Awaiting my signature",
+    "pending": "In progress",
+    "completed": "Completed",
+    "createdByMe": "Created by me",
+    "label": "Document views"
+  },
+  "status": {
+    "CREATED": "Created",
+    "PENDING_APPROVAL": "Pending approval",
+    "PENDING_SIGNATURE": "Pending signature",
+    "CERTIFICATION_PENDING": "Certification in progress",
+    "CERTIFICATION_FAILED": "Certificate issue",
+    "COMPLETED": "Completed",
+    "REJECTED": "Rejected",
+    "EXPIRED": "Expired",
+    "CANCELLATION_PENDING": "Cancellation pending",
+    "CANCELLED": "Cancelled",
+    "myPendingSignature": "To sign"
+  },
+  "filters": {
+    "archived": "Archived",
+    "rangeFrom": "from {date}",
+    "rangeTo": "until {date}",
+    "participantChip": "Participant: {participant}",
+    "createdChip": "Created {range}",
+    "signedChip": "Signed {range}",
+    "button": "Filters",
+    "removeChip": "Remove filter: {label}",
+    "title": "Filter documents",
+    "participation": "Participation",
+    "status": "Document status",
+    "archive": "Archive",
+    "participants": "Signers and reviewers",
+    "participantPlaceholder": "Name or email",
+    "createdAt": "Created on",
+    "createdFrom": "Created from",
+    "createdTo": "Created until",
+    "signedAt": "Signed on",
+    "signedFrom": "Signed from",
+    "signedTo": "Signed until",
+    "clear": "Clear filters"
+  },
+  "archive": {
+    "forbidden": "You don't have permission to archive this document. If you need to, ask an organization administrator to review your role.",
+    "error": "Something went wrong archiving the document. Please try again.",
+    "success": "Document archived"
+  },
+  "restore": {
+    "success": "Document restored. It's back in your list.",
+    "forbidden": "You don't have permission to restore this document. If you need to, ask an organization administrator to review your role.",
+    "error": "Something went wrong restoring the document. Please try again."
+  },
+  "download": {
+    "error": "Something went wrong downloading the document. Please try again."
+  },
+  "list": {
+    "loadError": "The documents couldn't be loaded. Please try again later.",
+    "personalSpace": "My space",
+    "search": "Search by document or participant",
+    "archivedEmpty": {
+      "noMatchesTitle": "No archived document matches your search or filters",
+      "emptyTitle": "You don't have any archived documents",
+      "noMatchesDescription": "Try other criteria or go back to your active documents.",
+      "emptyDescription": "Archive a signed document from its actions menu to find it here.",
+      "showActive": "View active documents"
+    }
+  },
+  "rowActions": {
+    "label": "Actions for {fileName}",
+    "sign": "Sign",
+    "downloading": "Downloading...",
+    "download": "Download",
+    "viewParticipants": "View participants",
+    "share": "Share",
+    "archiving": "Archiving...",
+    "archive": "Archive",
+    "restoring": "Restoring...",
+    "restore": "Restore"
+  },
+  "participantsDialog": {
+    "title": "Participants",
+    "descriptionNamed": "People involved in “{fileName}”.",
+    "description": "People involved in this document.",
+    "loading": "Loading participants",
+    "loadError": "The participants of this document couldn't be loaded.",
+    "signers": "Signers",
+    "witnesses": "Witnesses"
+  },
+  "shareDialog": {
+    "copied": "Link copied",
+    "copyError": "The link couldn't be copied. Copy it manually.",
+    "title": "Share document",
+    "descriptionNamed": "Anyone with this link can view the public page of “{fileName}”.",
+    "description": "Anyone with this link can view the public page of this document.",
+    "linkLabel": "Public document link",
+    "copy": "Copy link"
+  },
+  "signatureTypes": {
+    "SIMPLE": "Simple",
+    "FIEL": "e.firma",
+    "BIOMETRIC": "Biometric"
+  },
+  "participation": {
+    "requiresMySignature": "Needs your signature",
+    "createdByMe": "Created by you",
+    "participant": "Participant"
+  },
+  "table": {
+    "empty": "No documents to show.",
+    "label": "Documents table",
+    "loading": "Loading documents",
+    "taxId": "RFC: {taxId}",
+    "pageSize": "Documents per page",
+    "firstPage": "First page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page",
+    "ofPages": "of {lastPage}"
+  }
+}

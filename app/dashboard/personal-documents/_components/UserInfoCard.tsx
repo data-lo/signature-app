@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ interface UserInfoCardProps {
 }
 
 export default function UserInfoCard({ user }: UserInfoCardProps) {
+  const t = useTranslations('personalDocuments.userInfo');
   const updateMutation = useUpdatePersonalInformation();
 
   const {
@@ -44,18 +46,18 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
   return (
     <Card id="personal-info" className="w-full max-w-3xl scroll-mt-6">
       <CardHeader>
-        <CardTitle>Mi información</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid gap-5 md:grid-cols-2">
           <TextField
             id="fullName"
-            label="Nombre"
+            label={t('name')}
             value={`${user.firstName} ${user.lastName}`}
             disabled
           />
 
-          <TextField id="email" label="Correo" type="email" value={user.email} disabled />
+          <TextField id="email" label={t('email')} type="email" value={user.email} disabled />
 
           <TextField id="nationalId" label="CURP" value={user.nationalId} disabled />
 
@@ -63,7 +65,7 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
             id="rfc"
             label="RFC"
             value={user.taxId ?? ''}
-            placeholder="No registrado"
+            placeholder={t('notRegistered')}
             disabled
           />
         </div>
@@ -73,7 +75,7 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
             <div className="grid gap-5 md:grid-cols-2">
               <TextField
                 id="phoneNumber"
-                label="Teléfono"
+                label={t('phone')}
                 type="tel"
                 placeholder="5512345678"
                 error={errors.phoneNumber}
@@ -82,7 +84,7 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
 
               <TextField
                 id="secondaryEmail"
-                label="Correo secundario"
+                label={t('secondaryEmail')}
                 type="email"
                 placeholder="correo@dominio.com"
                 error={errors.secondaryEmail}
@@ -96,7 +98,7 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
                 size="sm"
                 disabled={!isDirty || !isValid || updateMutation.isPending}
               >
-                {updateMutation.isPending ? 'Guardando...' : 'Guardar cambios'}
+                {updateMutation.isPending ? t('saving') : t('save')}
               </Button>
             </div>
           </FieldGroup>

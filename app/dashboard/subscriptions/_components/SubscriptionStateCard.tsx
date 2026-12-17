@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useLocale, useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
@@ -33,17 +36,16 @@ import { cn } from '@/lib/utils';
 import { PLANS_ROUTE } from '@/lib/billing/organization-plan-access';
 
 /** Título y descripción del plan con el que nace toda cuenta. */
-export const FREE_PLAN_TITLE = 'Plan gratuito';
-export const FREE_PLAN_DESCRIPTION =
-  'Ideal para comenzar a firmar documentos. Compra documentos adicionales o explora otros planes cuando lo necesites.';
+export const FREE_PLAN_TITLE: MessageKey = 'subscriptions.card.freePlanTitle';
+export const FREE_PLAN_DESCRIPTION: MessageKey =
+  'subscriptions.card.freePlanDescription';
 
 /** Aviso cuando no se pudieron consultar las ofertas de compra (no es lo mismo que no tenerlas). */
-export const CREDIT_OFFERS_ERROR_MESSAGE =
-  'No se pudieron cargar las ofertas de compra. Intenta de nuevo más tarde.';
+export const CREDIT_OFFERS_ERROR_MESSAGE: MessageKey =
+  'subscriptions.card.offersError';
 
 /** Nota del pie junto a "Comprar documentos": la compra es única y no toca el plan. */
-export const PURCHASE_NOTE =
-  'La compra de documentos no modifica tu suscripción.';
+export const PURCHASE_NOTE: MessageKey = 'subscriptions.card.purchaseNote';
 
 type BadgeVariant = 'success' | 'warning' | 'destructive' | 'outline';
 
@@ -53,20 +55,20 @@ type BadgeVariant = 'success' | 'warning' | 'destructive' | 'outline';
  */
 const STATUS_BADGES: Record<
   BillingProfileStatus,
-  { label: string; variant: BadgeVariant }
+  { label: MessageKey; variant: BadgeVariant }
 > = {
-  FREE: { label: 'Activo', variant: 'success' },
-  INCOMPLETE: { label: 'Pendiente de confirmación', variant: 'warning' },
-  ACTIVE: { label: 'Activo', variant: 'success' },
-  PAST_DUE: { label: 'Pago pendiente', variant: 'warning' },
-  CANCELED: { label: 'Cancelado', variant: 'outline' },
+  FREE: { label: 'subscriptions.status.ACTIVE', variant: 'success' },
+  INCOMPLETE: { label: 'subscriptions.status.INCOMPLETE', variant: 'warning' },
+  ACTIVE: { label: 'subscriptions.status.ACTIVE', variant: 'success' },
+  PAST_DUE: { label: 'subscriptions.status.PAST_DUE', variant: 'warning' },
+  CANCELED: { label: 'subscriptions.status.CANCELED', variant: 'outline' },
 };
 
 /** Badge de un plan activo cuya baja ya está programada para el fin del periodo. */
-const SCHEDULED_CANCELLATION_BADGE = {
-  label: 'Cancelación programada',
+const SCHEDULED_CANCELLATION_BADGE: { label: MessageKey; variant: BadgeVariant } = {
+  label: 'subscriptions.status.scheduledCancellation',
   variant: 'warning',
-} as const;
+};
 
 /**
  * Rotula un plan del catálogo capitalizándolo. El catálogo es un conjunto abierto: traducirlo con
@@ -140,10 +142,11 @@ function DocumentBalance({
   documentsIncludedPerPeriod: number | null;
   billing: Pick<BillingAccess, 'credits' | 'actions'>;
 }) {
+  const t = useTranslations('subscriptions.balance');
   return (
     <section aria-labelledby="document-balance" className="flex flex-col gap-3">
       <Eyebrow>
-        <span id="document-balance">Saldo disponible</span>
+        <span id="document-balance">{t('title')}</span>
       </Eyebrow>
       <div className="flex items-center gap-4">
         <span className="font-heading text-5xl leading-none font-medium text-primary tabular-nums">
@@ -151,24 +154,23 @@ function DocumentBalance({
         </span>
         <div className="flex flex-col gap-0.5">
           <span className="text-base font-medium text-foreground">
-            {available === 1
-              ? 'Documento disponible'
-              : 'Documentos disponibles'}
+            {t('documentsAvailable', { count: available })}
           </span>
           <span className="text-sm text-muted-foreground">
             {documentsIncludedPerPeriod
-              ? `De ${documentsIncludedPerPeriod} incluidos por periodo.`
-              : 'Listos para enviar a firma.'}
+              ? t('includedPerPeriod', { count: documentsIncludedPerPeriod })
+              : t('readyToSend')}
           </span>
         </div>
       </div>
       {shouldShowBiometricCredits(billing) ? (
         <p className="text-sm text-muted-foreground">
-          Firmas biométricas disponibles:{' '}
-          <strong className="font-medium text-foreground">
-            {billing.credits.biometric.available}
-          </strong>
-          .
+          {t.rich('biometricAvailable', {
+            count: billing.credits.biometric.available,
+            strong: (chunks) => (
+              <strong className="font-medium text-foreground">{chunks}</strong>
+            ),
+          })}
         </p>
       ) : null}
     </section>
@@ -210,17 +212,19 @@ function PlanCard({
 }: {
   title: string;
   description: string;
-  badge: { label: string; variant: BadgeVariant };
+  badge: { label: MessageKey; variant: BadgeVariant };
   balance: ReactNode;
   aside?: ReactNode;
   note?: string;
   actions?: ReactNode;
   feedback?: ReactNode;
 }) {
+  const t = useTranslations('subscriptions.card');
+  const tr = useTranslate();
   return (
     <Card className="[--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
       <CardHeader className="gap-2">
-        <Eyebrow>Plan actual</Eyebrow>
+        <Eyebrow>{t('currentPlan')}</Eyebrow>
         <h2 className="font-heading text-2xl leading-snug font-medium text-foreground">
           {title}
         </h2>
@@ -233,7 +237,7 @@ function PlanCard({
               aria-hidden
               className="size-1.5 rounded-full bg-current opacity-80"
             />
-            {badge.label}
+            {tr(badge.label)}
           </Badge>
         </CardAction>
       </CardHeader>
@@ -283,9 +287,10 @@ function PlanCard({
  * ```
  */
 function SeePlansButton() {
+  const t = useTranslations('subscriptions.card');
   return (
     <Button render={<Link href={PLANS_ROUTE} />} variant="outline" className={SUBSCRIPTION_ACTION_BUTTON_CLASS}>
-      Ver planes
+      {t('seePlans')}
     </Button>
   );
 }
@@ -315,6 +320,9 @@ function SeePlansButton() {
  * ```
  */
 export default function SubscriptionStateCard() {
+  const t = useTranslations('subscriptions.card');
+  const tr = useTranslate();
+  const locale = useLocale();
   const { data: subscription, isPending, isError } = useBillingAccess();
   const { can } = usePermissions();
   const canManage = can('BILLING.MANAGE');
@@ -352,17 +360,14 @@ export default function SubscriptionStateCard() {
         className="flex items-center gap-2 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        Cargando tu suscripción...
+        {t('loading')}
       </div>
     );
   }
 
   if (isError || !subscription) {
     return (
-      <ErrorAlert message={<>
-        No se pudo cargar el estado de tu suscripción. Intenta de nuevo más
-        tarde.
-      </>} />
+      <ErrorAlert message={t('loadError')} />
     );
   }
 
@@ -370,14 +375,14 @@ export default function SubscriptionStateCard() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Sin suscripción activa</CardTitle>
+          <CardTitle>{t('noSubscriptionTitle')}</CardTitle>
           <CardDescription>
-            Todavía no has contratado ningún servicio.
+            {t('noSubscriptionDescription')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Button render={<Link href={PLANS_ROUTE} />} variant="brand" className={SUBSCRIPTION_ACTION_BUTTON_CLASS}>
-            Ver planes
+            {t('seePlans')}
           </Button>
         </CardContent>
       </Card>
@@ -405,8 +410,8 @@ export default function SubscriptionStateCard() {
   if (subscription.status === 'FREE') {
     return (
       <PlanCard
-        title={FREE_PLAN_TITLE}
-        description={FREE_PLAN_DESCRIPTION}
+        title={tr(FREE_PLAN_TITLE)}
+        description={tr(FREE_PLAN_DESCRIPTION)}
         badge={STATUS_BADGES.FREE}
         balance={balance}
         aside={
@@ -415,26 +420,25 @@ export default function SubscriptionStateCard() {
             className="flex flex-col items-start gap-3"
           >
             <Eyebrow>
-              <span id="next-step">Siguiente paso</span>
+              <span id="next-step">{t('nextStep')}</span>
             </Eyebrow>
             <h3 className="text-base font-medium text-foreground">
-              ¿Necesitas más capacidad?
+              {t('needMoreCapacity')}
             </h3>
             <p className="text-sm text-muted-foreground">
-              Compra documentos sin cambiar de plan, o compara las opciones
-              disponibles.
+              {t('needMoreCapacityDescription')}
             </p>
             <Link
               href={PLANS_ROUTE}
               className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              Conoce lo que incluye cada plan
+              {t('comparePlans')}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </section>
         }
-        note={canManage ? PURCHASE_NOTE : undefined}
-        feedback={canManage && offersQuery.isError ? <ErrorAlert message={CREDIT_OFFERS_ERROR_MESSAGE} /> : undefined}
+        note={canManage ? tr(PURCHASE_NOTE) : undefined}
+        feedback={canManage && offersQuery.isError ? <ErrorAlert message={tr(CREDIT_OFFERS_ERROR_MESSAGE)} /> : undefined}
         actions={
           <>
             <SeePlansButton />
@@ -458,7 +462,7 @@ export default function SubscriptionStateCard() {
    */
   const canSubscribe = !subscription.hasActiveSubscription;
 
-  const periodEnd = formatPeriodEnd(subscription.currentPeriodEnd);
+  const periodEnd = formatPeriodEnd(subscription.currentPeriodEnd, locale);
 
   /**
    * Con la baja programada, este aviso SUSTITUYE al del periodo vigente: los dos hablan de la
@@ -466,10 +470,10 @@ export default function SubscriptionStateCard() {
    */
   const periodNote = subscription.cancelAtPeriodEnd
     ? periodEnd
-      ? `Tu suscripción seguirá activa hasta el ${periodEnd}. No se renovará automáticamente.`
-      : 'Tu suscripción seguirá activa hasta el final del periodo vigente. No se renovará automáticamente.'
+      ? t('activeUntil', { date: periodEnd })
+      : t('activeUntilPeriodEnd')
     : periodEnd
-      ? `Periodo vigente hasta ${periodEnd}.`
+      ? t('periodUntil', { date: periodEnd })
       : null;
 
   const badge = subscription.cancelAtPeriodEnd
@@ -496,7 +500,7 @@ export default function SubscriptionStateCard() {
           onClick={() => resumeMutation.mutate()}
           disabled={operationInProgress}
         >
-          Reanudar suscripción
+          {t('resume')}
         </Button>
       ) : null}
       {canSubscribe ? <SeePlansButton /> : null}
@@ -514,13 +518,13 @@ export default function SubscriptionStateCard() {
     <PlanCard
       title={
         subscription.currentPlanType
-          ? `Plan ${planLabel(subscription.currentPlanType)}`
-          : 'Tu plan'
+          ? t('planName', { name: planLabel(subscription.currentPlanType) })
+          : t('yourPlan')
       }
       description={
         subscription.hasActiveSubscription
-          ? 'Tu suscripción está al corriente y puedes firmar documentos.'
-          : 'Tu suscripción todavía no habilita la firma de documentos.'
+          ? t('upToDate')
+          : t('notEnabled')
       }
       badge={badge}
       balance={balance}
@@ -528,18 +532,18 @@ export default function SubscriptionStateCard() {
         periodNote ? (
           <section aria-labelledby="period" className="flex flex-col gap-3">
             <Eyebrow>
-              <span id="period">Periodo</span>
+              <span id="period">{t('period')}</span>
             </Eyebrow>
             <p className="text-sm text-muted-foreground">{periodNote}</p>
           </section>
         ) : undefined
       }
-      note={canManage ? PURCHASE_NOTE : undefined}
+      note={canManage ? tr(PURCHASE_NOTE) : undefined}
       actions={hasActions ? actions : undefined}
       feedback={
         operationInProgress || operationError || (canManage && offersQuery.isError) ? (
           <div className="flex flex-col gap-2">
-            {canManage && offersQuery.isError && <ErrorAlert message={CREDIT_OFFERS_ERROR_MESSAGE} />}
+            {canManage && offersQuery.isError && <ErrorAlert message={tr(CREDIT_OFFERS_ERROR_MESSAGE)} />}
             {operationInProgress ? (
               <p
                 role="status"
@@ -547,15 +551,15 @@ export default function SubscriptionStateCard() {
               >
                 <Loader2 className="size-4 animate-spin" aria-hidden />
                 {cancelMutation.isPending
-                  ? 'Cancelando tu suscripción...'
-                  : 'Reanudando tu suscripción...'}
+                  ? t('cancelling')
+                  : t('resuming')}
               </p>
             ) : null}
             {operationError ? (
               <ErrorAlert message={<>
                 {getErrorMessage(
                   operationError,
-                  'No pudimos actualizar tu suscripción. Intenta de nuevo en unos minutos.',
+                  t('updateError'),
                 )}
               </>} />
             ) : null}

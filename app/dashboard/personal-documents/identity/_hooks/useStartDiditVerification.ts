@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -32,7 +33,7 @@ export function useStartDiditVerification() {
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo iniciar la verificación de identidad. Intenta de nuevo.',
+          translate('identity.toasts.startError'),
         ),
       );
     },

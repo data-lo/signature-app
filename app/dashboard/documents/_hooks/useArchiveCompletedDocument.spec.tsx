@@ -1,14 +1,18 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import toast from 'react-hot-toast';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import {
-  ARCHIVE_FORBIDDEN_MESSAGE,
-  ARCHIVE_GENERIC_ERROR_MESSAGE,
+  ARCHIVE_FORBIDDEN_MESSAGE as ARCHIVE_FORBIDDEN_MESSAGE_KEY,
+  ARCHIVE_GENERIC_ERROR_MESSAGE as ARCHIVE_GENERIC_ERROR_MESSAGE_KEY,
   useArchiveCompletedDocument,
 } from './useArchiveCompletedDocument';
-import { archiveDocumentRequest } from '../_requests';
+import { archiveDocumentRequest } from '../_requests';
+
+const ARCHIVE_FORBIDDEN_MESSAGE = translate(ARCHIVE_FORBIDDEN_MESSAGE_KEY);
+const ARCHIVE_GENERIC_ERROR_MESSAGE = translate(ARCHIVE_GENERIC_ERROR_MESSAGE_KEY);
 
 /** Rechazo de axios con el código y el cuerpo que mandaría el backend. */
 function axiosErrorWith(status: number, data?: unknown) {

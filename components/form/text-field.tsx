@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import type { FieldError as RHFFieldError } from 'react-hook-form';
 import { Eye, EyeOff } from 'lucide-react';
 import {
@@ -53,12 +54,13 @@ function TextFieldLabel({
   label: string;
   required?: boolean;
 }) {
+  const t = useTranslations('common.form');
   return (
     <FieldLabel htmlFor={id}>
       {label}
       {required && (
         <span className="text-xs font-normal text-muted-foreground">
-          Obligatorio
+          {t('required')}
         </span>
       )}
     </FieldLabel>
@@ -76,6 +78,7 @@ function TextField({
   ...props
 }: TextFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
+  const t = useTranslations('common.password');
   const isPassword = type === 'password';
   const descriptionId = description ? `${id}-description` : undefined;
 
@@ -116,10 +119,9 @@ function TextField({
           variant="ghost"
           size="icon"
           className="absolute inset-y-0 right-0 h-full w-11 rounded-l-none text-muted-foreground hover:bg-transparent hover:text-foreground"
+          data-password-toggle=""
           onClick={() => setShowPassword((prev) => !prev)}
-          aria-label={
-            showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
-          }
+          aria-label={showPassword ? t('hide') : t('show')}
         >
           {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
         </Button>

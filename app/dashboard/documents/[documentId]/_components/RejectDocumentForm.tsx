@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { FieldError } from '@/components/ui/field';
 import type { FormEventHandler } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
@@ -24,15 +25,16 @@ export default function RejectDocumentForm({
   onSubmit,
   onCancel,
 }: RejectDocumentFormProps) {
+  const t = useTranslations('documentDetail');
   return (
     <Form
       onSubmit={onSubmit}
       className="flex flex-col gap-4"
     >
-      <label htmlFor="rejection-reason" className="text-sm font-medium text-foreground">Motivo del rechazo</label>
+      <label htmlFor="rejection-reason" className="text-sm font-medium text-foreground">{t('reject.reason')}</label>
       <Textarea
         id="rejection-reason"
-        placeholder="Explica detalladamente por qué rechazas este documento."
+        placeholder={t('reject.placeholder')}
         aria-invalid={Boolean(errorMessage)}
         aria-describedby={errorMessage ? 'rejection-reason-error' : undefined}
         disabled={isRejecting}
@@ -43,10 +45,10 @@ export default function RejectDocumentForm({
       )}
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isRejecting}>
-          Cancelar
+          {t('cancel')}
         </Button>
         <Button type="submit" variant="destructive" disabled={isRejecting}>
-          {isRejecting ? 'Rechazando...' : 'Rechazar'}
+          {isRejecting ? t('rejecting') : t('rejectAction')}
         </Button>
       </div>
     </Form>

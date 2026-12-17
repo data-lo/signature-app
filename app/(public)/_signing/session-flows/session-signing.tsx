@@ -1,5 +1,7 @@
 'use client';
 
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -9,7 +11,10 @@ import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useGeolocation } from '@/lib/hooks/useGeolocation';
-import { GEOLOCATION_ERROR_MESSAGES } from '@/lib/hooks/geolocation-error-messages';
+import {
+  GEOLOCATION_ERROR_MESSAGES,
+  GEOLOCATION_UNKNOWN_REASON,
+} from '@/lib/hooks/geolocation-error-messages';
 import type { BiometricGeolocation } from '@/lib/biometric-signature';
 import { getErrorMessage } from '@/lib/error-handler';
 import {
@@ -95,10 +100,10 @@ export function useSigningLocation() {
   async function locate(): Promise<BiometricGeolocation | null> {
     const { coords, error } = await requestLocation();
     if (error || !coords) {
-      const reason = error
-        ? GEOLOCATION_ERROR_MESSAGES[error]
-        : 'no se pudo determinar tu ubicación';
-      toast.error(`No se puede firmar sin tu ubicación: ${reason}.`);
+      const reason = translate(
+        error ? GEOLOCATION_ERROR_MESSAGES[error] : GEOLOCATION_UNKNOWN_REASON,
+      );
+      toast.error(translate('common.geolocation.cannotSign', { reason }));
       return null;
     }
     return coords;
@@ -128,28 +133,28 @@ export function isUnexpectedSigningError(error: unknown): boolean {
 
 /** Mensaje controlado de cada código de la firma pública (ver `SigningErrorCode`). */
 export const SIGNING_ERROR_MESSAGES: Readonly<
-  Record<SigningErrorCode, string>
+  Record<SigningErrorCode, MessageKey>
 > = {
   EMAIL_VERIFICATION_REQUIRED:
-    'Valida el código que enviamos a tu correo antes de firmar.',
+    'publicSigning.errors.EMAIL_VERIFICATION_REQUIRED',
   IDENTITY_VERIFICATION_REQUIRED:
-    'Antes de firmar tienes que completar la verificación de tu identidad.',
+    'publicSigning.errors.IDENTITY_VERIFICATION_REQUIRED',
   IDENTITY_VERIFICATION_REJECTED:
-    'No pudimos verificar tu identidad. Contacta a quien te envió el documento.',
+    'publicSigning.errors.IDENTITY_VERIFICATION_REJECTED',
   IDENTITY_DATA_MISMATCH:
-    'La identificación verificada no corresponde a la persona invitada a firmar este documento.',
+    'publicSigning.errors.IDENTITY_DATA_MISMATCH',
   CERTIFICATE_INVALID:
-    'Tu FIEL no es válida: revisa que el certificado esté vigente y que la llave y la contraseña correspondan.',
+    'publicSigning.errors.CERTIFICATE_INVALID',
   CERTIFICATE_REVOKED:
-    'El SAT reporta tu certificado como revocado. Tramita uno nuevo para firmar.',
+    'publicSigning.errors.CERTIFICATE_REVOKED',
   CERTIFICATE_SUBJECT_MISMATCH:
-    'El titular de la FIEL no corresponde a la persona invitada a firmar este documento.',
+    'publicSigning.errors.CERTIFICATE_SUBJECT_MISMATCH',
   SIGNATURE_VALIDATION_FAILED:
-    'La firma no corresponde al documento que revisaste. Vuelve a abrirlo y firma de nuevo.',
+    'publicSigning.errors.SIGNATURE_VALIDATION_FAILED',
   SIGNING_SESSION_EXPIRED:
-    'Tu sesión de firma venció. Vuelve a abrir tu invitación y valida el código.',
+    'publicSigning.errors.SIGNING_SESSION_EXPIRED',
   SIGNING_NOT_AVAILABLE:
-    'Este documento no tiene una firma pendiente para ti en este momento.',
+    'publicSigning.errors.SIGNING_NOT_AVAILABLE',
 };
 
 /**
@@ -188,7 +193,9 @@ export function signingErrorCode(error: unknown): SigningErrorCode | null {
  */
 export function signingErrorMessage(error: unknown, fallback: string): string {
   const code = signingErrorCode(error);
-  return code ? SIGNING_ERROR_MESSAGES[code] : getErrorMessage(error, fallback);
+  return code
+    ? translate(SIGNING_ERROR_MESSAGES[code])
+    : getErrorMessage(error, fallback);
 }
 
 /** Espera con su texto. */
@@ -206,14 +213,13 @@ export function SigningPending({ text }: { text: string }) {
 
 /** El PDF no se pudo cargar: se ofrece reintentar. */
 export function SigningDocumentError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations('publicSigning');
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardContent className="flex flex-col gap-3 pt-6">
-        <ErrorAlert message={<>
-          No se pudo cargar el documento de tu invitación.
-        </>} />
+        <ErrorAlert message={t('documentError')} />
         <Button type="button" variant="outline" onClick={onRetry}>
-          Reintentar
+          {t('retry')}
         </Button>
       </CardContent>
     </Card>
@@ -239,18 +245,19 @@ export function SigningCompleted({
   documentName: string | null;
   result: SigningResult;
 }) {
+  const t = useTranslations('publicSigning');
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardContent className="flex flex-col items-center gap-3 pt-6 text-center">
         <CheckCircle2 className="size-10 text-emerald-600" aria-hidden />
         <p role="status" className="font-medium">
-          Firma registrada
+          {t('signatureRecorded')}
         </p>
         {documentName && <p className="break-words text-sm">{documentName}</p>}
         <p className="text-sm text-muted-foreground">
           {result.documentCompleted
-            ? 'El documento quedó firmado por todos. Puedes cerrar esta página.'
-            : 'Avisaremos a los demás firmantes. Puedes cerrar esta página.'}
+            ? t('completed.all')
+            : t('completed.others')}
         </p>
       </CardContent>
     </Card>
@@ -259,11 +266,12 @@ export function SigningCompleted({
 
 /** El documento ya no espera la firma de este firmante en este momento. */
 export function NothingToSign() {
+  const t = useTranslations('publicSigning');
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardContent className="pt-6">
         <p role="status" className="text-sm text-muted-foreground">
-          Este documento no tiene una firma pendiente para ti en este momento.
+          {t('errors.SIGNING_NOT_AVAILABLE')}
         </p>
       </CardContent>
     </Card>

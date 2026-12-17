@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -32,6 +33,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import { useLogout } from '@/lib/hooks/useLogout';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { useAuthStore } from '@/lib/store/useAuthStore';
@@ -430,6 +432,7 @@ export function visibleNavGroups(
 }
 
 export default function AppSidebar() {
+  const t = useTranslations();
   const pathname = usePathname();
   const logoutMutation = useLogout();
   const { data: currentUser } = useCurrentUser();
@@ -516,7 +519,7 @@ export default function AppSidebar() {
         {navGroups.map((group) => (
           <SidebarGroup key={group.key}>
             {group.label && (
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarGroupLabel>{t(group.label as never)}</SidebarGroupLabel>
             )}
             <SidebarGroupContent>
               {/* `SidebarMenu` trae `gap-0`: dos entradas seguidas quedaban pegadas, y con una
@@ -529,7 +532,7 @@ export default function AppSidebar() {
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
                       isActive={item.label === activeItemLabel}
-                      tooltip={item.label}
+                      tooltip={t(item.label as never)}
                       render={
                         <Link
                           href={resolveNavItemHref(
@@ -543,7 +546,7 @@ export default function AppSidebar() {
                       }
                     >
                       <item.icon />
-                      <span>{item.label}</span>
+                      <span>{t(item.label as never)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -555,7 +558,10 @@ export default function AppSidebar() {
 
       <SidebarFooter>
         <div className="flex items-center justify-between gap-2 px-2 group-data-[collapsible=icon]:hidden">
-          <ThemeToggle className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" />
+          <div className="flex items-center gap-3">
+            <ThemeToggle className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" />
+            <LocaleSwitcher />
+          </div>
           <AccountSwitcher />
         </div>
 
@@ -565,7 +571,7 @@ export default function AppSidebar() {
           <p className="break-words text-sm font-medium text-foreground">
             {mounted && currentUser
               ? `${currentUser.firstName} ${currentUser.lastName}`
-              : 'Cargando...'}
+              : t('common.loading.generic')}
           </p>
           <p className="break-words text-xs text-muted-foreground">
             {mounted ? (currentUser?.email ?? '—') : '—'}
@@ -577,15 +583,15 @@ export default function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip="Cerrar sesión"
+              tooltip={t('navigation.logout')}
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
             >
               <LogOut />
               <span>
                 {logoutMutation.isPending
-                  ? 'Cerrando sesión...'
-                  : 'Cerrar sesión'}
+                  ? t('navigation.loggingOut')
+                  : t('navigation.logout')}
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>

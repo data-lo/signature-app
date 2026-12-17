@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import SignerChip from './SignerChip';
 
 export interface SignerChipData {
@@ -23,10 +24,11 @@ export default function SignerChipsBar({
   rejectionNonce,
   highlightedSigner = null,
 }: SignerChipsBarProps) {
+  const t = useTranslations('documentCreate');
   if (signers.length === 0) {
     return (
       <p className="px-3 py-2 text-xs text-muted-foreground">
-        Agrega firmantes para poder ubicar su firma en el documento.
+        {t('placement.addSignersHint')}
       </p>
     );
   }

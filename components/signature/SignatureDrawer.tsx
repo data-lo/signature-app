@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef, useState } from 'react';
 import { Eraser, Loader2 } from 'lucide-react';
@@ -19,7 +20,7 @@ export default function SignatureDrawer({
   onCancel,
   saving = false,
   height,
-  saveLabel = 'Guardar mi firma',
+  saveLabel,
   alignActions = 'default',
 }: {
   onSave: (png: Blob) => void;
@@ -29,6 +30,7 @@ export default function SignatureDrawer({
   saveLabel?: string;
   alignActions?: 'default' | 'end';
 }) {
+  const t = useTranslations('signing.drawer');
   const padRef = useRef<SignaturePadHandle>(null);
   const [hasStroke, setHasStroke] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export default function SignatureDrawer({
     if (!png) {
       // Defensa real, no teórica: un trazo de un solo píxel transparente pasa `hasStroke` pero no
       // deja nada que recortar, y subirlo guardaría una firma en blanco.
-      setError('Dibuja tu firma antes de guardarla.');
+      setError(t('emptyError'));
       return;
     }
 
@@ -65,7 +67,7 @@ export default function SignatureDrawer({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Dibuja tu firma con el mouse, el dedo o un lápiz óptico.
+        {t('hint')}
       </p>
 
       {error && <ErrorAlert message={<>{error}</>} />}
@@ -78,7 +80,7 @@ export default function SignatureDrawer({
             onClick={onCancel}
             disabled={saving}
           >
-            Cancelar
+            {t('cancel')}
           </Button>
         )}
 
@@ -89,7 +91,7 @@ export default function SignatureDrawer({
           disabled={!hasStroke || saving}
         >
           <Eraser className="size-4" aria-hidden />
-          Limpiar
+          {t('clear')}
         </Button>
 
         <Button
@@ -101,10 +103,10 @@ export default function SignatureDrawer({
           {saving ? (
             <>
               <Loader2 className="size-4 animate-spin" aria-hidden />
-              Guardando...
+              {t('saving')}
             </>
           ) : (
-            saveLabel
+            (saveLabel ?? t('save'))
           )}
         </Button>
       </div>

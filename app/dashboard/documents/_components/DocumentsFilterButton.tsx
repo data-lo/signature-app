@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,8 +32,10 @@ export default function DocumentsFilterButton({
   filters,
   onChange,
 }: DocumentsFilterButtonProps) {
+  const t = useTranslations('documents.filters');
+  const translateKey = useTranslate();
   const [open, setOpen] = useState(false);
-  const activeCount = activeFilterChips(filters).length;
+  const activeCount = activeFilterChips(filters, translateKey).length;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -39,7 +43,7 @@ export default function DocumentsFilterButton({
         render={
           <Button variant="outline" className="relative h-12 gap-2 rounded-lg border-border bg-card px-4 text-base text-primary">
             <SlidersHorizontal />
-            Filtros
+            {t('button')}
             {activeCount > 0 && (
               <span className="flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
                 {activeCount}

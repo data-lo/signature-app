@@ -1,20 +1,22 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { ParticipantRole, ParticipantStatus } from '@/lib/enums/document';
 import { nameInitials } from '@/lib/name-initials';
 import type { DocumentParticipant } from '../_requests';
 
-const STATUS_LABELS: Record<ParticipantStatus, string> = {
-  [ParticipantStatus.Pending]: 'Pendiente',
-  [ParticipantStatus.Approved]: 'Aprobado',
-  [ParticipantStatus.Signed]: 'Firmado',
-  [ParticipantStatus.Rejected]: 'Rechazado',
-  [ParticipantStatus.Notified]: 'Notificado',
+const STATUS_LABELS: Record<ParticipantStatus, MessageKey> = {
+  [ParticipantStatus.Pending]: 'documentDetail.participantStatus.PENDING',
+  [ParticipantStatus.Approved]: 'documentDetail.participantStatus.APPROVED',
+  [ParticipantStatus.Signed]: 'documentDetail.participantStatus.SIGNED',
+  [ParticipantStatus.Rejected]: 'documentDetail.participantStatus.REJECTED',
+  [ParticipantStatus.Notified]: 'documentDetail.participantStatus.NOTIFIED',
 };
 
-const ROLE_LABELS: Record<ParticipantRole, string> = {
-  [ParticipantRole.Signer]: 'Firmante',
-  [ParticipantRole.Reviewer]: 'Revisor',
-  [ParticipantRole.Witness]: 'Testigo',
-  [ParticipantRole.Creator]: 'Creador',
+const ROLE_LABELS: Record<ParticipantRole, MessageKey> = {
+  [ParticipantRole.Signer]: 'documentDetail.participantRole.SIGNER',
+  [ParticipantRole.Reviewer]: 'documentDetail.participantRole.REVIEWER',
+  [ParticipantRole.Witness]: 'documentDetail.participantRole.WITNESS',
+  [ParticipantRole.Creator]: 'documentDetail.participantRole.CREATOR',
 };
 
 const STATUS_CLASSES: Record<ParticipantStatus, string> = {
@@ -36,8 +38,9 @@ export default function DocumentParticipantsCard({
   participants,
   showStatus = true,
 }: DocumentParticipantsCardProps) {
+  const t = useTranslations();
   return (
-    <section aria-label="Participantes">
+    <section aria-label={t('documentDetail.participants')}>
       <div className="divide-y divide-border">
         {participants.map((participant) => (
           <div
@@ -56,7 +59,7 @@ export default function DocumentParticipantsCard({
                 {participant.name}
                 <span className="font-normal text-muted-foreground">
                   {' · '}
-                  {ROLE_LABELS[participant.role]}
+                  {t(ROLE_LABELS[participant.role])}
                 </span>
               </p>
               {participant.taxId && (
@@ -77,7 +80,7 @@ export default function DocumentParticipantsCard({
                   : `bg-muted ${STATUS_CLASSES[participant.status]}`
               }`}
             >
-              {STATUS_LABELS[participant.status]}
+              {t(STATUS_LABELS[participant.status])}
             </span>}
           </div>
         ))}

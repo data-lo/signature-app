@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState, type ReactNode } from 'react';
 import { BookUser, Eye, Search, SearchX, UserPlus } from 'lucide-react';
@@ -57,6 +58,7 @@ export default function DirectoryContactsDialog({
   onSelectSigner,
   onSelectWitness,
 }: DirectoryContactsDialogProps) {
+  const t = useTranslations('documentCreate');
   const [input, setInput] = useState('');
   const { query, term } = useDirectoryContactSearch(input);
 
@@ -78,13 +80,13 @@ export default function DirectoryContactsDialog({
     results = (
       <DirectoryEmptyState
         icon={<BookUser className="size-6" />}
-        title="Busca en tu directorio"
-        description="Escribe parte del nombre, los apellidos o el correo de un contacto para encontrarlo."
+        title={t('directory.searchTitle')}
+        description={t('directory.searchDescription')}
       />
     );
   } else if (query.isPending) {
     results = (
-      <div className="flex flex-col gap-3 py-2" aria-label="Buscando contactos">
+      <div className="flex flex-col gap-3 py-2" aria-label={t('directory.searching')}>
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-5 w-44" />
@@ -92,21 +94,19 @@ export default function DirectoryContactsDialog({
     );
   } else if (query.isError) {
     results = (
-      <ErrorAlert message={<>
-        No pudimos consultar el directorio. Inténtalo de nuevo.
-      </>} />
+      <ErrorAlert message={t('directory.error')} />
     );
   } else if (query.data.length === 0) {
     results = (
       <DirectoryEmptyState
         icon={<SearchX className="size-6" />}
-        title="Sin resultados"
-        description="No encontramos contactos que coincidan con tu búsqueda."
+        title={t('directory.noResults')}
+        description={t('directory.noResultsDescription')}
       />
     );
   } else {
     results = (
-      <ul className="flex flex-col" aria-label="Resultados del directorio">
+      <ul className="flex flex-col" aria-label={t('directory.results')}>
         {query.data.map((contact) => (
           <DirectoryContactRow
             key={contact.id}
@@ -123,9 +123,9 @@ export default function DirectoryContactsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Directorio</DialogTitle>
+          <DialogTitle>{t('directory.title')}</DialogTitle>
           <DialogDescription>
-            Busca un contacto y agrégalo como firmante o testigo.
+            {t('directory.description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -134,8 +134,8 @@ export default function DirectoryContactsDialog({
           <Input
             className="pl-8"
             type="search"
-            aria-label="Buscar contacto por nombre o correo"
-            placeholder="Buscar por nombre o correo"
+            aria-label={t('directory.searchLabel')}
+            placeholder={t('directory.searchPlaceholder')}
             value={input}
             onChange={(event) => setInput(event.target.value)}
           />
@@ -169,6 +169,7 @@ function DirectoryContactRow({
   onSelectSigner: () => void;
   onSelectWitness: () => void;
 }) {
+  const t = useTranslations('documentCreate');
   const fullName = `${contact.firstName} ${contact.lastName}`;
 
   return (
@@ -177,7 +178,7 @@ function DirectoryContactRow({
         <span className="truncate font-medium text-foreground">{fullName}</span>
         <span className="truncate text-xs text-muted-foreground">
           {contact.email}
-          {!contact.linkedUserId && ' · Sin cuenta'}
+          {!contact.linkedUserId && ` · ${t('directory.noAccount')}`}
         </span>
       </div>
       <div className="flex shrink-0 gap-2">
@@ -185,21 +186,21 @@ function DirectoryContactRow({
           type="button"
           variant="outline"
           size="sm"
-          aria-label={`Agregar a ${fullName} como testigo`}
+          aria-label={t('directory.addAsWitness', { name: fullName })}
           onClick={onSelectWitness}
         >
           <Eye className="size-3.5" />
-          Testigo
+          {t('participants.witness')}
         </Button>
         <Button
           type="button"
           variant="outline"
           size="sm"
-          aria-label={`Agregar a ${fullName} como firmante`}
+          aria-label={t('directory.addAsSigner', { name: fullName })}
           onClick={onSelectSigner}
         >
           <UserPlus className="size-3.5" />
-          Firmante
+          {t('participants.signer')}
         </Button>
       </div>
     </li>

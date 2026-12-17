@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { Card, CardDescription, CardFooter } from '@/components/ui/card';
@@ -19,7 +22,7 @@ import {
 import type { PaymentService } from '../_interfaces/payment-service.interface';
 
 /** Lo que se le dice a quien intenta contratar teniendo ya un plan. */
-export const ACTIVE_SUBSCRIPTION_TOOLTIP = 'Tienes un plan activo';
+export const ACTIVE_SUBSCRIPTION_TOOLTIP: MessageKey = 'plans.card.activePlanTooltip';
 
 interface PaymentServiceCardProps {
   service: PaymentService;
@@ -63,6 +66,7 @@ export function PlanDescriptions({
   descriptions?: readonly string[];
   headingId: string;
 }) {
+  const t = useTranslations('plans.card');
   if (!descriptions?.length) {
     return null;
   }
@@ -73,7 +77,7 @@ export function PlanDescriptions({
         id={headingId}
         className="text-xs font-medium tracking-wider text-muted-foreground uppercase"
       >
-        Incluye
+        {t('includes')}
       </h3>
       <ul aria-labelledby={headingId} className="flex flex-col gap-3 text-sm">
         {descriptions.map((description, index) => (
@@ -103,7 +107,10 @@ export default function PaymentServiceCard({
   isBlockedByActiveSubscription = false,
   onBuy,
 }: PaymentServiceCardProps) {
-  const interval = formatInterval(service.interval, service.intervalCount);
+  const t = useTranslations('plans.card');
+  const tr = useTranslate();
+  const locale = useLocale();
+  const interval = formatInterval(service.interval, service.intervalCount, tr);
   const { can } = usePermissions();
   const headingId = useId();
 
@@ -142,12 +149,12 @@ export default function PaymentServiceCard({
       {isSubmitting ? (
         <>
           <Loader2 className="size-4 animate-spin" />
-          Redirigiendo a Stripe...
+          {t('redirecting')}
         </>
       ) : service.interval ? (
-        'Comprar plan'
+        t('buyPlan')
       ) : (
-        'Comprar'
+        t('buy')
       )}
     </Button>
   );
@@ -167,9 +174,9 @@ export default function PaymentServiceCard({
       <header className="flex flex-col gap-3 px-8 pt-8">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-medium tracking-wider text-primary uppercase">
-            {formatPlanCadence(service.interval, service.intervalCount)}
+            {formatPlanCadence(service.interval, service.intervalCount, tr)}
           </p>
-          {isCurrentPlan ? <Badge variant="success">Plan actual</Badge> : null}
+          {isCurrentPlan ? <Badge variant="success">{t('currentPlan')}</Badge> : null}
         </div>
         <h2 className="font-heading text-2xl leading-snug font-medium text-foreground">
           {service.name}
@@ -191,7 +198,7 @@ export default function PaymentServiceCard({
 
       <p className="flex flex-wrap items-baseline gap-x-2 px-8 py-6">
         <span className="font-heading text-4xl font-medium text-foreground">
-          {formatAmount(service.unitAmount, service.currency)}
+          {formatAmount(service.unitAmount, service.currency, locale)}
         </span>
         {interval ? (
           <span className="text-sm text-muted-foreground">{interval}</span>
@@ -224,7 +231,7 @@ export default function PaymentServiceCard({
                 className="w-full"
                 render={boton}
               />
-              <TooltipContent>{ACTIVE_SUBSCRIPTION_TOOLTIP}</TooltipContent>
+              <TooltipContent>{tr(ACTIVE_SUBSCRIPTION_TOOLTIP)}</TooltipContent>
             </Tooltip>
           ) : (
             boton

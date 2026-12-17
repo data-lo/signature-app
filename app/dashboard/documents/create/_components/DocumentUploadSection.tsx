@@ -1,8 +1,9 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { FormSection } from '@/components/form/form-section';
 import type { SectionState } from '../_interfaces/section-state.interface';
-import { DOCUMENT_FILE_HELP_TEXT } from '../_config/document-file.config';
+import { DOCUMENT_FILE_MAX_SIZE_MB } from '../_config/document-file.config';
 import DocumentFilePicker from './DocumentFilePicker';
 
 interface DocumentUploadSectionProps {
@@ -23,9 +24,10 @@ export default function DocumentUploadSection({
   onFileSelected,
   onLoadingChange,
 }: DocumentUploadSectionProps) {
+  const t = useTranslations('documentCreate');
   return (
     <FormSection
-      description={DOCUMENT_FILE_HELP_TEXT}
+      description={t('upload.helpText', { maxSize: DOCUMENT_FILE_MAX_SIZE_MB })}
       isEnabled={state.isEnabled}
       isLoading={state.isLoading}
       hasError={state.hasError}

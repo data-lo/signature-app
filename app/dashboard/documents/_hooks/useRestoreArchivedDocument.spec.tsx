@@ -1,15 +1,20 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import toast from 'react-hot-toast';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import {
-  RESTORE_FORBIDDEN_MESSAGE,
-  RESTORE_GENERIC_ERROR_MESSAGE,
-  RESTORE_SUCCESS_MESSAGE,
+  RESTORE_FORBIDDEN_MESSAGE as RESTORE_FORBIDDEN_MESSAGE_KEY,
+  RESTORE_GENERIC_ERROR_MESSAGE as RESTORE_GENERIC_ERROR_MESSAGE_KEY,
+  RESTORE_SUCCESS_MESSAGE as RESTORE_SUCCESS_MESSAGE_KEY,
   useRestoreArchivedDocument,
 } from './useRestoreArchivedDocument';
-import { restoreArchivedDocumentRequest } from '../_requests';
+import { restoreArchivedDocumentRequest } from '../_requests';
+
+const RESTORE_SUCCESS_MESSAGE = translate(RESTORE_SUCCESS_MESSAGE_KEY);
+const RESTORE_FORBIDDEN_MESSAGE = translate(RESTORE_FORBIDDEN_MESSAGE_KEY);
+const RESTORE_GENERIC_ERROR_MESSAGE = translate(RESTORE_GENERIC_ERROR_MESSAGE_KEY);
 
 /** Rechazo de axios con el código y el cuerpo que mandaría el backend. */
 function axiosErrorWith(status: number, data?: unknown) {

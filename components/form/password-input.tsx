@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import type { FieldError as RHFFieldError } from 'react-hook-form';
 import { Eye, EyeOff } from 'lucide-react';
 import { Field, FieldLabel, FieldError, FieldDescription } from '@/components/ui/field';
@@ -31,7 +32,7 @@ function PasswordInput({
   ...props
 }: PasswordInputProps) {
   const [showPassword, setShowPassword] = useState(false);
-
+  const t = useTranslations('common.password');
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -49,8 +50,9 @@ function PasswordInput({
           variant="ghost"
           size="icon"
           className="absolute inset-y-0 right-0 h-full w-11 rounded-l-none text-muted-foreground hover:bg-transparent hover:text-foreground"
+          data-password-toggle=""
           onClick={() => setShowPassword((prev) => !prev)}
-          aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          aria-label={showPassword ? t('hide') : t('show')}
         >
           {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
         </Button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -24,6 +25,7 @@ import {
  * generación completa en el backend.
  */
 export function AuditXmlDownload({ documentId }: { documentId: string }) {
+  const t = useTranslations('publicDocument');
   const [downloading, setDownloading] = useState(false);
 
   async function handleDownload() {
@@ -38,7 +40,7 @@ export function AuditXmlDownload({ documentId }: { documentId: string }) {
       toast.error(
         error instanceof AuditXmlDownloadError
           ? error.message
-          : 'No se pudo descargar el XML de auditoría.',
+          : t('downloads.auditError'),
       );
     } finally {
       setDownloading(false);
@@ -60,15 +62,14 @@ export function AuditXmlDownload({ documentId }: { documentId: string }) {
           ) : (
             <Download className="size-3.5" aria-hidden />
           )}
-          Descargar XML de auditoría
+          {t('downloads.audit')}
         </Button>
       </div>
 
       {/* Decirlo por adelantado evita el clic repetido: el archivo lleva los PDFs adentro, así que
           tarda más que las otras descargas de esta pantalla. */}
       <p className="text-xs text-muted-foreground">
-        Incluye el documento original, el firmado y la evidencia de cada firma.
-        Puede tardar unos segundos en generarse.
+        {t('downloads.auditDescription')}
       </p>
     </div>
   );

@@ -1,5 +1,7 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -23,8 +25,8 @@ import { SigningSessionProvider } from '@/app/(public)/_signing/SigningSessionPr
 import PublicSigningLayout from '@/app/(public)/_signing/PublicSigningLayout';
 import { fromPublicSigningInvitation } from '@/app/(public)/_signing/signing-session';
 
-export const ACCOUNT_MISMATCH_MESSAGE =
-  'La cuenta activa no corresponde al correo invitado para este documento.';
+export const ACCOUNT_MISMATCH_MESSAGE: MessageKey =
+  'publicSigning.entry.accountMismatch';
 
 interface PublicInvitationEntryProps {
   documentId: string;
@@ -131,6 +133,7 @@ export default function PublicInvitationEntry({
   collaboratorId,
   email,
 }: PublicInvitationEntryProps) {
+  const t = useTranslations('publicSigning');
   const router = useRouter();
   const logout = useLogout();
   // `undefined` hasta leer la URL y el contexto en el cliente.
@@ -247,22 +250,22 @@ export default function PublicInvitationEntry({
     return (
       <ErrorAlert
         className="mx-auto w-full max-w-md"
-        title="Invitación inválida"
-        message="Abre esta página desde el enlace completo del correo de invitación. Si vienes de la verificación, regresa a la pestaña en la que la iniciaste."
+        title={t('status.INVALID.title')}
+        message={t('entry.openFromEmail')}
       />
     );
   }
 
   if (invitationQuery.isLoading) {
-    return <Pending text="Validando invitación..." />;
+    return <Pending text={t('validatingInvitation')} />;
   }
 
   if (invalidInvitation) {
     return (
       <ErrorAlert
         className="mx-auto w-full max-w-md"
-        title="Invitación inválida"
-        message="Este enlace de firma no es válido. Verifica que lo abriste completo desde el correo de invitación."
+        title={t('status.INVALID.title')}
+        message={t('status.INVALID.message')}
       />
     );
   }
@@ -270,15 +273,13 @@ export default function PublicInvitationEntry({
   if (invitationQuery.isError || !invitation) {
     return (
       <EntryCard>
-        <ErrorAlert message={<>
-          No pudimos validar tu invitación por un problema de conexión.
-        </>} />
+        <ErrorAlert message={t('entry.connectionError')} />
         <Button
           type="button"
           variant="outline"
           onClick={() => void invitationQuery.refetch()}
         >
-          Reintentar
+          {t('retry')}
         </Button>
       </EntryCard>
     );
@@ -286,10 +287,9 @@ export default function PublicInvitationEntry({
 
   if (!invitation.availableForSigning || sessionStep === 'unavailable') {
     return (
-      <EntryCard title="Documento no disponible para firma">
+      <EntryCard title={t('status.UNAVAILABLE.title')}>
         <p className="text-sm text-muted-foreground">
-          «{invitation.documentName}» ya no tiene una firma pendiente para esta
-          invitación.
+          {t('entry.noLongerPending', { documentName: invitation.documentName })}
         </p>
       </EntryCard>
     );
@@ -304,35 +304,33 @@ export default function PublicInvitationEntry({
   }
 
   if (choice === 'login') {
-    return <Pending text="Redirigiendo a inicio de sesión..." />;
+    return <Pending text={t('entry.redirectingToLogin')} />;
   }
 
   if (sessionStep === 'detecting') {
-    return <Pending text="Detectando sesión..." />;
+    return <Pending text={t('entry.detectingSession')} />;
   }
 
   if (sessionStep === 'linking') {
-    return <Pending text="Vinculando tu cuenta a la invitación..." />;
+    return <Pending text={t('entry.linking')} />;
   }
 
   if (sessionStep === 'linked') {
-    return <Pending text="Cuenta vinculada. Redirigiendo a tu panel..." />;
+    return <Pending text={t('entry.linked')} />;
   }
 
   const guestButton = invitation.guestSigningAllowed && (
     <Button type="button" onClick={continueAsGuest}>
-      Continuar sin cuenta
+      {t('entry.continueAsGuest')}
     </Button>
   );
 
   if (sessionStep === 'error') {
     return (
       <EntryCard>
-        <ErrorAlert message={<>
-          No pudimos vincular tu cuenta a la invitación. Intenta de nuevo.
-        </>} />
+        <ErrorAlert message={t('entry.linkError')} />
         <Button type="button" variant="outline" onClick={() => void link()}>
-          Reintentar
+          {t('retry')}
         </Button>
         {guestButton}
       </EntryCard>
@@ -341,13 +339,13 @@ export default function PublicInvitationEntry({
 
   if (sessionStep === 'mismatch') {
     return (
-      <EntryCard title={`Vas a firmar: ${invitation.documentName}`}>
-        <ErrorAlert message={<>
-          {ACCOUNT_MISMATCH_MESSAGE}
-        </>} />
+      <EntryCard title={t('aboutToSign', { documentName: invitation.documentName })}>
+        <ErrorAlert message={t('entry.accountMismatch')} />
         <p className="text-sm text-muted-foreground">
-          La invitación se envió a{' '}
-          <span className="font-medium">{invitation.maskedEmail}</span>.
+          {t.rich('entry.sentTo', {
+            email: invitation.maskedEmail,
+            strong: (chunks) => <span className="font-medium">{chunks}</span>,
+          })}
         </p>
         <Button
           type="button"
@@ -355,7 +353,7 @@ export default function PublicInvitationEntry({
           onClick={switchAccount}
         >
           <LogOut className="size-4" aria-hidden />
-          Cerrar sesión y usar otra cuenta
+          {t('entry.switchAccount')}
         </Button>
         {guestButton}
       </EntryCard>
@@ -363,25 +361,27 @@ export default function PublicInvitationEntry({
   }
 
   return (
-    <EntryCard title="Firma este documento">
+    <EntryCard title={t('entry.title')}>
       <p className="text-sm font-medium">
-        Vas a firmar: {invitation.documentName}
+        {t('aboutToSign', { documentName: invitation.documentName })}
       </p>
       <p className="text-sm text-muted-foreground">
-        Invitación enviada a{' '}
-        <span className="font-medium">{invitation.maskedEmail}</span>
+        {t.rich('entry.invitationSentTo', {
+          email: invitation.maskedEmail,
+          strong: (chunks) => <span className="font-medium">{chunks}</span>,
+        })}
       </p>
       {guestButton}
       <div className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-        ¿Ya tienes una cuenta?
+        {t('entry.haveAccount')}
       </div>
       <div className="flex flex-col gap-1">
         <Button type="button" variant="outline" onClick={goToLogin}>
           <LogIn className="size-4" aria-hidden />
-          Iniciar sesión
+          {t('account.signIn')}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Firmarás desde tu panel privado.
+          {t('entry.signFromDashboard')}
         </p>
       </div>
     </EntryCard>

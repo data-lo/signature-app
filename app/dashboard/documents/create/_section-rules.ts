@@ -1,3 +1,4 @@
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
 import type { SectionState } from './_interfaces/section-state.interface';
 
 /**
@@ -8,8 +9,8 @@ import type { SectionState } from './_interfaces/section-state.interface';
  * una decisión, no un olvido).
  */
 
-export const MISSING_FILE_MESSAGE =
-  'Aquí verás la vista previa del documento.';
+export const MISSING_FILE_MESSAGE: MessageKey =
+  'documentCreate.placement.missingFile';
 
 export interface CreateDocumentSectionsParams {
   /** Hay un PDF completamente cargado por FilePond (no uno a medio procesar). */
@@ -45,6 +46,22 @@ export interface CreateDocumentSections {
   submission: SectionState;
 }
 
+/**
+ * Decide qué secciones de la pantalla están habilitadas, cargando o con error.
+ *
+ * @param params - Estado del archivo, del envío y de la tabla de documentos creados.
+ * @param t - Traductor con el que se resuelve el aviso de "falta el documento"; por omisión, el
+ *   global (`translate`). Los componentes pasan el de `useTranslate()`.
+ * @returns El estado de cada sección.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * const sections = buildCreateDocumentSections({ ...params, hasFile: false }, tr);
+ * sections.signaturePlacement.missingRequirementMessage; // texto traducido
+ * ```
+ */
 export function buildCreateDocumentSections({
   hasFile,
   isFileLoading,
@@ -55,7 +72,9 @@ export function buildCreateDocumentSections({
   showCreatedDocuments,
   isLoadingCreatedDocuments,
   createdDocumentsErrorMessage,
-}: CreateDocumentSectionsParams): CreateDocumentSections {
+}: CreateDocumentSectionsParams,
+  t: Translate = translate,
+): CreateDocumentSections {
   const hasUsableFile = hasFile && !isFileLoading;
 
   return {
@@ -93,7 +112,7 @@ export function buildCreateDocumentSections({
       isEnabled: hasUsableFile,
       isLoading: isFileLoading,
       hasError: false,
-      missingRequirementMessage: hasUsableFile ? undefined : MISSING_FILE_MESSAGE,
+      missingRequirementMessage: hasUsableFile ? undefined : t(MISSING_FILE_MESSAGE),
     },
 
     // Documentos creados: solo se muestra en las pantallas que la piden (ver

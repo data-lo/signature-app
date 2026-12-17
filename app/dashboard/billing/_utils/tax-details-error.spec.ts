@@ -1,12 +1,18 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { AxiosError, type AxiosResponse } from 'axios';
 
 import {
   resolveTaxDetailsSaveError,
-  TAX_DETAILS_CONFLICT_MESSAGE,
-  TAX_DETAILS_FORBIDDEN_MESSAGE,
-  TAX_DETAILS_GONE_MESSAGE,
-  TAX_DETAILS_SAVE_ERROR_MESSAGE,
-} from './tax-details-error';
+  TAX_DETAILS_CONFLICT_MESSAGE as TAX_DETAILS_CONFLICT_MESSAGE_KEY,
+  TAX_DETAILS_FORBIDDEN_MESSAGE as TAX_DETAILS_FORBIDDEN_MESSAGE_KEY,
+  TAX_DETAILS_GONE_MESSAGE as TAX_DETAILS_GONE_MESSAGE_KEY,
+  TAX_DETAILS_SAVE_ERROR_MESSAGE as TAX_DETAILS_SAVE_ERROR_MESSAGE_KEY,
+} from './tax-details-error';
+
+const TAX_DETAILS_CONFLICT_MESSAGE = translate(TAX_DETAILS_CONFLICT_MESSAGE_KEY);
+const TAX_DETAILS_FORBIDDEN_MESSAGE = translate(TAX_DETAILS_FORBIDDEN_MESSAGE_KEY);
+const TAX_DETAILS_GONE_MESSAGE = translate(TAX_DETAILS_GONE_MESSAGE_KEY);
+const TAX_DETAILS_SAVE_ERROR_MESSAGE = translate(TAX_DETAILS_SAVE_ERROR_MESSAGE_KEY);
 
 /**
  * Arma un error de Axios con el estado y el cuerpo que respondería signature-server.

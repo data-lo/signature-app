@@ -1,0 +1,158 @@
+{
+  "create": {
+    "validation": {
+      "nameRequired": "El nombre es obligatorio",
+      "legalNameRequired": "La razón social es obligatoria"
+    },
+    "title": "Datos de la organización",
+    "description": "Usaremos esta información para identificar la organización y su cuenta.",
+    "displayName": "Nombre de visualización",
+    "displayNamePlaceholder": "Ej. Acme",
+    "displayNameDescription": "Así aparecerá en el selector de cuentas.",
+    "legalName": "Razón social",
+    "legalNamePlaceholder": "Ej. Acme Corp S.A. de C.V.",
+    "legalNameDescription": "Usa el nombre legal de la organización.",
+    "creating": "Creando organización...",
+    "create": "Crear organización",
+    "switchHint": "Después podrás alternar entre tu cuenta personal y la organización desde el selector de cuentas.",
+    "toasts": {
+      "created": "Organización creada. Elige un plan para empezar a usarla.",
+      "notActivated": "La organización se creó, pero no se pudo activar. Elígela en el selector de cuentas para continuar.",
+      "createError": "Ocurrió un error al crear la organización. Intenta de nuevo."
+    },
+    "activation": {
+      "notActivated": "La organización se creó, pero no se pudo activar. Elígela en el selector de cuentas para continuar.",
+      "notOwner": "La organización se creó, pero no quedaste como su propietario. Contacta a soporte para revisarlo.",
+      "missingBillingPermissions": "La organización se creó, pero tu rol no permite contratar su plan. Contacta a soporte para revisarlo."
+    }
+  },
+  "information": {
+    "validation": {
+      "displayNameRequired": "El nombre de visualización es obligatorio",
+      "displayNameTooLong": "El nombre de visualización admite hasta 255 caracteres",
+      "legalNameRequired": "La razón social es obligatoria",
+      "legalNameTooLong": "La razón social admite hasta 255 caracteres",
+      "taxId": "El RFC no tiene un formato válido (12 o 13 caracteres)",
+      "phone": "El teléfono debe tener entre 7 y 15 dígitos",
+      "addressTooLong": "El domicilio admite hasta 500 caracteres",
+      "domain": "El dominio no tiene un formato válido (por ejemplo, empresa.com)"
+    },
+    "toasts": {
+      "updated": "Información de la organización actualizada correctamente",
+      "updateError": "No pudimos guardar la información de la organización. Intenta de nuevo."
+    },
+    "empty": "Sin capturar",
+    "loadError": "No pudimos cargar la información de la organización. Vuelve a intentarlo en un momento.",
+    "fields": {
+      "displayName": "Nombre de visualización",
+      "name": "Razón social",
+      "taxId": "RFC",
+      "phoneNumber": "Teléfono",
+      "address": "Domicilio",
+      "domainAllowed": "Dominio permitido"
+    },
+    "saving": "Guardando...",
+    "save": "Guardar cambios",
+    "title": "Datos generales",
+    "description": "Los datos con los que tu organización se identifica dentro y fuera de Firmalo.",
+    "selectOrganization": "Selecciona una organización para ver su información.",
+    "forbidden": "No tienes permisos para ver la información de esta organización.",
+    "loading": "Cargando la información de la organización..."
+  },
+  "smartSearch": {
+    "toasts": {
+      "enabled": "Indexación de documentos activada",
+      "disabled": "Indexación de documentos desactivada",
+      "error": "No pudimos guardar la configuración de búsqueda inteligente. Intenta de nuevo."
+    },
+    "label": "Habilitar indexación de documentos",
+    "warning": "Si desactivas esta opción, no podrás usar nuestra búsqueda inteligente.",
+    "readOnly": "Sólo quien puede editar la información de la organización puede cambiar esta opción.",
+    "title": "Búsqueda inteligente",
+    "description": "Analizamos el contenido de tus documentos para que puedas encontrarlos por lo que dicen y no sólo por su nombre.",
+    "saving": "Guardando..."
+  },
+  "permissions": {
+    "validation": {
+      "nameRequired": "El nombre es obligatorio"
+    },
+    "toasts": {
+      "created": "Permiso creado correctamente",
+      "createError": "Ocurrió un error al crear el permiso. Intenta de nuevo.",
+      "deleted": "Permiso eliminado correctamente",
+      "deleteError": "Ocurrió un error al eliminar el permiso. Intenta de nuevo.",
+      "updated": "Permiso actualizado correctamente",
+      "updateError": "Ocurrió un error al actualizar el permiso. Intenta de nuevo."
+    },
+    "create": "Crear permiso",
+    "createDescription": "Agrega un nuevo permiso al catálogo de la organización.",
+    "name": "Nombre",
+    "namePlaceholder": "Aprobar documentos",
+    "creating": "Creando...",
+    "createAction": "Crear",
+    "deleteTitle": "¿Eliminar este permiso?",
+    "deleteDescription": "¿Estás seguro de que deseas eliminar \"{name}\" del catálogo? También se quitará de cualquier miembro que lo tuviera asignado.",
+    "deleting": "Eliminando...",
+    "delete": "Eliminar",
+    "editTitle": "Modificar permiso",
+    "editDescription": "Actualiza el nombre o el estatus de este permiso.",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "saving": "Guardando...",
+    "save": "Guardar",
+    "status": "Estatus",
+    "edit": "Modificar",
+    "selectOrganization": "Selecciona una organización para gestionar sus permisos.",
+    "forbidden": "No tienes permisos para gestionar los permisos de esta organización.",
+    "title": "Permisos",
+    "description": "Administra el catálogo propio de tu organización. Son etiquetas informativas y no otorgan accesos: lo que cada persona puede hacer lo define su rol, en la pestaña Miembros.",
+    "loading": "Cargando permisos..."
+  },
+  "roles": {
+    "validation": {
+      "nameRequired": "El nombre es obligatorio"
+    },
+    "toasts": {
+      "created": "Rol creado correctamente",
+      "createError": "Ocurrió un error al crear el rol. Intenta de nuevo.",
+      "updated": "Rol actualizado correctamente",
+      "updateError": "Ocurrió un error al actualizar el rol. Intenta de nuevo."
+    },
+    "create": "Crear rol",
+    "createTitle": "Crear rol personalizado",
+    "createDescription": "Nombra el rol y elige los permisos que otorga dentro de tu organización.",
+    "name": "Nombre",
+    "namePlaceholder": "Aprobador",
+    "permissions": "Permisos",
+    "creating": "Creando...",
+    "createAction": "Crear",
+    "editTitle": "Editar rol",
+    "editDescription": "Cambia el nombre o los permisos de {name}.",
+    "saving": "Guardando...",
+    "save": "Guardar",
+    "checkboxes": {
+      "releasedNotice": "También se desmarcó {released} porque requiere «{required}».",
+      "loadError": "No se pudo cargar el catálogo de permisos.",
+      "includes": "Incluye {requirements}; se marca automáticamente."
+    },
+    "table": {
+      "empty": "No hay roles para mostrar.",
+      "name": "Nombre",
+      "type": "Tipo",
+      "permissions": "Permisos",
+      "createdAt": "Fecha de creación",
+      "loading": "Cargando roles",
+      "createdOn": "Creado: {date}",
+      "system": "Predeterminado",
+      "custom": "Personalizado",
+      "permissionCount": "{count, plural, one {# permiso} other {# permisos}}",
+      "permissionsOf": "Permisos de {name}",
+      "rowActions": "Acciones de {name}",
+      "edit": "Editar",
+      "noCustomRoles": "Todavía no hay roles personalizados — créalo con el botón de arriba."
+    },
+    "loadError": "No pudimos cargar los roles. Vuelve a intentarlo en un momento.",
+    "selectOrganization": "Selecciona una organización para gestionar sus roles.",
+    "forbidden": "No tienes permisos para gestionar los roles de esta organización."
+  }
+}

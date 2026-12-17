@@ -1,3 +1,4 @@
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
 import { SIGNATURE_TYPE_LABELS } from './_config/signature-type.config';
 import {
   SIGNATURE_POSITION_REQUIRED_MESSAGE,
@@ -16,7 +17,7 @@ import {
  */
 
 /** Lo que se muestra en el resumen mientras un dato todavía no existe. */
-export const PENDING_LABEL = 'Pendiente';
+export const PENDING_LABEL: MessageKey = 'documentCreate.progress.pending';
 
 export interface CreateDocumentProgressParams {
   /** Hay un PDF seleccionado (aunque FilePond todavía lo esté procesando). */
@@ -74,10 +75,23 @@ export interface CreateDocumentProgress {
   isReadyToSubmit: boolean;
 }
 
-function pluralize(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
+/**
+ * Calcula el avance de cada sección de la solicitud, el resumen fijo y si ya se puede enviar.
+ *
+ * @param params - Estado actual del archivo, la configuración y los participantes.
+ * @param t - Traductor con el que se resuelven los textos ("Pendiente", conteos pluralizados, tipo
+ *   de firma); por omisión, el global (`translate`). Los componentes pasan el de `useTranslate()`.
+ * @returns El avance por sección, el resumen y `isReadyToSubmit`.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * const progress = buildCreateDocumentProgress({ hasFile: false, isFileLoading: false,
+ *   pageCount: null, signerCount: 0, witnessCount: 0 }, tr);
+ * progress.summary.documentName; // 'Pendiente' | 'Pending'
+ * ```
+ */
 export function buildCreateDocumentProgress({
   hasFile,
   isFileLoading,
@@ -89,7 +103,10 @@ export function buildCreateDocumentProgress({
   signerCount,
   witnessCount,
   signersWithoutPosition = [],
-}: CreateDocumentProgressParams): CreateDocumentProgress {
+}: CreateDocumentProgressParams,
+  t: Translate = translate,
+): CreateDocumentProgress {
+  const pendingLabel = t(PENDING_LABEL);
   // Un archivo a medio procesar no cuenta como cargado: es el mismo criterio con el que
   // `_section-rules.ts` decide que todavía no hay nada que previsualizar.
   const hasUsableFile = hasFile && !isFileLoading;
@@ -105,12 +122,12 @@ export function buildCreateDocumentProgress({
   const hasSigners = signerCount > 0;
 
   const pageCountLabel =
-    pageCount === null ? PENDING_LABEL : pluralize(pageCount, 'página', 'páginas');
+    pageCount === null ? pendingLabel : t('documentCreate.progress.pages', { count: pageCount });
 
   const upload: SectionProgress = {
     isComplete: hasUsableFile,
     collapsedSummary: !hasUsableFile
-      ? PENDING_LABEL
+      ? pendingLabel
       : // El conteo de páginas llega cuando el visor termina de leer el PDF, después del nombre
         // del archivo: hasta entonces el encabezado muestra solo lo que ya se sabe.
         [fileName, pageCount === null ? null : pageCountLabel]
@@ -122,15 +139,15 @@ export function buildCreateDocumentProgress({
     isComplete: hasSignatureType && hasReviewer,
     collapsedSummary:
       signatureType === undefined
-        ? PENDING_LABEL
-        : SIGNATURE_TYPE_LABELS[signatureType],
+        ? pendingLabel
+        : t(SIGNATURE_TYPE_LABELS[signatureType]),
   };
 
   const participants: SectionProgress = {
     isComplete: hasSigners,
     collapsedSummary: [
-      pluralize(signerCount, 'firmante', 'firmantes'),
-      pluralize(witnessCount, 'testigo', 'testigos'),
+      t('documentCreate.progress.signers', { count: signerCount }),
+      t('documentCreate.progress.witnesses', { count: witnessCount }),
     ].join(' · '),
   };
 
@@ -139,7 +156,10 @@ export function buildCreateDocumentProgress({
     isComplete: hasSigners && hasAllSignaturesPlaced,
     missingMessage:
       hasUsableFile && hasSigners && !hasAllSignaturesPlaced
-        ? `${SIGNATURE_POSITION_REQUIRED_MESSAGE} Pendiente: ${signersWithoutPosition.join(', ')}.`
+        ? t('documentCreate.progress.missingSignatures', {
+            message: t(SIGNATURE_POSITION_REQUIRED_MESSAGE),
+            signers: signersWithoutPosition.join(', '),
+          })
         : undefined,
   };
 
@@ -149,13 +169,15 @@ export function buildCreateDocumentProgress({
     participants,
     signaturePlacement,
     summary: {
-      documentName: hasUsableFile && fileName ? fileName : PENDING_LABEL,
-      pageCount: hasUsableFile ? pageCountLabel : PENDING_LABEL,
+      documentName: hasUsableFile && fileName ? fileName : pendingLabel,
+      pageCount: hasUsableFile ? pageCountLabel : pendingLabel,
       signatureType: configuration.collapsedSummary,
       signerCount: hasSigners
-        ? pluralize(signerCount, 'firmante', 'firmantes')
-        : PENDING_LABEL,
-      witnessCount: pluralize(witnessCount, 'testigo', 'testigos'),
+        ? t('documentCreate.progress.signers', { count: signerCount })
+        : pendingLabel,
+      witnessCount: t('documentCreate.progress.witnesses', {
+        count: witnessCount,
+      }),
     },
     isReadyToSubmit:
       upload.isComplete &&

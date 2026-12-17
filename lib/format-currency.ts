@@ -1,3 +1,11 @@
+import { INTL_LOCALE, type AppLocale } from '@/i18n/config';
+
+/** Texto para un precio sin importe fijo, por idioma. */
+const PRICE_ON_REQUEST: Record<AppLocale, string> = {
+  es: 'Precio a consultar',
+  en: 'Price on request',
+};
+
 /**
  * Formatea un importe con la moneda que reporta el proveedor de pagos.
  *
@@ -12,7 +20,10 @@
  *
  * @param unitAmount - Importe en la unidad mínima de la moneda, o `null` si no está fijado.
  * @param currency - Código ISO de la moneda en minúsculas (`mxn`, `usd`).
+ * @param locale - Idioma de la interfaz; decide separadores y símbolo (`MX$` en inglés).
  * @returns El importe listo para pintar, o "Precio a consultar" si no hay importe.
+ *
+ * @throws {RangeError} Si `currency` no es un código ISO 4217 válido.
  *
  * @example
  * ```ts
@@ -23,12 +34,13 @@
 export function formatAmount(
   unitAmount: number | null,
   currency: string,
+  locale: AppLocale = 'es',
 ): string {
   if (unitAmount === null) {
-    return 'Precio a consultar';
+    return PRICE_ON_REQUEST[locale];
   }
 
-  return new Intl.NumberFormat('es-MX', {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: 'currency',
     currency: currency.toUpperCase(),
   }).format(unitAmount / 100);

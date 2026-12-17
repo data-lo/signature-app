@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { translateIfKey } from '@/lib/i18n/translate-if-key';
 
 import { cn } from '@/lib/utils';
 
@@ -45,6 +48,9 @@ export function PageHeader({
   actions?: ReactNode;
   className?: string;
 }) {
+  const t = useTranslations();
+  const translate = (node: ReactNode) =>
+    typeof node === 'string' ? translateIfKey(t, node) : node;
   return (
     <div
       data-slot="page-header"
@@ -56,14 +62,14 @@ export function PageHeader({
       <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
         {eyebrow && (
           <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase dark:text-blue-300">
-            {eyebrow}
+            {translate(eyebrow)}
           </p>
         )}
         <h1 className="font-heading text-xl font-medium text-foreground [overflow-wrap:anywhere] sm:text-2xl">
-          {title}
+          {translate(title)}
         </h1>
         {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="text-sm text-muted-foreground">{translate(description)}</p>
         )}
       </div>
       {actions && (

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -9,16 +10,6 @@ import {
   isRouteAvailableWithoutPlan,
 } from '@/lib/billing/organization-plan-access';
 import { useOrganizationPlanAccess } from '@/lib/hooks/useOrganizationPlanAccess';
-
-/**
- * Lo que se le dice a quien está en una organización que todavía no contrata un plan.
- *
- * Vuelve a mencionar la administración de la organización, esta vez como algo que el plan
- * HABILITA y no como algo ya disponible: desde que la sección Organización se esconde sin plan,
- * el menú que la persona tiene delante sólo ofrece Pagos, y el aviso tiene que decir lo mismo.
- */
-export const ORGANIZATION_WITHOUT_PLAN_MESSAGE =
-  'Esta organización todavía no tiene un plan. Contrata uno para habilitar sus documentos, sus firmas y la administración de su equipo.';
 
 /**
  * Aviso de organización sin plan, sobre Planes y Suscripciones.
@@ -31,15 +22,16 @@ export const ORGANIZATION_WITHOUT_PLAN_MESSAGE =
  * ```
  */
 function OrganizationWithoutPlanNotice() {
+  const t = useTranslations('navigation.planGuard');
   return (
     <div className="px-4 pt-4 md:px-8">
       <p
         role="status"
         className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground"
       >
-        {ORGANIZATION_WITHOUT_PLAN_MESSAGE}{' '}
+        {t('withoutPlan')}{' '}
         <Link href={PLANS_ROUTE} className="font-medium underline">
-          Ver planes
+          {t('viewPlans')}
         </Link>
       </p>
     </div>
@@ -57,10 +49,11 @@ function OrganizationWithoutPlanNotice() {
  * ```
  */
 function PlanAccessLoader() {
+  const t = useTranslations('navigation.planGuard');
   return (
     <div
       role="status"
-      aria-label="Verificando el plan de la cuenta"
+      aria-label={t('checking')}
       className="flex flex-1 items-center justify-center p-8 text-muted-foreground"
     >
       <Loader2 className="size-5 animate-spin" aria-hidden />

@@ -1,3 +1,4 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
 import type { OrganizationRole } from '@/lib/api/organization-roles';
 
 /** Nombre del rol de sistema del propietario, tal como lo publica la API. */
@@ -38,10 +39,10 @@ export function assignableMemberRoles(
  * desactivación de cuentas con perfil Owner"). El backend lo rechaza igual con un 409; esto es
  * lo que ve el usuario antes de intentarlo.
  */
-export const OWNER_CANNOT_BE_DEACTIVATED_MESSAGE =
-  'La cuenta del propietario (Owner) no se puede desactivar.';
-export const OWNER_ROLE_CANNOT_CHANGE_MESSAGE =
-  'El rol del propietario (Owner) no se puede cambiar.';
+export const OWNER_CANNOT_BE_DEACTIVATED_MESSAGE: MessageKey =
+  'members.owner.cannotDeactivate';
+export const OWNER_ROLE_CANNOT_CHANGE_MESSAGE: MessageKey =
+  'members.owner.cannotChangeRole';
 
 /**
  * Si la membresía es la del propietario de la organización.

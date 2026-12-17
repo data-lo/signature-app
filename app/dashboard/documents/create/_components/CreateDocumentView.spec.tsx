@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { act, fireEvent } from '@testing-library/react';
@@ -9,9 +10,13 @@ import { useCreateDocumentSignatures } from '../_hooks/useCreateDocumentSignatur
 import { useDocumentsCount } from '@/app/_components/DocumentsCountContext';
 import { getDocumentApproversRequest } from '../_requests';
 import { useAuthStore } from '@/lib/store/useAuthStore';
-import { MISSING_FILE_MESSAGE } from '../_section-rules';
-import { NO_APPROVERS_MESSAGE } from './ApproverUserField';
-import { SMART_SEARCH_UNAVAILABLE_MESSAGE } from './SmartSearchCard';
+import { MISSING_FILE_MESSAGE as MISSING_FILE_MESSAGE_KEY } from '../_section-rules';
+import { NO_APPROVERS_MESSAGE as NO_APPROVERS_MESSAGE_KEY } from './ApproverUserField';
+import { SMART_SEARCH_UNAVAILABLE_MESSAGE as SMART_SEARCH_UNAVAILABLE_MESSAGE_KEY } from './SmartSearchCard';
+
+const MISSING_FILE_MESSAGE = translate(MISSING_FILE_MESSAGE_KEY);
+const NO_APPROVERS_MESSAGE = translate(NO_APPROVERS_MESSAGE_KEY);
+const SMART_SEARCH_UNAVAILABLE_MESSAGE = translate(SMART_SEARCH_UNAVAILABLE_MESSAGE_KEY);
 
 const mockPush = jest.fn();
 jest.mock('next/navigation', () => ({

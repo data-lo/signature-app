@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Search } from 'lucide-react';
@@ -21,8 +23,7 @@ import { activeFilterChips, type DocumentsFilters } from '../_config/filters';
 import { DOCUMENTS_SECTIONS } from '../_config/sections';
 
 /** Lo que dice la tabla si la consulta del listado falla. */
-export const DOCUMENTS_LOAD_ERROR_MESSAGE =
-  'No se pudieron cargar los documentos. Intenta de nuevo más tarde.';
+export const DOCUMENTS_LOAD_ERROR_MESSAGE = 'documents.list.loadError';
 
 /**
  * Cuánto se espera tras la última tecla antes de consultar.
@@ -33,7 +34,7 @@ export const DOCUMENTS_LOAD_ERROR_MESSAGE =
 const SEARCH_DEBOUNCE_MS = 300;
 
 /** Antetítulo de la bandeja en la cuenta personal. */
-export const PERSONAL_SPACE_LABEL = 'Mi espacio';
+export const PERSONAL_SPACE_LABEL = 'documents.list.personalSpace';
 
 /**
  * Antetítulo de la bandeja: en qué cuenta se está mirando.
@@ -52,13 +53,15 @@ export const PERSONAL_SPACE_LABEL = 'Mi espacio';
  * ```
  */
 function useActiveAccountEyebrow(): string | null {
-  return useAuthStore((state) => {
+  const t = useTranslations();
+  const eyebrow = useAuthStore((state) => {
     const active = state.activeAccount;
     if (!active) return null;
     if (active.accountType === 'PERSONAL') return PERSONAL_SPACE_LABEL;
     const entry = state.accountsList.find((account) => account.id === active.id);
     return entry?.organizationDisplayName ?? entry?.organizationName ?? null;
   });
+  return eyebrow === PERSONAL_SPACE_LABEL ? t(PERSONAL_SPACE_LABEL) : eyebrow;
 }
 
 /**
@@ -85,25 +88,27 @@ function ArchivedEmptyState({
   filters: DocumentsFilters;
   onShowActive: () => void;
 }) {
+  const t = useTranslations('documents.list.archivedEmpty');
+  const translateKey = useTranslate();
   const hasOtherCriteria =
-    activeFilterChips(filters).length > 1 || filters.search !== '';
+    activeFilterChips(filters, translateKey).length > 1 || filters.search !== '';
 
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium text-foreground">
           {hasOtherCriteria
-            ? 'Ningún documento archivado coincide con la búsqueda o los filtros'
-            : 'No tienes documentos archivados'}
+            ? t('noMatchesTitle')
+            : t('emptyTitle')}
         </p>
         <p className="text-sm text-muted-foreground">
           {hasOtherCriteria
-            ? 'Prueba con otros criterios o vuelve a tus documentos activos.'
-            : 'Archiva un documento firmado desde su menú de acciones para encontrarlo aquí.'}
+            ? t('noMatchesDescription')
+            : t('emptyDescription')}
         </p>
       </div>
       <Button type="button" variant="outline" size="sm" onClick={onShowActive}>
-        Ver documentos activos
+        {t('showActive')}
       </Button>
     </div>
   );
@@ -131,6 +136,7 @@ function ArchivedEmptyState({
  * ```
  */
 export default function DocumentsView() {
+  const t = useTranslations();
   const eyebrow = useActiveAccountEyebrow();
   const {
     page,
@@ -212,7 +218,7 @@ export default function DocumentsView() {
             render={<Link href={DOCUMENTS_SECTIONS.create.href} />}
           >
             <Plus />
-            {DOCUMENTS_SECTIONS.create.label}
+            {t(DOCUMENTS_SECTIONS.create.label as never)}
           </Button>
         }
       />
@@ -231,8 +237,8 @@ export default function DocumentsView() {
           <Input
             className="h-12 rounded-lg bg-card pl-11 text-base"
             type="search"
-            aria-label="Buscar por documento o participante"
-            placeholder="Buscar por documento o participante"
+            aria-label={t('documents.list.search')}
+            placeholder={t('documents.list.search')}
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
           />
@@ -273,7 +279,7 @@ export default function DocumentsView() {
           documentsQuery.isPending || isShowingPreviousPage || isCorrectingPage
         }
         errorMessage={
-          documentsQuery.isError ? DOCUMENTS_LOAD_ERROR_MESSAGE : undefined
+          documentsQuery.isError ? t(DOCUMENTS_LOAD_ERROR_MESSAGE) : undefined
         }
         canArchiveRows={!filters.archived}
         canRestoreRows={filters.archived}

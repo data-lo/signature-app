@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 export const createOrganizationSchema = z.object({
-  name: z.string().trim().min(1, { message: 'El nombre es obligatorio' }),
+  name: z.string().trim().min(1, { message: 'organization.create.validation.nameRequired' }),
   organizationName: z
     .string()
     .trim()
-    .min(1, { message: 'La razón social es obligatoria' }),
+    .min(1, { message: 'organization.create.validation.legalNameRequired' }),
 });
 
 export type CreateOrganizationFormValues = z.infer<

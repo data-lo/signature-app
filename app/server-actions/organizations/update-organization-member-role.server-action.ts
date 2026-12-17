@@ -1,5 +1,6 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
 import { revalidatePath } from 'next/cache';
 import { backendRequest } from '@/lib/server/backend-request';
 import { organizationMembersPath } from './_paths';
@@ -43,7 +44,7 @@ export async function updateOrganizationMemberRoleAction(
   } catch (error) {
     return toFailedResult(
       error,
-      'Ocurrió un error al actualizar el rol. Intenta de nuevo.',
+      (await getTranslations('members.errors'))('updateRole'),
     );
   }
 
