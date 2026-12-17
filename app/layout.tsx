@@ -2,6 +2,11 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
+import { SUPPORT_WHATSAPP_CONTACT } from './_config/support-contact.config';
+import {
+  WHATSAPP_CONTACT_CLEARANCE_CLASS,
+  WhatsAppContactButton,
+} from '@/components/whatsapp-contact-button';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -27,9 +32,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased ${WHATSAPP_CONTACT_CLEARANCE_CLASS}`}
       >
         <Providers>{children}</Providers>
+        <WhatsAppContactButton {...SUPPORT_WHATSAPP_CONTACT} />
       </body>
     </html>
   );

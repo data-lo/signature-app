@@ -5,6 +5,7 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { WHATSAPP_CONTACT_CONTENT_CLEARANCE_CLASS } from '@/components/whatsapp-contact-button';
 import AppSidebar from '../../_components/AppSidebar';
 import { DocumentsCountProvider } from '../../_components/DocumentsCountContext';
 import AuthProvider from './AuthProvider';
@@ -39,7 +40,11 @@ export default function DashboardShell({
             pasaba por debajo de la barra. Con él, el desborde se queda en el contenedor de la
             tabla, que es lo único que se desplaza.
           */}
-          <SidebarInset className="min-w-0">
+          {/* El relleno inferior deja que el final de la página suba por encima del botón
+            flotante de WhatsApp en vez de quedar tapado por él (paginación, acciones). */}
+          <SidebarInset
+            className={`min-w-0 ${WHATSAPP_CONTACT_CONTENT_CLEARANCE_CLASS}`}
+          >
             {/* En móvil la barra es un panel que se abre desde este botón: el encabezado queda
               pegado arriba para que el menú siga a mano en cualquier punto de la página. */}
             <header className="sticky top-0 z-20 flex h-12 items-center border-b border-border bg-background px-4 md:hidden">
