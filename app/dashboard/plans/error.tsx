@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -27,7 +29,12 @@ interface PlansErrorProps {
  * "no cargan los planes", sin ninguna pista de por dónde empezar a buscar.
  */
 export default function PlansError({ error, reset }: PlansErrorProps) {
-  const { title, description, canRetry, status } = describePaymentsError(error);
+  const t = useTranslations('plans.errorBoundary');
+  const tr = useTranslate();
+  const { title, description, canRetry, status } = describePaymentsError(
+    error,
+    tr,
+  );
 
   useEffect(() => {
     // Ni en pantalla ni en consola va el error completo: puede traer rutas internas o datos del
@@ -49,7 +56,7 @@ export default function PlansError({ error, reset }: PlansErrorProps) {
 
         {canRetry && (
           <Button type="button" onClick={reset}>
-            Reintentar
+            {t('retry')}
           </Button>
         )}
 
@@ -60,7 +67,7 @@ export default function PlansError({ error, reset }: PlansErrorProps) {
         */}
         {status !== null && (
           <p className="text-xs text-muted-foreground">
-            Código de error: {status}
+            {t('errorCode', { status })}
           </p>
         )}
       </div>

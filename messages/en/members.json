@@ -1,0 +1,84 @@
+{
+  "owner": {
+    "cannotDeactivate": "The owner's account can't be deactivated.",
+    "cannotChangeRole": "The owner's role can't be changed."
+  },
+  "errors": {
+    "invite": "An error occurred while sending the invitation. Try again.",
+    "remove": "An error occurred while deactivating the member. Try again.",
+    "updateRole": "An error occurred while updating the role. Try again."
+  },
+  "validation": {
+    "emailRequired": "The email is required",
+    "emailInvalid": "Invalid email",
+    "roleRequired": "Select a role"
+  },
+  "errorBoundary": {
+    "title": "The organization's members and permissions couldn't be loaded.",
+    "description": "It may be a temporary problem. Try again; if it keeps happening, let the support team know.",
+    "retry": "Retry"
+  },
+  "loading": "Loading the organization's members",
+  "forbidden": "You don't have access to this organization's members.",
+  "rolesLoadError": "We couldn't load the organization's roles. Close the window and open it again to retry.",
+  "empty": {
+    "title": "You haven't invited members yet",
+    "description": "Invite members to your organization to collaborate and manage their permissions."
+  },
+  "toasts": {
+    "roleUpdated": "Role updated successfully",
+    "removed": "Member deactivated successfully"
+  },
+  "removeDialog": {
+    "title": "Deactivate this member?",
+    "description": "Are you sure you want to deactivate {email} in the organization? They will lose access immediately.",
+    "deactivating": "Deactivating...",
+    "confirm": "Deactivate"
+  },
+  "rolePreview": {
+    "emptyHint": "Select a role to see the permissions it grants.",
+    "loading": "Loading permissions...",
+    "permissionsOf": "Permissions of",
+    "noPermissions": "This role doesn't grant any of the catalog permissions yet.",
+    "internalPermissions": "{count, plural, one {It also includes # internal administration permission.} other {It also includes # internal administration permissions.}}"
+  },
+  "editRole": {
+    "title": "Edit role",
+    "description": "Select the new role for {email} within the organization.",
+    "role": "Role",
+    "rolePlaceholder": "Select a role",
+    "saving": "Saving...",
+    "save": "Save"
+  },
+  "invite": {
+    "sent": "Invitation sent successfully",
+    "title": "Invite member",
+    "description": "Enter the new member's email and select their role within the organization.",
+    "email": "Email",
+    "emailPlaceholder": "new.member@company.com",
+    "sending": "Sending...",
+    "send": "Send invitation"
+  },
+  "table": {
+    "empty": "There are no members to show.",
+    "taxIdValue": "RFC: {taxId}",
+    "joinedOn": "Joined: {date}",
+    "email": "Email",
+    "taxId": "RFC",
+    "role": "Role",
+    "status": "Status",
+    "permissions": "Permissions",
+    "joinedAt": "Joined on",
+    "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+    "permissionsByRole": "Permissions from the {role} role",
+    "rowActions": "Actions for {email}",
+    "editRole": "Edit role",
+    "deactivate": "Deactivate"
+  },
+  "status": {
+    "active": "Active",
+    "pending_invite": "Invitation pending",
+    "suspended": "Suspended",
+    "removed": "Removed"
+  }
+}

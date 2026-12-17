@@ -1,9 +1,12 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor } from '@/test-utils';
 import { useOrganizationRoles } from '@/lib/hooks/useOrganizationRoles';
 import type { OrganizationMember } from '@/lib/api/organization-members';
-import { ROLES_LOAD_ERROR_MESSAGE } from './MemberRolesLoadError';
-import EditRoleModal from './EditRoleModal';
+import { ROLES_LOAD_ERROR_MESSAGE as ROLES_LOAD_ERROR_MESSAGE_KEY } from './MemberRolesLoadError';
+import EditRoleModal from './EditRoleModal';
+
+const ROLES_LOAD_ERROR_MESSAGE = translate(ROLES_LOAD_ERROR_MESSAGE_KEY);
 
 jest.mock('@/lib/hooks/useOrganizationRoles');
 

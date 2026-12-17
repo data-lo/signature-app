@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import {
   Dialog,
@@ -66,6 +67,7 @@ export default function DocumentParticipantsDialog({
   fileName,
   onOpenChange,
 }: DocumentParticipantsDialogProps) {
+  const t = useTranslations('documents.participantsDialog');
   const { data, isLoading, isError } = useDocumentDetail(documentId ?? '', {
     enabled: documentId != null,
   });
@@ -87,10 +89,11 @@ export default function DocumentParticipantsDialog({
     <Dialog open={documentId != null} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Participantes</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
-            Personas involucradas en
-            {fileName ? ` “${fileName}”` : ' este documento'}.
+            {fileName
+              ? t('descriptionNamed', { fileName })
+              : t('description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -99,7 +102,7 @@ export default function DocumentParticipantsDialog({
           // que hay mientras llega el detalle son los esqueletos.
           <div
             role="status"
-            aria-label="Cargando participantes"
+            aria-label={t('loading')}
             className="flex flex-col gap-2"
           >
             <Skeleton className="h-4 w-24" />
@@ -109,9 +112,7 @@ export default function DocumentParticipantsDialog({
         )}
 
         {isError && (
-          <ErrorAlert message={<>
-            No se pudieron cargar los participantes de este documento.
-          </>} />
+          <ErrorAlert message={t('loadError')} />
         )}
 
         {data && (
@@ -119,9 +120,9 @@ export default function DocumentParticipantsDialog({
             {/* Firmantes se muestra siempre: es la razón de ser del documento. Testigos solo
               si hay alguno — un documento sin testigos no dice "no hay testigos", no
               muestra nada. */}
-            <ParticipantsSection title="Firmantes" participants={signers} />
+            <ParticipantsSection title={t('signers')} participants={signers} />
             {witnesses.length > 0 && (
-              <ParticipantsSection title="Testigos" participants={witnesses} />
+              <ParticipantsSection title={t('witnesses')} participants={witnesses} />
             )}
           </div>
         )}

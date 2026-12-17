@@ -1,3 +1,5 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
+
 /**
  * Definición de los dos documentos que componen "Identidad y firma". Las tres vistas de la
  * sección (sin documentos, incompleta y completa) muestran las mismas dos tarjetas, así que sus
@@ -11,33 +13,33 @@ export interface PersonalDocumentConfig {
   field: PersonalDocumentField;
   /** Id del input; coincide con el campo del formulario de alta (ver `_schemas.ts`). */
   inputId: 'ineFile' | 'signatureFile';
-  label: string;
+  label: MessageKey;
   /** Formatos y peso admitidos; espeja los límites del backend validados en `_schemas.ts`. */
-  hint: string;
+  hint: MessageKey;
   accept: string;
   maxFileSizeMB: number;
   /** El documento dentro de una frase: "Falta tu firma digital", "¿Eliminar tu firma digital?". */
-  possessiveName: string;
+  possessiveName: MessageKey;
 }
 
 export const INE_DOCUMENT: PersonalDocumentConfig = {
   field: 'ine',
   inputId: 'ineFile',
-  label: 'Identificación (INE)',
-  hint: 'PDF, JPG o PNG. Máximo 20MB.',
+  label: 'personalDocuments.documents.ine.label',
+  hint: 'personalDocuments.documents.ine.hint',
   accept: 'application/pdf,image/jpeg,image/png',
   maxFileSizeMB: 20,
-  possessiveName: 'tu identificación (INE)',
+  possessiveName: 'personalDocuments.documents.ine.possessiveName',
 };
 
 export const SIGNATURE_DOCUMENT: PersonalDocumentConfig = {
   field: 'signature',
   inputId: 'signatureFile',
-  label: 'Firma digital',
-  hint: 'Formato PNG. Máximo 10MB.',
+  label: 'personalDocuments.documents.signature.label',
+  hint: 'personalDocuments.documents.signature.hint',
   accept: 'image/png',
   maxFileSizeMB: 10,
-  possessiveName: 'tu firma digital',
+  possessiveName: 'personalDocuments.documents.signature.possessiveName',
 };
 
 export function getPersonalDocumentConfig(

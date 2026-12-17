@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,7 @@ export default function SignatureSuccessDialog({
   documentCompleted,
   onClose,
 }: SignatureSuccessDialogProps) {
+  const t = useTranslations('documentDetail');
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
@@ -56,24 +58,22 @@ export default function SignatureSuccessDialog({
           <DialogTitle className="flex items-center gap-2">
             <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
             {documentCompleted
-              ? 'Este documento ha sido firmado y completado correctamente.'
-              : 'Este documento ha sido firmado por ti.'}
+              ? t('success.completedTitle')
+              : t('success.signedTitle')}
           </DialogTitle>
           {/* `render={<div />}` porque el caso pendiente son DOS párrafos y el elemento por
             defecto de la descripción es un `<p>`: anidar párrafos dentro de un párrafo produce
             un HTML que el navegador reacomoda solo, partiendo el bloque en pedazos sueltos. */}
           <DialogDescription render={<div />} className="flex flex-col gap-2">
             {documentCompleted ? (
-              <p>Puedes consultarlo en la sección de documentos completados.</p>
+              <p>{t('success.completedDescription')}</p>
             ) : (
               <>
                 <p>
-                  Si hay más participantes pendientes de firma, te
-                  notificaremos cuando el documento se haya completado.
+                  {t('success.pendingNotify')}
                 </p>
                 <p>
-                  Podrás consultarlo en la sección de documentos completados
-                  cuando todas las firmas hayan sido registradas.
+                  {t('success.pendingFind')}
                 </p>
               </>
             )}
@@ -81,7 +81,7 @@ export default function SignatureSuccessDialog({
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Cerrar
+            {t('close')}
           </Button>
           {/* Lleva al listado unificado con el recorte de completados ya puesto. Antes apuntaba
             a la sección "Completados", que era una ruta propia; ahora es un filtro de la única
@@ -95,7 +95,7 @@ export default function SignatureSuccessDialog({
               />
             }
           >
-            Ver documentos completados
+            {t('success.viewCompleted')}
           </Button>
         </DialogFooter>
       </DialogContent>

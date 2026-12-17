@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useEffect, useMemo, useState } from 'react';
 import { useDocumentsCount } from '@/app/_components/DocumentsCountContext';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -73,7 +74,7 @@ export function useCreatedDocuments({
     errorMessage: createdDocumentsQuery.isError
       ? getErrorMessage(
           createdDocumentsQuery.error,
-          'No se pudieron cargar tus documentos. Intenta de nuevo.',
+          translate('documentCreate.errors.loadCreatedDocuments'),
         )
       : undefined,
   };

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Users } from 'lucide-react';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { PageHeader } from '@/components/page-header';
@@ -38,6 +39,7 @@ export default function MembersEmptyState({
 }: MembersEmptyStateProps) {
   const { can } = usePermissions();
   const canManage = can('MEMBER.INVITE');
+  const t = useTranslations('members.empty');
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,11 +53,10 @@ export default function MembersEmptyState({
 
         <div className="flex max-w-md flex-col gap-1">
           <h2 className="font-heading text-xl font-medium text-foreground">
-            Aún no has invitado miembros
+            {t('title')}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Invita miembros a tu organización para colaborar y administrar sus
-            permisos.
+            {t('description')}
           </p>
         </div>
 

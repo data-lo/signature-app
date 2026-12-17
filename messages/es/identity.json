@@ -1,0 +1,96 @@
+{
+  "didit": {
+    "inProgressTitle": "Verificación de identidad con Didit",
+    "expiredTitle": "La sesión de verificación expiró",
+    "expiredDescription": "El enlace que abrimos ya no es válido. Inicia una nueva verificación para continuar.",
+    "startNew": "Iniciar nueva verificación",
+    "inReviewTitle": "Identidad en revisión",
+    "inReviewDescription": "Estamos revisando tu información. La firma sigue bloqueada; te avisaremos en cuanto tengamos el resultado.",
+    "retryTitle": "No pudimos validar tu identidad",
+    "retry": "Intentar nuevamente",
+    "maxAttemptsTitle": "Agotaste tus intentos de verificación",
+    "maxAttemptsDescription": "Por seguridad no podemos abrir más sesiones de verificación desde tu cuenta.",
+    "blockedTitle": "Verificación bloqueada",
+    "blockedDescription": "Tu verificación de identidad quedó bloqueada y no puede reiniciarse desde aquí.",
+    "verifiedTitle": "Tu identidad ha sido verificada",
+    "requiredTitle": "Valida tu identidad",
+    "requiredDescription": "Verifica tu identidad con tu INE y una selfie en vivo. El proceso toma menos de dos minutos.",
+    "start": "Iniciar verificación",
+    "retryDescription": "La verificación no se completó. Puedes intentarlo de nuevo.",
+    "badges": {
+      "pending": "Pendiente",
+      "verified": "Verificada",
+      "needsAttention": "Requiere atención",
+      "locked": "Bloqueada"
+    },
+    "opening": "Abriendo verificación...",
+    "support": "Escribe a soporte para desbloquear tu cuenta",
+    "supportChannel": " desde el canal de atención de tu organización."
+  },
+  "details": {
+    "verifiedAt": "Validada el",
+    "verification": "Verificación",
+    "label": "Detalle de la verificación de identidad",
+    "notAvailable": "No disponible"
+  },
+  "signature": {
+    "lockedTitle": "Firma · bloqueada",
+    "lockedDescription": "Podrás registrar tu firma cuando se apruebe tu identidad.",
+    "captureTitle": "Registra tu firma",
+    "captureDescription": "Dibuja tu firma aquí o usa tu celular para trazarla con el dedo.",
+    "badges": {
+      "locked": "Bloqueada",
+      "pending": "Pendiente",
+      "registered": "Registrada"
+    },
+    "drawOnPhone": "Dibujar en mi celular",
+    "draw": "Dibujar mi firma",
+    "registeredTitle": "Tu firma ha sido agregada",
+    "stored": "Documento guardado",
+    "noImage": "No hay una imagen de firma disponible.",
+    "delete": "Eliminar firma"
+  },
+  "view": {
+    "loading": "Cargando tu información...",
+    "loadError": "No se pudo cargar el estado de tu identidad. Intenta de nuevo más tarde.",
+    "retry": "Reintentar"
+  },
+  "stepHeader": {
+    "stepOf": "Paso {step} de {total}"
+  },
+  "stepper": {
+    "label": "Progreso de identidad y firma",
+    "identity": "Identidad",
+    "signature": "Firma",
+    "states": {
+      "done": "completada",
+      "active": "pendiente",
+      "blocked": "bloqueada"
+    }
+  },
+  "mobile": {
+    "received": "Firma recibida desde tu celular",
+    "expired": "El código expiró antes de que se completara la firma.",
+    "cancelled": "La captura se canceló.",
+    "tryAgain": "Volver a intentar",
+    "qrError": "No se pudo generar el código QR. Inténtalo de nuevo.",
+    "title": "Continúa en tu celular",
+    "description": "Escanea el código con la cámara de tu celular para dibujar tu firma.",
+    "qrLabel": "Código QR para firmar desde tu celular"
+  },
+  "qr": {
+    "linkError": "No se pudo generar el enlace de verificación. Vuelve a iniciar el proceso para obtener uno nuevo.",
+    "qrLabel": "Código QR para continuar la verificación en tu celular",
+    "startValidation": "Iniciar validación",
+    "openVerification": "Abrir verificación",
+    "signingHint": "Continúa la validación desde tu celular. Escanea el código QR o, si ya estás en el teléfono, usa el botón.",
+    "defaultHint": "Escanea el código QR para iniciar el proceso de verificación, o ábrela en este dispositivo."
+  },
+  "toasts": {
+    "signatureDeleted": "Firma eliminada correctamente",
+    "signatureDeleteError": "Ocurrió un error al eliminar tu firma. Intenta de nuevo.",
+    "startError": "No se pudo iniciar la verificación de identidad. Intenta de nuevo.",
+    "signatureSaved": "Tu firma se guardó correctamente",
+    "signatureSaveError": "Ocurrió un error al guardar tu firma. Intenta de nuevo."
+  }
+}

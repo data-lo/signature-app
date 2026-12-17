@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { ShieldOff } from 'lucide-react';
 
@@ -28,6 +29,7 @@ export function UnauthorizedView({
   section,
   backHref = '/dashboard/documents',
 }: UnauthorizedViewProps) {
+  const t = useTranslations('navigation.unauthorized');
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
       <div className="flex size-14 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-500/10">
@@ -36,18 +38,18 @@ export function UnauthorizedView({
 
       <div className="space-y-1">
         <h1 className="font-heading text-xl font-semibold text-foreground">
-          No tienes acceso a esta sección
+          {t('title')}
         </h1>
         <p className="max-w-sm text-sm text-muted-foreground">
           {section
-            ? `Tu rol en esta cuenta no incluye ${section}. `
-            : 'Tu rol en esta cuenta no incluye esta sección. '}
-          Si necesitas entrar, pídeselo a quien administra la organización.
+            ? t('roleExcludesSection', { section })
+            : t('roleExcludesThisSection')}{' '}
+          {t('askAdmin')}
         </p>
       </div>
 
       <Button render={<Link href={backHref} />} variant="outline">
-        Volver
+        {t('back')}
       </Button>
     </div>
   );

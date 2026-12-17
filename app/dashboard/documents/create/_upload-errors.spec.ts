@@ -1,10 +1,15 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import {
   getUploadErrorMessage,
-  UPLOAD_CONNECTION_LOST_MESSAGE,
-  UPLOAD_TIMEOUT_MESSAGE,
-  UPLOAD_TOO_LARGE_MESSAGE,
+  UPLOAD_CONNECTION_LOST_MESSAGE as UPLOAD_CONNECTION_LOST_MESSAGE_KEY,
+  UPLOAD_TIMEOUT_MESSAGE as UPLOAD_TIMEOUT_MESSAGE_KEY,
+  UPLOAD_TOO_LARGE_MESSAGE as UPLOAD_TOO_LARGE_MESSAGE_KEY,
 } from './_upload-errors';
+
+const UPLOAD_CONNECTION_LOST_MESSAGE = translate(UPLOAD_CONNECTION_LOST_MESSAGE_KEY);
+const UPLOAD_TIMEOUT_MESSAGE = translate(UPLOAD_TIMEOUT_MESSAGE_KEY);
+const UPLOAD_TOO_LARGE_MESSAGE = translate(UPLOAD_TOO_LARGE_MESSAGE_KEY, { maxSize: 20 });
 
 const FALLBACK = 'Ocurrió un error al enviar el documento a firma. Intenta de nuevo.';
 

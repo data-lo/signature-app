@@ -5,6 +5,7 @@ import {
   toTaxDetailsPayload,
   type TaxDetailsFormValues,
 } from './_schemas';
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 
 const LEGAL_PERSON_VALUES: TaxDetailsFormValues = {
   personType: 'LEGAL_PERSON',
@@ -39,7 +40,9 @@ function issuesOf(values: TaxDetailsFormValues): Record<string, string> {
   const issues: Record<string, string> = {};
   for (const issue of result.error.issues) {
     const field = String(issue.path[0]);
-    issues[field] ??= issue.message;
+    issues[field] ??= /^billing\./.test(issue.message)
+      ? translate(issue.message as MessageKey)
+      : issue.message;
   }
   return issues;
 }

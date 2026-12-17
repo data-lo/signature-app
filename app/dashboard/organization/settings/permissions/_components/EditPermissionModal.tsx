@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import {
   Dialog,
@@ -31,6 +32,8 @@ export default function EditPermissionModal({
   onConfirm,
   confirming,
 }: EditPermissionModalProps) {
+  const t = useTranslations('organization.permissions');
+  const tc = useTranslations('common.actions');
   const open = permission !== null;
   const [name, setName] = useState('');
   const [isActive, setIsActive] = useState(true);
@@ -49,22 +52,22 @@ export default function EditPermissionModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Modificar permiso</DialogTitle>
+          <DialogTitle>{t('editTitle')}</DialogTitle>
           <DialogDescription>
-            Actualiza el nombre o el estatus de este permiso.
+            {t('editDescription')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
           <TextField
             id="edit-permission-name"
-            label="Nombre"
+            label={t('name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
 
           <Field orientation="horizontal">
-            <FieldLabel htmlFor="edit-permission-active">Activo</FieldLabel>
+            <FieldLabel htmlFor="edit-permission-active">{t('active')}</FieldLabel>
             <Switch
               id="edit-permission-active"
               checked={isActive}
@@ -80,14 +83,14 @@ export default function EditPermissionModal({
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
-            Cancelar
+            {tc('cancel')}
           </Button>
           <Button
             type="button"
             onClick={handleConfirm}
             disabled={!name.trim() || confirming}
           >
-            {confirming ? 'Guardando...' : 'Guardar'}
+            {confirming ? t('saving') : t('save')}
           </Button>
         </DialogFooter>
       </DialogContent>

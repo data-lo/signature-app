@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,6 +31,8 @@ interface CreatePermissionModalProps {
 export default function CreatePermissionModal({
   organizationId,
 }: CreatePermissionModalProps) {
+  const t = useTranslations('organization.permissions');
+  const tc = useTranslations('common.actions');
   const [open, setOpen] = useState(false);
   const createPermissionMutation = useCreateOrganizationPermission(organizationId);
 
@@ -61,13 +64,13 @@ export default function CreatePermissionModal({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button />}>
         <Plus className="size-4" />
-        Crear permiso
+        {t('create')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Crear permiso</DialogTitle>
+          <DialogTitle>{t('create')}</DialogTitle>
           <DialogDescription>
-            Agrega un nuevo permiso al catálogo de la organización.
+            {t('createDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -78,8 +81,8 @@ export default function CreatePermissionModal({
           <FieldGroup>
             <TextField
               id="permission-name"
-              label="Nombre"
-              placeholder="Aprobar documentos"
+              label={t('name')}
+              placeholder={t('namePlaceholder')}
               error={errors.name}
               {...register('name')}
             />
@@ -92,13 +95,13 @@ export default function CreatePermissionModal({
               onClick={() => handleOpenChange(false)}
               disabled={createPermissionMutation.isPending}
             >
-              Cancelar
+              {tc('cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!isValid || createPermissionMutation.isPending}
             >
-              {createPermissionMutation.isPending ? 'Creando...' : 'Crear'}
+              {createPermissionMutation.isPending ? t('creating') : t('createAction')}
             </Button>
           </DialogFooter>
         </Form>

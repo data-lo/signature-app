@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { InfoRow, VerificationSection } from './VerificationLayout';
 
 /** Datos que pinta «Información del documento». Los ausentes ocultan su renglón (ver `InfoRow`). */
@@ -25,24 +26,25 @@ export interface DocumentInfo {
  * ```
  */
 export function DocumentInfoSection({ document, unboxed = false }: { document: DocumentInfo; unboxed?: boolean }) {
+  const t = useTranslations('verification');
   const rows = (
     <div className="flex flex-col">
       <InfoRow label="ID" value={document.id} mono />
-      <InfoRow label="Nombre del documento" value={document.fileName} />
+      <InfoRow label={t('info.fileName')} value={document.fileName} />
       <InfoRow label="Hash" value={document.hash} mono />
-      <InfoRow label="Número de páginas" value={document.totalPages} />
-      <InfoRow label="Creado por" value={document.createdBy} />
+      <InfoRow label={t('info.pages')} value={document.totalPages} />
+      <InfoRow label={t('info.createdBy')} value={document.createdBy} />
     </div>
   );
 
   if (unboxed) {
     return (
       <section aria-labelledby="verified-document-info-title" className="space-y-4 border-t border-border pt-5">
-        <h2 id="verified-document-info-title" className="text-base font-semibold">Información del documento</h2>
+        <h2 id="verified-document-info-title" className="text-base font-semibold">{t('info.title')}</h2>
         {rows}
       </section>
     );
   }
 
-  return <VerificationSection title="Información del documento">{rows}</VerificationSection>;
+  return <VerificationSection title={t('info.title')}>{rows}</VerificationSection>;
 }

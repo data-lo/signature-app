@@ -1,3 +1,5 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
+
 /**
  * Columnas configurables de la tabla de documentos (historia "Personalizador de columnas en la
  * tabla de Documentos").
@@ -26,7 +28,7 @@ export type DocumentColumnId =
 export interface DocumentColumnDefinition {
   id: DocumentColumnId;
   /** Nombre de la columna en el menú "Personalizar columnas". */
-  label: string;
+  label: MessageKey;
   /**
    * La columna no se puede ocultar. Es la información principal de la fila: sin ella la tabla
    * quedaría sin contexto (fechas y estatus sin saber de qué documento son).
@@ -39,19 +41,19 @@ export interface DocumentColumnDefinition {
 /** Columnas de la tabla, en el orden en que se pintan. */
 export const DOCUMENT_COLUMNS: readonly DocumentColumnDefinition[] = [
   // El encabezado de la tabla dice "#"; en el menú se nombra para que se entienda qué es.
-  { id: 'index', label: 'Índice', width: 48 },
+  { id: 'index', label: 'documents.columns.index', width: 48 },
   {
     id: 'document',
-    label: 'Documento',
+    label: 'documents.columns.document',
     alwaysVisible: true,
     width: 360,
   },
-  { id: 'creator', label: 'Creado por', width: 168 },
-  { id: 'participation', label: 'Participación', width: 144 },
-  { id: 'status', label: 'Estado', width: 380 },
-  { id: 'lastActivityAt', label: 'Última actividad', width: 152 },
-  { id: 'createdAt', label: 'Fecha de creación', width: 144 },
-  { id: 'signedAt', label: 'Fecha de firma', width: 144 },
+  { id: 'creator', label: 'documents.columns.creator', width: 168 },
+  { id: 'participation', label: 'documents.columns.participation', width: 144 },
+  { id: 'status', label: 'documents.columns.status', width: 380 },
+  { id: 'lastActivityAt', label: 'documents.columns.lastActivityAt', width: 152 },
+  { id: 'createdAt', label: 'documents.columns.createdAt', width: 144 },
+  { id: 'signedAt', label: 'documents.columns.signedAt', width: 144 },
 ];
 
 /** Ancho fijo de la columna de acciones, que no es configurable y se pinta siempre. */

@@ -640,7 +640,7 @@ describe('PublicDocumentView', () => {
         const evidence = within(card as HTMLElement);
 
         expect(evidence.getByText('Digital Simple')).toBeInTheDocument();
-        expect(evidence.getByText(/otp code/i)).toBeInTheDocument();
+        expect(evidence.getByText(/código otp/i)).toBeInTheDocument();
         expect(evidence.getByText('482915')).toBeInTheDocument();
         expect(evidence.getByText(/arts\. 89, 90 y 93/i)).toBeInTheDocument();
 
@@ -706,7 +706,7 @@ describe('PublicDocumentView', () => {
         expect(evidence.getByText('MEUCIQDf-firma-base64')).toBeInTheDocument();
         expect(evidence.getByText(/art\. 97/i)).toBeInTheDocument();
 
-        expect(evidence.queryByText(/otp code/i)).not.toBeInTheDocument();
+        expect(evidence.queryByText(/código otp/i)).not.toBeInTheDocument();
       });
 
       it('con varios firmantes de distinto tipo, cada tarjeta muestra lo suyo', () => {

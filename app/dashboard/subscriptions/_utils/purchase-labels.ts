@@ -1,3 +1,5 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
+
 /**
  * Rótulo único de la compra de documentos: el mismo en el botón de la barra superior
  * (`DocumentsAvailability`), en el disparador de `CreditPurchaseDialog` y en el título del diálogo.
@@ -5,26 +7,23 @@
  *
  * @example
  * ```tsx
- * <Button>{BUY_DOCUMENTS_LABEL}</Button> // "Comprar documentos"
+ * <Button>{t(BUY_DOCUMENTS_LABEL)}</Button> // "Comprar documentos"
  * ```
  */
-export const BUY_DOCUMENTS_LABEL = 'Comprar documentos';
+export const BUY_DOCUMENTS_LABEL: MessageKey = 'subscriptions.purchase.document.buyLabel';
 
 /** Rótulo de la compra de firmas biométricas, en el botón y en el título de su diálogo. */
-export const BUY_BIOMETRIC_SIGNATURES_LABEL = 'Comprar firmas biométricas';
+export const BUY_BIOMETRIC_SIGNATURES_LABEL: MessageKey =
+  'subscriptions.purchase.biometric.buyLabel';
 
 /** Textos de la compra que cambian según el tipo de crédito. */
 export interface CreditPurchaseTexts {
   /** Rótulo del botón y título del diálogo. */
-  buyLabel: string;
+  buyLabel: MessageKey;
   /** Advertencia junto al botón deshabilitado cuando el plan no tiene oferta de este tipo. */
-  unavailableMessage: string;
+  unavailableMessage: MessageKey;
   /** Descripción del diálogo de compra. */
-  dialogDescription: string;
-  /** Sustantivo en singular con su artículo indefinido, para los mensajes de validación. */
-  oneUnit: string;
-  /** Sustantivo en plural, para los mensajes de validación. */
-  pluralUnit: string;
+  dialogDescription: MessageKey;
 }
 
 /**
@@ -41,19 +40,12 @@ export const CREDIT_PURCHASE_TEXTS: Readonly<
 > = {
   document: {
     buyLabel: BUY_DOCUMENTS_LABEL,
-    unavailableMessage: 'Aún no hemos habilitado los documentos individuales para este plan.',
-    dialogDescription:
-      'Elige cuántos paquetes de documentos quieres comprar. No modifica tu plan ni tu suscripción.',
-    oneUnit: 'un documento',
-    pluralUnit: 'documentos',
+    unavailableMessage: 'subscriptions.purchase.document.unavailable',
+    dialogDescription: 'subscriptions.purchase.document.dialogDescription',
   },
   biometric: {
     buyLabel: BUY_BIOMETRIC_SIGNATURES_LABEL,
-    unavailableMessage:
-      'Aún no hemos habilitado la firma biométrica para este plan.',
-    dialogDescription:
-      'Elige cuántos paquetes de firmas biométricas quieres comprar. No modifica tu plan ni tu suscripción.',
-    oneUnit: 'una firma biométrica',
-    pluralUnit: 'firmas biométricas',
+    unavailableMessage: 'subscriptions.purchase.biometric.unavailable',
+    dialogDescription: 'subscriptions.purchase.biometric.dialogDescription',
   },
 };

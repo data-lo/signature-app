@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,16 +34,17 @@ interface Props {
  * ```
  */
 export default function DocumentDetailHeader({ documentId, fileName, creator, shareAction }: Props) {
+  const t = useTranslations('documentDetail');
   const download = useDownloadDocument();
   return (
     <PageHeader
       title={fileName}
-      description={`Solicitado por ${creator}`}
+      description={t('header.requestedBy', { creator })}
       actions={
         <>
           <Button type="button" className="h-11 gap-2 px-4 font-semibold" disabled={download.isPending} onClick={() => download.mutate(documentId)}>
             {download.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
-            {download.isPending ? 'Preparando descarga...' : 'Descargar documento'}
+            {download.isPending ? t('header.preparingDownload') : t('header.download')}
           </Button>
           {shareAction}
         </>

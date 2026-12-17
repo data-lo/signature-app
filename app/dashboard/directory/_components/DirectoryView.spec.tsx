@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 
 import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
@@ -10,11 +11,14 @@ import {
   updateDirectoryContactRequest,
   type DirectoryContact,
 } from '../_requests';
-import DirectoryView, { DIRECTORY_LOAD_ERROR_MESSAGE } from './DirectoryView';
+import DirectoryView, { DIRECTORY_LOAD_ERROR_MESSAGE as DIRECTORY_LOAD_ERROR_MESSAGE_KEY } from './DirectoryView';
 import {
-  EMPTY_DIRECTORY_MESSAGE,
+  EMPTY_DIRECTORY_MESSAGE as EMPTY_DIRECTORY_MESSAGE_KEY,
   noDirectoryMatchesMessage,
-} from './DirectoryContactsTable';
+} from './DirectoryContactsTable';
+
+const EMPTY_DIRECTORY_MESSAGE = translate(EMPTY_DIRECTORY_MESSAGE_KEY);
+const DIRECTORY_LOAD_ERROR_MESSAGE = translate(DIRECTORY_LOAD_ERROR_MESSAGE_KEY);
 
 jest.mock('../_requests');
 

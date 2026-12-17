@@ -1,0 +1,109 @@
+{
+  "satCatalog": {
+    "taxRegimes": {
+      "601": "General Law for Legal Entities",
+      "603": "Non-Profit Legal Entities",
+      "605": "Wages, Salaries and Similar Income",
+      "606": "Leasing",
+      "607": "Sale or Acquisition of Goods Regime",
+      "608": "Other income",
+      "610": "Foreign Residents without a Permanent Establishment in Mexico",
+      "611": "Dividend Income (partners and shareholders)",
+      "612": "Individuals with Business and Professional Activities",
+      "614": "Interest income",
+      "615": "Prize Income Regime",
+      "616": "No tax obligations",
+      "620": "Production Cooperatives that choose to defer their income",
+      "621": "Tax Incorporation",
+      "622": "Agricultural, Livestock, Forestry and Fishing Activities",
+      "623": "Optional for Corporate Groups",
+      "624": "Coordinated",
+      "625": "Business Activities with Income through Technology Platforms Regime",
+      "626": "Simplified Trust Regime"
+    },
+    "invoiceUsages": {
+      "G01": "Purchase of goods",
+      "G02": "Returns, discounts or rebates",
+      "G03": "General expenses",
+      "I01": "Construction",
+      "I02": "Office furniture and equipment as investments",
+      "I03": "Transportation equipment",
+      "I04": "Computer equipment and accessories",
+      "I05": "Dies, punches, molds, matrices and tooling",
+      "I06": "Telephone communications",
+      "I07": "Satellite communications",
+      "I08": "Other machinery and equipment",
+      "D01": "Medical and dental fees and hospital expenses",
+      "D02": "Medical expenses for incapacity or disability",
+      "D03": "Funeral expenses",
+      "D04": "Donations",
+      "D05": "Real interest actually paid on mortgage loans (home)",
+      "D06": "Voluntary contributions to the SAR",
+      "D07": "Medical insurance premiums",
+      "D08": "Mandatory school transportation expenses",
+      "D09": "Deposits in savings accounts, premiums based on pension plans",
+      "D10": "Payments for educational services (tuition)",
+      "S01": "No tax effects"
+    }
+  },
+  "personTypes": {
+    "NATURAL_PERSON": "Individual",
+    "LEGAL_PERSON": "Legal entity"
+  },
+  "validation": {
+    "genericTaxId": "Generic RFCs aren't accepted; enter the RFC of whoever will receive the invoice.",
+    "naturalTaxIdFormat": "An individual's RFC has 13 characters: 4 letters, the date (YYMMDD) and the homoclave.",
+    "legalTaxIdFormat": "A legal entity's RFC has 12 characters: 3 letters, the date (YYMMDD) and the homoclave.",
+    "taxIdDate": "The date in the RFC isn't valid.",
+    "personTypeRequired": "Choose the taxpayer type",
+    "legalNameRequired": "The company or legal name is required",
+    "legalNameTooLong": "The company name allows up to 254 characters",
+    "taxIdRequired": "The RFC is required",
+    "invoiceUsageRequired": "Choose the CFDI use",
+    "taxRegimeRequired": "Choose the tax regime",
+    "postalCodeRequired": "The tax postal code is required",
+    "postalCodeFormat": "The postal code must have exactly five digits",
+    "taxRegimeNotInCatalog": "Choose a tax regime from the catalog",
+    "taxRegimeNotForPerson": "This tax regime doesn't apply to {personType, select, NATURAL_PERSON {individuals} other {legal entities}}",
+    "invoiceUsageNotInCatalog": "Choose a CFDI use from the catalog",
+    "invoiceUsageNotForPerson": "This CFDI use doesn't apply to {personType, select, NATURAL_PERSON {individuals} other {legal entities}}",
+    "invoiceUsageNotForRegime": "This CFDI use isn't allowed for regime {regime}"
+  },
+  "errors": {
+    "save": "We couldn't save your tax details. Try again in a moment.",
+    "conflict": "This account already has tax details on file. We reloaded the information so you can edit it.",
+    "gone": "This account's tax details no longer exist. We reloaded the screen so you can enter them.",
+    "forbiddenUpdate": "You don't have permission to change this account's tax details.",
+    "checkFields": "Check the highlighted fields: the service rejected some details.",
+    "load": "We couldn't load the tax details. Try again in a moment."
+  },
+  "toasts": {
+    "created": "Tax details saved successfully",
+    "updated": "Tax details updated successfully"
+  },
+  "form": {
+    "personType": "Taxpayer type",
+    "personTypePlaceholder": "Select the taxpayer type",
+    "legalName": "Company name / Legal name",
+    "legalNameDescription": "Exactly as it appears on the tax status certificate.",
+    "taxId": "RFC (tax ID)",
+    "taxIdDescription": "Only the format is checked; it isn't confirmed with the SAT.",
+    "postalCode": "Tax postal code",
+    "taxRegime": "Tax regime",
+    "taxRegimePlaceholder": "Select the tax regime",
+    "invoiceUsage": "CFDI use",
+    "invoiceUsagePlaceholder": "Select the CFDI use",
+    "invoiceUsageDescription": "Only the uses allowed for the chosen regime are listed.",
+    "choosePersonTypeFirst": "Choose the taxpayer type first.",
+    "saving": "Saving...",
+    "saveChanges": "Save changes",
+    "save": "Save tax details"
+  },
+  "view": {
+    "emptyReadOnly": "This account doesn't have tax details yet. Ask whoever manages billing to enter them.",
+    "forbidden": "You don't have permission to view this account's tax details.",
+    "loading": "Loading tax details...",
+    "title": "Tax details",
+    "description": "We issue this account's invoices with these details. All fields are required."
+  }
+}

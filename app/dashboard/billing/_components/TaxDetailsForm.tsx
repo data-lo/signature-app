@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,7 +14,11 @@ import { Form } from '@/components/form/form';
 import { FormSelect } from '@/components/form/form-select';
 import { TextField } from '@/components/form/text-field';
 
-import { regimesForPersonType, usagesFor } from '../_config/sat-tax-catalogs';
+import {
+  regimesForPersonType,
+  satCatalogDescription,
+  usagesFor,
+} from '../_config/sat-tax-catalogs';
 import type { TaxDetails } from '../_interfaces/tax-details.interface';
 import {
   normalizeTaxId,
@@ -50,9 +56,6 @@ export function catalogOptionLabel(code: string, description: string): string {
   return `${code} — ${description}`;
 }
 
-/** Ayuda de los selectores que dependen del tipo de persona, mientras no se elija. */
-const CHOOSE_PERSON_TYPE_FIRST = 'Elige primero el tipo de persona.';
-
 interface TaxDetailsFormProps {
   /** Datos guardados, o `null` si la cuenta aún no los tiene (el formulario crea). */
   taxDetails: TaxDetails | null;
@@ -85,6 +88,13 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
   const queryClient = useQueryClient();
   const activeAccountId = useAuthStore((state) => state.activeAccount?.id);
   const [generalError, setGeneralError] = useState<string | null>(null);
+  const t = useTranslations('billing.form');
+  const tr = useTranslate();
+  const personTypeOptions = PERSON_TYPE_OPTIONS.map((option) => ({
+    value: option.value,
+    label: tr(option.label),
+  }));
+  const choosePersonTypeFirst = t('choosePersonTypeFirst');
 
   const {
     control,
@@ -105,11 +115,17 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
 
   const regimeOptions = regimesForPersonType(personType).map((regime) => ({
     value: regime.code,
-    label: catalogOptionLabel(regime.code, regime.description),
+    label: catalogOptionLabel(
+      regime.code,
+      satCatalogDescription('taxRegimes', regime.code, tr),
+    ),
   }));
   const usageOptions = usagesFor(personType, taxRegimeCode).map((usage) => ({
     value: usage.code,
-    label: catalogOptionLabel(usage.code, usage.description),
+    label: catalogOptionLabel(
+      usage.code,
+      satCatalogDescription('invoiceUsages', usage.code, tr),
+    ),
   }));
 
   // Limpia lo que deja de aplicar al cambiar el tipo de persona o el régimen.
@@ -169,18 +185,18 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
             control={control}
             name="personType"
             id="tax-details-personType"
-            label="Tipo de persona"
+            label={t('personType')}
             required
-            options={PERSON_TYPE_OPTIONS}
-            placeholder="Selecciona el tipo de persona"
+            options={personTypeOptions}
+            placeholder={t('personTypePlaceholder')}
             disabled={saving}
           />
           <TextField
             id="tax-details-legalName"
-            label="Razón social / Nombre legal"
+            label={t('legalName')}
             required
             placeholder="ACME SA DE CV"
-            description="Tal como aparece en la constancia de situación fiscal."
+            description={t('legalNameDescription')}
             error={errors.legalName}
             readOnly={saving}
             maxLength={254}
@@ -188,12 +204,12 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
           />
           <TextField
             id="tax-details-taxId"
-            label="RFC"
+            label={t('taxId')}
             required
             placeholder={
               personType === 'NATURAL_PERSON' ? 'LOPA800101AB1' : 'ACM800101AB1'
             }
-            description="Sólo se revisa el formato; no se confirma ante el SAT."
+            description={t('taxIdDescription')}
             error={errors.taxId}
             readOnly={saving}
             autoCapitalize="characters"
@@ -209,7 +225,7 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
           />
           <TextField
             id="tax-details-taxPostalCode"
-            label="Código postal fiscal"
+            label={t('postalCode')}
             required
             placeholder="06600"
             inputMode="numeric"
@@ -222,25 +238,25 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
             control={control}
             name="taxRegimeCode"
             id="tax-details-taxRegimeCode"
-            label="Régimen fiscal"
+            label={t('taxRegime')}
             required
             options={regimeOptions}
-            placeholder="Selecciona el régimen fiscal"
-            description={personType ? undefined : CHOOSE_PERSON_TYPE_FIRST}
+            placeholder={t('taxRegimePlaceholder')}
+            description={personType ? undefined : choosePersonTypeFirst}
             disabled={saving || !personType}
           />
           <FormSelect
             control={control}
             name="invoiceUsageCode"
             id="tax-details-invoiceUsageCode"
-            label="Uso de CFDI"
+            label={t('invoiceUsage')}
             required
             options={usageOptions}
-            placeholder="Selecciona el uso de CFDI"
+            placeholder={t('invoiceUsagePlaceholder')}
             description={
               personType
-                ? 'Sólo se listan los usos permitidos para el régimen elegido.'
-                : CHOOSE_PERSON_TYPE_FIRST
+                ? t('invoiceUsageDescription')
+                : choosePersonTypeFirst
             }
             disabled={saving || !personType}
           />
@@ -255,10 +271,10 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
             disabled={saving || (exists && !isDirty)}
           >
             {saving
-              ? 'Guardando...'
+              ? t('saving')
               : exists
-                ? 'Guardar cambios'
-                : 'Guardar datos fiscales'}
+                ? t('saveChanges')
+                : t('save')}
           </Button>
         </div>
       </FieldGroup>

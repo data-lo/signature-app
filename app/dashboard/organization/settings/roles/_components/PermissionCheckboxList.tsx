@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -52,6 +54,9 @@ export default function PermissionCheckboxList({
   onChange,
   disabled,
 }: PermissionCheckboxListProps) {
+  const t = useTranslations('organization.roles.checkboxes');
+  const tr = useTranslate();
+  const locale = useLocale();
   const [dependencyNotice, setDependencyNotice] = useState<string | null>(null);
 
   const staticPermissions = availablePermissions.filter(
@@ -69,7 +74,7 @@ export default function PermissionCheckboxList({
    */
   function labelOfKey(key: string): string {
     const permission = staticPermissions.find((item) => item.key === key);
-    return permission ? permissionLabelOf(permission) : key;
+    return permission ? permissionLabelOf(permission, locale, tr) : key;
   }
 
   /**
@@ -90,9 +95,12 @@ export default function PermissionCheckboxList({
     );
     setDependencyNotice(
       releasedDependents.length > 0
-        ? `También se desmarcó ${releasedDependents
-            .map((dependent) => `«${labelOfKey(dependent)}»`)
-            .join(', ')} porque requiere «${labelOfKey(key)}».`
+        ? t('releasedNotice', {
+            released: releasedDependents
+              .map((dependent) => `«${labelOfKey(dependent)}»`)
+              .join(', '),
+            required: labelOfKey(key),
+          })
         : null,
     );
     onChange(keys);
@@ -101,7 +109,7 @@ export default function PermissionCheckboxList({
   if (staticPermissions.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        No se pudo cargar el catálogo de permisos.
+        {t('loadError')}
       </p>
     );
   }
@@ -128,13 +136,15 @@ export default function PermissionCheckboxList({
             />
             <div className="flex flex-col gap-0.5">
               <Label htmlFor={inputId} className="font-normal leading-snug">
-                {permissionLabelOf(permission)}
+                {permissionLabelOf(permission, locale, tr)}
               </Label>
               {hintId && (
                 <p id={hintId} className="text-xs text-muted-foreground">
-                  Incluye{' '}
-                  {requirements.map((key) => `«${labelOfKey(key)}»`).join(', ')}
-                  ; se marca automáticamente.
+                  {t('includes', {
+                    requirements: requirements
+                      .map((key) => `«${labelOfKey(key)}»`)
+                      .join(', '),
+                  })}
                 </p>
               )}
             </div>

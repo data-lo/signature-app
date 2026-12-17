@@ -17,6 +17,7 @@
  * del backend (el endpoint de alta responde 403 salvo en SIGNATURE_PENDING).
  */
 
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { useState } from 'react';
 import type { CurrentUser } from '@/lib/api/auth';
 import {
@@ -38,6 +39,7 @@ export default function PersonalDocumentsCompleted({
   signature,
   officialFile,
 }: PersonalDocumentsCompletedProps) {
+  const tr = useTranslate();
   const [pendingDelete, setPendingDelete] =
     useState<PersonalDocumentField | null>(null);
   const deleteMutation = useDeletePersonalDocument();
@@ -72,7 +74,7 @@ export default function PersonalDocumentsCompleted({
         open={pendingDelete !== null}
         label={
           pendingDelete
-            ? getPersonalDocumentConfig(pendingDelete).possessiveName
+            ? tr(getPersonalDocumentConfig(pendingDelete).possessiveName)
             : ''
         }
         onOpenChange={(open) => !open && setPendingDelete(null)}

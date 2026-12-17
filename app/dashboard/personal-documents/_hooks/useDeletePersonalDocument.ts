@@ -10,6 +10,7 @@
  * terminado.
  */
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -24,8 +25,8 @@ interface DeletePersonalDocumentParams {
 
 function getDeleteFallbackMessage(field: DeletableField): string {
   return field === 'ine'
-    ? 'Ocurrió un error al eliminar la identificación (INE). Intenta de nuevo.'
-    : 'Ocurrió un error al eliminar la firma digital. Intenta de nuevo.';
+    ? translate('personalDocuments.toasts.ineDeleteError')
+    : translate('personalDocuments.toasts.signatureDeleteError');
 }
 
 export function useDeletePersonalDocument() {
@@ -39,8 +40,8 @@ export function useDeletePersonalDocument() {
     onSuccess: (_data, { field }) => {
       toast.success(
         field === 'ine'
-          ? 'Identificación eliminada correctamente'
-          : 'Firma eliminada correctamente',
+          ? translate('personalDocuments.toasts.ineDeleted')
+          : translate('personalDocuments.toasts.signatureDeleted'),
       );
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
     },

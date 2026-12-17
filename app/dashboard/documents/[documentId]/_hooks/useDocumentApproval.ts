@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
@@ -41,14 +42,14 @@ export function useDocumentApproval(documentId: string) {
   const approveMutation = useMutation({
     mutationFn: () => approveDocumentRequest(documentId),
     onSuccess: () => {
-      toast.success('Documento aprobado; ya se puede firmar');
+      toast.success(translate('documentDetail.toasts.approved'));
       invalidateDocument({ fileMoved: false });
     },
     onError: (error) => {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al aprobar el documento. Intenta de nuevo.',
+          translate('documentDetail.errors.approve'),
         ),
       );
     },
@@ -58,14 +59,14 @@ export function useDocumentApproval(documentId: string) {
     mutationFn: (resolutionNote?: string) =>
       rejectDocumentApprovalRequest(documentId, resolutionNote),
     onSuccess: () => {
-      toast.success('Documento rechazado');
+      toast.success(translate('documentDetail.toasts.rejected'));
       invalidateDocument({ fileMoved: true });
     },
     onError: (error) => {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al rechazar el documento. Intenta de nuevo.',
+          translate('documentDetail.errors.reject'),
         ),
       );
     },

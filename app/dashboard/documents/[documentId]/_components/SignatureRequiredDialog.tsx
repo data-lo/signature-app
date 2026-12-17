@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,14 +26,14 @@ export default function SignatureRequiredDialog({
   open,
   onOpenChange,
 }: SignatureRequiredDialogProps) {
+  const t = useTranslations('documentDetail');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Firma no configurada</DialogTitle>
+          <DialogTitle>{t('signatureRequired.title')}</DialogTitle>
           <DialogDescription>
-            Tu firma no ha sido configurada. Por favor confígurala para
-            continuar.
+            {t('signatureNotConfigured')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -40,7 +41,7 @@ export default function SignatureRequiredDialog({
             nativeButton={false}
             render={<Link href="/dashboard/personal-documents/identity" />}
           >
-            Configurar firma
+            {t('signatureRequired.action')}
           </Button>
         </DialogFooter>
       </DialogContent>

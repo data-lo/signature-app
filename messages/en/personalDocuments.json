@@ -1,0 +1,100 @@
+{
+  "documents": {
+    "ine": {
+      "label": "ID (INE)",
+      "hint": "PDF, JPG or PNG. Up to 20MB.",
+      "possessiveName": "your ID (INE)"
+    },
+    "signature": {
+      "label": "Digital signature",
+      "hint": "PNG format. Up to 10MB.",
+      "possessiveName": "your digital signature"
+    }
+  },
+  "validation": {
+    "ineRequired": "The ID (INE) is required",
+    "ineFormat": "The ID must be in PDF, JPG or PNG format",
+    "ineSize": "The ID must be smaller than 20MB",
+    "signatureRequired": "The digital signature is required",
+    "signatureFormat": "The signature must be in PNG format",
+    "signatureSize": "The signature must be smaller than 10MB",
+    "phone": "The phone number must have between 7 and 15 digits",
+    "email": "Invalid email",
+    "currentPasswordRequired": "Enter your current password",
+    "passwordMinLength": "The password must have at least 8 characters",
+    "confirmPasswordRequired": "Confirm your new password",
+    "passwordMismatch": "The passwords don't match"
+  },
+  "toasts": {
+    "passwordUpdated": "Password updated successfully",
+    "passwordUpdateError": "Your password couldn't be updated. Try again.",
+    "ineDeleteError": "An error occurred while deleting the ID (INE). Try again.",
+    "signatureDeleteError": "An error occurred while deleting the digital signature. Try again.",
+    "ineDeleted": "ID deleted successfully",
+    "signatureDeleted": "Signature deleted successfully",
+    "ineSaveError": "An error occurred while saving the ID (INE). Try again.",
+    "signatureSaveError": "An error occurred while saving the digital signature. Try again.",
+    "ineSaved": "ID saved successfully",
+    "signatureSaved": "Signature saved successfully",
+    "contactUpdated": "Contact information updated successfully",
+    "contactUpdateError": "An error occurred while updating your contact information. Try again.",
+    "sessionExpired": "Your session has expired. Sign in again.",
+    "uploadError": "An error occurred while saving your documents. Try again.",
+    "uploaded": "Your documents were saved successfully"
+  },
+  "deleteDialog": {
+    "title": "Delete {label}?",
+    "description": "This action can't be undone. You'll have to upload the file again if you need it.",
+    "deleting": "Deleting...",
+    "confirm": "Delete"
+  },
+  "dropzone": {
+    "typeNotAllowed": "File format not allowed",
+    "maxSizeExceeded": "The file must be smaller than {maxSize}MB",
+    "idle": "Drag your file here or <action>click to select one</action>"
+  },
+  "preview": {
+    "alt": "Preview of {label}",
+    "unsupported": "This format can't be previewed.",
+    "openInNewTab": "Open in a new tab"
+  },
+  "password": {
+    "title": "Password",
+    "description": "To change it you need to enter the password you use today.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "saving": "Saving...",
+    "save": "Save changes"
+  },
+  "card": {
+    "optional": "(optional)",
+    "stored": "Document saved",
+    "open": "Open",
+    "delete": "Delete",
+    "emptyPreview": "You'll see {name} here as soon as you choose the file, before saving it.",
+    "selectFile": "Select the file"
+  },
+  "partial": {
+    "saving": "Saving...",
+    "save": "Save {name}"
+  },
+  "form": {
+    "saving": "Saving documents...",
+    "save": "Save documents"
+  },
+  "view": {
+    "loading": "Loading your information...",
+    "loadError": "Your information couldn't be loaded. Try again later."
+  },
+  "userInfo": {
+    "title": "My information",
+    "name": "Name",
+    "email": "Email",
+    "notRegistered": "Not registered",
+    "phone": "Phone",
+    "secondaryEmail": "Secondary email",
+    "saving": "Saving...",
+    "save": "Save changes"
+  }
+}

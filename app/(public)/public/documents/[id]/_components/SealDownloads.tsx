@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -38,6 +39,7 @@ export function SealDownloads({
   downloads: PublicSealDownloads;
   sealEvidence: PublicSealEvidence;
 }) {
+  const t = useTranslations('publicDocument');
   const [downloadingCanonical, setDownloadingCanonical] = useState(false);
 
   async function handleCanonicalDownload() {
@@ -52,7 +54,7 @@ export function SealDownloads({
       toast.error(
         error instanceof CanonicalXmlDownloadError
           ? error.message
-          : 'No se pudo descargar el XML canónico.',
+          : t('downloads.canonicalError'),
       );
     } finally {
       setDownloadingCanonical(false);
@@ -67,7 +69,7 @@ export function SealDownloads({
   if (!hasAnyDownload) {
     return (
       <p className="text-sm text-muted-foreground">
-        Este documento no tiene constancia de conservación descargable.
+        {t('downloads.noConservation')}
       </p>
     );
   }
@@ -88,7 +90,7 @@ export function SealDownloads({
         }}
       >
         <Download className="size-3.5" aria-hidden />
-        Constancia NOM-151
+        {t('downloads.nom151')}
       </Button>
 
       <Button
@@ -105,7 +107,7 @@ export function SealDownloads({
         }}
       >
         <Download className="size-3.5" aria-hidden />
-        Sello de tiempo
+        {t('downloads.timestamp')}
       </Button>
 
       <Button
@@ -120,7 +122,7 @@ export function SealDownloads({
         ) : (
           <Download className="size-3.5" aria-hidden />
         )}
-        XML canónico
+        {t('downloads.canonical')}
       </Button>
     </div>
   );

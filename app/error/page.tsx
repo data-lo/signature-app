@@ -1,12 +1,13 @@
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-const STATUS_DESCRIPTIONS: Record<number, string> = {
-  400: 'Solicitud incorrecta',
-  403: 'Acceso denegado',
-  404: 'Recurso no encontrado',
-  500: 'Error interno del servidor',
-  503: 'Servicio no disponible',
-};
+const STATUS_DESCRIPTION_KEYS = {
+  400: 'status400',
+  403: 'status403',
+  404: 'status404',
+  500: 'status500',
+  503: 'status503',
+} as const;
 
 interface ErrorPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -14,6 +15,7 @@ interface ErrorPageProps {
 
 export default async function ErrorPage({ searchParams }: ErrorPageProps) {
   const params = await searchParams;
+  const t = await getTranslations('common.errorPage');
   const code = params.code as string | undefined;
   const message = params.message as string | undefined;
 
@@ -22,8 +24,9 @@ export default async function ErrorPage({ searchParams }: ErrorPageProps) {
   }
 
   const statusCode = parseInt(code, 10);
-  const statusDescription =
-    STATUS_DESCRIPTIONS[statusCode] ?? 'Ha ocurrido un error';
+  const descriptionKey =
+    STATUS_DESCRIPTION_KEYS[statusCode as keyof typeof STATUS_DESCRIPTION_KEYS];
+  const statusDescription = descriptionKey ? t(descriptionKey) : t('generic');
   const errorMessage = message
     ? decodeURIComponent(message)
     : statusDescription;
@@ -51,7 +54,7 @@ export default async function ErrorPage({ searchParams }: ErrorPageProps) {
           </svg>
         </div>
         <p className="text-sm font-medium text-muted-foreground mb-1">
-          Error {statusCode}
+          {t('code', { statusCode })}
         </p>
         <h1 className="text-2xl font-bold text-foreground mb-3">
           {statusDescription}

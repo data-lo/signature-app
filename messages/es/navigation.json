@@ -1,0 +1,72 @@
+{
+  "documents": "Documentos",
+  "directory": "Directorio",
+  "plans": "Planes",
+  "subscriptions": "Suscripciones",
+  "billing": "Facturación",
+  "organizationInformation": "Información de la organización",
+  "members": "Administrar miembros",
+  "roles": "Roles y permisos",
+  "organizationPermissions": "Permisos de la organización",
+  "requestSignature": "Solicitar firma",
+  "personalInformation": "Información personal",
+  "identity": "Identidad y firma",
+  "createOrganization": "Crear organización",
+  "documentDetail": "Detalle del documento",
+  "logout": "Cerrar sesión",
+  "loggingOut": "Cerrando sesión...",
+  "groups": {
+    "management": "Gestión",
+    "payments": "Pagos",
+    "settings": "Configuración",
+    "organization": "Organización"
+  },
+  "pages": {
+    "documents": "Consulta y da seguimiento a los documentos que creaste o en los que participas.",
+    "documentCreate": "Carga tu documento, agrega a los participantes y envíalo a firma.",
+    "directory": "Guarda contactos para reutilizarlos al configurar firmantes o testigos.",
+    "plans": "Elige el servicio que mejor se ajuste a tus necesidades de firma de documentos.",
+    "subscriptions": "Consulta el estado de tu plan, lo que incluye y los documentos que te quedan.",
+    "billing": "Consulta y actualiza los datos fiscales con los que se emiten las facturas de esta cuenta.",
+    "personalInformation": "Revisa los datos de tu cuenta y cambia tu contraseña.",
+    "identity": "Verifica tu identidad y registra tu firma para firmar documentos de manera simple.",
+    "organizationInformation": "Consulta y actualiza los datos con los que tu organización se identifica dentro y fuera de Firmalo.",
+    "members": "Administra los miembros de tu organización, sus roles y su acceso. Los permisos de cada persona son los de su rol.",
+    "roles": "Administra los roles de tu organización. Los roles personalizados sólo usan los permisos técnicos del catálogo.",
+    "createOrganization": "Crea un espacio de trabajo para colaborar con tu equipo y gestionar sus documentos."
+  },
+  "accountSwitcher": {
+    "personalAccount": "Mi cuenta personal",
+    "organization": "Organización",
+    "switching": "Cambiando…",
+    "account": "Cuenta",
+    "switchAccount": "Cambiar de cuenta",
+    "current": "Actual",
+    "createOrganization": "Crear organización",
+    "errors": {
+      "accessRevoked": "Ya no tienes acceso a esa cuenta. Elige otra para continuar.",
+      "switchFailed": "No se pudo cambiar de cuenta. Intenta de nuevo."
+    }
+  },
+  "availability": {
+    "documents": "{count, plural, =0 {Sin documentos disponibles} one {# documento} other {# documentos}}",
+    "biometric": "{count, plural, =0 {Sin firmas biométricas disponibles} one {# firma biométrica} other {# firmas biométricas}}"
+  },
+  "planGuard": {
+    "withoutPlan": "Esta organización todavía no tiene un plan. Contrata uno para habilitar sus documentos, sus firmas y la administración de su equipo.",
+    "viewPlans": "Ver planes",
+    "checking": "Verificando el plan de la cuenta"
+  },
+  "authorizationUnavailable": {
+    "title": "No pudimos cargar tus accesos",
+    "description": "Hubo un problema al conectar con el servidor. Tu sesión sigue activa.",
+    "retry": "Reintentar"
+  },
+  "unauthorized": {
+    "title": "No tienes acceso a esta sección",
+    "roleExcludesSection": "Tu rol en esta cuenta no incluye {section}.",
+    "roleExcludesThisSection": "Tu rol en esta cuenta no incluye esta sección.",
+    "askAdmin": "Si necesitas entrar, pídeselo a quien administra la organización.",
+    "back": "Volver"
+  }
+}

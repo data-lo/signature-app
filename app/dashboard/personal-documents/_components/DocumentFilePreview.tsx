@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ExternalLink, FileQuestion, UploadCloud } from 'lucide-react';
@@ -61,6 +62,7 @@ export default function DocumentFilePreview({
   emptyMessage,
   className,
 }: DocumentFilePreviewProps) {
+  const t = useTranslations('personalDocuments.preview');
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -102,7 +104,7 @@ export default function DocumentFilePreview({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageSrc}
-            alt={`Previsualización de ${label}`}
+            alt={t('alt', { label })}
             className="max-h-full max-w-full object-contain"
           />
         </div>
@@ -111,7 +113,7 @@ export default function DocumentFilePreview({
       {source !== null && kind === 'unknown' && (
         <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted-foreground">
           <FileQuestion className="size-8 opacity-60" />
-          No se puede previsualizar este formato.
+          {t('unsupported')}
           {typeof source === 'string' && (
             <a
               href={source}
@@ -120,7 +122,7 @@ export default function DocumentFilePreview({
               className="flex items-center gap-1.5 text-primary hover:underline"
             >
               <ExternalLink className="size-4" />
-              Abrir en una pestaña nueva
+              {t('openInNewTab')}
             </a>
           )}
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -31,12 +32,13 @@ export default function PermissionsTable({
   onEdit,
   onDelete,
 }: PermissionsTableProps) {
+  const t = useTranslations('organization.permissions');
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Nombre</TableHead>
-          <TableHead>Estatus</TableHead>
+          <TableHead>{t('name')}</TableHead>
+          <TableHead>{t('status')}</TableHead>
           {canManage && <TableHead />}
         </TableRow>
       </TableHeader>
@@ -51,7 +53,7 @@ export default function PermissionsTable({
                     permission.isActive ? 'bg-emerald-500' : 'bg-gray-400'
                   }`}
                 />
-                <span>{permission.isActive ? 'Activo' : 'Inactivo'}</span>
+                <span>{permission.isActive ? t('active') : t('inactive')}</span>
               </div>
             </TableCell>
             {canManage && (
@@ -65,14 +67,14 @@ export default function PermissionsTable({
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => onEdit?.(permission)}>
                       <Pencil className="size-4" />
-                      Modificar
+                      {t('edit')}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => onDelete?.(permission)}
                     >
                       <Trash2 className="size-4" />
-                      Eliminar
+                      {t('delete')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

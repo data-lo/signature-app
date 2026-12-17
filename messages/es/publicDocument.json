@@ -1,0 +1,64 @@
+{
+  "title": "Información de verificación",
+  "notFound": {
+    "title": "Documento no encontrado",
+    "description": "El enlace no es válido o el documento ya no existe."
+  },
+  "downloads": {
+    "auditError": "No se pudo descargar el XML de auditoría.",
+    "audit": "Descargar XML de auditoría",
+    "auditDescription": "Incluye el documento original, el firmado y la evidencia de cada firma. Puede tardar unos segundos en generarse.",
+    "canonicalError": "No se pudo descargar el XML canónico.",
+    "noConservation": "Este documento no tiene constancia de conservación descargable.",
+    "nom151": "Constancia NOM-151",
+    "timestamp": "Sello de tiempo",
+    "canonical": "XML canónico",
+    "auditNetwork": "No se pudo conectar para obtener el XML de auditoría. Revisa tu conexión e inténtalo de nuevo.",
+    "auditEmpty": "El XML de auditoría llegó vacío, así que no se descargó nada.",
+    "auditUnavailable": "Este documento no tiene XML de auditoría disponible.",
+    "auditIncomplete": "A este documento le falta evidencia para armar su XML de auditoría. Contacta a quien te lo compartió.",
+    "auditFailed": "No se pudo obtener el XML de auditoría. Inténtalo de nuevo más tarde.",
+    "canonicalNetwork": "No se pudo conectar para obtener el XML canónico. Revisa tu conexión e inténtalo de nuevo.",
+    "canonicalUnavailable": "Este documento no tiene XML canónico disponible.",
+    "canonicalFailed": "No se pudo obtener el XML canónico. Inténtalo de nuevo más tarde.",
+    "canonicalEmpty": "El XML canónico llegó vacío, así que no se descargó nada.",
+    "canonicalInvalid": "El XML canónico del documento no es válido, así que no se descargó."
+  },
+  "evidence": {
+    "scannedSignature": "Firma del código escaneado",
+    "signatureType": "Tipo de firma",
+    "legalBacking": "Sustentada",
+    "electronicSignature": "Firma electrónica",
+    "certificateSerial": "Número de serie del certificado",
+    "otpCode": "Código OTP",
+    "signedAt": "Fecha de firma"
+  },
+  "advanced": {
+    "notFound": "Firma no encontrada",
+    "notFoundDescription": "El código no corresponde a ninguna firma avanzada registrada, o esa firma todavía no se ha completado.",
+    "title": "Firma electrónica avanzada",
+    "signer": "Firmante",
+    "signedAt": "Fecha y hora de firma",
+    "viewSignedDocument": "Ver el documento firmado"
+  },
+  "document": "Documento",
+  "noSigners": "Este documento no tiene firmantes registrados.",
+  "pending": {
+    "description": "Consulta el estado y los firmantes requeridos de este documento.",
+    "alertTitle": "Firmas incompletas",
+    "message": "Este documento aún no cuenta con todas las firmas requeridas.",
+    "requiredSigners": "Firmantes requeridos"
+  },
+  "completed": {
+    "message": "Este documento ha sido firmado por todos sus participantes.",
+    "signers": "Firmantes",
+    "signersDescription": "La evidencia mostrada corresponde al tipo de firma de cada participante.",
+    "downloads": "Descargas disponibles",
+    "signedDocument": "Documento firmado"
+  },
+  "terminal": {
+    "REJECTED": "Este documento no se completó de firmar: uno de los firmantes lo rechazó.",
+    "CANCELLED": "Este documento no se completó de firmar: fue cancelado.",
+    "EXPIRED": "Este documento no se completó de firmar: venció su fecha límite."
+  }
+}

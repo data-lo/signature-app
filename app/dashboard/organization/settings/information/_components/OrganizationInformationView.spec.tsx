@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import toast from 'react-hot-toast';
 
@@ -10,11 +11,15 @@ import { useAuthStore } from '@/lib/store/useAuthStore';
 import type { ActiveAccount } from '@/lib/store/types/auth-store.types';
 import type { OrganizationProfile } from '@/lib/api/organizations';
 import OrganizationInformationView, {
-  EMPTY_FIELD_LABEL,
-  ORGANIZATION_LOAD_ERROR_MESSAGE,
+  EMPTY_FIELD_LABEL as EMPTY_FIELD_LABEL_KEY,
+  ORGANIZATION_LOAD_ERROR_MESSAGE as ORGANIZATION_LOAD_ERROR_MESSAGE_KEY,
 } from './OrganizationInformationView';
 
-import { ORGANIZATION_UPDATED_MESSAGE } from '../_hooks/useUpdateOrganization';
+import { ORGANIZATION_UPDATED_MESSAGE as ORGANIZATION_UPDATED_MESSAGE_KEY } from '../_hooks/useUpdateOrganization';
+
+const EMPTY_FIELD_LABEL = translate(EMPTY_FIELD_LABEL_KEY);
+const ORGANIZATION_LOAD_ERROR_MESSAGE = translate(ORGANIZATION_LOAD_ERROR_MESSAGE_KEY);
+const ORGANIZATION_UPDATED_MESSAGE = translate(ORGANIZATION_UPDATED_MESSAGE_KEY);
 
 jest.mock('@/lib/api/organizations');
 jest.mock('react-hot-toast', () => ({

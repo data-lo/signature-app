@@ -1,5 +1,6 @@
 'use client';
 
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { billingAccessQueryKey } from '@/lib/hooks/useBillingAccess';
@@ -13,8 +14,8 @@ import {
 } from '../_mappers/collaborator-payload.mapper';
 import type { CreateDocumentSignaturesInput } from '../_interfaces/create-document-signatures-request.interface';
 
-export const CREATE_DOCUMENT_ERROR_MESSAGE =
-  'Ocurrió un error al enviar el documento a firma. Intenta de nuevo.';
+export const CREATE_DOCUMENT_ERROR_MESSAGE: MessageKey =
+  'documentCreate.errors.createDocument';
 
 /**
  * Escenario 4 de la historia: tras un envío exitoso, `mutate` invalida `documents` (la tabla
@@ -92,7 +93,9 @@ export function useCreateDocumentSignatures() {
       // (ver `InsufficientBiometricCreditsAlert`); un toast encima sólo repetiría el título.
       if (getInsufficientBiometricCredits(error)) return;
       // El documento y la configuración siguen en pantalla: el mismo botón de envío reintenta.
-      toast.error(getUploadErrorMessage(error, CREATE_DOCUMENT_ERROR_MESSAGE));
+      toast.error(
+        getUploadErrorMessage(error, translate(CREATE_DOCUMENT_ERROR_MESSAGE)),
+      );
     },
   });
 }

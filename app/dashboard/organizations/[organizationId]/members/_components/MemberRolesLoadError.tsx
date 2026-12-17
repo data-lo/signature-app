@@ -1,10 +1,11 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { ErrorAlert } from '@/components/ui/error-alert';
 
 /** Texto del error. Dice qué hacer, no qué falló por dentro. */
 export const ROLES_LOAD_ERROR_MESSAGE =
-  'No pudimos cargar los roles de la organización. Cierra la ventana y vuelve a abrirla para reintentar.';
+  'members.rolesLoadError';
 
 /**
  * El aviso de que el catálogo de roles no se pudo cargar.
@@ -22,5 +23,6 @@ export const ROLES_LOAD_ERROR_MESSAGE =
  * ```
  */
 export default function MemberRolesLoadError() {
-  return <ErrorAlert message={ROLES_LOAD_ERROR_MESSAGE} />;
+  const tr = useTranslate();
+  return <ErrorAlert message={tr(ROLES_LOAD_ERROR_MESSAGE)} />;
 }

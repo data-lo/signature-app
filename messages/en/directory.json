@@ -1,0 +1,60 @@
+{
+  "validation": {
+    "firstNameRequired": "Enter the contact's first name.",
+    "firstNameTooLong": "The first name allows up to 100 characters.",
+    "lastNameRequired": "Enter the contact's last name.",
+    "lastNameTooLong": "The last name allows up to 100 characters.",
+    "emailRequired": "Enter the contact's email.",
+    "emailTooLong": "The email allows up to 254 characters.",
+    "emailInvalid": "Enter a valid email."
+  },
+  "toasts": {
+    "created": "Contact created successfully",
+    "createError": "An error occurred while creating the contact. Try again.",
+    "updated": "Contact updated successfully",
+    "updateError": "An error occurred while updating the contact. Try again.",
+    "deleted": "Contact deleted successfully",
+    "deleteError": "An error occurred while deleting the contact. Try again."
+  },
+  "deleteDialog": {
+    "title": "Delete this contact?",
+    "description": "{name} ({email}) will no longer appear in your directory. You can add them again later.",
+    "deleting": "Deleting...",
+    "confirm": "Delete"
+  },
+  "formDialog": {
+    "createTitle": "Create contact",
+    "editTitle": "Update contact",
+    "editDescription": "Change {name}'s details.",
+    "createDescription": "Save a contact to reuse as a signer or witness.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "saving": "Saving...",
+    "saveChanges": "Save changes"
+  },
+  "table": {
+    "empty": "There are no contacts in the directory yet.",
+    "noMatches": "No contact matches “{search}”.",
+    "fullName": "Full name",
+    "email": "Email",
+    "createdAt": "Date added",
+    "loading": "Loading contacts",
+    "rowActions": "Actions for {name}",
+    "edit": "Update",
+    "delete": "Delete",
+    "pageSize": "Contacts per page",
+    "firstPage": "First page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page",
+    "ofPages": "of {lastPage}"
+  },
+  "view": {
+    "loadError": "We couldn't load the directory. Try again in a moment.",
+    "forbidden": "You don't have permission to view this account's directory.",
+    "create": "Create contact",
+    "searchLabel": "Search contacts by name or email",
+    "searchPlaceholder": "Search by name or email"
+  }
+}

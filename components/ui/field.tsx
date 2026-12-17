@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
+
+import { useMessageTranslator } from '@/lib/i18n/use-message-translator';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
@@ -181,9 +183,10 @@ function FieldError({
 }: React.ComponentProps<'div'> & {
   errors?: Array<{ message?: string } | undefined>;
 }) {
+  const translateMessage = useMessageTranslator();
   const content = useMemo(() => {
     if (children) {
-      return children;
+      return typeof children === 'string' ? translateMessage(children) : children;
     }
 
     if (!errors?.length) {
@@ -195,18 +198,20 @@ function FieldError({
     ];
 
     if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message;
+      return translateMessage(uniqueErrors[0]?.message);
     }
 
     return (
       <ul className="ml-4 flex list-disc flex-col gap-1">
         {uniqueErrors.map(
           (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>,
+            error?.message && (
+              <li key={index}>{translateMessage(error.message)}</li>
+            ),
         )}
       </ul>
     );
-  }, [children, errors]);
+  }, [children, errors, translateMessage]);
 
   if (!content) {
     return null;

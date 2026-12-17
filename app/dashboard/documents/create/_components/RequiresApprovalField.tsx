@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useController, type Control } from 'react-hook-form';
 import { Info } from 'lucide-react';
@@ -12,9 +13,6 @@ import {
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
 import ApproverUserField from './ApproverUserField';
-
-const HELP_TEXT =
-  'Si requiere aprobación, el documento pasará primero por un usuario autorizado de tu organización antes de enviarse a los firmantes.';
 
 /**
  * Bug corregido: "Requiere aprobación" depende de que exista alguien con permisos dentro de una
@@ -33,6 +31,7 @@ export default function RequiresApprovalField({
 }: {
   control: Control<CreateDocumentSignaturesFormValues>;
 }) {
+  const t = useTranslations('documentCreate');
   const isOrganization =
     useAuthStore((state) => state.activeAccount?.accountType) ===
     'ORGANIZATION';
@@ -77,15 +76,15 @@ export default function RequiresApprovalField({
         id="requiresApproval"
         label={
           <span className="flex items-center gap-1.5">
-            Requiere aprobación
+            {t('approval.label')}
             <Tooltip>
               <TooltipTrigger
-                aria-label="¿Qué significa 'Requiere aprobación'?"
+                aria-label={t('approval.helpLabel')}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <Info className="size-3.5" />
               </TooltipTrigger>
-              <TooltipContent>{HELP_TEXT}</TooltipContent>
+              <TooltipContent>{t('approval.help')}</TooltipContent>
             </Tooltip>
           </span>
         }

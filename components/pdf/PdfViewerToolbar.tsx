@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import {
   ChevronLeft,
@@ -79,6 +80,7 @@ export default function PdfViewerToolbar({
   onZoomOut,
   onFitWidth,
 }: PdfViewerToolbarProps) {
+  const t = useTranslations('common.pdf');
   const pageInputId = useId();
   const isLoaded = pageCount !== null;
   const [draft, setDraft] = useState(String(currentPage));
@@ -112,7 +114,7 @@ export default function PdfViewerToolbar({
   return (
     <div
       role="toolbar"
-      aria-label="Controles del documento"
+      aria-label={t('controls')}
       className="flex shrink-0 items-center justify-between gap-3 overflow-x-auto border-b border-border bg-background px-2 py-1.5"
     >
       <div className="flex items-center gap-1">
@@ -121,14 +123,14 @@ export default function PdfViewerToolbar({
           variant="ghost"
           size="icon-sm"
           focusableWhenDisabled
-          aria-label="Página anterior"
+          aria-label={t('previousPage')}
           disabled={!isLoaded || currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
         >
           <ChevronLeft aria-hidden />
         </Button>
         <label htmlFor={pageInputId} className="sr-only">
-          Página actual
+          {t('currentPage')}
         </label>
         <Input
           id={pageInputId}
@@ -148,14 +150,14 @@ export default function PdfViewerToolbar({
           onKeyDown={handleKeyDown}
         />
         <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-          de {pageCount ?? '–'}
+          {t('ofPages', { pageCount: pageCount ?? '–' })}
         </span>
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
           focusableWhenDisabled
-          aria-label="Página siguiente"
+          aria-label={t('nextPage')}
           disabled={!isLoaded || currentPage >= pageCount}
           onClick={() => onPageChange(currentPage + 1)}
         >
@@ -169,14 +171,14 @@ export default function PdfViewerToolbar({
           variant="ghost"
           size="icon-sm"
           focusableWhenDisabled
-          aria-label="Alejar"
+          aria-label={t('zoomOut')}
           disabled={!isLoaded || !canZoomOut}
           onClick={onZoomOut}
         >
           <ZoomOut aria-hidden />
         </Button>
         <output
-          aria-label="Nivel de zoom"
+          aria-label={t('zoomLevel')}
           aria-live="polite"
           className="w-12 text-center text-sm text-muted-foreground tabular-nums"
         >
@@ -187,7 +189,7 @@ export default function PdfViewerToolbar({
           variant="ghost"
           size="icon-sm"
           focusableWhenDisabled
-          aria-label="Acercar"
+          aria-label={t('zoomIn')}
           disabled={!isLoaded || !canZoomIn}
           onClick={onZoomIn}
         >
@@ -198,8 +200,8 @@ export default function PdfViewerToolbar({
           variant="ghost"
           size="icon-sm"
           focusableWhenDisabled
-          aria-label="Ajustar al ancho"
-          title="Ajustar al ancho"
+          aria-label={t('fitWidth')}
+          title={t('fitWidth')}
           disabled={!isLoaded || isFitWidth}
           onClick={onFitWidth}
         >

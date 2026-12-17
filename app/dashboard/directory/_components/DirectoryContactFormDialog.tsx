@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -65,6 +66,8 @@ export default function DirectoryContactFormDialog({
   onSubmit,
   submitting = false,
 }: DirectoryContactFormDialogProps) {
+  const t = useTranslations('directory.formDialog');
+  const tc = useTranslations('common.actions');
   const isEditing = contact !== null;
 
   const {
@@ -89,12 +92,14 @@ export default function DirectoryContactFormDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? 'Actualizar contacto' : 'Crear contacto'}
+            {isEditing ? t('editTitle') : t('createTitle')}
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? `Cambia los datos de ${contact.firstName} ${contact.lastName}.`
-              : 'Guarda un contacto para reutilizarlo como firmante o testigo.'}
+              ? t('editDescription', {
+                  name: `${contact.firstName} ${contact.lastName}`,
+                })
+              : t('createDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -102,7 +107,7 @@ export default function DirectoryContactFormDialog({
           <FieldGroup className="[&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:text-base">
             <TextField
               id="directory-contact-first-name"
-              label="Nombre"
+              label={t('firstName')}
               placeholder="Ana"
               autoComplete="off"
               error={errors.firstName}
@@ -110,7 +115,7 @@ export default function DirectoryContactFormDialog({
             />
             <TextField
               id="directory-contact-last-name"
-              label="Apellido"
+              label={t('lastName')}
               placeholder="García"
               autoComplete="off"
               error={errors.lastName}
@@ -118,7 +123,7 @@ export default function DirectoryContactFormDialog({
             />
             <TextField
               id="directory-contact-email"
-              label="Correo electrónico"
+              label={t('email')}
               type="email"
               placeholder="ana@example.com"
               autoComplete="off"
@@ -135,14 +140,14 @@ export default function DirectoryContactFormDialog({
               onClick={() => onOpenChange(false)}
               disabled={submitting}
             >
-              Cancelar
+              {tc('cancel')}
             </Button>
             <Button type="submit" className="h-11 rounded-lg px-5 text-base font-semibold" disabled={!isValid || submitting}>
               {submitting
-                ? 'Guardando...'
+                ? t('saving')
                 : isEditing
-                  ? 'Guardar cambios'
-                  : 'Crear contacto'}
+                  ? t('saveChanges')
+                  : t('createTitle')}
             </Button>
           </DialogFooter>
         </Form>

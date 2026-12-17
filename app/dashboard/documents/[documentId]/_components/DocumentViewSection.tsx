@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -10,7 +11,11 @@ import {
   useGeolocation,
   type GeolocationCoords,
 } from '@/lib/hooks/useGeolocation';
-import { GEOLOCATION_ERROR_MESSAGES, GEOLOCATION_PERMISSION_INSTRUCTION } from '@/lib/hooks/geolocation-error-messages';
+import {
+  GEOLOCATION_ERROR_MESSAGES,
+  GEOLOCATION_PERMISSION_INSTRUCTION,
+  GEOLOCATION_UNKNOWN_REASON,
+} from '@/lib/hooks/geolocation-error-messages';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { isSigningCredentialConfigured } from '@/lib/store/auth.slice';
 import { SignatureType } from '@/lib/enums/document';
@@ -170,11 +175,11 @@ export default function DocumentViewSection({
   async function resolveRequiredLocation(): Promise<GeolocationCoords | null> {
     const { coords, error } = await requestLocation();
     if (error || !coords) {
-      const reason = error
-        ? GEOLOCATION_ERROR_MESSAGES[error]
-        : 'no se pudo determinar tu ubicación';
+      const reason = translate(
+        error ? GEOLOCATION_ERROR_MESSAGES[error] : GEOLOCATION_UNKNOWN_REASON,
+      );
       setGeoBlockedReason(reason);
-      toast.error(error === 'permission-denied' ? GEOLOCATION_PERMISSION_INSTRUCTION : `No se puede firmar sin tu ubicación: ${reason}.`);
+      toast.error(error === 'permission-denied' ? translate(GEOLOCATION_PERMISSION_INSTRUCTION) : translate('common.geolocation.cannotSign', { reason }));
       return null;
     }
     setGeoBlockedReason(null);

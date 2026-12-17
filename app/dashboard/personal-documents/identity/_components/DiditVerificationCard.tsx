@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
   AlertTriangle,
   ArrowRight,
@@ -54,6 +55,7 @@ export default function DiditVerificationCard({
   onStart,
   starting,
 }: DiditVerificationCardProps) {
+  const t = useTranslations('identity.didit');
   const { signingCredentialStatus: status, verification } = data;
 
   switch (status) {
@@ -66,8 +68,8 @@ export default function DiditVerificationCard({
       return verification?.url ? (
         <StateCard
           tone="progress"
-          title="Verificación de identidad con Didit"
-          badge={<Badge variant="warning">Pendiente</Badge>}
+          title={t('inProgressTitle')}
+          badge={<Badge variant="warning">{t('badges.pending')}</Badge>}
         >
           <VerificationQrPanel url={verification.url} />
         </StateCard>
@@ -75,12 +77,12 @@ export default function DiditVerificationCard({
         <StateCard
           tone="progress"
           icon={<Clock className="size-5" />}
-          title="La sesión de verificación expiró"
-          description="El enlace que abrimos ya no es válido. Inicia una nueva verificación para continuar."
+          title={t('expiredTitle')}
+          description={t('expiredDescription')}
         >
           <CardActions>
             <StartButton
-              label="Iniciar nueva verificación"
+              label={t('startNew')}
               onStart={onStart}
               starting={starting}
             />
@@ -93,8 +95,8 @@ export default function DiditVerificationCard({
         <StateCard
           tone="progress"
           icon={<Clock className="size-5" />}
-          title="Identidad en revisión"
-          description="Estamos revisando tu información. La firma sigue bloqueada; te avisaremos en cuanto tengamos el resultado."
+          title={t('inReviewTitle')}
+          description={t('inReviewDescription')}
         />
       );
 
@@ -103,15 +105,15 @@ export default function DiditVerificationCard({
         <StateCard
           tone="danger"
           icon={<AlertTriangle className="size-5" />}
-          title="No pudimos validar tu identidad"
+          title={t('retryTitle')}
           description={
             verification?.failureReason ??
-            'La verificación no se completó. Puedes intentarlo de nuevo.'
+            t('retryDescription')
           }
         >
           <CardActions>
             <StartButton
-              label="Intentar nuevamente"
+              label={t('retry')}
               onStart={onStart}
               starting={starting}
             />
@@ -124,8 +126,8 @@ export default function DiditVerificationCard({
         <StateCard
           tone="muted"
           icon={<LockKeyhole className="size-5" />}
-          title="Agotaste tus intentos de verificación"
-          description="Por seguridad no podemos abrir más sesiones de verificación desde tu cuenta."
+          title={t('maxAttemptsTitle')}
+          description={t('maxAttemptsDescription')}
         >
           <SupportNote />
         </StateCard>
@@ -136,8 +138,8 @@ export default function DiditVerificationCard({
         <StateCard
           tone="muted"
           icon={<LockKeyhole className="size-5" />}
-          title="Verificación bloqueada"
-          description="Tu verificación de identidad quedó bloqueada y no puede reiniciarse desde aquí."
+          title={t('blockedTitle')}
+          description={t('blockedDescription')}
         >
           <SupportNote />
         </StateCard>
@@ -149,7 +151,7 @@ export default function DiditVerificationCard({
         <StateCard
           tone="success"
           icon={<BadgeCheck className="size-5" />}
-          title="Tu identidad ha sido verificada"
+          title={t('verifiedTitle')}
         >
           <IdentityVerificationDetails data={data} />
         </StateCard>
@@ -161,12 +163,12 @@ export default function DiditVerificationCard({
         <StateCard
           tone="primary"
           icon={<ScanFace className="size-5" />}
-          title="Valida tu identidad"
-          description="Verifica tu identidad con tu INE y una selfie en vivo. El proceso toma menos de dos minutos."
+          title={t('requiredTitle')}
+          description={t('requiredDescription')}
         >
           <CardActions>
             <StartButton
-              label="Iniciar verificación"
+              label={t('start')}
               onStart={onStart}
               starting={starting}
               icon={<ArrowRight className="size-4" aria-hidden />}
@@ -179,12 +181,18 @@ export default function DiditVerificationCard({
 
 type Tone = 'primary' | 'progress' | 'success' | 'danger' | 'muted';
 
-const STATUS_LABELS: Record<Tone, React.ReactNode> = {
-  primary: <Badge variant="warning">Pendiente</Badge>,
+const STATUS_LABELS: Record<
+  Tone,
+  {
+    variant: 'warning' | 'success' | 'destructive' | 'secondary';
+    label: 'pending' | 'verified' | 'needsAttention' | 'locked';
+  } | null
+> = {
+  primary: { variant: 'warning', label: 'pending' },
   progress: null,
-  success: <Badge variant="success">Verificada</Badge>,
-  danger: <Badge variant="destructive">Requiere atención</Badge>,
-  muted: <Badge variant="secondary">Bloqueada</Badge>,
+  success: { variant: 'success', label: 'verified' },
+  danger: { variant: 'destructive', label: 'needsAttention' },
+  muted: { variant: 'secondary', label: 'locked' },
 };
 
 function StateCard({ tone, icon, title, badge, description, children }: {
@@ -195,10 +203,17 @@ function StateCard({ tone, icon, title, badge, description, children }: {
   description?: string;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations('identity.didit.badges');
+  const toneBadge = STATUS_LABELS[tone];
+  const status =
+    badge ??
+    (toneBadge ? (
+      <Badge variant={toneBadge.variant}>{t(toneBadge.label)}</Badge>
+    ) : null);
   return (
     <Card className="rounded-xl ring-border [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
       <CardHeader>
-        <IdentityStepHeader step={1} icon={icon ?? <ScanFace className="size-5" />} title={title} description={description} status={badge ?? STATUS_LABELS[tone]} />
+        <IdentityStepHeader step={1} icon={icon ?? <ScanFace className="size-5" />} title={title} description={description} status={status} />
       </CardHeader>
       {children ? <CardContent className="sm:pl-[5.75rem]">{children}</CardContent> : null}
     </Card>
@@ -220,12 +235,13 @@ function StartButton({
   starting: boolean;
   icon?: React.ReactNode;
 }) {
+  const t = useTranslations('identity.didit');
   return (
     <Button type="button" className="min-h-11 rounded-lg bg-[#3a5895] px-4 font-semibold text-white hover:bg-[#2a407a]" onClick={onStart} disabled={starting}>
       {starting ? (
         <>
           <Loader2 className="size-4 animate-spin" />
-          Abriendo verificación...
+          {t('opening')}
         </>
       ) : (
         <>
@@ -238,9 +254,10 @@ function StartButton({
 }
 
 function SupportNote() {
+  const t = useTranslations('identity.didit');
   return (
     <p className="text-sm text-muted-foreground">
-      Escribe a soporte para desbloquear tu cuenta
+      {t('support')}
       {SUPPORT_EMAIL ? (
         <>
           {': '}
@@ -249,7 +266,7 @@ function SupportNote() {
           </a>
         </>
       ) : (
-        ' desde el canal de atención de tu organización.'
+        t('supportChannel')
       )}
     </p>
   );

@@ -1,5 +1,7 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,13 +32,10 @@ const PublicPdfViewer = dynamic(() => import('./PublicPdfViewer'), {
 });
 
 /** Textos de la pantalla de un documento con firmas pendientes. */
-export const PENDING_DESCRIPTION =
-  'Consulta el estado y los firmantes requeridos de este documento.';
-export const PENDING_ALERT_TITLE = 'Firmas incompletas';
-const PENDING_MESSAGE =
-  'Este documento aún no cuenta con todas las firmas requeridas.';
-const COMPLETED_MESSAGE =
-  'Este documento ha sido firmado por todos sus participantes.';
+export const PENDING_DESCRIPTION: MessageKey = 'publicDocument.pending.description';
+export const PENDING_ALERT_TITLE: MessageKey = 'publicDocument.pending.alertTitle';
+const PENDING_MESSAGE: MessageKey = 'publicDocument.pending.message';
+const COMPLETED_MESSAGE: MessageKey = 'publicDocument.completed.message';
 
 /**
  * Un documento rechazado, cancelado o expirado tampoco está completado, pero ya nunca lo va a
@@ -46,13 +45,10 @@ const COMPLETED_MESSAGE =
  * todos estos casos y el contenido es el mismo—, pero el texto sí distingue lo que todavía puede
  * pasar de lo que ya se cerró.
  */
-const TERMINAL_STATUS_MESSAGES: Partial<Record<DocumentStatus, string>> = {
-  [DocumentStatus.Rejected]:
-    'Este documento no se completó de firmar: uno de los firmantes lo rechazó.',
-  [DocumentStatus.Cancelled]:
-    'Este documento no se completó de firmar: fue cancelado.',
-  [DocumentStatus.Expired]:
-    'Este documento no se completó de firmar: venció su fecha límite.',
+const TERMINAL_STATUS_MESSAGES: Partial<Record<DocumentStatus, MessageKey>> = {
+  [DocumentStatus.Rejected]: 'publicDocument.terminal.REJECTED',
+  [DocumentStatus.Cancelled]: 'publicDocument.terminal.CANCELLED',
+  [DocumentStatus.Expired]: 'publicDocument.terminal.EXPIRED',
 };
 
 /**
@@ -70,7 +66,7 @@ const TERMINAL_STATUS_MESSAGES: Partial<Record<DocumentStatus, string>> = {
  * // 'Este documento aún no cuenta con todas las firmas requeridas.'
  * ```
  */
-function pendingMessage(status: DocumentStatus): string {
+function pendingMessage(status: DocumentStatus): MessageKey {
   return TERMINAL_STATUS_MESSAGES[status] ?? PENDING_MESSAGE;
 }
 
@@ -120,12 +116,13 @@ function VerificationPage({
   description?: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations('publicDocument');
   return (
     <div className="min-h-screen bg-muted px-4 py-8">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-lg font-semibold text-foreground">
-            Información de verificación
+            {t('title')}
           </h1>
           {description && (
             <p className="text-sm text-muted-foreground">{description}</p>
@@ -218,10 +215,11 @@ function PendingVerification({
   data: PublicDocumentViewData;
   highlightedSignerId: string | null;
 }) {
+  const t = useTranslations();
   return (
-    <VerificationPage description={PENDING_DESCRIPTION}>
-      <VerificationAlert variant="warning" title={PENDING_ALERT_TITLE}>
-        {pendingMessage(data.status)}
+    <VerificationPage description={t(PENDING_DESCRIPTION)}>
+      <VerificationAlert variant="warning" title={t(PENDING_ALERT_TITLE)}>
+        {t(pendingMessage(data.status))}
       </VerificationAlert>
 
       <Card data-slot="pending-verification-card">
@@ -237,7 +235,7 @@ function PendingVerification({
               id="pending-document-heading"
               className="text-sm text-muted-foreground"
             >
-              Documento
+              {t('publicDocument.document')}
             </h2>
             {/* `overflow-wrap:anywhere`: los nombres de archivo suelen ser una sola "palabra"
               (`contrato_final_v3_firmado.pdf`) y con `break-words` no se cortarían. */}
@@ -255,11 +253,11 @@ function PendingVerification({
               data-slot="card-title"
               className="font-heading text-base leading-snug font-medium"
             >
-              Firmantes requeridos
+              {t('publicDocument.pending.requiredSigners')}
             </h2>
             {data.signers.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Este documento no tiene firmantes registrados.
+                {t('publicDocument.noSigners')}
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -287,10 +285,11 @@ function CompletedVerification({
   data: PublicDocumentViewData;
   highlightedSignerId: string | null;
 }) {
+  const t = useTranslations();
   return (
     <VerificationPage>
       <VerificationAlert variant="success">
-        {COMPLETED_MESSAGE}
+        {t(COMPLETED_MESSAGE)}
       </VerificationAlert>
 
       {/* Secciones compartidas con `/verify` (`app/(public)/_components`): esta pantalla obtiene
@@ -304,12 +303,12 @@ function CompletedVerification({
       />
 
       <VerificationSection
-        title="Firmantes"
-        description="La evidencia mostrada corresponde al tipo de firma de cada participante."
+        title={t('publicDocument.completed.signers')}
+        description={t('publicDocument.completed.signersDescription')}
       >
         {data.signers.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Este documento no tiene firmantes registrados.
+            {t('publicDocument.noSigners')}
           </p>
         ) : (
           <div className="flex flex-col gap-3">
@@ -324,7 +323,7 @@ function CompletedVerification({
         )}
       </VerificationSection>
 
-      <VerificationSection title="Descargas disponibles">
+      <VerificationSection title={t('publicDocument.completed.downloads')}>
         <div className="flex flex-col gap-4">
           {/* Primero el expediente completo y luego las piezas sueltas del sello: quien viene a
               auditar el documento se lleva todo en un archivo, y quien busca verificar una pieza
@@ -343,7 +342,7 @@ function CompletedVerification({
           hoja de firmas (historia "Visualización pública de documentos firmados mediante MinIO").
           La historia de verificación no lo menciona, pero quitarlo dejaría al QR sin destino. */}
       {data.secureUrl && (
-        <VerificationSection title="Documento firmado">
+        <VerificationSection title={t('publicDocument.completed.signedDocument')}>
           <div className="h-[70vh] min-h-96 overflow-hidden rounded-lg border border-border">
             <PublicPdfViewer file={data.secureUrl} />
           </div>
@@ -375,6 +374,7 @@ export default function PublicDocumentView({
    * mismo orden en cada render, y mientras carga `data` es `undefined` —el hook lo contempla—.
    */
   const highlightedSignerId = useHighlightedSigner(data?.signers);
+  const t = useTranslations('publicDocument');
 
   if (isLoading) {
     return (
@@ -387,8 +387,8 @@ export default function PublicDocumentView({
   if (isError || !data) {
     return (
       <StatusCard
-        title="Documento no encontrado"
-        description="El enlace no es válido o el documento ya no existe."
+        title={t('notFound.title')}
+        description={t('notFound.description')}
       />
     );
   }

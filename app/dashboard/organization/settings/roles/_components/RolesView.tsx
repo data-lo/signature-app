@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
@@ -13,8 +16,7 @@ import CreateOrganizationRoleModal from './CreateOrganizationRoleModal';
 import EditOrganizationRoleModal from './EditOrganizationRoleModal';
 
 /** Texto del error de carga. Dice qué hacer, no qué falló por dentro. */
-export const ROLES_LOAD_ERROR_MESSAGE =
-  'No pudimos cargar los roles. Vuelve a intentarlo en un momento.';
+export const ROLES_LOAD_ERROR_MESSAGE: MessageKey = 'organization.roles.loadError';
 
 /**
  * "Roles y permisos" de la organización activa: la tabla de roles, el alta y la edición.
@@ -31,6 +33,8 @@ export const ROLES_LOAD_ERROR_MESSAGE =
  * ```
  */
 export default function RolesView() {
+  const t = useTranslations('organization.roles');
+  const tr = useTranslate();
   const activeAccount = useAuthStore((state) => state.activeAccount);
   /**
    * Antes esto preguntaba si el rol se llamaba OWNER o ADMIN, lo que obligaba a resolver el
@@ -53,7 +57,7 @@ export default function RolesView() {
       <div className="flex flex-col gap-4">
         <PageHeader {...DASHBOARD_PAGES.roles} />
         <p className="text-sm text-muted-foreground">
-          Selecciona una organización para gestionar sus roles.
+          {t('selectOrganization')}
         </p>
       </div>
     );
@@ -64,7 +68,7 @@ export default function RolesView() {
       <div className="flex flex-col gap-4">
         <PageHeader {...DASHBOARD_PAGES.roles} />
         <p className="text-sm text-muted-foreground">
-          No tienes permisos para gestionar los roles de esta organización.
+          {t('forbidden')}
         </p>
       </div>
     );
@@ -109,7 +113,7 @@ export default function RolesView() {
         canManage={canManageRoles}
         onEdit={setEditingRole}
         isLoading={rolesQuery.isLoading}
-        errorMessage={rolesQuery.isError ? ROLES_LOAD_ERROR_MESSAGE : undefined}
+        errorMessage={rolesQuery.isError ? tr(ROLES_LOAD_ERROR_MESSAGE) : undefined}
       />
 
       {/*

@@ -1,4 +1,7 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
@@ -38,7 +41,8 @@ export function DataTableHeader({ children }: { children: ReactNode }) {
  * ```
  */
 export function DataTableActionsHead({ className }: { className?: string }) {
+  const t = useTranslations('common.table');
   return (
-    <TableHead className={cn('text-right', className)}>Acciones</TableHead>
+    <TableHead className={cn('text-right', className)}>{t('actions')}</TableHead>
   );
 }

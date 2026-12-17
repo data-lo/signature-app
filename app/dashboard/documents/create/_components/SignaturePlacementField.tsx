@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DndContext,
@@ -78,6 +79,7 @@ export default function SignaturePlacementField({
   onPageCountChange,
   highlightedSigner = null,
 }: SignaturePlacementFieldProps) {
+  const t = useTranslations('documentCreate');
   const collaborators = useWatch({ control, name: 'collaborators' });
   const [activeDrag, setActiveDrag] = useState<SignatureDragPayload | null>(
     null,
@@ -122,12 +124,13 @@ export default function SignaturePlacementField({
       );
       signers.push({
         collaboratorIndex: index,
-        label: displayName || `Firmante ${index + 1}`,
+        label: displayName || t('signerFallback', { number: index + 1 }),
         colorClassName: colorFor(index),
         placedCount: collaborator.signatures.length,
       });
 
-      const signatureLabel = displayName || `Firmante ${index + 1}`;
+      const signatureLabel =
+        displayName || t('signerFallback', { number: index + 1 });
       for (const position of collaborator.signatures) {
         const boxesOnPage = boxesByPage.get(position.page) ?? [];
         boxesOnPage.push({
@@ -146,7 +149,7 @@ export default function SignaturePlacementField({
     });
 
     return { signers, boxesByPage };
-  }, [collaborators]);
+  }, [collaborators, t]);
 
   // `PointerSensor` cancela automáticamente cualquier arrastre en curso si `window` dispara un
   // evento `resize` (protección legítima contra coordenadas obsoletas si el usuario redimensiona

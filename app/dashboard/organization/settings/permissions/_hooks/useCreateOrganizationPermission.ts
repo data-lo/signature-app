@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -13,7 +14,7 @@ export function useCreateOrganizationPermission(organizationId: string | null) {
     mutationFn: (name: string) =>
       createOrganizationPermissionRequest(organizationId as string, name),
     onSuccess: () => {
-      toast.success('Permiso creado correctamente');
+      toast.success(translate('organization.permissions.toasts.created'));
       queryClient.invalidateQueries({
         queryKey: ['organizationPermissions', organizationId],
       });
@@ -23,7 +24,7 @@ export function useCreateOrganizationPermission(organizationId: string | null) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al crear el permiso. Intenta de nuevo.',
+          translate('organization.permissions.toasts.createError'),
         ),
       );
     },

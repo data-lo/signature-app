@@ -1,5 +1,8 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
 import { Loader2 } from 'lucide-react';
 import { useWatch, type Control } from 'react-hook-form';
@@ -12,24 +15,23 @@ import { useDocumentApprovers } from '../_hooks/useDocumentApprovers';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
 
 /** Lo que ve el usuario cuando su organización no tiene a nadie que pueda aprobar. */
-export const NO_APPROVERS_MESSAGE = 'No hay usuarios aprobadores disponibles';
+export const NO_APPROVERS_MESSAGE: MessageKey = 'documentCreate.approvers.none';
 
-export const APPROVERS_LOADING_MESSAGE = 'Cargando usuarios aprobadores...';
+export const APPROVERS_LOADING_MESSAGE: MessageKey = 'documentCreate.approvers.loading';
 
 /**
  * El fallo de la consulta no se confunde con el vacío: "no hay aprobadores" es una respuesta sobre
  * la organización —y la salida es desmarcar la opción o repartir el permiso—, mientras que esto es
  * un problema de la petición y la salida es reintentar.
  */
-export const APPROVERS_ERROR_MESSAGE =
-  'No se pudieron cargar los usuarios aprobadores. Intenta de nuevo.';
+export const APPROVERS_ERROR_MESSAGE: MessageKey = 'documentCreate.approvers.error';
 
 /**
  * Un 403 no se arregla reintentando: el rol del usuario no le deja crear documentos en esta
  * organización, y por lo tanto tampoco configurarles aprobación.
  */
-export const APPROVERS_FORBIDDEN_MESSAGE =
-  'No tienes permiso para configurar aprobaciones en esta organización.';
+export const APPROVERS_FORBIDDEN_MESSAGE: MessageKey =
+  'documentCreate.approvers.forbidden';
 
 /**
  * Selector del usuario que aprobará el documento, dependiente de "Requiere aprobación" (historia
@@ -49,6 +51,8 @@ export default function ApproverUserField({
 }: {
   control: Control<CreateDocumentSignaturesFormValues>;
 }) {
+  const t = useTranslations('documentCreate');
+  const tr = useTranslate();
   const requiresApproval = useWatch({ control, name: 'requiresApproval' });
   const approversQuery = useDocumentApprovers(requiresApproval);
 
@@ -63,7 +67,7 @@ export default function ApproverUserField({
         className="flex items-center gap-2 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        {APPROVERS_LOADING_MESSAGE}
+        {tr(APPROVERS_LOADING_MESSAGE)}
       </p>
     );
   }
@@ -74,12 +78,12 @@ export default function ApproverUserField({
       approversQuery.error.response?.status === 403;
 
     if (isForbidden) {
-      return <FieldError>{APPROVERS_FORBIDDEN_MESSAGE}</FieldError>;
+      return <FieldError>{tr(APPROVERS_FORBIDDEN_MESSAGE)}</FieldError>;
     }
 
     return (
       <div className="flex flex-col items-start gap-2">
-        <FieldError>{APPROVERS_ERROR_MESSAGE}</FieldError>
+        <FieldError>{tr(APPROVERS_ERROR_MESSAGE)}</FieldError>
         <Button
           type="button"
           variant="outline"
@@ -87,7 +91,7 @@ export default function ApproverUserField({
           onClick={() => void approversQuery.refetch()}
           disabled={approversQuery.isFetching}
         >
-          Reintentar
+          {t('approvers.retry')}
         </Button>
       </div>
     );
@@ -98,7 +102,7 @@ export default function ApproverUserField({
   if (approvers.length === 0) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        {NO_APPROVERS_MESSAGE}
+        {tr(NO_APPROVERS_MESSAGE)}
       </p>
     );
   }
@@ -108,10 +112,10 @@ export default function ApproverUserField({
       control={control}
       name="reviewerUserId"
       id="reviewerUserId"
-      label="Usuario aprobador"
+      label={t('approvers.label')}
       required
       options={approvers}
-      placeholder="Selecciona un aprobador"
+      placeholder={t('approvers.placeholder')}
     />
   );
 }

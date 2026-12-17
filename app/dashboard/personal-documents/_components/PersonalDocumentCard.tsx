@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { CheckCircle2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -56,6 +58,8 @@ export default function PersonalDocumentCard({
   showOpen = true,
   optional,
 }: PersonalDocumentCardProps) {
+  const t = useTranslations('personalDocuments.card');
+  const tr = useTranslate();
   const isStored = storedUrl !== null;
 
   return (
@@ -66,15 +70,15 @@ export default function PersonalDocumentCard({
             (storedTitleIcon ?? (
               <CheckCircle2 className="size-4 text-emerald-500" />
             ))}
-          {config.label}
+          {tr(config.label)}
           {optional && !isStored && (
             <span className="text-sm font-normal text-muted-foreground">
-              (opcional)
+              {t('optional')}
             </span>
           )}
         </CardTitle>
         <CardDescription>
-          {isStored ? 'Documento guardado' : config.hint}
+          {isStored ? t('stored') : tr(config.hint)}
         </CardDescription>
 
         {isStored && (
@@ -92,7 +96,7 @@ export default function PersonalDocumentCard({
                 }
               >
                 <ExternalLink className="size-4" />
-                Abrir
+                {t('open')}
               </Button>
             )}
             {onDelete && (
@@ -108,7 +112,7 @@ export default function PersonalDocumentCard({
                 disabled={deleting}
                 onClick={onDelete}
               >
-                Eliminar
+                {t('delete')}
               </Button>
             )}
           </CardAction>
@@ -118,8 +122,8 @@ export default function PersonalDocumentCard({
       <CardContent className="flex flex-col gap-4">
         <DocumentFilePreview
           source={storedUrl ?? pendingFile}
-          label={config.label}
-          emptyMessage={`Aquí verás ${config.possessiveName} en cuanto elijas el archivo, antes de guardarlo.`}
+          label={tr(config.label)}
+          emptyMessage={t('emptyPreview', { name: tr(config.possessiveName) })}
         />
 
         {!isStored && onFileChange && (
@@ -127,7 +131,7 @@ export default function PersonalDocumentCard({
           // el dropzone solo rotula la acción para no repetirlos.
           <DocumentDropzone
             id={config.inputId}
-            label="Selecciona el archivo"
+            label={t('selectFile')}
             accept={config.accept}
             file={pendingFile}
             error={error}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,14 +26,15 @@ export default function DeleteConfirmDialog({
   onConfirm,
   confirming,
 }: DeleteConfirmDialogProps) {
+  const t = useTranslations('personalDocuments.deleteDialog');
+  const tc = useTranslations('common.actions');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>¿Eliminar {label}?</DialogTitle>
+          <DialogTitle>{t('title', { label })}</DialogTitle>
           <DialogDescription>
-            Esta acción no se puede deshacer. Tendrás que volver a subir el
-            archivo si lo necesitas de nuevo.
+            {t('description')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -42,7 +44,7 @@ export default function DeleteConfirmDialog({
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
-            Cancelar
+            {tc('cancel')}
           </Button>
           <Button
             type="button"
@@ -50,7 +52,7 @@ export default function DeleteConfirmDialog({
             onClick={onConfirm}
             disabled={confirming}
           >
-            {confirming ? 'Eliminando...' : 'Eliminar'}
+            {confirming ? t('deleting') : t('confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

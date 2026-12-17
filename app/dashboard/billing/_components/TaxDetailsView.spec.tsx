@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, type AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
@@ -14,15 +15,22 @@ import {
 } from '../_requests';
 import type { TaxDetails } from '../_interfaces/tax-details.interface';
 import {
-  TAX_DETAILS_CREATED_MESSAGE,
-  TAX_DETAILS_UPDATED_MESSAGE,
+  TAX_DETAILS_CREATED_MESSAGE as TAX_DETAILS_CREATED_MESSAGE_KEY,
+  TAX_DETAILS_UPDATED_MESSAGE as TAX_DETAILS_UPDATED_MESSAGE_KEY,
 } from '../_hooks/useSaveTaxDetails';
-import { TAX_DETAILS_CONFLICT_MESSAGE } from '../_utils/tax-details-error';
+import { TAX_DETAILS_CONFLICT_MESSAGE as TAX_DETAILS_CONFLICT_MESSAGE_KEY } from '../_utils/tax-details-error';
 import TaxDetailsView, {
-  TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE,
-  TAX_DETAILS_FORBIDDEN_MESSAGE,
-  TAX_DETAILS_LOAD_ERROR_MESSAGE,
-} from './TaxDetailsView';
+  TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE as TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE_KEY,
+  TAX_DETAILS_FORBIDDEN_MESSAGE as TAX_DETAILS_FORBIDDEN_MESSAGE_KEY,
+  TAX_DETAILS_LOAD_ERROR_MESSAGE as TAX_DETAILS_LOAD_ERROR_MESSAGE_KEY,
+} from './TaxDetailsView';
+
+const TAX_DETAILS_CREATED_MESSAGE = translate(TAX_DETAILS_CREATED_MESSAGE_KEY);
+const TAX_DETAILS_UPDATED_MESSAGE = translate(TAX_DETAILS_UPDATED_MESSAGE_KEY);
+const TAX_DETAILS_CONFLICT_MESSAGE = translate(TAX_DETAILS_CONFLICT_MESSAGE_KEY);
+const TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE = translate(TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE_KEY);
+const TAX_DETAILS_FORBIDDEN_MESSAGE = translate(TAX_DETAILS_FORBIDDEN_MESSAGE_KEY);
+const TAX_DETAILS_LOAD_ERROR_MESSAGE = translate(TAX_DETAILS_LOAD_ERROR_MESSAGE_KEY);
 
 jest.mock('../_requests');
 jest.mock('react-hot-toast', () => ({

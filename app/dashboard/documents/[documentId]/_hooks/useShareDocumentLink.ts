@@ -1,5 +1,6 @@
 'use client';
 
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import { copyTextToClipboard } from '@/lib/clipboard';
@@ -11,9 +12,9 @@ import { buildPublicDocumentUrl } from '@/lib/document-public-url';
  */
 export type ShareLinkStatus = 'idle' | 'copying' | 'copied' | 'error';
 
-export const LINK_COPIED_MESSAGE = 'Enlace copiado';
-export const LINK_COPY_FAILED_MESSAGE =
-  'No pudimos copiar el enlace automáticamente. Cópialo manualmente.';
+export const LINK_COPIED_MESSAGE: MessageKey = 'documentDetail.share.copied';
+export const LINK_COPY_FAILED_MESSAGE: MessageKey =
+  'documentDetail.share.copyFailedToast';
 
 /**
  * Lógica de la acción "Compartir enlace" del detalle del documento: resuelve la URL pública y la
@@ -40,13 +41,13 @@ export function useShareDocumentLink(documentId: string) {
     if (await copyTextToClipboard(url)) {
       setPublicUrl(null);
       setStatus('copied');
-      toast.success(LINK_COPIED_MESSAGE);
+      toast.success(translate(LINK_COPIED_MESSAGE));
       return;
     }
 
     setPublicUrl(url);
     setStatus('error');
-    toast.error(LINK_COPY_FAILED_MESSAGE);
+    toast.error(translate(LINK_COPY_FAILED_MESSAGE));
   }, [documentId]);
 
   const dismissFallback = useCallback(() => {

@@ -1,0 +1,249 @@
+{
+  "toasts": {
+    "codeSent": "Verification code sent to your email",
+    "cancelled": "Document cancelled successfully",
+    "approved": "Document approved; it can now be signed",
+    "rejected": "Document rejected",
+    "rejectedSuccessfully": "Document rejected successfully",
+    "cancellationRequested": "Cancellation request sent successfully",
+    "codeVerified": "Code verified successfully"
+  },
+  "errors": {
+    "requestCode": "An error occurred while requesting the verification code. Try again.",
+    "startBiometric": "The biometric signature couldn't be started. Try again.",
+    "sign": "An error occurred while signing the document. Try again.",
+    "confirmCancellation": "An error occurred while confirming the cancellation. Try again.",
+    "approve": "An error occurred while approving the document. Try again.",
+    "reject": "An error occurred while rejecting the document. Try again.",
+    "requestCancellation": "An error occurred while requesting the cancellation. Try again.",
+    "invalidCode": "Invalid verification code. Try again."
+  },
+  "fiel": {
+    "missingFiles": "Upload your private key (.key) and your certificate (.cer) to continue.",
+    "dialogTitle": "Sign with FIEL",
+    "dialogDescription": "Upload your private key (.key) and your certificate (.cer), and enter your FIEL password to complete the signature.",
+    "privateKey": "Private key (.key)",
+    "certificate": "Certificate (.cer)",
+    "privateKeyLower": "private key",
+    "certificateLower": "certificate",
+    "password": "FIEL password",
+    "validatingAndSigning": "Validating and signing...",
+    "signDocument": "Sign document",
+    "prepareToContinue": "Get your FIEL ready to continue",
+    "haveReady": "Have your FIEL ready:",
+    "certificateChecks": "Checks we'll run on your certificate",
+    "attachAll": "Attach your certificate, private key and password.",
+    "security": "Your private key and password are only used for this signature; we don't store them."
+  },
+  "completed": {
+    "signedDocument": "Signed document",
+    "record": "Document record",
+    "loadingRecord": "Loading record information...",
+    "recordError": "The record information couldn't be loaded.",
+    "verificationUnavailable": "The verification information is not available yet.",
+    "refreshInformation": "Refresh information",
+    "noSigners": "There are no registered signers.",
+    "viewInformation": "View information",
+    "conservationRecord": "Conservation certificate",
+    "conservationAvailable": "NOM-151 certificate available.",
+    "issued": "Issued",
+    "tsaCertificate": "Certificate (TSA)",
+    "serialNumber": "Serial number",
+    "conservationPending": "The conservation certificate has not been issued yet.",
+    "noConservation": "This document doesn't have a conservation certificate issued by a PSC.",
+    "refreshing": "Refreshing...",
+    "refreshConservation": "Refresh certificate",
+    "tsaSerial": "Certificate serial (TSA)",
+    "tsaIssued": "Certificate issuance (TSA)",
+    "auditRecord": "Audit record",
+    "auditRecordDescription": "Includes the document and the signature evidence.",
+    "signerInformation": "Signer information",
+    "signers": "Signers",
+    "signerCount": "{count, plural, one {# signer} other {# signers}}",
+    "viewSignerInformation": "View information for {name}",
+    "signerEvidence": "See {name}'s signature evidence."
+  },
+  "info": {
+    "title": "Document information",
+    "pages": "Number of pages"
+  },
+  "approval": {
+    "title": "This document requires your approval",
+    "description": "Until you approve it, signers won't receive the request and can't sign it.",
+    "reasonOptional": "Reason for rejection (optional)",
+    "reasonPlaceholder": "Explain what needs to be fixed before sending it again.",
+    "confirmReject": "Confirm rejection",
+    "approving": "Approving...",
+    "approve": "Approve"
+  },
+  "rejecting": "Rejecting...",
+  "header": {
+    "preparingDownload": "Preparing download...",
+    "download": "Download document",
+    "requestedBy": "Requested by {creator}",
+    "signingMethod": "Signing method: {method, select, FIEL {FIEL} BIOMETRIC {biometric} other {simple}}"
+  },
+  "loading": "Loading document...",
+  "preview": {
+    "retrying": "Retrying...",
+    "label": "Document preview",
+    "fileError": "The document file couldn't be loaded."
+  },
+  "signatureNotConfigured": "Your signature hasn't been set up. Please set it up to continue.",
+  "sign": {
+    "actions": "Signing actions",
+    "simpleSetupRequired": "To sign documents with your simple digital signature, it must be set up.",
+    "setUpMySignature": "Set up my signature",
+    "methodFiel": "Signing method: FIEL",
+    "locationNotice": "When you confirm, we'll request your location to record it as part of this signature's evidence. It's required: without it the document can't be signed.",
+    "alreadySigned": "Your signature has been recorded. The process continues while waiting for the other participants.",
+    "unavailable": "Signing is not available right now.",
+    "gettingLocation": "Getting location...",
+    "signing": "Signing...",
+    "retryWithLocation": "Retry with location",
+    "sign": "Sign",
+    "continueToSign": "Continue to sign",
+    "locationBlocked": "You can't sign without your location: {reason}. Enable location permission in your browser and try again."
+  },
+  "biometricIdentity": {
+    "verify": "Verify my identity",
+    "title": "Verify your identity",
+    "message": "To sign with biometrics you first need to verify your identity. Verify it and try again."
+  },
+  "rejectDocument": "Reject document",
+  "notices": {
+    "cancellationRequested": "Cancellation of this document was requested. It is pending confirmation by the signers.",
+    "cancelled": "This document was cancelled."
+  },
+  "cancellation": {
+    "confirmTitle": "Confirm the document cancellation?",
+    "confirmDescription": "This action cannot be undone. The document will be marked as cancelled for all participants.",
+    "confirm": "Confirm cancellation",
+    "request": "Request cancellation",
+    "requestTitle": "Request cancellation of the document?",
+    "requestDescription": "All signers will be notified. The document will be pending their confirmation."
+  },
+  "forbidden": {
+    "title": "You don't have permission to view this document",
+    "description": "Your role doesn't include reading this document in any of your accounts. If you think you should have access, ask an administrator of its organization."
+  },
+  "myStatus": {
+    "PENDING": "It's not your turn to sign this document yet.",
+    "APPROVED": "You already approved this document.",
+    "SIGNED": "You already signed this document.",
+    "REJECTED": "You already rejected this document.",
+    "NOTIFIED": "We notified you about this document."
+  },
+  "reject": {
+    "dialogDescription": "Explain why you're rejecting this document.",
+    "reason": "Reason for rejection",
+    "placeholder": "Explain in detail why you're rejecting this document."
+  },
+  "guided": {
+    "label": "Guided signing",
+    "progress": "Signing progress",
+    "reviewTitle": "Review the document",
+    "reviewFiel": "Read the content and check that it's correct. When you're done, continue to prepare your signature.",
+    "fielValid": "Make sure you have a valid e.firma before continuing.",
+    "prepareFiel": "Prepare your FIEL",
+    "prepareFielDescription": "Select your files and enter your private key password.",
+    "privateKeyPassword": "Private key password",
+    "backToReview": "Back to review",
+    "verifyCode": "Verify the security code",
+    "backToFiel": "Back to my FIEL",
+    "confirmTitle": "Confirm your signature",
+    "locationNotice": "When you confirm, we'll ask for your location as evidence to complete the signature.",
+    "reviewConfirm": "Read the content and check that it's correct. When you're done, continue to confirm your signature.",
+    "setUpSimple": "Set up your simple signature before continuing.",
+    "locationBlocked": "You can't sign without your location: {reason}. Enable the permission and try again.",
+    "aboutToSignFiel": "You're about to sign <strong>{fileName}</strong> with your FIEL.",
+    "aboutToSignSimple": "You're about to sign <strong>{fileName}</strong> with your simple signature.",
+    "aboutToSignBiometric": "You're about to sign <strong>{fileName}</strong> with your biometric signature."
+  },
+  "pendingNotice": {
+    "rejected": "This document has not been completed.",
+    "expired": "The document expired before signing was completed.",
+    "cancellationPending": "The document cancellation is pending confirmation.",
+    "inProgress": "The signing process is still in progress."
+  },
+  "documentLabel": "Document",
+  "pendingView": {
+    "recordUnavailable": "The full record is not available.",
+    "evidenceLater": "The signature evidence will be available when the process ends."
+  },
+  "signatureRequired": {
+    "title": "Signature not set up",
+    "action": "Set up signature"
+  },
+  "success": {
+    "completedTitle": "This document has been signed and completed successfully.",
+    "signedTitle": "You have signed this document.",
+    "completedDescription": "You can find it in the completed documents section.",
+    "pendingNotify": "If more participants still need to sign, we'll notify you when the document is completed.",
+    "pendingFind": "You'll find it in the completed documents section once all signatures have been recorded.",
+    "viewCompleted": "View completed documents"
+  },
+  "verification": {
+    "needCode": "To authorize your signature, you need a security code by email.",
+    "enterCode": "Enter the security code sent to your email to authorize your signature.",
+    "willSend": "To authorize your signature, we'll send a security code to your email.",
+    "authorizeTitle": "Authorize your signature with a validation code",
+    "authorizeDescription": "We'll send you a code to validate your signature",
+    "sending": "Sending code...",
+    "send": "Send code",
+    "validate": "Validate my signature",
+    "codeLabel": "Verification code",
+    "verifying": "Verifying...",
+    "verify": "Verify code",
+    "resend": "Resend code",
+    "undelivered": "The code was generated, but we couldn't send you the email. Try resending it or ask the person who shared the document for help."
+  },
+  "cancel": "Cancel",
+  "close": "Close",
+  "retry": "Retry",
+  "continue": "Continue",
+  "processing": "Processing...",
+  "rejectAction": "Reject",
+  "notFound": "The document doesn't exist or was deleted.",
+  "loadError": "The document couldn't be loaded. Try again later.",
+  "participants": "Participants",
+  "participantsCount": "Participants ({count})",
+  "participantStatus": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved",
+    "SIGNED": "Signed",
+    "REJECTED": "Rejected",
+    "NOTIFIED": "Notified"
+  },
+  "participantRole": {
+    "SIGNER": "Signer",
+    "REVIEWER": "Reviewer",
+    "WITNESS": "Witness",
+    "CREATOR": "Creator"
+  },
+  "certification": {
+    "completed": "All parties have signed. The process is complete.",
+    "pending": "All parties have completed their signature. The document is being certified and requires no further action.",
+    "failed": "All parties have signed, but certification was paused. The signed document is still available and our team is already reviewing the case."
+  },
+  "filePicker": {
+    "maxSize": "The file must be smaller than {maxSize}",
+    "idle": "Drag your {fileLabel} (.{extension}) here or <action>click to select one</action>",
+    "wrongExtension": "The file must have the .{extension} extension"
+  },
+  "share": {
+    "idle": "Share link",
+    "copying": "Copying link...",
+    "copied": "Link copied",
+    "retry": "Retry copy",
+    "copyPublic": "Copy public link",
+    "copy": "Copy link",
+    "copyFailed": "We couldn't copy the link automatically. Select it and copy it manually:",
+    "copyFailedToast": "We couldn't copy the link automatically. Copy it manually.",
+    "publicLink": "Public document link"
+  },
+  "validation": {
+    "rejectionReasonTooShort": "Describe the reason for rejection in more detail",
+    "fielPasswordRequired": "The FIEL password is required"
+  }
+}

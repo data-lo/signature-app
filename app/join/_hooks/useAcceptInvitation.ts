@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -15,7 +16,7 @@ export function useAcceptInvitation() {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al unirte a la organización. Intenta de nuevo.',
+          translate('auth.join.acceptError'),
         ),
       );
     },

@@ -1,10 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Mail, Signature } from 'lucide-react';
-import { UNDELIVERED_CODE_MESSAGE } from '../_hooks/useRequestVerificationCode';
 
 export interface SignatureVerificationProps {
   /** true una vez emitido el primer código: cambia el botón por el campo del código. */
@@ -40,18 +40,19 @@ export default function SignatureVerificationCard({
   inline = false,
   verificationOnly = false,
 }: SignatureVerificationProps) {
+  const t = useTranslations('documentDetail');
   return (
     <div className={inline ? 'flex flex-col gap-3' : 'flex flex-col gap-2 rounded-lg border border-border p-4'}>
       {inline ? <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
         <Mail aria-hidden="true" />
-        <AlertDescription className="text-amber-900 dark:text-amber-200">{codeEmailDelivered === false || (codeRequested && codeEmailDelivered === null) ? 'Para autorizar tu firma, necesitas un código de seguridad por correo electrónico.' : codeRequested ? 'Ingresa el código de seguridad enviado a tu correo electrónico para autorizar tu firma.' : 'Para autorizar tu firma, enviaremos un código de seguridad a tu correo electrónico.'}</AlertDescription>
+        <AlertDescription className="text-amber-900 dark:text-amber-200">{codeEmailDelivered === false || (codeRequested && codeEmailDelivered === null) ? t('verification.needCode') : codeRequested ? t('verification.enterCode') : t('verification.willSend')}</AlertDescription>
       </Alert> : <>
-        <p className="text-sm font-medium text-foreground">Autoriza tu firma con código de validación</p>
-        <p className="text-sm text-muted-foreground">Te enviaremos un código para validar tu firma</p>
+        <p className="text-sm font-medium text-foreground">{t('verification.authorizeTitle')}</p>
+        <p className="text-sm text-muted-foreground">{t('verification.authorizeDescription')}</p>
       </>}
       {codeEmailDelivered === false && (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-          {UNDELIVERED_CODE_MESSAGE}
+          {t('verification.undelivered')}
         </p>
       )}
       {!codeRequested ? (
@@ -61,15 +62,15 @@ export default function SignatureVerificationCard({
           disabled={isRequestingCode}
           onClick={onRequestCode}
         >
-          {isRequestingCode ? 'Enviando código...' : inline ? 'Enviar código' : 'Validar mi firma'}
+          {isRequestingCode ? t('verification.sending') : inline ? t('verification.send') : t('verification.validate')}
         </Button>
       ) : (
         <>
           <Input
             inputMode="numeric"
-            aria-label="Código de verificación"
+            aria-label={t('verification.codeLabel')}
             className={inline ? 'h-11 text-base' : undefined}
-            placeholder="Código de verificación"
+            placeholder={t('verification.codeLabel')}
             value={codeInput}
             onChange={(e) => onCodeInputChange(e.target.value)}
           />
@@ -80,7 +81,7 @@ export default function SignatureVerificationCard({
             onClick={onVerifyCode}
           >
             {inline && !verificationOnly && <Signature aria-hidden="true" />}
-            {isVerifyingCode ? 'Verificando...' : inline && !verificationOnly ? 'Firmar' : 'Verificar código'}
+            {isVerifyingCode ? t('verification.verifying') : inline && !verificationOnly ? t('sign.sign') : t('verification.verify')}
           </Button>
           <Button
             type="button"
@@ -89,7 +90,7 @@ export default function SignatureVerificationCard({
             disabled={isRequestingCode}
             onClick={onRequestCode}
           >
-            Reenviar código
+            {t('verification.resend')}
           </Button>
         </>
       )}

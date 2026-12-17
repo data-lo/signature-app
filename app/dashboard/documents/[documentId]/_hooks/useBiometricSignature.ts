@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -100,7 +101,7 @@ export function useStartBiometricSignature(documentId: string) {
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo iniciar la firma biométrica. Intenta de nuevo.',
+          translate('documentDetail.errors.startBiometric'),
         ),
       );
     },

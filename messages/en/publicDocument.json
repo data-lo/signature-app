@@ -1,0 +1,64 @@
+{
+  "title": "Verification information",
+  "notFound": {
+    "title": "Document not found",
+    "description": "The link isn't valid or the document no longer exists."
+  },
+  "downloads": {
+    "auditError": "The audit XML couldn't be downloaded.",
+    "audit": "Download audit XML",
+    "auditDescription": "Includes the original document, the signed one and the evidence of each signature. It may take a few seconds to generate.",
+    "canonicalError": "The canonical XML couldn't be downloaded.",
+    "noConservation": "This document doesn't have a downloadable conservation certificate.",
+    "nom151": "NOM-151 certificate",
+    "timestamp": "Timestamp",
+    "canonical": "Canonical XML",
+    "auditNetwork": "We couldn't connect to get the audit XML. Check your connection and try again.",
+    "auditEmpty": "The audit XML arrived empty, so nothing was downloaded.",
+    "auditUnavailable": "This document doesn't have an audit XML available.",
+    "auditIncomplete": "This document is missing evidence to build its audit XML. Contact the person who shared it with you.",
+    "auditFailed": "The audit XML couldn't be retrieved. Try again later.",
+    "canonicalNetwork": "We couldn't connect to get the canonical XML. Check your connection and try again.",
+    "canonicalUnavailable": "This document doesn't have a canonical XML available.",
+    "canonicalFailed": "The canonical XML couldn't be retrieved. Try again later.",
+    "canonicalEmpty": "The canonical XML arrived empty, so nothing was downloaded.",
+    "canonicalInvalid": "The document's canonical XML isn't valid, so it wasn't downloaded."
+  },
+  "evidence": {
+    "scannedSignature": "Signature of the scanned code",
+    "signatureType": "Signature type",
+    "legalBacking": "Backed by",
+    "electronicSignature": "Electronic signature",
+    "certificateSerial": "Certificate serial number",
+    "otpCode": "OTP code",
+    "signedAt": "Signing date"
+  },
+  "advanced": {
+    "notFound": "Signature not found",
+    "notFoundDescription": "The code doesn't match any registered advanced signature, or that signature hasn't been completed yet.",
+    "title": "Advanced electronic signature",
+    "signer": "Signer",
+    "signedAt": "Signing date and time",
+    "viewSignedDocument": "View the signed document"
+  },
+  "document": "Document",
+  "noSigners": "This document doesn't have registered signers.",
+  "pending": {
+    "description": "See this document's status and required signers.",
+    "alertTitle": "Incomplete signatures",
+    "message": "This document doesn't have all the required signatures yet.",
+    "requiredSigners": "Required signers"
+  },
+  "completed": {
+    "message": "This document has been signed by all its participants.",
+    "signers": "Signers",
+    "signersDescription": "The evidence shown matches each participant's signature type.",
+    "downloads": "Available downloads",
+    "signedDocument": "Signed document"
+  },
+  "terminal": {
+    "REJECTED": "This document wasn't fully signed: one of the signers rejected it.",
+    "CANCELLED": "This document wasn't fully signed: it was cancelled.",
+    "EXPIRED": "This document wasn't fully signed: its deadline passed."
+  }
+}

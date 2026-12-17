@@ -1,0 +1,14 @@
+{
+  "missingToken": "Este enlace no trae un código de firma. Vuelve a generar el código QR desde tu computadora.",
+  "invalidToken": "Este código de firma ya no es válido. Genera uno nuevo desde tu computadora.",
+  "cannotSignTitle": "No se puede firmar aquí",
+  "savedTitle": "Firma guardada",
+  "savedDescription": "Ya puedes volver a tu computadora: la pantalla se actualiza sola.",
+  "preparing": "Preparando tu firma...",
+  "eyebrow": "Identidad y firma",
+  "title": "Dibuja tu firma",
+  "description": "Se guardará en tu cuenta y aparecerá en tu computadora.",
+  "confirm": "Confirmar firma",
+  "startError": "No se pudo iniciar la captura de firma. Intenta de nuevo.",
+  "saveError": "No se pudo guardar tu firma. Intenta de nuevo."
+}

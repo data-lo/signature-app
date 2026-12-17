@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import {
   Archive,
@@ -88,31 +89,32 @@ export default function DocumentRowActions({
   onRestore,
   isRestoring = false,
 }: DocumentRowActionsProps) {
+  const t = useTranslations('documents.rowActions');
   return (
     <DataTableRowActions
-      label={`Acciones de ${fileName}`}
+      label={t('label', { fileName })}
       triggerClassName="size-9 cursor-pointer hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary"
     >
       {signHref && (
         <>
           <DropdownMenuItem render={<Link href={signHref} />}>
             <PenLine className="size-4" />
-            Firmar
+            {t('sign')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
         </>
       )}
       <DropdownMenuItem disabled={isDownloading} onClick={onDownload}>
         <FileDown className="size-4" />
-        {isDownloading ? 'Descargando...' : 'Descargar'}
+        {isDownloading ? t('downloading') : t('download')}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onViewParticipants}>
         <Users className="size-4" />
-        Ver participantes
+        {t('viewParticipants')}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onShare}>
         <Share2 className="size-4" />
-        Compartir
+        {t('share')}
       </DropdownMenuItem>
       {/* Van al final y separadas del resto por su efecto: las de arriba consultan o copian
           el documento, éstas lo mueven entre el listado y los archivados. Archivar se deshace
@@ -121,13 +123,13 @@ export default function DocumentRowActions({
       {onArchive && (
         <DropdownMenuItem disabled={isArchiving} onClick={onArchive}>
           <Archive className="size-4" />
-          {isArchiving ? 'Archivando...' : 'Archivar'}
+          {isArchiving ? t('archiving') : t('archive')}
         </DropdownMenuItem>
       )}
       {onRestore && (
         <DropdownMenuItem disabled={isRestoring} onClick={onRestore}>
           <ArchiveRestore className="size-4" />
-          {isRestoring ? 'Recuperando...' : 'Recuperar'}
+          {isRestoring ? t('restoring') : t('restore')}
         </DropdownMenuItem>
       )}
     </DataTableRowActions>

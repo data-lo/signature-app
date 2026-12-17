@@ -1,19 +1,14 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
+import { filePondAction } from '@/components/form/use-file-pond-labels';
 import { FormFileUpload } from '@/components/form/form-file-upload';
 
 import {
   ACCEPTED_VERIFICATION_MIME_TYPES,
   MAX_VERIFICATION_FILE_SIZE,
 } from '../_schemas';
-
-const LABELS = {
-  idle: 'Arrastra tu documento aquí o <span class="filepond--label-action">da clic para seleccionar uno</span>',
-  typeNotAllowed: 'Formato no permitido',
-  expectedTypes: 'Selecciona el PDF final firmado',
-  maxSizeExceeded: 'El archivo es demasiado grande',
-  maxSize: 'El máximo es {filesize}',
-};
 
 interface VerificationFileUploadProps {
   file: File | null;
@@ -45,12 +40,13 @@ export function VerificationFileUpload({
   errorMessage,
   disabled,
 }: VerificationFileUploadProps) {
+  const t = useTranslations('verification.upload');
   return (
     <FormFileUpload
       name="verificationFile"
       // La sección ya lo titula "Archivo a verificar": la etiqueta queda sólo para lectores de
       // pantalla, para no repetir el texto en la pantalla.
-      label={<span className="sr-only">Archivo a verificar</span>}
+      label={<span className="sr-only">{t('label')}</span>}
       value={file}
       onChange={onFileChange}
       onLoadingChange={onLoadingChange}
@@ -58,11 +54,11 @@ export function VerificationFileUpload({
       acceptedFileTypes={ACCEPTED_VERIFICATION_MIME_TYPES}
       maxFileSize={MAX_VERIFICATION_FILE_SIZE}
       fileSizeBase={1024}
-      labelIdle={LABELS.idle}
-      labelFileTypeNotAllowed={LABELS.typeNotAllowed}
-      labelFileTypeExpected={LABELS.expectedTypes}
-      labelMaxFileSizeExceeded={LABELS.maxSizeExceeded}
-      labelMaxFileSize={LABELS.maxSize}
+      labelIdle={t.markup('idle', { action: filePondAction })}
+      labelFileTypeNotAllowed={t('typeNotAllowed')}
+      labelFileTypeExpected={t('expectedTypes')}
+      labelMaxFileSizeExceeded={t('maxSizeExceeded')}
+      labelMaxFileSize={t('maxSize')}
       disabled={disabled}
     />
   );

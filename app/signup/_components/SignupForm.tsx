@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -70,9 +71,6 @@ function LegalLink({
   );
 }
 
-const CAPTCHA_REQUIRED_MESSAGE =
-  'Completa la verificación anti-bots para crear tu cuenta.';
-
 export default function SignupForm({
   defaultTaxId,
   invitationToken,
@@ -80,6 +78,7 @@ export default function SignupForm({
   termsUrl,
   privacyUrl,
 }: SignupFormProps) {
+  const t = useTranslations('auth.signup');
   const [hasPendingSignature, setHasPendingSignature] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileError, setTurnstileError] = useState<string | null>(null);
@@ -128,7 +127,7 @@ export default function SignupForm({
 
   const submitRegistration = (values: RegisterFormValues) => {
     if (!turnstileToken) {
-      if (!turnstileUnavailable) setTurnstileError(CAPTCHA_REQUIRED_MESSAGE);
+      if (!turnstileUnavailable) setTurnstileError(t('captchaRequired'));
       return;
     }
 
@@ -138,22 +137,21 @@ export default function SignupForm({
 
   return (
     <div>
-      <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">Crear cuenta</h2>
+      <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">{t('title')}</h2>
       <p className="mt-6 text-lg text-[#68717c] sm:text-xl">
-        Ingresa tus datos para crear tu cuenta.
+        {t('subtitle')}
       </p>
       <div className="mt-9">
         {hasPendingSignature && (
           <div className="mb-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-4 py-2 text-sm dark:bg-amber-950 dark:text-amber-300 dark:border-amber-900">
-            Por favor, cree una cuenta si aún no la tiene para proceder con la
-            firma del documento.
+            {t('pendingSignature')}
           </div>
         )}
         <Form onSubmit={handleSubmit(submitRegistration)}>
-          <FieldGroup className="gap-6 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_button[aria-label='Mostrar_contraseña']]:text-[#68717c] [&_button[aria-label='Ocultar_contraseña']]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
+          <FieldGroup className="gap-6 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_[data-password-toggle]]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
             <TextField
               id="firstName"
-              label="Nombre(s)"
+              label={t('firstNameLabel')}
               autoComplete="given-name"
               error={errors.firstName}
               {...registerField('firstName', {
@@ -164,7 +162,7 @@ export default function SignupForm({
 
             <TextField
               id="lastName"
-              label="Apellidos"
+              label={t('lastNameLabel')}
               autoComplete="family-name"
               error={errors.lastName}
               {...registerField('lastName', {
@@ -175,17 +173,17 @@ export default function SignupForm({
 
             <TextField
               id="email"
-              label="Correo electrónico"
+              label={t('emailLabel')}
               type="email"
               autoComplete="email"
-              placeholder="nombre@correo.com"
+              placeholder={t('emailPlaceholder')}
               error={errors.email}
               {...registerField('email')}
             />
 
             <TextField
               id="nationalId"
-              label="CURP"
+              label={t('nationalIdLabel')}
               placeholder="PELJ850101HDFRNN08"
               maxLength={18}
               error={errors.nationalId}
@@ -194,7 +192,7 @@ export default function SignupForm({
 
             <TextField
               id="rfc"
-              label="RFC"
+              label={t('taxIdLabel')}
               placeholder="PELJ850101ABC"
               maxLength={13}
               error={errors.taxId}
@@ -203,8 +201,8 @@ export default function SignupForm({
 
             <TextField
               id="password"
-              label="Contraseña"
-              description="Mínimo 8 caracteres."
+              label={t('passwordLabel')}
+              description={t('passwordHint')}
               type="password"
               autoComplete="new-password"
               error={errors.password}
@@ -213,7 +211,7 @@ export default function SignupForm({
 
             <TextField
               id="confirmPassword"
-              label="Confirmar contraseña"
+              label={t('confirmPasswordLabel')}
               type="password"
               autoComplete="new-password"
               error={errors.confirmPassword}
@@ -226,9 +224,10 @@ export default function SignupForm({
               id="acceptedTerms"
               label={
                 <span className="font-normal">
-                  Acepto los{' '}
-                  <LegalLink href={termsUrl}>términos y condiciones</LegalLink>{' '}
-                  y el <LegalLink href={privacyUrl}>aviso de privacidad</LegalLink>
+                  {t.rich('acceptTerms', {
+                    terms: (chunks) => <LegalLink href={termsUrl}>{chunks}</LegalLink>,
+                    privacy: (chunks) => <LegalLink href={privacyUrl}>{chunks}</LegalLink>,
+                  })}
                 </span>
               }
             />
@@ -243,7 +242,7 @@ export default function SignupForm({
               }}
               onExpire={() => {
                 setTurnstileToken(null);
-                setTurnstileError(CAPTCHA_REQUIRED_MESSAGE);
+                setTurnstileError(t('captchaRequired'));
               }}
               onError={() => {
                 setTurnstileToken(null);
@@ -258,7 +257,7 @@ export default function SignupForm({
               <ErrorAlert
                 message={getErrorMessage(
                   registerMutation.error,
-                  'No pudimos crear tu cuenta. Revisa tu conexión e inténtalo de nuevo.',
+                  t('registerError'),
                 )}
               />
             )}
@@ -269,14 +268,14 @@ export default function SignupForm({
               className="mt-2 h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]"
             >
               {registerMutation.isPending
-                ? 'Creando cuenta...'
-                : 'Crear cuenta'}
+                ? t('submitting')
+                : t('submit')}
             </Button>
 
             <p className="text-center text-base text-[#68717c] sm:text-lg">
-              ¿Ya tienes una cuenta?{' '}
+              {t('haveAccount')}{' '}
               <Link href="/login" className="text-[#3a5895] underline-offset-2 hover:text-[#2a407a] hover:underline focus-visible:underline">
-                Inicia sesión
+                {t('signIn')}
               </Link>
             </p>
           </FieldGroup>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, type RefObject } from 'react';
 import { Page } from 'react-pdf';
 import type { PageSizePt } from '@/lib/signature-geometry';
@@ -60,6 +61,7 @@ export default function LazyPdfPage({
   size,
   scrollRootRef,
 }: LazyPdfPageProps) {
+  const t = useTranslations('common.pdf');
   const pageRef = useRef<HTMLDivElement>(null);
   const isNear = useNearViewport(pageRef, scrollRootRef);
   const height = renderedPageHeight(size, width);
@@ -86,7 +88,7 @@ export default function LazyPdfPage({
           loading={<PagePlaceholder pageNumber={pageNumber} />}
           error={
             <p className="flex h-full min-h-40 items-center justify-center px-4 text-center text-sm text-destructive">
-              No se pudo mostrar la página {pageNumber}.
+              {t('pageError', { pageNumber })}
             </p>
           }
         />
@@ -99,9 +101,10 @@ export default function LazyPdfPage({
 
 /** Recuadro que ocupa el lugar de una página mientras no está dibujada. */
 function PagePlaceholder({ pageNumber }: { pageNumber: number }) {
+  const t = useTranslations('common.pdf');
   return (
     <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">
-      Página {pageNumber}
+      {t('page', { pageNumber })}
     </div>
   );
 }

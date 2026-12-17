@@ -8,9 +8,7 @@ import {
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import type { AccountListEntry } from '@/lib/store/types/auth-store.types';
 import type { BillingAccess } from '@/lib/api/billing';
-import OrganizationPlanGuard, {
-  ORGANIZATION_WITHOUT_PLAN_MESSAGE,
-} from './OrganizationPlanGuard';
+import OrganizationPlanGuard from './OrganizationPlanGuard';
 
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
@@ -160,7 +158,9 @@ describe('OrganizationPlanGuard', () => {
       renderGuard();
 
       expect(
-        await screen.findByText(ORGANIZATION_WITHOUT_PLAN_MESSAGE),
+        await screen.findByText(
+          'Esta organización todavía no tiene un plan. Contrata uno para habilitar sus documentos, sus firmas y la administración de su equipo.',
+        ),
       ).toBeInTheDocument();
       expect(screen.getByText(PROTECTED_CONTENT)).toBeInTheDocument();
       expect(mockReplace).not.toHaveBeenCalled();

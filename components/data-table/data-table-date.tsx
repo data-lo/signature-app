@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocale } from 'next-intl';
+
 import {
   Tooltip,
   TooltipContent,
@@ -53,9 +55,10 @@ interface DataTableDateProps {
 export function DataTableDate({
   date,
   emptyLabel = EMPTY_DATE_PLACEHOLDER,
-  format = formatShortDate,
+  format,
 }: DataTableDateProps) {
-  const fullDateTime = formatFullDateTime(date);
+  const locale = useLocale();
+  const fullDateTime = formatFullDateTime(date, undefined, locale);
 
   if (fullDateTime === null || !date) {
     return <span className="text-muted-foreground">{emptyLabel}</span>;
@@ -64,7 +67,7 @@ export function DataTableDate({
   return (
     <Tooltip>
       <TooltipTrigger className="cursor-[inherit] rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        {format(date)}
+        {format ? format(date) : formatShortDate(date, undefined, locale)}
         <span className="sr-only">, {fullDateTime}</span>
       </TooltipTrigger>
       <TooltipContent>{fullDateTime}</TooltipContent>

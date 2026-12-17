@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 
 import {
@@ -19,15 +22,16 @@ import {
 } from '../_hooks/useUpdateDocumentIndexing';
 
 /** Rótulo del interruptor; también es su nombre accesible. */
-export const DOCUMENT_INDEXING_LABEL = 'Habilitar indexación de documentos';
+export const DOCUMENT_INDEXING_LABEL: MessageKey =
+  'organization.smartSearch.label';
 
 /** Advertencia fija bajo el interruptor: qué se pierde al apagarlo. */
-export const DOCUMENT_INDEXING_WARNING =
-  'Si desactivas esta opción, no podrás usar nuestra búsqueda inteligente.';
+export const DOCUMENT_INDEXING_WARNING: MessageKey =
+  'organization.smartSearch.warning';
 
 /** Aviso para quien ve la tarjeta sin poder cambiarla. */
-export const DOCUMENT_INDEXING_READ_ONLY_MESSAGE =
-  'Sólo quien puede editar la información de la organización puede cambiar esta opción.';
+export const DOCUMENT_INDEXING_READ_ONLY_MESSAGE: MessageKey =
+  'organization.smartSearch.readOnly';
 
 /** Id del interruptor, que enlaza su etiqueta. */
 const SWITCH_ID = 'organization-indexDocuments';
@@ -64,6 +68,8 @@ export default function SmartSearchSettingsCard({
   organization: OrganizationProfile;
   canEdit: boolean;
 }) {
+  const t = useTranslations('organization.smartSearch');
+  const tr = useTranslate();
   const indexingMutation = useUpdateDocumentIndexing(organization.id);
 
   const isSaving = indexingMutation.isPending;
@@ -84,17 +90,16 @@ export default function SmartSearchSettingsCard({
       className="w-full max-w-3xl scroll-mt-6"
     >
       <CardHeader>
-        <CardTitle>Búsqueda inteligente</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
         <CardDescription>
-          Analizamos el contenido de tus documentos para que puedas encontrarlos
-          por lo que dicen y no sólo por su nombre.
+          {t('description')}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <FormToggleShell
           id={SWITCH_ID}
-          label={DOCUMENT_INDEXING_LABEL}
-          description={DOCUMENT_INDEXING_WARNING}
+          label={tr(DOCUMENT_INDEXING_LABEL)}
+          description={tr(DOCUMENT_INDEXING_WARNING)}
         >
           <Switch
             id={SWITCH_ID}
@@ -114,15 +119,15 @@ export default function SmartSearchSettingsCard({
               className="flex items-center gap-2 text-muted-foreground"
             >
               <Loader2 className="size-4 animate-spin" aria-hidden />
-              Guardando...
+              {t('saving')}
             </span>
           ) : indexingMutation.isError ? (
             <span role="alert" className="text-destructive">
-              {DOCUMENT_INDEXING_ERROR_MESSAGE}
+              {tr(DOCUMENT_INDEXING_ERROR_MESSAGE)}
             </span>
           ) : !canEdit ? (
             <span className="text-muted-foreground">
-              {DOCUMENT_INDEXING_READ_ONLY_MESSAGE}
+              {tr(DOCUMENT_INDEXING_READ_ONLY_MESSAGE)}
             </span>
           ) : null}
         </div>

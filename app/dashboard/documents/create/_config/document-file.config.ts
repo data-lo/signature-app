@@ -20,14 +20,3 @@ export const DOCUMENT_FILE_MAX_SIZE_BYTES = DOCUMENT_FILE_MAX_SIZE_MB * 1024 * 1
 /** Base con la que FilePond formatea los tamaños que muestra: la misma del límite. */
 export const DOCUMENT_FILE_SIZE_BASE = 1024;
 
-export const DOCUMENT_FILE_LABELS = {
-  idle: 'Arrastra tu documento aquí o <span class="filepond--label-action">da clic para seleccionar uno</span>',
-  typeNotAllowed: 'El documento debe estar en formato PDF',
-  /** Segunda línea del error de tipo; sin ella FilePond la muestra en inglés. */
-  expectedTypes: 'Selecciona un archivo PDF',
-  maxSizeExceeded: `El documento debe pesar menos de ${DOCUMENT_FILE_MAX_SIZE}`,
-  /** Segunda línea del error de tamaño; `{filesize}` lo sustituye FilePond por el límite. */
-  maxSize: 'El tamaño máximo es {filesize}',
-} as const;
-
-export const DOCUMENT_FILE_HELP_TEXT = `El documento debe estar en formato PDF y pesar menos de ${DOCUMENT_FILE_MAX_SIZE_MB} MB.`;

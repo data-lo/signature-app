@@ -16,27 +16,26 @@ const personNameSchema = (message: string) =>
   z.string().trim().min(1, message).transform(formatPersonName);
 
 /** Mismo texto que responde el backend cuando el registro llega sin aceptar los términos. */
-export const TERMS_REQUIRED_MESSAGE =
-  'Debes aceptar los términos y condiciones para crear tu cuenta';
+export const TERMS_REQUIRED_MESSAGE = 'auth.validation.termsRequired';
 
 export const registerSchema = z
   .object({
-    firstName: personNameSchema('El nombre es obligatorio'),
-    lastName: personNameSchema('El apellido es obligatorio'),
+    firstName: personNameSchema('auth.validation.firstNameRequired'),
+    lastName: personNameSchema('auth.validation.lastNameRequired'),
     email: z
       .string()
-      .min(1, 'El correo es obligatorio')
-      .email('Correo electrónico inválido'),
-    nationalId: z.string().length(18, 'El CURP debe tener 18 caracteres'),
+      .min(1, 'auth.validation.emailRequired')
+      .email('auth.validation.emailInvalid'),
+    nationalId: z.string().length(18, 'auth.validation.nationalIdLength'),
     taxId: z
       .string()
-      .min(12, 'El RFC debe tener 12 o 13 caracteres')
-      .max(13, 'El RFC debe tener 12 o 13 caracteres')
-      .regex(/^[A-Za-z0-9]+$/, 'El RFC solo debe contener letras y números'),
+      .min(12, 'auth.validation.taxIdLength')
+      .max(13, 'auth.validation.taxIdLength')
+      .regex(/^[A-Za-z0-9]+$/, 'auth.validation.taxIdAlphanumeric'),
     password: z
       .string()
-      .min(8, 'La contraseña debe tener al menos 8 caracteres'),
-    confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
+      .min(8, 'auth.validation.passwordMinLength'),
+    confirmPassword: z.string().min(1, 'auth.validation.confirmPassword'),
     /**
      * Casilla "Acepto los términos y condiciones". Es lo único de la aceptación que viaja al
      * backend: la fecha y la versión las registra el servidor al crear el usuario.
@@ -49,7 +48,7 @@ export const registerSchema = z
       .refine((accepted) => accepted, TERMS_REQUIRED_MESSAGE),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Las contraseñas no coinciden',
+    message: 'auth.validation.passwordsMismatch',
     path: ['confirmPassword'],
   });
 

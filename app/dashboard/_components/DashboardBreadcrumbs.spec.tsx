@@ -1,3 +1,4 @@
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { renderWithProviders, screen } from '@/test-utils';
 import DashboardBreadcrumbs from './DashboardBreadcrumbs';
 import { useDocumentDetail } from '../documents/[documentId]/_hooks/useDocumentDetail';
@@ -194,10 +195,10 @@ describe('DashboardBreadcrumbs', () => {
 
     renderWithProviders(<DashboardBreadcrumbs />);
 
-    expect(screen.getByText(NAV_GROUP_LABELS.settings)).toBeInTheDocument();
+    expect(screen.getByText(translate(NAV_GROUP_LABELS.settings as MessageKey))).toBeInTheDocument();
     expect(
-      screen.getByText(DASHBOARD_PAGES.personalInformation.title),
+      screen.getByText(translate(DASHBOARD_PAGES.personalInformation.title as MessageKey)),
     ).toBeInTheDocument();
-    expect(screen.getByText(DASHBOARD_PAGES.identity.title)).toBeInTheDocument();
+    expect(screen.getByText(translate(DASHBOARD_PAGES.identity.title as MessageKey))).toBeInTheDocument();
   });
 });

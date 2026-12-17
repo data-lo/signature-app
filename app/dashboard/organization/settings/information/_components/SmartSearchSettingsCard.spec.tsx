@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import toast from 'react-hot-toast';
 
@@ -13,14 +14,20 @@ import type { ActiveAccount } from '@/lib/store/types/auth-store.types';
 
 import OrganizationInformationView from './OrganizationInformationView';
 import {
-  DOCUMENT_INDEXING_LABEL,
-  DOCUMENT_INDEXING_READ_ONLY_MESSAGE,
-  DOCUMENT_INDEXING_WARNING,
+  DOCUMENT_INDEXING_LABEL as DOCUMENT_INDEXING_LABEL_KEY,
+  DOCUMENT_INDEXING_READ_ONLY_MESSAGE as DOCUMENT_INDEXING_READ_ONLY_MESSAGE_KEY,
+  DOCUMENT_INDEXING_WARNING as DOCUMENT_INDEXING_WARNING_KEY,
 } from './SmartSearchSettingsCard';
 import {
-  DOCUMENT_INDEXING_DISABLED_MESSAGE,
-  DOCUMENT_INDEXING_ERROR_MESSAGE,
-} from '../_hooks/useUpdateDocumentIndexing';
+  DOCUMENT_INDEXING_DISABLED_MESSAGE as DOCUMENT_INDEXING_DISABLED_MESSAGE_KEY,
+  DOCUMENT_INDEXING_ERROR_MESSAGE as DOCUMENT_INDEXING_ERROR_MESSAGE_KEY,
+} from '../_hooks/useUpdateDocumentIndexing';
+
+const DOCUMENT_INDEXING_LABEL = translate(DOCUMENT_INDEXING_LABEL_KEY);
+const DOCUMENT_INDEXING_READ_ONLY_MESSAGE = translate(DOCUMENT_INDEXING_READ_ONLY_MESSAGE_KEY);
+const DOCUMENT_INDEXING_WARNING = translate(DOCUMENT_INDEXING_WARNING_KEY);
+const DOCUMENT_INDEXING_DISABLED_MESSAGE = translate(DOCUMENT_INDEXING_DISABLED_MESSAGE_KEY);
+const DOCUMENT_INDEXING_ERROR_MESSAGE = translate(DOCUMENT_INDEXING_ERROR_MESSAGE_KEY);
 
 jest.mock('@/lib/api/organizations');
 jest.mock('react-hot-toast', () => ({

@@ -1,0 +1,14 @@
+{
+  "missingToken": "This link doesn't include a signature code. Generate the QR code again from your computer.",
+  "invalidToken": "This signature code is no longer valid. Generate a new one from your computer.",
+  "cannotSignTitle": "You can't sign here",
+  "savedTitle": "Signature saved",
+  "savedDescription": "You can go back to your computer now: the screen updates on its own.",
+  "preparing": "Preparing your signature...",
+  "eyebrow": "Identity and signature",
+  "title": "Draw your signature",
+  "description": "It will be saved to your account and appear on your computer.",
+  "confirm": "Confirm signature",
+  "startError": "The signature capture couldn't start. Please try again.",
+  "saveError": "Your signature couldn't be saved. Please try again."
+}

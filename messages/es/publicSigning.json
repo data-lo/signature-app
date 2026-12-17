@@ -1,0 +1,174 @@
+{
+  "status": {
+    "INVALID": {
+      "title": "Invitación inválida",
+      "message": "Este enlace de firma no es válido. Verifica que lo abriste completo desde el correo de invitación."
+    },
+    "EXPIRED": {
+      "title": "Invitación vencida",
+      "message": "Este enlace de firma ya venció. Pide a quien te envió el documento una nueva invitación."
+    },
+    "REVOKED": {
+      "title": "Invitación revocada",
+      "message": "Este enlace de firma ya no es válido porque se reemplazó o se retiró. Usa el enlace más reciente que recibiste."
+    },
+    "ALREADY_SIGNED": {
+      "title": "Firma completada",
+      "message": "Esta invitación ya no tiene una firma pendiente: el documento ya se firmó. Puedes cerrar esta página."
+    },
+    "DOCUMENT_CANCELLED": {
+      "title": "Documento cancelado",
+      "message": "El documento de esta invitación se canceló y ya no se puede firmar."
+    },
+    "UNAVAILABLE": {
+      "title": "Documento no disponible para firma",
+      "message": "Este documento no tiene una firma pendiente para esta invitación en este momento."
+    },
+    "WAITING_FOR_PREVIOUS_SIGNER": {
+      "title": "Todavía no es tu turno",
+      "message": "Este documento se firma en orden y falta la firma de alguien antes que tú. Te avisaremos por correo cuando sea tu turno; entonces vuelve a abrir tu enlace."
+    },
+    "ACCOUNT_REQUIRED": {
+      "title": "Firma desde tu cuenta",
+      "message": "Esta invitación está vinculada a tu cuenta de Firmalo. Inicia sesión en la plataforma para firmar el documento."
+    },
+    "SESSION_EXPIRED": {
+      "title": "Tu sesión de firma venció",
+      "message": "Por seguridad, la sesión de firma dura poco. Vuelve a abrir el enlace de tu invitación y confirma de nuevo tu correo."
+    },
+    "UNSUPPORTED": {
+      "title": "Tipo de firma no disponible",
+      "message": "Este documento usa un tipo de firma que todavía no se puede completar desde esta página. Contacta a quien te lo envió."
+    },
+    "ERROR": {
+      "title": "No pudimos cargar tu invitación",
+      "message": "Ocurrió un problema inesperado al consultar tu invitación. Intenta de nuevo en unos momentos."
+    }
+  },
+  "errors": {
+    "EMAIL_VERIFICATION_REQUIRED": "Valida el código que enviamos a tu correo antes de firmar.",
+    "IDENTITY_VERIFICATION_REQUIRED": "Antes de firmar tienes que completar la verificación de tu identidad.",
+    "IDENTITY_VERIFICATION_REJECTED": "No pudimos verificar tu identidad. Contacta a quien te envió el documento.",
+    "IDENTITY_DATA_MISMATCH": "La identificación verificada no corresponde a la persona invitada a firmar este documento.",
+    "CERTIFICATE_INVALID": "Tu FIEL no es válida: revisa que el certificado esté vigente y que la llave y la contraseña correspondan.",
+    "CERTIFICATE_REVOKED": "El SAT reporta tu certificado como revocado. Tramita uno nuevo para firmar.",
+    "CERTIFICATE_SUBJECT_MISMATCH": "El titular de la FIEL no corresponde a la persona invitada a firmar este documento.",
+    "SIGNATURE_VALIDATION_FAILED": "La firma no corresponde al documento que revisaste. Vuelve a abrirlo y firma de nuevo.",
+    "SIGNING_SESSION_EXPIRED": "Tu sesión de firma venció. Vuelve a abrir tu invitación y valida el código.",
+    "SIGNING_NOT_AVAILABLE": "Este documento no tiene una firma pendiente para ti en este momento.",
+    "signFailed": "No se pudo registrar la firma.",
+    "verificationStartFailed": "No se pudo iniciar la verificación."
+  },
+  "loadingDocument": "Cargando documento...",
+  "completed": {
+    "all": "El documento quedó firmado por todos. Puedes cerrar esta página.",
+    "others": "Avisaremos a los demás firmantes. Puedes cerrar esta página."
+  },
+  "emailConfirmed": "Correo confirmado.",
+  "signatureRecorded": "Firma registrada",
+  "advanced": {
+    "reviewAndLocation": "Revisa el documento. Al firmar también te pediremos acceso a tu ubicación."
+  },
+  "simple": {
+    "drawFirst": "Dibuja tu firma antes de firmar.",
+    "emailAndIdentityConfirmed": "Correo e identidad confirmados.",
+    "drawHint": "Dibuja tu firma. Se usará en este documento.",
+    "padLabel": "Área para dibujar tu firma",
+    "clear": "Borrar firma"
+  },
+  "identity": {
+    "inReview": "Tu verificación de identidad está en revisión. Esta página se actualizará sola cuando termine; también puedes volver a abrir tu invitación más tarde.",
+    "waiting": "Esperando el resultado de tu verificación de identidad...",
+    "resume": "Continuar verificación",
+    "verify": "Verificar identidad",
+    "title": "Verifica tu identidad",
+    "expiredIntro": "Tu verificación anterior no se completó a tiempo. Vuelve a intentarlo: confirmaremos tu identidad con una identificación oficial y una prueba de vida. Al terminar volverás a esta página.",
+    "intro": "Antes de firmar confirmaremos tu identidad con una identificación oficial y una prueba de vida. Al terminar volverás a esta página."
+  },
+  "code": {
+    "title": "Confirma tu correo",
+    "sendFailed": "No pudimos enviar el código.",
+    "sending": "Enviando código...",
+    "send": "Enviar código",
+    "placeholder": "Código de 6 dígitos",
+    "label": "Código de verificación",
+    "invalid": "El código no es válido.",
+    "verifying": "Verificando...",
+    "verify": "Verificar código",
+    "resend": "Reenviar código",
+    "description": "Para proteger tu firma, enviaremos un código de 6 dígitos a <strong>{email}</strong>. Sin él no se muestra el documento.",
+    "sent": "Te enviamos el código a {email}. Revisa también tu carpeta de correo no deseado.",
+    "undelivered": "El código se generó, pero no pudimos enviar el correo. Solicita otro en unos momentos.",
+    "sendFailedRetry": "No se pudo enviar el código. Intenta de nuevo."
+  },
+  "pageTitle": "Firma de documento",
+  "account": {
+    "loginTitle": "Inicia sesión para firmar",
+    "loginDescription": "Esta invitación está vinculada a tu cuenta de Firmalo. Inicia sesión para revisar y firmar el documento.",
+    "advancedDescription": "Esta invitación está vinculada a tu cuenta. Inicia sesión para firmar con tu FIEL desde tu panel.",
+    "biometricDescription": "Esta invitación está vinculada a tu cuenta. Inicia sesión para verificar tu identidad y firmar desde tu panel.",
+    "simpleDescription": "La firma simple usa la firma registrada en tu cuenta. Inicia sesión (o crea tu cuenta) para verificar tu correo y tu identidad y firmar el documento.",
+    "goToDocument": "Ir al documento",
+    "signIn": "Iniciar sesión",
+    "continue": "Continuar con mi cuenta",
+    "pendingActivation": "Cuenta pendiente de activar",
+    "provisioned": "Tu cuenta todavía no está activada, así que aún no puedes firmar con ella. Te avisaremos por correo cuando puedas completar tu alta."
+  },
+  "yourSignature": "Tu firma",
+  "validatingInvitation": "Validando invitación...",
+  "documentError": "No se pudo cargar el documento de tu invitación.",
+  "retry": "Reintentar",
+  "signing": "Firmando...",
+  "sign": "Firmar",
+  "signDocument": "Firmar documento",
+  "aboutToSign": "Vas a firmar: {documentName}",
+  "method": "Método de firma: {method}",
+  "summary": "Resumen de la firma",
+  "flows": {
+    "SIMPLE": "Simple",
+    "ADVANCED": "FIEL",
+    "BIOMETRIC": "Biometría"
+  },
+  "certificateChecks": {
+    "validity": "Que esté vigente y emitido por el SAT",
+    "revocation": "Que el SAT no lo haya revocado",
+    "subject": "Que su titular sea la persona invitada a firmar"
+  },
+  "guest": {
+    "documentError": "No se pudo cargar el documento de esta invitación.",
+    "yourInvitationEmail": "tu correo de invitación",
+    "signFielFailed": "No se pudo firmar el documento. Revisa tu FIEL e intenta de nuevo.",
+    "startBiometricFailed": "No se pudo iniciar la firma biométrica. Intenta de nuevo.",
+    "invalidLink": "Enlace inválido",
+    "invalidLinkDescription": "Abre esta página desde el enlace del correo de invitación. Si vienes de la verificación, regresa a la pestaña en la que la iniciaste.",
+    "biometricTitle": "Firma con biometría",
+    "fielSigned": "Firmaste con tu FIEL. Guardamos la evidencia de la firma: fecha y hora, tu certificado y la validación por correo.",
+    "fielTitle": "Firma con FIEL sin cuenta",
+    "fielDescription": "No necesitas una cuenta. Confirma que recibiste la invitación y después firma con tu FIEL: llave privada (.key), certificado (.cer) y su contraseña.",
+    "reviewAndSign": "Revisa y firma",
+    "advancedCodeDescription": "Enviaremos un código de 6 dígitos a <strong>{email}</strong> para confirmar que recibiste esta invitación.",
+    "biometricCodeDescription": "Para firmar sin crear una cuenta, confirma que recibiste esta invitación. Enviaremos un código de 6 dígitos a <strong>{email}</strong>.",
+    "accessExpired": "Tu acceso venció. Solicita un nuevo código para continuar con la firma.",
+    "accessInvalid": "Tu acceso venció o ya no es válido. Solicita un nuevo código para continuar con la firma.",
+    "linkedInvitation": "Esta invitación ya está vinculada a una cuenta. Inicia sesión con esa cuenta para firmar.",
+    "step": "Paso {step} de 2 · {text}"
+  },
+  "entry": {
+    "openFromEmail": "Abre esta página desde el enlace completo del correo de invitación. Si vienes de la verificación, regresa a la pestaña en la que la iniciaste.",
+    "redirectingToLogin": "Redirigiendo a inicio de sesión...",
+    "detectingSession": "Detectando sesión...",
+    "linking": "Vinculando tu cuenta a la invitación...",
+    "linked": "Cuenta vinculada. Redirigiendo a tu panel...",
+    "continueAsGuest": "Continuar sin cuenta",
+    "switchAccount": "Cerrar sesión y usar otra cuenta",
+    "title": "Firma este documento",
+    "haveAccount": "¿Ya tienes una cuenta?",
+    "signFromDashboard": "Firmarás desde tu panel privado.",
+    "accountMismatch": "La cuenta activa no corresponde al correo invitado para este documento.",
+    "connectionError": "No pudimos validar tu invitación por un problema de conexión.",
+    "linkError": "No pudimos vincular tu cuenta a la invitación. Intenta de nuevo.",
+    "noLongerPending": "«{documentName}» ya no tiene una firma pendiente para esta invitación.",
+    "sentTo": "La invitación se envió a <strong>{email}</strong>.",
+    "invitationSentTo": "Invitación enviada a <strong>{email}</strong>"
+  }
+}

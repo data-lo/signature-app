@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -19,6 +20,7 @@ export default function IdentityStepHeader({
   status,
   muted = false,
 }: IdentityStepHeaderProps) {
+  const t = useTranslations('identity.stepHeader');
   return (
     <div className="flex items-start gap-3 sm:gap-4">
       <div
@@ -32,7 +34,7 @@ export default function IdentityStepHeader({
       </div>
       <div className="min-w-0 flex-1 space-y-1">
         <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#3a5895] dark:text-primary">
-          Paso {step} de 2
+          {t('stepOf', { step, total: 2 })}
         </p>
         <h2 className={cn('text-base font-semibold leading-snug', muted && 'text-muted-foreground')}>
           {title}

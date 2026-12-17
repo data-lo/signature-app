@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { render, screen } from '@/test-utils';
 import { DocumentParticipation, DocumentStatus } from '@/lib/enums/document';
 import DocumentStatusBadge, {
@@ -65,7 +66,7 @@ describe('resolveDocumentStatusBadge', () => {
   it('usa las etiquetas de DOCUMENT_STATUS_LABELS para todos los estados', () => {
     for (const status of Object.values(DocumentStatus)) {
       expect(resolveDocumentStatusBadge(status).label).toBe(
-        DOCUMENT_STATUS_LABELS[status],
+        translate(DOCUMENT_STATUS_LABELS[status]),
       );
     }
   });

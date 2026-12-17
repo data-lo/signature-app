@@ -1,5 +1,7 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 
 import {
@@ -12,8 +14,8 @@ import { VerificationSection } from '@/app/(public)/_components/VerificationLayo
 import { useVerifiedDocumentDetails } from '../_hooks/useVerifiedDocumentDetails';
 
 /** Aviso si no se pudo consultar la constancia: no dice que la verificación falló, porque no falló. */
-export const CONSERVATION_UNAVAILABLE_MESSAGE =
-  'No pudimos consultar la constancia de conservación en este momento. La verificación del archivo sigue siendo válida; consulta la información pública del documento más tarde.';
+export const CONSERVATION_UNAVAILABLE_MESSAGE: MessageKey =
+  'verification.conservation.unavailable';
 
 /**
  * «Información del documento» y «Constancia de conservación» de un archivo verificado, con las
@@ -38,6 +40,7 @@ export function VerifiedDocumentDetails({
 }: {
   document: { id: string; fileName?: string | null };
 }) {
+  const t = useTranslations();
   const { data, isPending, isError } = useVerifiedDocumentDetails(document.id);
 
   if (data) {
@@ -59,18 +62,18 @@ export function VerifiedDocumentDetails({
         document={{ id: document.id, fileName: document.fileName ?? null }}
         unboxed
       />
-      <VerificationSection title={CONSERVATION_RECORD_TITLE}>
+      <VerificationSection title={t(CONSERVATION_RECORD_TITLE)}>
         {isPending && !isError ? (
           <p
             role="status"
             className="flex items-center gap-2 text-sm text-muted-foreground"
           >
             <Loader2 className="size-4 animate-spin" aria-hidden />
-            Consultando la constancia de conservación…
+            {t('verification.conservation.loading')}
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {CONSERVATION_UNAVAILABLE_MESSAGE}
+            {t(CONSERVATION_UNAVAILABLE_MESSAGE)}
           </p>
         )}
       </VerificationSection>

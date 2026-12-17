@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ export default function DocumentApprovalActions({
   myRole,
   myStatus,
 }: DocumentApprovalActionsProps) {
+  const t = useTranslations('documentDetail');
   const [isRejecting, setIsRejecting] = useState(false);
   const [resolutionNote, setResolutionNote] = useState('');
   const { approveMutation, rejectMutation, isDeciding } =
@@ -61,11 +63,10 @@ export default function DocumentApprovalActions({
           id="document-approval-title"
           className="text-sm font-medium text-foreground"
         >
-          Este documento requiere tu aprobación
+          {t('approval.title')}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Hasta que lo apruebes, los firmantes no reciben la solicitud ni pueden
-          firmarlo.
+          {t('approval.description')}
         </p>
       </div>
 
@@ -80,11 +81,11 @@ export default function DocumentApprovalActions({
             htmlFor="resolutionNote"
             className="text-sm font-medium text-foreground"
           >
-            Motivo del rechazo (opcional)
+            {t('approval.reasonOptional')}
           </label>
           <Textarea
             id="resolutionNote"
-            placeholder="Explica qué hay que corregir antes de volver a enviarlo."
+            placeholder={t('approval.reasonPlaceholder')}
             value={resolutionNote}
             onChange={(event) => setResolutionNote(event.target.value)}
           />
@@ -95,7 +96,7 @@ export default function DocumentApprovalActions({
               disabled={isDeciding}
               onClick={() => rejectMutation.mutate(resolutionNote)}
             >
-              {rejectMutation.isPending ? 'Rechazando...' : 'Confirmar rechazo'}
+              {rejectMutation.isPending ? t('rejecting') : t('approval.confirmReject')}
             </Button>
             <Button
               type="button"
@@ -103,7 +104,7 @@ export default function DocumentApprovalActions({
               disabled={isDeciding}
               onClick={() => setIsRejecting(false)}
             >
-              Cancelar
+              {t('cancel')}
             </Button>
           </div>
         </div>
@@ -114,7 +115,7 @@ export default function DocumentApprovalActions({
             disabled={isDeciding}
             onClick={() => approveMutation.mutate()}
           >
-            {approveMutation.isPending ? 'Aprobando...' : 'Aprobar'}
+            {approveMutation.isPending ? t('approval.approving') : t('approval.approve')}
           </Button>
           <Button
             type="button"
@@ -122,7 +123,7 @@ export default function DocumentApprovalActions({
             disabled={isDeciding}
             onClick={() => setIsRejecting(true)}
           >
-            Rechazar
+            {t('rejectAction')}
           </Button>
         </div>
       )}

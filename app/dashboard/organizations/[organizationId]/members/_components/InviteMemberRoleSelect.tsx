@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { Control } from 'react-hook-form';
 
@@ -47,8 +49,10 @@ export default function InviteMemberRoleSelect({
   control,
   rolesQuery,
 }: InviteMemberRoleSelectProps) {
+  const t = useTranslations('members.editRole');
+  const tr = useTranslate();
   if (rolesQuery.isPending) {
-    return <FormSelectSkeleton label="Rol" />;
+    return <FormSelectSkeleton label={t('role')} />;
   }
 
   if (rolesQuery.isError) {
@@ -60,12 +64,12 @@ export default function InviteMemberRoleSelect({
       control={control}
       name="roleId"
       id="invite-role"
-      label="Rol"
+      label={t('role')}
       required
-      placeholder="Selecciona un rol"
+      placeholder={t('rolePlaceholder')}
       options={assignableMemberRoles(rolesQuery.data).map((role) => ({
         value: role.id,
-        label: formatRoleName(role.name),
+        label: formatRoleName(role.name, tr),
       }))}
     />
   );

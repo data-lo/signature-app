@@ -1,3 +1,4 @@
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
 import { DocumentStatus, DocumentView } from '@/lib/enums/document';
 
 /**
@@ -68,13 +69,13 @@ export const DEFAULT_DOCUMENTS_FILTERS: DocumentsFilters = {
   signedTo: '',
 };
 
-export const DOCUMENT_VIEW_LABELS: Record<DocumentView, string> = {
-  [DocumentView.All]: 'Todos',
-  [DocumentView.RequiresMySignature]: 'Pendientes de mi firma',
-  [DocumentView.Pending]: 'En proceso',
-  [DocumentView.Completed]: 'Completados',
-  [DocumentView.CreatedByMe]: 'Creados por mí',
-};
+export const DOCUMENT_VIEW_LABELS = {
+  [DocumentView.All]: 'documents.views.all',
+  [DocumentView.RequiresMySignature]: 'documents.views.requiresMySignature',
+  [DocumentView.Pending]: 'documents.views.pending',
+  [DocumentView.Completed]: 'documents.views.completed',
+  [DocumentView.CreatedByMe]: 'documents.views.createdByMe',
+} as const satisfies Record<DocumentView, MessageKey>;
 
 /**
  * Pestañas de la bandeja, en el orden del diseño. Cada una es un `view` del endpoint, así que lo
@@ -101,7 +102,7 @@ export const DOCUMENT_INBOX_TABS: readonly DocumentView[] = [
 export const CREATED_BY_ME_FILTER_LABEL = DOCUMENT_VIEW_LABELS[DocumentView.CreatedByMe];
 
 /** Rótulo del filtro de archivados, igual en el panel y en su chip. */
-export const ARCHIVED_FILTER_LABEL = 'Archivados';
+export const ARCHIVED_FILTER_LABEL = 'documents.filters.archived';
 
 /**
  * Etiqueta de cada estado del documento: la misma en el listado (`DocumentStatusBadge`), en el
@@ -109,18 +110,18 @@ export const ARCHIVED_FILTER_LABEL = 'Archivados';
  * quien lo mira, con una sola excepción en la bandeja: "Por firmar" cuando la firma que
  * falta es la del usuario (ver `resolveDocumentStatusBadge`).
  */
-export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
-  [DocumentStatus.Created]: 'Creado',
-  [DocumentStatus.PendingApproval]: 'Pendiente de aprobación',
-  [DocumentStatus.PendingSignature]: 'Pendiente de firma',
-  [DocumentStatus.CertificationPending]: 'Certificación en proceso',
-  [DocumentStatus.CertificationFailed]: 'Observación en certificado',
-  [DocumentStatus.Completed]: 'Completado',
-  [DocumentStatus.Rejected]: 'Rechazado',
-  [DocumentStatus.Expired]: 'Expirado',
-  [DocumentStatus.CancellationPending]: 'Cancelación pendiente',
-  [DocumentStatus.Cancelled]: 'Cancelado',
-};
+export const DOCUMENT_STATUS_LABELS = {
+  [DocumentStatus.Created]: 'documents.status.CREATED',
+  [DocumentStatus.PendingApproval]: 'documents.status.PENDING_APPROVAL',
+  [DocumentStatus.PendingSignature]: 'documents.status.PENDING_SIGNATURE',
+  [DocumentStatus.CertificationPending]: 'documents.status.CERTIFICATION_PENDING',
+  [DocumentStatus.CertificationFailed]: 'documents.status.CERTIFICATION_FAILED',
+  [DocumentStatus.Completed]: 'documents.status.COMPLETED',
+  [DocumentStatus.Rejected]: 'documents.status.REJECTED',
+  [DocumentStatus.Expired]: 'documents.status.EXPIRED',
+  [DocumentStatus.CancellationPending]: 'documents.status.CANCELLATION_PENDING',
+  [DocumentStatus.Cancelled]: 'documents.status.CANCELLED',
+} as const satisfies Record<DocumentStatus, MessageKey>;
 
 export const DOCUMENT_STATUS_OPTIONS: DocumentStatus[] = [
   DocumentStatus.Created,
@@ -146,9 +147,11 @@ export interface ActiveFilterChip {
   remove: (filters: DocumentsFilters) => DocumentsFilters;
 }
 
-function formatDateRange(from: string, to: string): string {
+function formatDateRange(from: string, to: string, t: Translate): string {
   if (from && to) return `${from} → ${to}`;
-  return from ? `desde ${from}` : `hasta ${to}`;
+  return from
+    ? t('documents.filters.rangeFrom', { date: from })
+    : t('documents.filters.rangeTo', { date: to });
 }
 
 /**
@@ -169,13 +172,14 @@ function formatDateRange(from: string, to: string): string {
  */
 export function activeFilterChips(
   filters: DocumentsFilters,
+  t: Translate = translate,
 ): ActiveFilterChip[] {
   const chips: ActiveFilterChip[] = [];
 
   if (filters.createdByMe) {
     chips.push({
       id: 'createdByMe',
-      label: CREATED_BY_ME_FILTER_LABEL,
+      label: t(CREATED_BY_ME_FILTER_LABEL),
       remove: (current) => ({ ...current, createdByMe: false }),
     });
   }
@@ -183,7 +187,7 @@ export function activeFilterChips(
   if (filters.archived) {
     chips.push({
       id: 'archived',
-      label: ARCHIVED_FILTER_LABEL,
+      label: t(ARCHIVED_FILTER_LABEL),
       remove: (current) => ({ ...current, archived: false }),
     });
   }
@@ -191,7 +195,7 @@ export function activeFilterChips(
   filters.statuses.forEach((status) => {
     chips.push({
       id: `status:${status}`,
-      label: DOCUMENT_STATUS_LABELS[status],
+      label: t(DOCUMENT_STATUS_LABELS[status]),
       remove: (current) => ({
         ...current,
         statuses: current.statuses.filter((item) => item !== status),
@@ -202,7 +206,7 @@ export function activeFilterChips(
   if (filters.participant) {
     chips.push({
       id: 'participant',
-      label: `Participante: ${filters.participant}`,
+      label: t('documents.filters.participantChip', { participant: filters.participant }),
       remove: (current) => ({ ...current, participant: '' }),
     });
   }
@@ -210,7 +214,9 @@ export function activeFilterChips(
   if (filters.createdFrom || filters.createdTo) {
     chips.push({
       id: 'created',
-      label: `Creación ${formatDateRange(filters.createdFrom, filters.createdTo)}`,
+      label: t('documents.filters.createdChip', {
+        range: formatDateRange(filters.createdFrom, filters.createdTo, t),
+      }),
       remove: (current) => ({ ...current, createdFrom: '', createdTo: '' }),
     });
   }
@@ -218,7 +224,9 @@ export function activeFilterChips(
   if (filters.signedFrom || filters.signedTo) {
     chips.push({
       id: 'signed',
-      label: `Firma ${formatDateRange(filters.signedFrom, filters.signedTo)}`,
+      label: t('documents.filters.signedChip', {
+        range: formatDateRange(filters.signedFrom, filters.signedTo, t),
+      }),
       remove: (current) => ({ ...current, signedFrom: '', signedTo: '' }),
     });
   }

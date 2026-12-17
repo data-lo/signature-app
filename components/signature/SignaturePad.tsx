@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
   forwardRef,
   useCallback,
@@ -130,10 +131,11 @@ const SignaturePad = forwardRef<SignaturePadHandle, SignaturePadProps>(
       disabled = false,
       height = 220,
       className,
-      ariaLabel = 'Área para dibujar tu firma',
+      ariaLabel,
     },
     ref,
   ) {
+    const t = useTranslations('signing.drawer');
     const canvasRef = useRef<HTMLCanvasElement>(null);
     /**
      * Puntero que está dibujando, o `null` si no hay trazo en curso.
@@ -409,7 +411,7 @@ const SignaturePad = forwardRef<SignaturePadHandle, SignaturePadProps>(
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? t('canvasLabel')}
         className={className}
         style={{
           width: '100%',

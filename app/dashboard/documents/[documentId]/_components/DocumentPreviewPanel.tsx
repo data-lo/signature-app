@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
@@ -31,6 +32,7 @@ export default function DocumentPreviewPanel({
   onRetry,
   isBlocked,
 }: DocumentPreviewPanelProps) {
+  const t = useTranslations('documentDetail');
   return (
     <div className="relative h-[75vh] lg:h-[calc(100vh-3rem)]">
       <Card className="h-full overflow-hidden p-0">
@@ -38,13 +40,11 @@ export default function DocumentPreviewPanel({
           {isLoading ? (
             <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              Cargando documento...
+              {t('loading')}
             </div>
           ) : isError || !fileUrl ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-              <ErrorAlert message={<>
-                No se pudo cargar el archivo del documento.
-              </>} />
+              <ErrorAlert message={t('preview.fileError')} />
               <Button
                 type="button"
                 variant="outline"
@@ -52,7 +52,7 @@ export default function DocumentPreviewPanel({
                 disabled={isRetrying}
                 onClick={onRetry}
               >
-                {isRetrying ? 'Reintentando...' : 'Reintentar'}
+                {isRetrying ? t('preview.retrying') : t('retry')}
               </Button>
             </div>
           ) : (
@@ -64,8 +64,7 @@ export default function DocumentPreviewPanel({
       {isBlocked && (
         <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-background/70 backdrop-blur-sm">
           <p className="max-w-xs rounded-lg bg-popover px-4 py-3 text-center text-sm font-medium text-popover-foreground shadow-sm ring-1 ring-foreground/10">
-            Tu firma no ha sido configurada. Por favor confígurala para
-            continuar.
+            {t('signatureNotConfigured')}
           </p>
         </div>
       )}

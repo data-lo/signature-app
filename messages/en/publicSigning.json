@@ -1,0 +1,174 @@
+{
+  "status": {
+    "INVALID": {
+      "title": "Invalid invitation",
+      "message": "This signing link isn't valid. Check that you opened the full link from the invitation email."
+    },
+    "EXPIRED": {
+      "title": "Invitation expired",
+      "message": "This signing link has expired. Ask the person who sent you the document for a new invitation."
+    },
+    "REVOKED": {
+      "title": "Invitation revoked",
+      "message": "This signing link is no longer valid because it was replaced or withdrawn. Use the most recent link you received."
+    },
+    "ALREADY_SIGNED": {
+      "title": "Signature completed",
+      "message": "This invitation no longer has a pending signature: the document was already signed. You can close this page."
+    },
+    "DOCUMENT_CANCELLED": {
+      "title": "Document cancelled",
+      "message": "This invitation's document was cancelled and can no longer be signed."
+    },
+    "UNAVAILABLE": {
+      "title": "Document not available for signing",
+      "message": "This document doesn't have a pending signature for this invitation right now."
+    },
+    "WAITING_FOR_PREVIOUS_SIGNER": {
+      "title": "It's not your turn yet",
+      "message": "This document is signed in order and someone before you still has to sign. We'll email you when it's your turn; then open your link again."
+    },
+    "ACCOUNT_REQUIRED": {
+      "title": "Sign from your account",
+      "message": "This invitation is linked to your Firmalo account. Sign in to the platform to sign the document."
+    },
+    "SESSION_EXPIRED": {
+      "title": "Your signing session expired",
+      "message": "For security, the signing session is short. Open your invitation link again and confirm your email again."
+    },
+    "UNSUPPORTED": {
+      "title": "Signature type not available",
+      "message": "This document uses a signature type that can't be completed from this page yet. Contact the person who sent it to you."
+    },
+    "ERROR": {
+      "title": "We couldn't load your invitation",
+      "message": "An unexpected problem occurred while checking your invitation. Try again in a few moments."
+    }
+  },
+  "errors": {
+    "EMAIL_VERIFICATION_REQUIRED": "Validate the code we sent to your email before signing.",
+    "IDENTITY_VERIFICATION_REQUIRED": "Before signing you must complete your identity verification.",
+    "IDENTITY_VERIFICATION_REJECTED": "We couldn't verify your identity. Contact the person who sent you the document.",
+    "IDENTITY_DATA_MISMATCH": "The verified ID doesn't match the person invited to sign this document.",
+    "CERTIFICATE_INVALID": "Your FIEL isn't valid: check that the certificate is current and that the key and password match.",
+    "CERTIFICATE_REVOKED": "The SAT reports your certificate as revoked. Get a new one to sign.",
+    "CERTIFICATE_SUBJECT_MISMATCH": "The FIEL holder doesn't match the person invited to sign this document.",
+    "SIGNATURE_VALIDATION_FAILED": "The signature doesn't match the document you reviewed. Open it again and sign again.",
+    "SIGNING_SESSION_EXPIRED": "Your signing session expired. Open your invitation again and validate the code.",
+    "SIGNING_NOT_AVAILABLE": "This document doesn't have a pending signature for you right now.",
+    "signFailed": "The signature couldn't be recorded.",
+    "verificationStartFailed": "The verification couldn't be started."
+  },
+  "loadingDocument": "Loading document...",
+  "completed": {
+    "all": "Everyone has signed the document. You can close this page.",
+    "others": "We'll notify the other signers. You can close this page."
+  },
+  "emailConfirmed": "Email confirmed.",
+  "signatureRecorded": "Signature recorded",
+  "advanced": {
+    "reviewAndLocation": "Review the document. When you sign we'll also ask for access to your location."
+  },
+  "simple": {
+    "drawFirst": "Draw your signature before signing.",
+    "emailAndIdentityConfirmed": "Email and identity confirmed.",
+    "drawHint": "Draw your signature. It will be used on this document.",
+    "padLabel": "Area to draw your signature",
+    "clear": "Clear signature"
+  },
+  "identity": {
+    "inReview": "Your identity verification is under review. This page will update on its own when it's done; you can also open your invitation again later.",
+    "waiting": "Waiting for your identity verification result...",
+    "resume": "Continue verification",
+    "verify": "Verify identity",
+    "title": "Verify your identity",
+    "expiredIntro": "Your previous verification wasn't completed in time. Try again: we'll confirm your identity with an official ID and a liveness check. When you finish you'll come back to this page.",
+    "intro": "Before signing we'll confirm your identity with an official ID and a liveness check. When you finish you'll come back to this page."
+  },
+  "code": {
+    "title": "Confirm your email",
+    "sendFailed": "We couldn't send the code.",
+    "sending": "Sending code...",
+    "send": "Send code",
+    "placeholder": "6-digit code",
+    "label": "Verification code",
+    "invalid": "The code isn't valid.",
+    "verifying": "Verifying...",
+    "verify": "Verify code",
+    "resend": "Resend code",
+    "description": "To protect your signature, we'll send a 6-digit code to <strong>{email}</strong>. The document isn't shown without it.",
+    "sent": "We sent the code to {email}. Also check your spam folder.",
+    "undelivered": "The code was generated, but we couldn't send the email. Request another one in a few moments.",
+    "sendFailedRetry": "The code couldn't be sent. Try again."
+  },
+  "pageTitle": "Document signing",
+  "account": {
+    "loginTitle": "Sign in to sign",
+    "loginDescription": "This invitation is linked to your Firmalo account. Sign in to review and sign the document.",
+    "advancedDescription": "This invitation is linked to your account. Sign in to sign with your FIEL from your dashboard.",
+    "biometricDescription": "This invitation is linked to your account. Sign in to verify your identity and sign from your dashboard.",
+    "simpleDescription": "The simple signature uses the signature registered in your account. Sign in (or create your account) to verify your email and identity and sign the document.",
+    "goToDocument": "Go to document",
+    "signIn": "Sign in",
+    "continue": "Continue with my account",
+    "pendingActivation": "Account pending activation",
+    "provisioned": "Your account isn't activated yet, so you can't sign with it yet. We'll email you when you can complete your sign-up."
+  },
+  "yourSignature": "Your signature",
+  "validatingInvitation": "Validating invitation...",
+  "documentError": "Your invitation's document couldn't be loaded.",
+  "retry": "Retry",
+  "signing": "Signing...",
+  "sign": "Sign",
+  "signDocument": "Sign document",
+  "aboutToSign": "You're about to sign: {documentName}",
+  "method": "Signing method: {method}",
+  "summary": "Signature summary",
+  "flows": {
+    "SIMPLE": "Simple",
+    "ADVANCED": "FIEL",
+    "BIOMETRIC": "Biometrics"
+  },
+  "certificateChecks": {
+    "validity": "That it's current and issued by the SAT",
+    "revocation": "That the SAT hasn't revoked it",
+    "subject": "That its holder is the person invited to sign"
+  },
+  "guest": {
+    "documentError": "This invitation's document couldn't be loaded.",
+    "yourInvitationEmail": "your invitation email",
+    "signFielFailed": "The document couldn't be signed. Check your FIEL and try again.",
+    "startBiometricFailed": "The biometric signature couldn't be started. Try again.",
+    "invalidLink": "Invalid link",
+    "invalidLinkDescription": "Open this page from the link in the invitation email. If you came from the verification, go back to the tab where you started it.",
+    "biometricTitle": "Sign with biometrics",
+    "fielSigned": "You signed with your FIEL. We saved the signature evidence: date and time, your certificate and the email validation.",
+    "fielTitle": "Sign with FIEL without an account",
+    "fielDescription": "You don't need an account. Confirm that you received the invitation and then sign with your FIEL: private key (.key), certificate (.cer) and its password.",
+    "reviewAndSign": "Review and sign",
+    "advancedCodeDescription": "We'll send a 6-digit code to <strong>{email}</strong> to confirm that you received this invitation.",
+    "biometricCodeDescription": "To sign without creating an account, confirm that you received this invitation. We'll send a 6-digit code to <strong>{email}</strong>.",
+    "accessExpired": "Your access expired. Request a new code to continue signing.",
+    "accessInvalid": "Your access expired or is no longer valid. Request a new code to continue signing.",
+    "linkedInvitation": "This invitation is already linked to an account. Sign in with that account to sign.",
+    "step": "Step {step} of 2 · {text}"
+  },
+  "entry": {
+    "openFromEmail": "Open this page from the full link in the invitation email. If you came from the verification, go back to the tab where you started it.",
+    "redirectingToLogin": "Redirecting to sign in...",
+    "detectingSession": "Detecting session...",
+    "linking": "Linking your account to the invitation...",
+    "linked": "Account linked. Redirecting to your dashboard...",
+    "continueAsGuest": "Continue without an account",
+    "switchAccount": "Sign out and use another account",
+    "title": "Sign this document",
+    "haveAccount": "Already have an account?",
+    "signFromDashboard": "You'll sign from your private dashboard.",
+    "accountMismatch": "The active account doesn't match the email invited for this document.",
+    "connectionError": "We couldn't validate your invitation because of a connection problem.",
+    "linkError": "We couldn't link your account to the invitation. Try again.",
+    "noLongerPending": "“{documentName}” no longer has a pending signature for this invitation.",
+    "sentTo": "The invitation was sent to <strong>{email}</strong>.",
+    "invitationSentTo": "Invitation sent to <strong>{email}</strong>"
+  }
+}

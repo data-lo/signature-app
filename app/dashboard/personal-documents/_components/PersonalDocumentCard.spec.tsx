@@ -1,9 +1,11 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { renderWithProviders, screen } from '@/test-utils';
 import {
   INE_DOCUMENT,
   SIGNATURE_DOCUMENT,
 } from '../_config/personal-documents.config';
 import PersonalDocumentCard from './PersonalDocumentCard';
+
 
 // El dropzone real monta FilePond (necesita las APIs de archivos del navegador): se reemplaza por
 // un marcador, ya que aquí solo importa si la tarjeta lo ofrece o no.
@@ -43,7 +45,7 @@ describe('PersonalDocumentCard', () => {
       screen.getByText('Previsualización de firma.png'),
     ).toBeInTheDocument();
     expect(screen.getByText('Dropzone')).toBeInTheDocument();
-    expect(screen.getByText(SIGNATURE_DOCUMENT.hint)).toBeInTheDocument();
+    expect(screen.getByText(translate(SIGNATURE_DOCUMENT.hint))).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /eliminar/i }),
     ).not.toBeInTheDocument();

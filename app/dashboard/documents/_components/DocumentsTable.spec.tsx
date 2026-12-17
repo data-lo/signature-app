@@ -1,10 +1,11 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { useState, type ComponentProps } from 'react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
 import DocumentsTableBase, {
   documentDetailHref,
   documentRowIndex,
-  EMPTY_DOCUMENTS_MESSAGE,
+  EMPTY_DOCUMENTS_MESSAGE as EMPTY_DOCUMENTS_MESSAGE_KEY,
   type DocumentListItem,
 } from './DocumentsTable';
 import {
@@ -21,7 +22,9 @@ import {
   ParticipantRole,
   ParticipantStatus,
   SignatureType,
-} from '@/lib/enums/document';
+} from '@/lib/enums/document';
+
+const EMPTY_DOCUMENTS_MESSAGE = translate(EMPTY_DOCUMENTS_MESSAGE_KEY);
 
 jest.mock('../_hooks/useDownloadDocument');
 jest.mock('../_hooks/useArchiveCompletedDocument');

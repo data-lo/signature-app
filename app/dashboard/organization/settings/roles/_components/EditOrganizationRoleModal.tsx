@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,6 +41,8 @@ export default function EditOrganizationRoleModal({
   onConfirm,
   confirming,
 }: EditOrganizationRoleModalProps) {
+  const t = useTranslations('organization.roles');
+  const tc = useTranslations('common.actions');
   const open = role !== null;
 
   const {
@@ -72,9 +75,9 @@ export default function EditOrganizationRoleModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Editar rol</DialogTitle>
+          <DialogTitle>{t('editTitle')}</DialogTitle>
           <DialogDescription>
-            Cambia el nombre o los permisos de {role?.name}.
+            {t('editDescription', { name: role?.name ?? '' })}
           </DialogDescription>
         </DialogHeader>
 
@@ -82,13 +85,13 @@ export default function EditOrganizationRoleModal({
           <FieldGroup>
             <TextField
               id="edit-role-name"
-              label="Nombre"
+              label={t('name')}
               error={errors.name}
               {...register('name')}
             />
 
             <Field>
-              <FieldLabel>Permisos</FieldLabel>
+              <FieldLabel>{t('permissions')}</FieldLabel>
               <Controller
                 control={control}
                 name="permissionKeys"
@@ -110,10 +113,10 @@ export default function EditOrganizationRoleModal({
               onClick={() => onOpenChange(false)}
               disabled={confirming}
             >
-              Cancelar
+              {tc('cancel')}
             </Button>
             <Button type="submit" disabled={!isValid || confirming}>
-              {confirming ? 'Guardando...' : 'Guardar'}
+              {confirming ? t('saving') : t('save')}
             </Button>
           </DialogFooter>
         </Form>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -44,6 +45,7 @@ export function useCreateDocumentForm({
   onSubmitted,
   onInvalid,
 }: UseCreateDocumentFormParams) {
+  const t = useTranslate();
   const currentUserQuery = useCurrentUser();
   const createDocumentSignaturesMutation = useCreateDocumentSignatures();
   const isDocumentIndexingEnabled = useDocumentIndexingEnabled();
@@ -163,7 +165,7 @@ export function useCreateDocumentForm({
     /** Cuántos testigos hay hoy en el formulario (solo informativo: alimenta el resumen). */
     witnessCount: countWitnesses(collaborators),
     /** Firmantes a los que todavía les falta colocar su firma en el PDF, por nombre. */
-    signersWithoutPosition: signersWithoutPosition(collaborators),
+    signersWithoutPosition: signersWithoutPosition(collaborators, t),
     /**
      * Si la organización activa deja mandar documentos a Búsqueda Inteligente (ver
      * `useDocumentIndexingEnabled`). Apagado, la casilla no se ofrece y se envía `false`.
@@ -191,7 +193,7 @@ export function useCreateDocumentForm({
       createDocumentSignaturesMutation.isError && !insufficientBiometricCredits
         ? getUploadErrorMessage(
             createDocumentSignaturesMutation.error,
-            CREATE_DOCUMENT_ERROR_MESSAGE,
+            t(CREATE_DOCUMENT_ERROR_MESSAGE),
           )
         : undefined,
   };
