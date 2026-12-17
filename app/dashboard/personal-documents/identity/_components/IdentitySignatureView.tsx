@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Loader2 } from 'lucide-react';
 import { useIdentityVerification } from '../_hooks/useIdentityVerification';
@@ -26,6 +27,7 @@ import SignatureCard from './SignatureCard';
  * uno.
  */
 export default function IdentitySignatureView() {
+  const t = useTranslations('identity.view');
   const { data, isLoading, isError, refetch } = useIdentityVerification();
   const startMutation = useStartDiditVerification();
 
@@ -33,7 +35,7 @@ export default function IdentitySignatureView() {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />
-        Cargando tu información...
+        {t('loading')}
       </div>
     );
   }
@@ -41,16 +43,13 @@ export default function IdentitySignatureView() {
   if (isError || !data) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <ErrorAlert message={<>
-          No se pudo cargar el estado de tu identidad. Intenta de nuevo más
-          tarde.
-        </>} />
+        <ErrorAlert message={t('loadError')} />
         <button
           type="button"
           className="text-sm underline"
           onClick={() => refetch()}
         >
-          Reintentar
+          {t('retry')}
         </button>
       </div>
     );

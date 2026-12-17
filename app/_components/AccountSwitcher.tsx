@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { Building2, ChevronDown, Loader2, Plus } from 'lucide-react';
 import {
   DropdownMenu,
@@ -26,13 +27,29 @@ import type { AccountListEntry } from '@/lib/store/types/auth-store.types';
  * Una cuenta personal no tiene nombre que elegir: es una sola por usuario y se llama igual para
  * todos.
  */
-function labelFor(account: AccountListEntry): string {
-  if (account.accountType !== 'ORGANIZATION') return 'Mi cuenta personal';
-
+/**
+ * Nombre visible de una cuenta en el selector.
+ *
+ * @param account - Cuenta del catálogo.
+ * @param t - Traductor de `navigation.accountSwitcher`.
+ * @returns "Mi cuenta personal" para la personal; el nombre de la organización en otro caso.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * labelFor(account, t); // 'Acme S.A. de C.V.'
+ * ```
+ */
+function labelFor(
+  account: AccountListEntry,
+  t: ReturnType<typeof useTranslations<'navigation.accountSwitcher'>>,
+): string {
+  if (account.accountType !== 'ORGANIZATION') return t('personalAccount');
   return (
     account.organizationDisplayName ??
     account.organizationName ??
-    'Organización'
+    t('organization')
   );
 }
 
@@ -53,6 +70,7 @@ function labelFor(account: AccountListEntry): string {
  * plan.
  */
 export default function AccountSwitcher() {
+  const t = useTranslations('navigation.accountSwitcher');
   const router = useRouter();
   const accountsList = useAuthStore((state) => state.accountsList);
   const activeAccount = useAuthStore((state) => state.activeAccount);
@@ -74,25 +92,25 @@ export default function AccountSwitcher() {
           <Building2 className="size-3.5" />
         )}
         {isSwitching
-          ? 'Cambiando…'
+          ? t('switching')
           : activeEntry
-            ? labelFor(activeEntry)
-            : 'Cuenta'}
+            ? labelFor(activeEntry, t)
+            : t('account')}
         <ChevronDown className="size-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Cambiar de cuenta</DropdownMenuLabel>
+          <DropdownMenuLabel>{t('switchAccount')}</DropdownMenuLabel>
           {accountsList.map((account) => (
             <DropdownMenuItem
               key={account.id}
               disabled={isSwitching}
               onClick={() => void switchActiveAccount(account)}
             >
-              {labelFor(account)}
+              {labelFor(account, t)}
               {account.id === activeAccount?.id && (
                 <span className="ml-auto text-xs text-muted-foreground">
-                  Actual
+                  {t('current')}
                 </span>
               )}
             </DropdownMenuItem>
@@ -103,7 +121,7 @@ export default function AccountSwitcher() {
           onClick={() => router.push('/dashboard/organization/create')}
         >
           <Plus className="size-4" />
-          Crear organización
+          {t('createOrganization')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

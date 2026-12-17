@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useBillingAccess } from '@/lib/hooks/useBillingAccess';
 import { usePaymentServices } from '../_hooks/usePaymentServices';
 import { useCreateCheckoutSession } from '../_hooks/useCreateCheckoutSession';
@@ -25,6 +26,7 @@ import PaymentServicesSkeleton from './PaymentServicesSkeleton';
  * sería invitar a pagar dos veces por lo mismo.
  */
 export default function PaymentServicesView() {
+  const t = useTranslations('plans.catalog');
   const { data: services, isPending } = usePaymentServices();
   /**
    * Comparte `queryKey` con la consulta que `AuthProvider` ya monta, así que esto no dispara una
@@ -54,7 +56,7 @@ export default function PaymentServicesView() {
   if (!services?.length) {
     return (
       <p className="text-sm text-muted-foreground">
-        Todavía no hay servicios disponibles para contratar.
+        {t('empty')}
       </p>
     );
   }

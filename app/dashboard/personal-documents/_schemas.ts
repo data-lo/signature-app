@@ -14,21 +14,21 @@ const INE_ALLOWED_TYPES = [
 ];
 
 export const ineFileSchema = z
-  .instanceof(File, { message: 'La identificación (INE) es obligatoria' })
+  .instanceof(File, { message: 'personalDocuments.validation.ineRequired' })
   .refine((file) => INE_ALLOWED_TYPES.includes(file.type), {
-    message: 'La identificación debe estar en formato PDF, JPG o PNG',
+    message: 'personalDocuments.validation.ineFormat',
   })
   .refine((file) => file.size <= MAX_INE_SIZE_BYTES, {
-    message: 'La identificación debe pesar menos de 20MB',
+    message: 'personalDocuments.validation.ineSize',
   });
 
 export const signatureFileSchema = z
-  .instanceof(File, { message: 'La firma digital es obligatoria' })
+  .instanceof(File, { message: 'personalDocuments.validation.signatureRequired' })
   .refine((file) => file.type === 'image/png', {
-    message: 'La firma debe estar en formato PNG',
+    message: 'personalDocuments.validation.signatureFormat',
   })
   .refine((file) => file.size <= MAX_SIGNATURE_SIZE_BYTES, {
-    message: 'La firma debe pesar menos de 10MB',
+    message: 'personalDocuments.validation.signatureSize',
   });
 
 export const personalDocumentsSchema = z.object({
@@ -45,12 +45,12 @@ export const updatePersonalInfoSchema = z.object({
     .string()
     .trim()
     .regex(/^[0-9]{7,15}$/, {
-      message: 'El teléfono debe tener entre 7 y 15 dígitos',
+      message: 'personalDocuments.validation.phone',
     }),
   secondaryEmail: z
     .string()
     .trim()
-    .email({ message: 'Correo electrónico inválido' }),
+    .email({ message: 'personalDocuments.validation.email' }),
 });
 
 export type UpdatePersonalInfoFormValues = z.infer<
@@ -64,14 +64,14 @@ export type UpdatePersonalInfoFormValues = z.infer<
  */
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Ingresa tu contraseña actual'),
+    currentPassword: z.string().min(1, 'personalDocuments.validation.currentPasswordRequired'),
     newPassword: z
       .string()
-      .min(8, 'La contraseña debe tener al menos 8 caracteres'),
-    confirmPassword: z.string().min(1, 'Confirma tu nueva contraseña'),
+      .min(8, 'personalDocuments.validation.passwordMinLength'),
+    confirmPassword: z.string().min(1, 'personalDocuments.validation.confirmPasswordRequired'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: 'Las contraseñas no coinciden',
+    message: 'personalDocuments.validation.passwordMismatch',
     path: ['confirmPassword'],
   });
 

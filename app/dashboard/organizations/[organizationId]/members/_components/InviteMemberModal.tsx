@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -59,6 +60,8 @@ interface InviteMemberModalProps {
 export default function InviteMemberModal({
   organizationId,
 }: InviteMemberModalProps) {
+  const t = useTranslations('members.invite');
+  const tc = useTranslations('common.actions');
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -123,7 +126,7 @@ export default function InviteMemberModal({
         return;
       }
 
-      toast.success('Invitación enviada correctamente');
+      toast.success(t('sent'));
       handleOpenChange(false);
       router.refresh();
     });
@@ -133,14 +136,13 @@ export default function InviteMemberModal({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button variant="outline" />}>
         <UserPlus className="size-4" />
-        Invitar miembro
+        {t('title')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invitar miembro</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
-            Ingresa el correo del nuevo miembro y selecciona su rol dentro de la
-            organización.
+            {t('description')}
           </DialogDescription>
         </DialogHeader>
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -149,9 +151,9 @@ export default function InviteMemberModal({
               control={control}
               name="email"
               id="invite-email"
-              label="Correo electrónico"
+              label={t('email')}
               type="email"
-              placeholder="nuevo.miembro@empresa.com"
+              placeholder={t('emailPlaceholder')}
               required
             />
 
@@ -168,13 +170,13 @@ export default function InviteMemberModal({
               onClick={() => handleOpenChange(false)}
               disabled={isPending}
             >
-              Cancelar
+              {tc('cancel')}
             </Button>
             <Button
               type="submit"
               disabled={!rolesReady || !isValid || isPending}
             >
-              {isPending ? 'Enviando...' : 'Enviar invitación'}
+              {isPending ? t('sending') : t('send')}
             </Button>
           </DialogFooter>
         </Form>

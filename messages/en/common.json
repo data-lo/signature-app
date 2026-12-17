@@ -1,0 +1,123 @@
+{
+  "localeSwitcher": {
+    "label": "Change language",
+    "es": "Español",
+    "en": "English"
+  },
+  "errors": {
+    "unexpected": "An unexpected error occurred. Please try again."
+  },
+  "metadata": {
+    "description": "Firmalo: Digital signatures in Mexico with NOM-151 legal validity"
+  },
+  "ui": {
+    "close": "Close",
+    "toggleSidebar": "Toggle sidebar",
+    "sidebarTitle": "Sidebar",
+    "sidebarDescription": "Displays the sidebar on small screens."
+  },
+  "loading": {
+    "field": "Loading {label}",
+    "options": "Loading options",
+    "generic": "Loading..."
+  },
+  "password": {
+    "show": "Show password",
+    "hide": "Hide password"
+  },
+  "form": {
+    "required": "Required"
+  },
+  "turnstile": {
+    "unavailable": "The anti-bot check couldn't load. Check your connection and try again.",
+    "challengeFailed": "The anti-bot check couldn't be completed. Please try again.",
+    "missingKey": "The anti-bot check couldn't load. Reload the page and try again.",
+    "retry": "Retry verification"
+  },
+  "table": {
+    "actions": "Actions"
+  },
+  "theme": {
+    "label": "Change theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Use system setting"
+  },
+  "errorPage": {
+    "status400": "Bad request",
+    "status403": "Access denied",
+    "status404": "Resource not found",
+    "status500": "Internal server error",
+    "status503": "Service unavailable",
+    "generic": "An error occurred",
+    "code": "Error {statusCode}"
+  },
+  "pdf": {
+    "pageError": "Page {pageNumber} couldn't be displayed.",
+    "page": "Page {pageNumber}",
+    "loading": "Loading document...",
+    "loadingProgress": "Loading document... {progress}%",
+    "loadError": "The document couldn't be loaded. Check your connection and try again.",
+    "retry": "Retry",
+    "region": "Document",
+    "controls": "Document controls",
+    "previousPage": "Previous page",
+    "currentPage": "Current page",
+    "ofPages": "of {pageCount}",
+    "nextPage": "Next page",
+    "zoomOut": "Zoom out",
+    "zoomLevel": "Zoom level",
+    "zoomIn": "Zoom in",
+    "fitWidth": "Fit to width"
+  },
+  "filePond": {
+    "idle": "Drag your file here or <action>click to select it</action>",
+    "invalidField": "Field contains invalid files",
+    "waitingForSize": "Waiting for size",
+    "sizeNotAvailable": "Size not available",
+    "loading": "Loading",
+    "loadError": "Error during load",
+    "processing": "Uploading",
+    "processingComplete": "Upload complete",
+    "processingAborted": "Upload cancelled",
+    "processingError": "Error during upload",
+    "revertError": "Error during revert",
+    "removeError": "Error during remove",
+    "tapToCancel": "tap to cancel",
+    "tapToRetry": "tap to retry",
+    "tapToUndo": "tap to undo",
+    "remove": "Remove",
+    "abort": "Abort",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "undo": "Undo",
+    "upload": "Upload",
+    "maxFileSizeExceeded": "File is too large",
+    "maxFileSize": "Maximum file size is '{filesize}'",
+    "typeNotAllowed": "File type not allowed",
+    "expectedTypes": "Expects '{allButLastType}' or '{lastType}'"
+  },
+  "geolocation": {
+    "permissionInstruction": "Turn on location permission to sign and try again.",
+    "reasons": {
+      "unsupported": "your browser doesn't allow sharing your location here",
+      "permission-denied": "you didn't grant location permission",
+      "position-unavailable": "your location couldn't be determined",
+      "timeout": "getting your location timed out"
+    },
+    "cannotSign": "You can't sign without your location: {reason}."
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Retry",
+    "back": "Back",
+    "continue": "Continue",
+    "processing": "Processing..."
+  },
+  "globalError": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. We have logged it; please try again in a moment.",
+    "retry": "Try again"
+  }
+}

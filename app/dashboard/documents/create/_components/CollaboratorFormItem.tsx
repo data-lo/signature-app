@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { useWatch, type Control } from 'react-hook-form';
 import { FileSearchCorner, GripVertical, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -70,6 +72,8 @@ export default function CollaboratorFormItem({
     control,
     name: `collaborators.${index}.source`,
   });
+  const t = useTranslations('documentCreate');
+  const tr = useTranslate();
   const collaborator = useWatch({ control, name: `collaborators.${index}` });
   const signatureType = useWatch({ control, name: 'signatureType' });
   const isSigner = collaboratorType === 'SIGNER';
@@ -90,7 +94,7 @@ export default function CollaboratorFormItem({
             <button
               type="button"
               className="cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing"
-              aria-label="Arrastrar para reordenar"
+              aria-label={t('participants.dragToReorder')}
               {...dragHandleProps.attributes}
               {...dragHandleProps.listeners}
             >
@@ -100,22 +104,22 @@ export default function CollaboratorFormItem({
           {orderIndex !== undefined && (
             <span
               className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground"
-              aria-label={`Posición ${orderIndex}`}
+              aria-label={t('participants.position', { position: orderIndex })}
             >
               {orderIndex}
             </span>
           )}
           <span className="text-sm font-semibold text-foreground">
-            {isSigner ? 'Firmante' : 'Testigo'}
+            {isSigner ? t('participants.signer') : t('participants.witness')}
           </span>
           {isSelf && (
             <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              Tú
+              {t('participants.you')}
             </span>
           )}
           {isFromDirectory && (
             <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold tracking-wide text-muted-foreground">
-              Directorio
+              {t('participants.directory')}
             </span>
           )}
         </div>
@@ -127,15 +131,15 @@ export default function CollaboratorFormItem({
               className={`h-10 gap-1.5 px-2 text-xs ${collaborator.signatures.length ? 'text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/50' : 'text-amber-800 hover:bg-amber-50 hover:text-amber-900 dark:text-amber-300 dark:hover:bg-amber-950/50'}`}
               onClick={onLocateSignature}
               disabled={!canLocateSignature}
-              title="Ubicar firma"
-              aria-label={`Ubicar firma de ${[collaborator.firstName, collaborator.lastName].filter(Boolean).join(' ') || `firmante ${index + 1}`}: ${collaborator.signatures.length ? 'firma ubicada' : 'firma sin ubicar'}`}
+              title={t('participants.locateSignature')}
+              aria-label={t('participants.locateSignatureOf', { name: [collaborator.firstName, collaborator.lastName].filter(Boolean).join(' ') || t('signerFallback', { number: index + 1 }), status: collaborator.signatures.length ? t('participants.placedLower') : t('participants.unplacedLower') })}
             >
               <FileSearchCorner aria-hidden="true" className="size-4" />
-              {collaborator.signatures.length ? 'Firma ubicada' : 'Firma sin ubicar'}
+              {collaborator.signatures.length ? t('participants.placed') : t('participants.unplaced')}
             </Button>
           ) : collaborator?.collaboratorType === 'SIGNER' && (
             <span className={collaborator.signatures.length ? 'rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950/50 dark:text-amber-300'}>
-              {collaborator.signatures.length ? 'Firma ubicada' : 'Firma sin ubicar'}
+              {collaborator.signatures.length ? t('participants.placed') : t('participants.unplaced')}
             </span>
           )}
           <Button
@@ -144,7 +148,7 @@ export default function CollaboratorFormItem({
             size="icon"
             className="size-11 text-muted-foreground hover:text-foreground"
             onClick={onRemove}
-            aria-label={isSelf ? 'Quitarme como firmante' : 'Quitar participante'}
+            aria-label={isSelf ? t('participants.removeSelf') : t('participants.remove')}
           >
             <Trash2 aria-hidden="true" className="size-4" />
           </Button>
@@ -157,9 +161,9 @@ export default function CollaboratorFormItem({
             key={field.name}
             control={control}
             name={`collaborators.${index}.${field.name}`}
-            label={field.label}
+            label={tr(field.label)}
             type={field.type}
-            placeholder={field.placeholder}
+            placeholder={field.placeholder && tr(field.placeholder)}
             normalizeOnBlur={formatPersonName}
             disabled={isReadOnly}
           />
@@ -169,9 +173,9 @@ export default function CollaboratorFormItem({
       <FormInput
         control={control}
         name={`collaborators.${index}.${COLLABORATOR_EMAIL_FIELD.name}`}
-        label={COLLABORATOR_EMAIL_FIELD.label}
+        label={tr(COLLABORATOR_EMAIL_FIELD.label)}
         type={COLLABORATOR_EMAIL_FIELD.type}
-        placeholder={COLLABORATOR_EMAIL_FIELD.placeholder}
+        placeholder={COLLABORATOR_EMAIL_FIELD.placeholder && tr(COLLABORATOR_EMAIL_FIELD.placeholder)}
         disabled={isReadOnly}
       />
 
@@ -179,9 +183,9 @@ export default function CollaboratorFormItem({
         <FormInput
           control={control}
           name={`collaborators.${index}.${COLLABORATOR_SIGNER_TAX_ID_FIELD.name}`}
-          label={COLLABORATOR_SIGNER_TAX_ID_FIELD.label}
+          label={tr(COLLABORATOR_SIGNER_TAX_ID_FIELD.label)}
           type={COLLABORATOR_SIGNER_TAX_ID_FIELD.type}
-          placeholder={COLLABORATOR_SIGNER_TAX_ID_FIELD.placeholder}
+          placeholder={COLLABORATOR_SIGNER_TAX_ID_FIELD.placeholder && tr(COLLABORATOR_SIGNER_TAX_ID_FIELD.placeholder)}
           normalizeOnBlur={normalizeTaxId}
         />
       )}

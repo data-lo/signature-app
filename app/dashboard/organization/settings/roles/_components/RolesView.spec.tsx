@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 
 import { renderWithProviders, screen } from '@/test-utils';
@@ -8,7 +9,9 @@ import {
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import type { PermissionKey } from '@/lib/authorization/authorization.types';
 
-import RolesView, { ROLES_LOAD_ERROR_MESSAGE } from './RolesView';
+import RolesView, { ROLES_LOAD_ERROR_MESSAGE as ROLES_LOAD_ERROR_MESSAGE_KEY } from './RolesView';
+
+const ROLES_LOAD_ERROR_MESSAGE = translate(ROLES_LOAD_ERROR_MESSAGE_KEY);
 
 jest.mock('@/lib/api/organization-roles');
 

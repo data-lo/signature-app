@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -75,6 +76,7 @@ export default function DocumentsFilterPanel({
   filters,
   onChange,
 }: DocumentsFilterPanelProps) {
+  const t = useTranslations();
   function update<K extends keyof DocumentsFilters>(
     key: K,
     value: DocumentsFilters[K],
@@ -92,11 +94,11 @@ export default function DocumentsFilterPanel({
   return (
     <div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto">
       <h3 className="text-sm font-semibold text-foreground">
-        Filtrar documentos
+        {t('documents.filters.title')}
       </h3>
 
       <div>
-        <FilterLabel>Participación</FilterLabel>
+        <FilterLabel>{t('documents.filters.participation')}</FilterLabel>
         {/* Antes eran los mismos recortes que ahora son las pestañas de la bandeja ("Todos",
           "Pendientes de mi firma"…). Lo único que las pestañas no cubren es quién creó el
           documento, y como filtro aparte se combina con cualquiera de ellas. */}
@@ -105,13 +107,13 @@ export default function DocumentsFilterPanel({
             active={filters.createdByMe}
             onClick={() => update('createdByMe', !filters.createdByMe)}
           >
-            {CREATED_BY_ME_FILTER_LABEL}
+            {t(CREATED_BY_ME_FILTER_LABEL)}
           </ToggleChip>
         </div>
       </div>
 
       <div>
-        <FilterLabel>Estado del documento</FilterLabel>
+        <FilterLabel>{t('documents.filters.status')}</FilterLabel>
         {/* Acumulables: "pendientes O rechazados" es una pregunta razonable, y el endpoint acepta
           varios estados a la vez. El panel anterior sólo dejaba elegir uno. */}
         <div className="flex flex-wrap gap-1.5">
@@ -121,14 +123,14 @@ export default function DocumentsFilterPanel({
               active={filters.statuses.includes(status)}
               onClick={() => toggleStatus(status)}
             >
-              {DOCUMENT_STATUS_LABELS[status]}
+              {t(DOCUMENT_STATUS_LABELS[status])}
             </ToggleChip>
           ))}
         </div>
       </div>
 
       <div>
-        <FilterLabel>Archivo</FilterLabel>
+        <FilterLabel>{t('documents.filters.archive')}</FilterLabel>
         {/* Un interruptor y no una opción más de "Estado": archivar es una decisión personal y no
           un estatus del documento. Encendido trae sólo lo archivado; apagado, lo deja fuera. */}
         <div className="flex flex-wrap gap-1.5">
@@ -136,17 +138,17 @@ export default function DocumentsFilterPanel({
             active={filters.archived}
             onClick={() => update('archived', !filters.archived)}
           >
-            {ARCHIVED_FILTER_LABEL}
+            {t(ARCHIVED_FILTER_LABEL)}
           </ToggleChip>
         </div>
       </div>
 
       <div>
-        <FilterLabel>Firmantes y revisores</FilterLabel>
+        <FilterLabel>{t('documents.filters.participants')}</FilterLabel>
         <div className="relative">
           <Users className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Nombre o correo"
+            placeholder={t('documents.filters.participantPlaceholder')}
             className="pl-8"
             value={filters.participant}
             onChange={(event) => update('participant', event.target.value)}
@@ -155,18 +157,18 @@ export default function DocumentsFilterPanel({
       </div>
 
       <div>
-        <FilterLabel>Fecha de creación</FilterLabel>
+        <FilterLabel>{t('documents.filters.createdAt')}</FilterLabel>
         <div className="flex items-center gap-2">
           <Input
             type="date"
-            aria-label="Creados desde"
+            aria-label={t('documents.filters.createdFrom')}
             value={filters.createdFrom}
             onChange={(event) => update('createdFrom', event.target.value)}
           />
           <span className="text-muted-foreground">→</span>
           <Input
             type="date"
-            aria-label="Creados hasta"
+            aria-label={t('documents.filters.createdTo')}
             value={filters.createdTo}
             onChange={(event) => update('createdTo', event.target.value)}
           />
@@ -174,18 +176,18 @@ export default function DocumentsFilterPanel({
       </div>
 
       <div>
-        <FilterLabel>Fecha de firma</FilterLabel>
+        <FilterLabel>{t('documents.filters.signedAt')}</FilterLabel>
         <div className="flex items-center gap-2">
           <Input
             type="date"
-            aria-label="Firmados desde"
+            aria-label={t('documents.filters.signedFrom')}
             value={filters.signedFrom}
             onChange={(event) => update('signedFrom', event.target.value)}
           />
           <span className="text-muted-foreground">→</span>
           <Input
             type="date"
-            aria-label="Firmados hasta"
+            aria-label={t('documents.filters.signedTo')}
             value={filters.signedTo}
             onChange={(event) => update('signedTo', event.target.value)}
           />
@@ -207,7 +209,7 @@ export default function DocumentsFilterPanel({
             })
           }
         >
-          Limpiar filtros
+          {t('documents.filters.clear')}
         </Button>
       </div>
     </div>

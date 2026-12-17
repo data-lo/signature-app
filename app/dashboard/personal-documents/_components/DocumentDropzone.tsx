@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
+import { filePondAction } from '@/components/form/use-file-pond-labels';
 import { FilePond, registerPlugin } from 'react-filepond';
 import FilePondPluginFileValidateType from 'filepond-plugin-file-validate-type';
 import FilePondPluginFileValidateSize from 'filepond-plugin-file-validate-size';
@@ -31,6 +34,7 @@ export default function DocumentDropzone({
   onFileChange,
   maxFileSizeMB,
 }: DocumentDropzoneProps) {
+  const t = useTranslations('personalDocuments.dropzone');
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -45,10 +49,10 @@ export default function DocumentDropzone({
         }}
         allowMultiple={false}
         acceptedFileTypes={accept.split(',').map((type) => type.trim())}
-        labelFileTypeNotAllowed="Formato de archivo no permitido"
+        labelFileTypeNotAllowed={t('typeNotAllowed')}
         maxFileSize={`${maxFileSizeMB}MB`}
-        labelMaxFileSizeExceeded={`El archivo debe pesar menos de ${maxFileSizeMB}MB`}
-        labelIdle='Arrastra tu archivo aquí o <span class="filepond--label-action">da clic para seleccionar uno</span>'
+        labelMaxFileSizeExceeded={t('maxSizeExceeded', { maxSize: maxFileSizeMB })}
+        labelIdle={t.markup('idle', { action: filePondAction })}
         credits={false}
       />
 

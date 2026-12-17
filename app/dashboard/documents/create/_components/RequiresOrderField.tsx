@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
 import { FormSwitch } from '@/components/form/form-switch';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
@@ -21,13 +22,14 @@ export default function RequiresOrderField({
   control,
   compact = false,
 }: RequiresOrderFieldProps) {
+  const t = useTranslations('documentCreate');
   return (
     <FormSwitch
       control={control}
       name="requiresOrder"
       id="requiresOrder"
-      label={compact ? 'Firmar en orden' : 'Requiere firmas en orden'}
-      description={compact ? undefined : 'Define el orden en que firmarán. Con dos o más firmantes podrás arrastrarlos para acomodarlos.'}
+      label={compact ? t('participants.signInOrder') : t('participants.requiresOrder')}
+      description={compact ? undefined : t('participants.orderHelp')}
     />
   );
 }

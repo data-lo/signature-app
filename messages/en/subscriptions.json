@@ -1,0 +1,106 @@
+{
+  "purchase": {
+    "document": {
+      "buyLabel": "Buy documents",
+      "unavailable": "We haven't enabled individual documents for this plan yet.",
+      "dialogDescription": "Choose how many document packages you want to buy. It doesn't change your plan or subscription."
+    },
+    "biometric": {
+      "buyLabel": "Buy biometric signatures",
+      "unavailable": "We haven't enabled biometric signing for this plan yet.",
+      "dialogDescription": "Choose how many biometric signature packages you want to buy. It doesn't change your plan or subscription."
+    }
+  },
+  "validation": {
+    "document": {
+      "packageRequired": "Select a document package.",
+      "quantityMin": "You must select at least one document.",
+      "quantityMax": "You can buy up to 100 documents."
+    },
+    "biometric": {
+      "packageRequired": "Select a biometric signature package.",
+      "quantityMin": "You must select at least one biometric signature.",
+      "quantityMax": "You can buy up to 100 biometric signatures."
+    },
+    "quantityInvalid": "Enter a valid quantity.",
+    "quantityInteger": "The quantity must be a whole number."
+  },
+  "errors": {
+    "checkoutFallback": "We couldn't open the payment. Try again in a few minutes."
+  },
+  "cancelDialog": {
+    "trigger": "Cancel subscription",
+    "title": "Cancel your subscription?",
+    "activeUntil": "Your plan will stay active until {date}. It won't renew automatically and you won't be charged again.",
+    "activeUntilPeriodEnd": "Your plan will stay active until the end of the period you already paid for. It won't renew automatically and you won't be charged again.",
+    "keepBenefits": "You keep everything your plan includes —and the documents you already have available— until that date. You can resume it while the period is still active.",
+    "keep": "Keep my plan",
+    "confirm": "Yes, cancel"
+  },
+  "returnNotice": {
+    "activeTitle": "Subscription active",
+    "activeDescription": "Your payment was confirmed and your plan is now available.",
+    "paymentReceived": "Payment received",
+    "confirmingSubscription": "We're confirming your subscription. As soon as the provider lets us know, you'll see the active plan right here.",
+    "confirmingPurchase": "We're confirming your purchase. As soon as the provider lets us know, your documents will appear in the balance below.",
+    "purchaseCancelledTitle": "Purchase cancelled",
+    "purchaseCancelledDescription": "The purchase was cancelled and no charge was made. Your documents and plan stay the same.",
+    "paymentCancelledTitle": "Payment cancelled",
+    "paymentCancelledDescription": "The payment was cancelled and no charge was made. You can try again whenever you want."
+  },
+  "purchaseForm": {
+    "documentCount": "{count, plural, one {# document} other {# documents}}",
+    "biometricCount": "{count, plural, one {# biometric signature} other {# biometric signatures}}",
+    "offerLabel": "Package to buy",
+    "quantity": "Quantity",
+    "quantityDescription": "You can buy from 1 to {max} at a time.",
+    "summaryLabel": "Purchase summary",
+    "unitPrice": "Unit price",
+    "youReceive": "You'll receive",
+    "total": "Total",
+    "redirecting": "Redirecting to Stripe...",
+    "continueToPayment": "Continue to payment"
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "INCOMPLETE": "Pending confirmation",
+    "PAST_DUE": "Payment pending",
+    "CANCELED": "Cancelled",
+    "scheduledCancellation": "Cancellation scheduled"
+  },
+  "balance": {
+    "title": "Available balance",
+    "documentsAvailable": "{count, plural, one {Document available} other {Documents available}}",
+    "includedPerPeriod": "Out of {count} included per period.",
+    "readyToSend": "Ready to send for signing.",
+    "biometricAvailable": "Biometric signatures available: <strong>{count}</strong>."
+  },
+  "card": {
+    "freePlanTitle": "Free plan",
+    "freePlanDescription": "Ideal for getting started signing documents. Buy additional documents or explore other plans when you need them.",
+    "offersError": "The purchase offers couldn't be loaded. Try again later.",
+    "purchaseNote": "Buying documents doesn't change your subscription.",
+    "currentPlan": "Current plan",
+    "seePlans": "See plans",
+    "loading": "Loading your subscription...",
+    "loadError": "Your subscription status couldn't be loaded. Try again later.",
+    "noSubscriptionTitle": "No active subscription",
+    "noSubscriptionDescription": "You haven't purchased any service yet.",
+    "nextStep": "Next step",
+    "needMoreCapacity": "Need more capacity?",
+    "needMoreCapacityDescription": "Buy documents without changing plans, or compare the available options.",
+    "comparePlans": "See what each plan includes",
+    "activeUntil": "Your subscription will stay active until {date}. It won't renew automatically.",
+    "activeUntilPeriodEnd": "Your subscription will stay active until the end of the current period. It won't renew automatically.",
+    "periodUntil": "Current period until {date}.",
+    "resume": "Resume subscription",
+    "planName": "{name} plan",
+    "yourPlan": "Your plan",
+    "upToDate": "Your subscription is up to date and you can sign documents.",
+    "notEnabled": "Your subscription doesn't enable document signing yet.",
+    "period": "Period",
+    "cancelling": "Cancelling your subscription...",
+    "resuming": "Resuming your subscription...",
+    "updateError": "We couldn't update your subscription. Try again in a few minutes."
+  }
+}

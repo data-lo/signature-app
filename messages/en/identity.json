@@ -1,0 +1,96 @@
+{
+  "didit": {
+    "inProgressTitle": "Identity verification with Didit",
+    "expiredTitle": "The verification session expired",
+    "expiredDescription": "The link we opened is no longer valid. Start a new verification to continue.",
+    "startNew": "Start new verification",
+    "inReviewTitle": "Identity under review",
+    "inReviewDescription": "We're reviewing your information. Signing stays locked; we'll let you know as soon as we have the result.",
+    "retryTitle": "We couldn't validate your identity",
+    "retry": "Try again",
+    "maxAttemptsTitle": "You ran out of verification attempts",
+    "maxAttemptsDescription": "For security reasons we can't open more verification sessions from your account.",
+    "blockedTitle": "Verification locked",
+    "blockedDescription": "Your identity verification was locked and can't be restarted from here.",
+    "verifiedTitle": "Your identity has been verified",
+    "requiredTitle": "Validate your identity",
+    "requiredDescription": "Verify your identity with your INE and a live selfie. The process takes less than two minutes.",
+    "start": "Start verification",
+    "retryDescription": "The verification wasn't completed. You can try again.",
+    "badges": {
+      "pending": "Pending",
+      "verified": "Verified",
+      "needsAttention": "Needs attention",
+      "locked": "Locked"
+    },
+    "opening": "Opening verification...",
+    "support": "Contact support to unlock your account",
+    "supportChannel": " through your organization's support channel."
+  },
+  "details": {
+    "verifiedAt": "Validated on",
+    "verification": "Verification",
+    "label": "Identity verification details",
+    "notAvailable": "Not available"
+  },
+  "signature": {
+    "lockedTitle": "Signature · locked",
+    "lockedDescription": "You'll be able to register your signature once your identity is approved.",
+    "captureTitle": "Register your signature",
+    "captureDescription": "Draw your signature here or use your phone to trace it with your finger.",
+    "badges": {
+      "locked": "Locked",
+      "pending": "Pending",
+      "registered": "Registered"
+    },
+    "drawOnPhone": "Draw on my phone",
+    "draw": "Draw my signature",
+    "registeredTitle": "Your signature has been added",
+    "stored": "Document saved",
+    "noImage": "There is no signature image available.",
+    "delete": "Delete signature"
+  },
+  "view": {
+    "loading": "Loading your information...",
+    "loadError": "Your identity status couldn't be loaded. Try again later.",
+    "retry": "Retry"
+  },
+  "stepHeader": {
+    "stepOf": "Step {step} of {total}"
+  },
+  "stepper": {
+    "label": "Identity and signature progress",
+    "identity": "Identity",
+    "signature": "Signature",
+    "states": {
+      "done": "completed",
+      "active": "pending",
+      "blocked": "locked"
+    }
+  },
+  "mobile": {
+    "received": "Signature received from your phone",
+    "expired": "The code expired before the signature was completed.",
+    "cancelled": "The capture was cancelled.",
+    "tryAgain": "Try again",
+    "qrError": "The QR code couldn't be generated. Try again.",
+    "title": "Continue on your phone",
+    "description": "Scan the code with your phone's camera to draw your signature.",
+    "qrLabel": "QR code to sign from your phone"
+  },
+  "qr": {
+    "linkError": "The verification link couldn't be generated. Start the process again to get a new one.",
+    "qrLabel": "QR code to continue the verification on your phone",
+    "startValidation": "Start validation",
+    "openVerification": "Open verification",
+    "signingHint": "Continue the validation from your phone. Scan the QR code or, if you're already on your phone, use the button.",
+    "defaultHint": "Scan the QR code to start the verification process, or open it on this device."
+  },
+  "toasts": {
+    "signatureDeleted": "Signature deleted successfully",
+    "signatureDeleteError": "An error occurred while deleting your signature. Try again.",
+    "startError": "The identity verification couldn't be started. Try again.",
+    "signatureSaved": "Your signature was saved successfully",
+    "signatureSaveError": "An error occurred while saving your signature. Try again."
+  }
+}

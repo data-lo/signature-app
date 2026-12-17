@@ -52,34 +52,34 @@ export const organizationInformationSchema = z.object({
   displayName: z
     .string()
     .trim()
-    .min(1, { message: 'El nombre de visualización es obligatorio' })
+    .min(1, { message: 'organization.information.validation.displayNameRequired' })
     .max(NAME_MAX_LENGTH, {
-      message: `El nombre de visualización admite hasta ${NAME_MAX_LENGTH} caracteres`,
+      message: 'organization.information.validation.displayNameTooLong',
     }),
   name: z
     .string()
     .trim()
-    .min(1, { message: 'La razón social es obligatoria' })
+    .min(1, { message: 'organization.information.validation.legalNameRequired' })
     .max(NAME_MAX_LENGTH, {
-      message: `La razón social admite hasta ${NAME_MAX_LENGTH} caracteres`,
+      message: 'organization.information.validation.legalNameTooLong',
     }),
   taxId: optionalMatching(
     TAX_ID_PATTERN,
-    'El RFC no tiene un formato válido (12 o 13 caracteres)',
+    'organization.information.validation.taxId',
   ),
   phoneNumber: optionalMatching(
     PHONE_PATTERN,
-    'El teléfono debe tener entre 7 y 15 dígitos',
+    'organization.information.validation.phone',
   ),
   address: z
     .string()
     .trim()
     .max(ADDRESS_MAX_LENGTH, {
-      message: `El domicilio admite hasta ${ADDRESS_MAX_LENGTH} caracteres`,
+      message: 'organization.information.validation.addressTooLong',
     }),
   domainAllowed: optionalMatching(
     DOMAIN_PATTERN,
-    'El dominio no tiene un formato válido (por ejemplo, empresa.com)',
+    'organization.information.validation.domain',
   ),
 });
 

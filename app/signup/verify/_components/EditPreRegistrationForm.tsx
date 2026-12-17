@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
@@ -14,9 +15,6 @@ import {
   type EditPreRegistrationFormValues,
   type EditPreRegistrationValues,
 } from '../_schemas';
-
-const UPDATE_ERROR_MESSAGE =
-  'No se pudieron actualizar tus datos. Intenta de nuevo.';
 
 interface EditPreRegistrationFormProps {
   /** Correo con el que se hizo el registro; identifica el pre-registro a corregir. */
@@ -40,6 +38,7 @@ export default function EditPreRegistrationForm({
   onUpdated,
   onCancel,
 }: EditPreRegistrationFormProps) {
+  const t = useTranslations('auth.signup.edit');
   const updatePreRegistration = useUpdatePreRegistration();
   const {
     register,
@@ -77,7 +76,7 @@ export default function EditPreRegistrationForm({
     } catch (error) {
       setError(
         'email',
-        { type: 'server', message: getErrorMessage(error, UPDATE_ERROR_MESSAGE) },
+        { type: 'server', message: getErrorMessage(error, t('updateError')) },
         { shouldFocus: true },
       );
     }
@@ -88,7 +87,7 @@ export default function EditPreRegistrationForm({
       <FieldGroup>
         <TextField
           id="edit-email"
-          label="Correo electrónico"
+          label={t('emailLabel')}
           type="email"
           autoComplete="email"
           error={errors.email}
@@ -97,7 +96,7 @@ export default function EditPreRegistrationForm({
 
         <TextField
           id="edit-password"
-          label="Contraseña de tu registro"
+          label={t('passwordLabel')}
           type="password"
           autoComplete="current-password"
           error={errors.password}
@@ -105,13 +104,12 @@ export default function EditPreRegistrationForm({
         />
 
         <p className="text-xs text-muted-foreground">
-          Los siguientes datos son opcionales: si los dejas vacíos se quedan
-          como están.
+          {t('optionalHint')}
         </p>
 
         <TextField
           id="edit-firstName"
-          label="Nombre(s)"
+          label={t('firstNameLabel')}
           error={errors.firstName}
           {...register('firstName', {
             onBlur: (event) =>
@@ -121,7 +119,7 @@ export default function EditPreRegistrationForm({
 
         <TextField
           id="edit-lastName"
-          label="Apellidos"
+          label={t('lastNameLabel')}
           error={errors.lastName}
           {...register('lastName', {
             onBlur: (event) =>
@@ -131,7 +129,7 @@ export default function EditPreRegistrationForm({
 
         <TextField
           id="edit-nationalId"
-          label="CURP"
+          label={t('nationalIdLabel')}
           maxLength={18}
           error={errors.nationalId}
           {...register('nationalId')}
@@ -139,7 +137,7 @@ export default function EditPreRegistrationForm({
 
         <TextField
           id="edit-rfc"
-          label="RFC"
+          label={t('taxIdLabel')}
           maxLength={13}
           error={errors.taxId}
           {...register('taxId')}
@@ -151,8 +149,8 @@ export default function EditPreRegistrationForm({
           className="w-full"
         >
           {updatePreRegistration.isPending
-            ? 'Guardando...'
-            : 'Guardar y enviar código'}
+            ? t('submitting')
+            : t('submit')}
         </Button>
 
         <Button
@@ -162,7 +160,7 @@ export default function EditPreRegistrationForm({
           disabled={updatePreRegistration.isPending}
           onClick={onCancel}
         >
-          Cancelar
+          {t('cancel')}
         </Button>
       </FieldGroup>
     </Form>

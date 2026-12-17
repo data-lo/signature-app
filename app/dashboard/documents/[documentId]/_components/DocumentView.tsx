@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useState } from 'react';
 import type { FormEventHandler } from 'react';
@@ -144,6 +145,7 @@ export default function DocumentView({
   advancedSignatureDialog,
   signatureSuccessDialog,
 }: DocumentViewProps) {
+  const t = useTranslations('documentDetail');
   const [signingStep, setSigningStep] = useState<1 | 2 | 3>(1);
   const biometricAttemptId = biometric?.session?.attemptId;
   useEffect(() => { setSigningStep(1); }, [document?.id]);
@@ -160,7 +162,7 @@ export default function DocumentView({
     return (
       <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />
-        Cargando documento...
+        {t('loading')}
       </div>
     );
   }
@@ -174,12 +176,10 @@ export default function DocumentView({
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-2 text-center">
         <Lock className="size-6 text-muted-foreground" />
         <p className="text-sm font-medium">
-          No tienes permiso para ver este documento
+          {t('forbidden.title')}
         </p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Tu rol no incluye la lectura de este documento en ninguna de tus
-          cuentas. Si crees que deberías tener acceso, pídeselo a un
-          administrador de su organización.
+          {t('forbidden.description')}
         </p>
       </div>
     );
@@ -188,9 +188,7 @@ export default function DocumentView({
   if (loadError === 'not-found') {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <ErrorAlert message={<>
-          El documento no existe o fue eliminado.
-        </>} />
+        <ErrorAlert message={t('notFound')} />
       </div>
     );
   }
@@ -198,9 +196,7 @@ export default function DocumentView({
   if (loadError || !document) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <ErrorAlert message={<>
-          No se pudo cargar el documento. Intenta de nuevo más tarde.
-        </>} />
+        <ErrorAlert message={t('loadError')} />
       </div>
     );
   }
@@ -221,7 +217,7 @@ export default function DocumentView({
     return <>
       <PendingParticipantDocumentView document={document} file={file} shareAction={<ShareDocumentLinkAction status={share.status} publicUrl={share.publicUrl} onShare={share.onShare} onDismissFallback={share.onDismissFallback} publicLink />} onConfirmCancellationClick={() => cancellation.onOpenConfirmDialog(true)} />
       <SignatureSuccessDialog open={signatureSuccessDialog.open} documentCompleted={signatureSuccessDialog.documentCompleted} onClose={signatureSuccessDialog.onClose} />
-      <CancellationConfirmDialog open={cancellation.isConfirmDialogOpen} title="¿Confirmar la cancelación del documento?" description="Esta acción no se puede deshacer. El documento se marcará como cancelado para todos los participantes." confirmLabel="Confirmar cancelación" onOpenChange={cancellation.onOpenConfirmDialog} onConfirm={cancellation.onConfirm} confirming={cancellation.isConfirming} />
+      <CancellationConfirmDialog open={cancellation.isConfirmDialogOpen} title={t('cancellation.confirmTitle')} description={t('cancellation.confirmDescription')} confirmLabel={t('cancellation.confirm')} onOpenChange={cancellation.onOpenConfirmDialog} onConfirm={cancellation.onConfirm} confirming={cancellation.isConfirming} />
     </>;
   }
 
@@ -229,7 +225,7 @@ export default function DocumentView({
     <PageContainer className={guidedSigning
       ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]'
       : 'grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-start'}>
-      <PageHeader className="lg:col-span-2" title={document.fileName} description={<>Solicitado por {document.creator}{guidedSigning && !guidedLegacy && ` · Método de firma: ${guidedFiel ? 'FIEL' : guidedBiometric ? 'biométrica' : 'simple'}`}</>} />
+      <PageHeader className="lg:col-span-2" title={document.fileName} description={<>{t('header.requestedBy', { creator: document.creator })}{guidedSigning && !guidedLegacy && ` · ${t('header.signingMethod', { method: guidedFiel ? 'FIEL' : guidedBiometric ? 'BIOMETRIC' : 'SIMPLE' })}`}</>} />
       {!guidedSigning && <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>}
       {/**
        * En escritorio este panel se mantiene visible al revisar el PDF. Así la acción de firma no
@@ -241,11 +237,11 @@ export default function DocumentView({
         </Card>}
 
         {guidedSigning && <>
-          {blockedSigning && (document.myStatus === ParticipantStatus.Signed ? <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900 has-[>svg]:gap-x-2 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"><CircleCheck aria-hidden="true" /><AlertDescription className="text-emerald-900 dark:text-emerald-200">Tu firma ya quedó registrada. El proceso continúa a la espera de los demás participantes.</AlertDescription></Alert> : <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{document.myStatus === ParticipantStatus.Pending ? 'Aún no es tu turno para firmar este documento.' : 'La firma no está disponible en este momento.'}</p>)}
+          {blockedSigning && (document.myStatus === ParticipantStatus.Signed ? <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900 has-[>svg]:gap-x-2 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"><CircleCheck aria-hidden="true" /><AlertDescription className="text-emerald-900 dark:text-emerald-200">{t('sign.alreadySigned')}</AlertDescription></Alert> : <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{document.myStatus === ParticipantStatus.Pending ? t('myStatus.PENDING') : t('sign.unavailable')}</p>)}
           <fieldset disabled={blockedSigning} className={blockedSigning ? 'min-w-0 opacity-60' : 'min-w-0'}>
             {guidedFiel ? <GuidedFielSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} busy={signing.isRequestingLocation || signing.isSigning} locationError={signing.geoBlockedReason} onSubmit={advancedSignatureDialog.onSubmit} onReject={reject.onOpenForm} canReject={document.canReject} requiresVerification={document.requiresVerification} verificationConfirmed={document.verificationConfirmed} verification={verification} /> : guidedBiometric ? <GuidedBiometricSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} biometric={biometric} identityRequired={biometricIdentityRequired} requiresVerification={document.requiresVerification && !document.verificationConfirmed} verification={verification} canReject={document.canReject} onReject={reject.onOpenForm} /> : guidedSimple ? <GuidedSimpleSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} needsSetup={needsSimpleSignatureSetup} requiresVerification={document.requiresVerification && !document.verificationConfirmed} verification={verification} signing={signing} canReject={document.canReject} onReject={reject.onOpenForm} /> : <DocumentSignaturePanel needsSimpleSignatureSetup={needsSimpleSignatureSetup} requiresVerification={document.requiresVerification && !document.verificationConfirmed} canReject={document.canReject} verification={verification} signing={signing} onRejectClick={reject.onOpenForm} share={share} />}
           </fieldset>
-          <div className="rounded-xl border bg-card p-4"><h2 className="font-medium">Participantes ({document.participants.length})</h2><DocumentParticipantsCard participants={document.participants} showStatus={false} /></div>
+          <div className="rounded-xl border bg-card p-4"><h2 className="font-medium">{t('participantsCount', { count: document.participants.length })}</h2><DocumentParticipantsCard participants={document.participants} showStatus={false} /></div>
         </>}
 
         {/*
@@ -289,7 +285,7 @@ export default function DocumentView({
             variant="destructive"
             onClick={() => cancellation.onOpenRequestDialog(true)}
           >
-            Solicitar cancelación
+            {t('cancellation.request')}
           </Button>
         )}
 
@@ -299,7 +295,7 @@ export default function DocumentView({
             variant="destructive"
             onClick={() => cancellation.onOpenConfirmDialog(true)}
           >
-            Confirmar cancelación
+            {t('cancellation.confirm')}
           </Button>
         )}
 
@@ -313,7 +309,7 @@ export default function DocumentView({
         )}
       </aside>
 
-      <div aria-label="Vista previa del documento" className={`min-w-0 overflow-hidden ${guidedSigning ? `lg:col-start-1 lg:row-start-2` : ''}`}>
+      <div aria-label={t('preview.label')} className={`min-w-0 overflow-hidden ${guidedSigning ? `lg:col-start-1 lg:row-start-2` : ''}`}>
         <DocumentPreviewPanel
           fileUrl={file.url}
           isLoading={file.isLoading}
@@ -327,8 +323,8 @@ export default function DocumentView({
       <Dialog open={document.canReject && reject.isFormOpen}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>Rechazar documento</DialogTitle>
-            <DialogDescription>Explica el motivo por el que rechazas este documento.</DialogDescription>
+            <DialogTitle>{t('rejectDocument')}</DialogTitle>
+            <DialogDescription>{t('reject.dialogDescription')}</DialogDescription>
           </DialogHeader>
           <RejectDocumentForm
             reasonField={reject.reasonField}
@@ -360,9 +356,9 @@ export default function DocumentView({
 
       <CancellationConfirmDialog
         open={cancellation.isRequestDialogOpen}
-        title="¿Solicitar cancelación del documento?"
-        description="Se notificará a todos los firmantes. El documento quedará pendiente de su confirmación."
-        confirmLabel="Solicitar cancelación"
+        title={t('cancellation.requestTitle')}
+        description={t('cancellation.requestDescription')}
+        confirmLabel={t('cancellation.request')}
         onOpenChange={cancellation.onOpenRequestDialog}
         onConfirm={cancellation.onRequest}
         confirming={cancellation.isRequesting}
@@ -370,9 +366,9 @@ export default function DocumentView({
 
       <CancellationConfirmDialog
         open={cancellation.isConfirmDialogOpen}
-        title="¿Confirmar la cancelación del documento?"
-        description="Esta acción no se puede deshacer. El documento se marcará como cancelado para todos los participantes."
-        confirmLabel="Confirmar cancelación"
+        title={t('cancellation.confirmTitle')}
+        description={t('cancellation.confirmDescription')}
+        confirmLabel={t('cancellation.confirm')}
         onOpenChange={cancellation.onOpenConfirmDialog}
         onConfirm={cancellation.onConfirm}
         confirming={cancellation.isConfirming}

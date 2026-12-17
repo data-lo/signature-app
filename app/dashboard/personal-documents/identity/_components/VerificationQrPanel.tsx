@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { ExternalLink, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -65,6 +66,7 @@ export default function VerificationQrPanel({
   url,
   layout = 'default',
 }: VerificationQrPanelProps) {
+  const t = useTranslations('identity.qr');
   /**
    * Estado seguro: sin un enlace utilizable no se dibuja ni el QR ni el botón.
    *
@@ -76,8 +78,7 @@ export default function VerificationQrPanel({
   if (!isOpenableUrl(url)) {
     return (
       <p className="text-sm text-muted-foreground">
-        No se pudo generar el enlace de verificación. Vuelve a iniciar el
-        proceso para obtener uno nuevo.
+        {t('linkError')}
       </p>
     );
   }
@@ -90,7 +91,7 @@ export default function VerificationQrPanel({
           size={168}
           bgColor="#ffffff"
           fgColor="#000000"
-          aria-label="Código QR para continuar la verificación en tu celular"
+          aria-label={t('qrLabel')}
         />
       </div>
     </div>
@@ -106,7 +107,7 @@ export default function VerificationQrPanel({
         render={<a href={url} target="_blank" rel="noopener noreferrer" />}
       >
         <ExternalLink className="size-4" />
-        {isSigningLayout ? 'Iniciar validación' : 'Abrir verificación'}
+        {isSigningLayout ? t('startValidation') : t('openVerification')}
       </Button>
     </div>
   );
@@ -117,7 +118,8 @@ export default function VerificationQrPanel({
         <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <TriangleAlert aria-hidden="true" />
           <AlertDescription className="text-amber-900 dark:text-amber-200">
-Continúa la validación desde tu celular. Escanea el código QR o, si ya estás en el teléfono, usa el botón.          </AlertDescription>
+            {t('signingHint')}
+          </AlertDescription>
         </Alert>
         {qr}
         {button}
@@ -128,7 +130,7 @@ Continúa la validación desde tu celular. Escanea el código QR o, si ya estás
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm">
-        Escanea el código QR para iniciar el proceso de verificación, o ábrela en este dispositivo.
+        {t('defaultHint')}
       </p>
       {qr}
       {button}

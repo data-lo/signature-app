@@ -1,3 +1,4 @@
+import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import Link from 'next/link';
 import { FileSignature } from 'lucide-react';
 import JoinView from './_components/JoinView';
@@ -19,6 +20,9 @@ export default async function JoinPage({ searchParams }: JoinPageProps) {
           </span>
         </Link>
         <JoinView token={token ?? null} />
+        <div className="flex justify-center">
+          <LocaleSwitcher showLabel />
+        </div>
       </div>
     </div>
   );

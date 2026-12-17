@@ -12,7 +12,7 @@ import type { RolePermission } from '@/lib/api/organization-roles';
  * es el backend, que valida contra su propio enum.
  */
 export const saveOrganizationRoleSchema = z.object({
-  name: z.string().trim().min(1, { message: 'El nombre es obligatorio' }),
+  name: z.string().trim().min(1, { message: 'organization.roles.validation.nameRequired' }),
   permissionKeys: z.array(z.string()),
 });
 

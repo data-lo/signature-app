@@ -1,5 +1,7 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,62 +14,51 @@ export type SigningStatusViewKind =
 /** Título y texto de cada estado. Nunca mencionan el documento: un enlace muerto no lo publica. */
 export const SIGNING_STATUS_COPY: Record<
   Exclude<SigningStatusViewKind, 'LOADING'>,
-  { title: string; message: string }
+  { title: MessageKey; message: MessageKey }
 > = {
   INVALID: {
-    title: 'Invitación inválida',
-    message:
-      'Este enlace de firma no es válido. Verifica que lo abriste completo desde el correo de invitación.',
+    title: 'publicSigning.status.INVALID.title',
+    message: 'publicSigning.status.INVALID.message',
   },
   EXPIRED: {
-    title: 'Invitación vencida',
-    message:
-      'Este enlace de firma ya venció. Pide a quien te envió el documento una nueva invitación.',
+    title: 'publicSigning.status.EXPIRED.title',
+    message: 'publicSigning.status.EXPIRED.message',
   },
   REVOKED: {
-    title: 'Invitación revocada',
-    message:
-      'Este enlace de firma ya no es válido porque se reemplazó o se retiró. Usa el enlace más reciente que recibiste.',
+    title: 'publicSigning.status.REVOKED.title',
+    message: 'publicSigning.status.REVOKED.message',
   },
   ALREADY_SIGNED: {
-    title: 'Firma completada',
-    message:
-      'Esta invitación ya no tiene una firma pendiente: el documento ya se firmó. Puedes cerrar esta página.',
+    title: 'publicSigning.status.ALREADY_SIGNED.title',
+    message: 'publicSigning.status.ALREADY_SIGNED.message',
   },
   DOCUMENT_CANCELLED: {
-    title: 'Documento cancelado',
-    message:
-      'El documento de esta invitación se canceló y ya no se puede firmar.',
+    title: 'publicSigning.status.DOCUMENT_CANCELLED.title',
+    message: 'publicSigning.status.DOCUMENT_CANCELLED.message',
   },
   UNAVAILABLE: {
-    title: 'Documento no disponible para firma',
-    message:
-      'Este documento no tiene una firma pendiente para esta invitación en este momento.',
+    title: 'publicSigning.status.UNAVAILABLE.title',
+    message: 'publicSigning.status.UNAVAILABLE.message',
   },
   WAITING_FOR_PREVIOUS_SIGNER: {
-    title: 'Todavía no es tu turno',
-    message:
-      'Este documento se firma en orden y falta la firma de alguien antes que tú. Te avisaremos por correo cuando sea tu turno; entonces vuelve a abrir tu enlace.',
+    title: 'publicSigning.status.WAITING_FOR_PREVIOUS_SIGNER.title',
+    message: 'publicSigning.status.WAITING_FOR_PREVIOUS_SIGNER.message',
   },
   ACCOUNT_REQUIRED: {
-    title: 'Firma desde tu cuenta',
-    message:
-      'Esta invitación está vinculada a tu cuenta de Firmalo. Inicia sesión en la plataforma para firmar el documento.',
+    title: 'publicSigning.status.ACCOUNT_REQUIRED.title',
+    message: 'publicSigning.status.ACCOUNT_REQUIRED.message',
   },
   SESSION_EXPIRED: {
-    title: 'Tu sesión de firma venció',
-    message:
-      'Por seguridad, la sesión de firma dura poco. Vuelve a abrir el enlace de tu invitación y confirma de nuevo tu correo.',
+    title: 'publicSigning.status.SESSION_EXPIRED.title',
+    message: 'publicSigning.status.SESSION_EXPIRED.message',
   },
   UNSUPPORTED: {
-    title: 'Tipo de firma no disponible',
-    message:
-      'Este documento usa un tipo de firma que todavía no se puede completar desde esta página. Contacta a quien te lo envió.',
+    title: 'publicSigning.status.UNSUPPORTED.title',
+    message: 'publicSigning.status.UNSUPPORTED.message',
   },
   ERROR: {
-    title: 'No pudimos cargar tu invitación',
-    message:
-      'Ocurrió un problema inesperado al consultar tu invitación. Intenta de nuevo en unos momentos.',
+    title: 'publicSigning.status.ERROR.title',
+    message: 'publicSigning.status.ERROR.message',
   },
 };
 
@@ -95,6 +86,7 @@ export default function SigningSessionStatusView({
   kind,
   onRetry,
 }: SigningSessionStatusViewProps) {
+  const t = useTranslations();
   if (kind === 'LOADING') {
     return (
       <p
@@ -102,7 +94,7 @@ export default function SigningSessionStatusView({
         className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        Validando invitación...
+        {t('publicSigning.validatingInvitation')}
       </p>
     );
   }
@@ -112,18 +104,18 @@ export default function SigningSessionStatusView({
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle>{t(title)}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p
           role={kind === 'ERROR' ? 'alert' : 'status'}
           className="text-sm text-muted-foreground"
         >
-          {message}
+          {t(message)}
         </p>
         {kind === 'ERROR' && onRetry && (
           <Button type="button" variant="outline" onClick={onRetry}>
-            Reintentar
+            {t('common.actions.retry')}
           </Button>
         )}
       </CardContent>

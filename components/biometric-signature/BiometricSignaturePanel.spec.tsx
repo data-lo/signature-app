@@ -1,15 +1,20 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import { BiometricSignatureStatus } from '@/lib/enums/document';
 import type { BiometricSignatureSession } from '@/lib/biometric-signature';
 import BiometricSignaturePanel, {
-  BIOMETRIC_LINK_EXPIRED_MESSAGE,
-  BIOMETRIC_LINK_RENEWED_MESSAGE,
-  BIOMETRIC_VALIDATION_FAILED_MESSAGE,
+  BIOMETRIC_LINK_EXPIRED_MESSAGE as BIOMETRIC_LINK_EXPIRED_MESSAGE_KEY,
+  BIOMETRIC_LINK_RENEWED_MESSAGE as BIOMETRIC_LINK_RENEWED_MESSAGE_KEY,
+  BIOMETRIC_VALIDATION_FAILED_MESSAGE as BIOMETRIC_VALIDATION_FAILED_MESSAGE_KEY,
   isLinkExpiredByTime,
   toBiometricSignatureViewKind,
   type BiometricSigningProps,
-} from './BiometricSignaturePanel';
+} from './BiometricSignaturePanel';
+
+const BIOMETRIC_LINK_EXPIRED_MESSAGE = translate(BIOMETRIC_LINK_EXPIRED_MESSAGE_KEY);
+const BIOMETRIC_LINK_RENEWED_MESSAGE = translate(BIOMETRIC_LINK_RENEWED_MESSAGE_KEY);
+const BIOMETRIC_VALIDATION_FAILED_MESSAGE = translate(BIOMETRIC_VALIDATION_FAILED_MESSAGE_KEY);
 
 function session(
   overrides: Partial<BiometricSignatureSession> = {},

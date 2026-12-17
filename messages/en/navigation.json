@@ -1,0 +1,72 @@
+{
+  "documents": "Documents",
+  "directory": "Directory",
+  "plans": "Plans",
+  "subscriptions": "Subscriptions",
+  "billing": "Billing",
+  "organizationInformation": "Organization information",
+  "members": "Manage members",
+  "roles": "Roles and permissions",
+  "organizationPermissions": "Organization permissions",
+  "requestSignature": "Request signature",
+  "personalInformation": "Personal information",
+  "identity": "Identity and signature",
+  "createOrganization": "Create organization",
+  "documentDetail": "Document details",
+  "logout": "Sign out",
+  "loggingOut": "Signing out...",
+  "groups": {
+    "management": "Management",
+    "payments": "Payments",
+    "settings": "Settings",
+    "organization": "Organization"
+  },
+  "pages": {
+    "documents": "Review and track the documents you created or take part in.",
+    "documentCreate": "Upload your document, add the participants and send it for signature.",
+    "directory": "Save contacts to reuse them when setting up signers or witnesses.",
+    "plans": "Choose the service that best fits your document signing needs.",
+    "subscriptions": "Check your plan's status, what it includes and the documents you have left.",
+    "billing": "Review and update the tax details used to issue this account's invoices.",
+    "personalInformation": "Review your account details and change your password.",
+    "identity": "Verify your identity and register your signature to sign documents with a simple signature.",
+    "organizationInformation": "Review and update the details your organization uses to identify itself inside and outside Firmalo.",
+    "members": "Manage your organization's members, their roles and their access. Each person's permissions are those of their role.",
+    "roles": "Manage your organization's roles. Custom roles only use the technical permissions from the catalog.",
+    "createOrganization": "Create a workspace to collaborate with your team and manage its documents."
+  },
+  "accountSwitcher": {
+    "personalAccount": "My personal account",
+    "organization": "Organization",
+    "switching": "Switching…",
+    "account": "Account",
+    "switchAccount": "Switch account",
+    "current": "Current",
+    "createOrganization": "Create organization",
+    "errors": {
+      "accessRevoked": "You no longer have access to that account. Choose another one to continue.",
+      "switchFailed": "The account could not be switched. Please try again."
+    }
+  },
+  "availability": {
+    "documents": "{count, plural, =0 {No documents available} one {# document} other {# documents}}",
+    "biometric": "{count, plural, =0 {No biometric signatures available} one {# biometric signature} other {# biometric signatures}}"
+  },
+  "planGuard": {
+    "withoutPlan": "This organization doesn't have a plan yet. Get one to enable its documents, its signatures and team management.",
+    "viewPlans": "View plans",
+    "checking": "Checking the account's plan"
+  },
+  "authorizationUnavailable": {
+    "title": "We couldn't load your access",
+    "description": "There was a problem connecting to the server. Your session is still active.",
+    "retry": "Retry"
+  },
+  "unauthorized": {
+    "title": "You don't have access to this section",
+    "roleExcludesSection": "Your role in this account doesn't include {section}.",
+    "roleExcludesThisSection": "Your role in this account doesn't include this section.",
+    "askAdmin": "If you need access, ask whoever manages the organization.",
+    "back": "Back"
+  }
+}

@@ -6,6 +6,7 @@ import { createDocumentCreditCheckoutRequest } from '../_requests';
 import type { CreditOffer } from '../_interfaces/credit-offer.interface';
 import CreditPurchaseDialog from './CreditPurchaseDialog';
 import { CREDIT_PURCHASE_TEXTS } from '../_utils/purchase-labels';
+import { translate } from '@/lib/i18n/global-translator';
 
 jest.mock('../_requests');
 
@@ -119,7 +120,7 @@ describe('CreditPurchaseDialog', () => {
       screen.getByRole('heading', { name: 'Comprar firmas biométricas' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(CREDIT_PURCHASE_TEXTS.biometric.dialogDescription),
+      screen.getByText(translate(CREDIT_PURCHASE_TEXTS.biometric.dialogDescription)),
     ).toBeInTheDocument();
 
     expect(offerSummary().getByText('Paquete biométrico')).toBeInTheDocument();
@@ -370,7 +371,7 @@ describe('CreditPurchaseDialog', () => {
         expect(screen.getByRole('button', { name })).toBeDisabled();
         expect(
           screen.queryByText(
-            CREDIT_PURCHASE_TEXTS[creditType].unavailableMessage,
+            translate(CREDIT_PURCHASE_TEXTS[creditType].unavailableMessage),
           ),
         ).not.toBeInTheDocument();
       },
@@ -426,7 +427,7 @@ describe('CreditPurchaseDialog', () => {
 
       expect(triggerButton()).toBeDisabled();
       expect(
-        screen.queryByText(CREDIT_PURCHASE_TEXTS.document.unavailableMessage),
+        screen.queryByText(translate(CREDIT_PURCHASE_TEXTS.document.unavailableMessage)),
       ).not.toBeInTheDocument();
     });
 
@@ -440,7 +441,7 @@ describe('CreditPurchaseDialog', () => {
         screen.getByRole('heading', { name: 'Comprar documentos' }),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(CREDIT_PURCHASE_TEXTS.document.dialogDescription),
+        screen.getByText(translate(CREDIT_PURCHASE_TEXTS.document.dialogDescription)),
       ).toBeInTheDocument();
       expect(summary().getByText('1 documento')).toBeInTheDocument();
     });

@@ -1,5 +1,7 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -73,6 +75,7 @@ export default function MembersManager({
   const { can } = usePermissions();
   const canManage = can('MEMBER.INVITE');
 
+  const t = useTranslations('members');
   const [editingMember, setEditingMember] = useState<OrganizationMember | null>(
     null,
   );
@@ -86,7 +89,7 @@ export default function MembersManager({
    */
   function requestRemove(member: OrganizationMember) {
     if (isOwnerMember(member)) {
-      toast.error(OWNER_CANNOT_BE_DEACTIVATED_MESSAGE);
+      toast.error(translate(OWNER_CANNOT_BE_DEACTIVATED_MESSAGE));
       return;
     }
     setRemovingMember(member);
@@ -95,7 +98,7 @@ export default function MembersManager({
   /** Igual que `requestRemove`, para el cambio de rol. */
   function requestEditRole(member: OrganizationMember) {
     if (isOwnerMember(member)) {
-      toast.error(OWNER_ROLE_CANNOT_CHANGE_MESSAGE);
+      toast.error(translate(OWNER_ROLE_CANNOT_CHANGE_MESSAGE));
       return;
     }
     setEditingMember(member);
@@ -178,7 +181,7 @@ export default function MembersManager({
                 organizationId,
                 roleId,
               ),
-            'Rol actualizado correctamente',
+            t('toasts.roleUpdated'),
             () => setEditingMember(null),
           )
         }
@@ -191,7 +194,7 @@ export default function MembersManager({
         onConfirm={(accountId) =>
           runMutation(
             () => removeOrganizationMemberAction(accountId, organizationId),
-            'Miembro desactivado correctamente',
+            t('toasts.removed'),
             () => setRemovingMember(null),
           )
         }

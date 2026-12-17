@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -41,7 +42,7 @@ export function useRequestGuestAdvancedAccessCode(
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo enviar el código. Intenta de nuevo.',
+          translate('publicSigning.code.sendFailedRetry'),
         ),
       ),
   });
@@ -125,7 +126,7 @@ export function useSignGuestAdvancedDocument(
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo firmar el documento. Revisa tu FIEL e intenta de nuevo.',
+          translate('publicSigning.guest.signFielFailed'),
         ),
       );
     },

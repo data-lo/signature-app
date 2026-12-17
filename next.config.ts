@@ -1,4 +1,8 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
+
+/** Conecta `next-intl` con la configuración por petición (idioma desde la cookie). */
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 /**
  * Cuerpo máximo que el proxy de `/api/*` (ver `rewrites`) reenvía al backend: 25 MB, igual que la
@@ -97,4 +101,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

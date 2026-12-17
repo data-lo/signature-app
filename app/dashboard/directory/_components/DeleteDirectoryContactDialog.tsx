@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -44,15 +45,18 @@ export default function DeleteDirectoryContactDialog({
   onConfirm,
   confirming = false,
 }: DeleteDirectoryContactDialogProps) {
+  const t = useTranslations('directory.deleteDialog');
+  const tc = useTranslations('common.actions');
   return (
     <Dialog open={contact !== null} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>¿Eliminar este contacto?</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
-            {contact?.firstName} {contact?.lastName} ({contact?.email}) dejará
-            de aparecer en tu directorio. Podrás volver a agregarlo más
-            adelante.
+            {t('description', {
+              name: `${contact?.firstName ?? ''} ${contact?.lastName ?? ''}`,
+              email: contact?.email ?? '',
+            })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -63,7 +67,7 @@ export default function DeleteDirectoryContactDialog({
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
-            Cancelar
+            {tc('cancel')}
           </Button>
           <Button
             type="button"
@@ -72,7 +76,7 @@ export default function DeleteDirectoryContactDialog({
             onClick={() => contact && onConfirm(contact.id)}
             disabled={confirming}
           >
-            {confirming ? 'Eliminando...' : 'Eliminar'}
+            {confirming ? t('deleting') : t('confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

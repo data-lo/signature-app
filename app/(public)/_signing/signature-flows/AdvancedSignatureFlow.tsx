@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import PublicAdvancedSigningFlow from '@/app/(public)/public/documents/[id]/sign/_components/PublicAdvancedSigningFlow';
 import AccountSigningAccess from '../AccountSigningAccess';
 import SigningSessionStatusView from '../SigningSessionStatusView';
@@ -24,13 +25,14 @@ export default function AdvancedSignatureFlow({
   onSuccess,
   onError,
 }: SignatureFlowProps) {
+  const t = useTranslations('publicSigning');
   const invitation = guestInvitationOf(session);
 
   if (!session.signer.guestSigningAllowed || !invitation) {
     return (
       <AccountSigningAccess
         session={session}
-        description="Esta invitación está vinculada a tu cuenta. Inicia sesión para firmar con tu FIEL desde tu panel."
+        description={t('account.advancedDescription')}
       />
     );
   }

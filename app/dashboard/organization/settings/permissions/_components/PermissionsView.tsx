@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { usePermissions } from '@/lib/hooks/usePermissions';
@@ -13,6 +14,7 @@ import DeletePermissionDialog from './DeletePermissionDialog';
 import type { OrganizationPermission } from '@/lib/api/organization-permissions';
 
 export default function PermissionsView() {
+  const t = useTranslations('organization.permissions');
   const activeAccount = useAuthStore((state) => state.activeAccount);
   const { can } = usePermissions();
   const canReadOrganization = can('ORGANIZATION.READ');
@@ -30,7 +32,7 @@ export default function PermissionsView() {
   if (activeAccount?.accountType !== 'ORGANIZATION') {
     return (
       <p className="text-sm text-muted-foreground">
-        Selecciona una organización para gestionar sus permisos.
+        {t('selectOrganization')}
       </p>
     );
   }
@@ -38,7 +40,7 @@ export default function PermissionsView() {
   if (!canReadOrganization) {
     return (
       <p className="text-sm text-muted-foreground">
-        No tienes permisos para gestionar los permisos de esta organización.
+        {t('forbidden')}
       </p>
     );
   }
@@ -63,18 +65,16 @@ export default function PermissionsView() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-lg font-semibold">Permisos</h1>
+          <h1 className="text-lg font-semibold">{t('title')}</h1>
           <p className="text-sm text-muted-foreground">
-            Administra el catálogo propio de tu organización. Son etiquetas
-            informativas y no otorgan accesos: lo que cada persona puede hacer
-            lo define su rol, en la pestaña Miembros.
+            {t('description')}
           </p>
         </div>
         <CreatePermissionModal organizationId={organizationId as string} />
       </div>
 
       {permissionsLoading ? (
-        <p className="text-sm text-muted-foreground">Cargando permisos...</p>
+        <p className="text-sm text-muted-foreground">{t('loading')}</p>
       ) : (
         <PermissionsTable
           permissions={permissions ?? []}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,7 @@ const EMPTY_FORM: ChangePasswordFormValues = {
  * gobierne el botón.
  */
 export default function PasswordCard() {
+  const t = useTranslations('personalDocuments.password');
   const changeMutation = useChangePassword();
 
   const {
@@ -62,9 +64,9 @@ export default function PasswordCard() {
   return (
     <Card id="password" className="w-full max-w-3xl scroll-mt-6">
       <CardHeader>
-        <CardTitle>Contraseña</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
         <CardDescription>
-          Para cambiarla necesitas escribir la contraseña que usas hoy.
+          {t('description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -72,7 +74,7 @@ export default function PasswordCard() {
           <FieldGroup>
             <PasswordInput
               id="currentPassword"
-              label="Contraseña actual"
+              label={t('current')}
               autoComplete="current-password"
               error={errors.currentPassword}
               {...register('currentPassword')}
@@ -80,7 +82,7 @@ export default function PasswordCard() {
 
             <PasswordInput
               id="newPassword"
-              label="Nueva contraseña"
+              label={t('new')}
               autoComplete="new-password"
               error={errors.newPassword}
               {...register('newPassword')}
@@ -88,7 +90,7 @@ export default function PasswordCard() {
 
             <PasswordInput
               id="confirmPassword"
-              label="Confirmar nueva contraseña"
+              label={t('confirm')}
               autoComplete="new-password"
               error={errors.confirmPassword}
               {...register('confirmPassword')}
@@ -100,7 +102,7 @@ export default function PasswordCard() {
                 size="sm"
                 disabled={!isDirty || !isValid || changeMutation.isPending}
               >
-                {changeMutation.isPending ? 'Guardando...' : 'Guardar cambios'}
+                {changeMutation.isPending ? t('saving') : t('save')}
               </Button>
             </div>
           </FieldGroup>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,6 +38,7 @@ export default function AdvancedSignatureView({
   documentId,
   collaboratorId,
 }: AdvancedSignatureViewProps) {
+  const t = useTranslations('publicDocument');
   const { data, isLoading, isError } = useAdvancedSignature(
     documentId,
     collaboratorId,
@@ -57,12 +59,11 @@ export default function AdvancedSignatureView({
       <div className="flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader>
-            <CardTitle>Firma no encontrada</CardTitle>
+            <CardTitle>{t('advanced.notFound')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              El código no corresponde a ninguna firma avanzada registrada, o
-              esa firma todavía no se ha completado.
+              {t('advanced.notFoundDescription')}
             </p>
           </CardContent>
         </Card>
@@ -76,11 +77,11 @@ export default function AdvancedSignatureView({
         <CardHeader>
           <div className="flex items-center gap-2">
             <ShieldCheck className="size-5 text-emerald-600 dark:text-emerald-400" />
-            <CardTitle>Firma electrónica avanzada</CardTitle>
+            <CardTitle>{t('advanced.title')}</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="flex flex-col">
-          <Row label="Firmante" value={data.signerName} />
+          <Row label={t('advanced.signer')} value={data.signerName} />
           <Row label="RFC" value={data.rfc} />
           {/**
             * Marca Unix en milisegundos, el mismo número que la hoja de firmas del PDF y que la
@@ -89,12 +90,12 @@ export default function AdvancedSignatureView({
             * documento que tenía delante, que es justo lo que una constancia no puede permitirse.
             */}
           <Row
-            label="Fecha y hora de firma"
+            label={t('advanced.signedAt')}
             value={formatEpochMillis(data.signedAt)}
           />
-          <Row label="Documento" value={data.fileName} />
+          <Row label={t('document')} value={data.fileName} />
           <Row
-            label="Número de serie del certificado"
+            label={t('evidence.certificateSerial')}
             value={data.certificateSerialNumber}
           />
 
@@ -102,7 +103,7 @@ export default function AdvancedSignatureView({
             href={`/public/documents/${data.documentId}`}
             className="mt-4 text-sm text-emerald-600 underline underline-offset-4 hover:text-emerald-700 dark:text-emerald-400"
           >
-            Ver el documento firmado
+            {t('advanced.viewSignedDocument')}
           </Link>
         </CardContent>
       </Card>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -27,6 +28,7 @@ import EditPreRegistrationForm from './EditPreRegistrationForm';
 type ResendState = 'idle' | 'sending' | 'sent' | 'error';
 
 export default function VerifyOtpForm() {
+  const t = useTranslations('auth.signup.verify');
   const router = useRouter();
   const [context, setContext] = useState<PendingRegistrationContext | null>(
     null,
@@ -74,7 +76,7 @@ export default function VerifyOtpForm() {
       setVerifyError(
         getErrorMessage(
           error,
-          'No se pudo verificar el código. Intenta de nuevo.',
+          t('verifyError'),
         ),
       );
       setIsVerifying(false);
@@ -113,7 +115,7 @@ export default function VerifyOtpForm() {
     setResendState('idle');
     setVerifyError(null);
     setUpdatedNotice(
-      `Actualizamos tus datos y enviamos un código nuevo a ${result.maskedEmail}.`,
+      t('updatedNotice', { maskedEmail: result.maskedEmail }),
     );
   }
 
@@ -125,12 +127,11 @@ export default function VerifyOtpForm() {
     return (
       <Card className="max-w-md w-full">
         <CardHeader>
-          <CardTitle>Corrige tus datos</CardTitle>
+          <CardTitle>{t('editTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="mb-4 text-sm text-muted-foreground">
-            Si te equivocaste al escribir tu correo, corrígelo aquí y te
-            enviaremos un código nuevo a la dirección correcta.
+            {t('editDescription')}
           </p>
           <EditPreRegistrationForm
             currentEmail={context.email}
@@ -145,7 +146,7 @@ export default function VerifyOtpForm() {
   return (
     <Card className="max-w-md w-full">
       <CardHeader>
-        <CardTitle>Verifica tu correo</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
       </CardHeader>
       <CardContent>
         {updatedNotice && (
@@ -156,22 +157,25 @@ export default function VerifyOtpForm() {
 
         {!context.isNewPreRegistration && (
           <div className="mb-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-4 py-2 text-sm dark:bg-amber-950 dark:text-amber-300 dark:border-amber-900">
-            Ya existía una solicitud de registro pendiente para esta CURP. Te
-            reenviamos un código a <strong>{context.maskedEmail}</strong>.
+            {t.rich('existingPreRegistration', {
+              maskedEmail: context.maskedEmail,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </div>
         )}
 
         <p className="mb-4 text-sm text-muted-foreground">
-          Enviamos un código de verificación a{' '}
-          <strong>{context.maskedEmail}</strong>. Ingrésalo para activar tu
-          cuenta.
+          {t.rich('description', {
+            maskedEmail: context.maskedEmail,
+            strong: (chunks) => <strong>{chunks}</strong>,
+          })}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)}>
           <FieldGroup>
             <TextField
               id="code"
-              label="Código de verificación"
+              label={t('codeLabel')}
               inputMode="numeric"
               maxLength={6}
               placeholder="123456"
@@ -182,7 +186,7 @@ export default function VerifyOtpForm() {
             {verifyError && <ErrorAlert message={verifyError} />}
 
             <Button type="submit" disabled={isVerifying} className="w-full">
-              {isVerifying ? 'Verificando...' : 'Verificar'}
+              {isVerifying ? t('submitting') : t('submit')}
             </Button>
 
             <Button
@@ -192,7 +196,7 @@ export default function VerifyOtpForm() {
               onClick={handleResend}
               className="w-full"
             >
-              {resendState === 'sending' ? 'Reenviando...' : 'Reenviar código'}
+              {resendState === 'sending' ? t('resending') : t('resend')}
             </Button>
 
             {/* Salida para el correo con un error de dedo: reenviar el código no sirve de nada
@@ -207,16 +211,16 @@ export default function VerifyOtpForm() {
                 setIsEditing(true);
               }}
             >
-              ¿El correo está mal? Corrige tus datos
+              {t('wrongEmail')}
             </Button>
 
             {resendState === 'sent' && (
               <p className="text-sm text-center text-emerald-600">
-                Te reenviamos un nuevo código.
+                {t('resent')}
               </p>
             )}
             {resendState === 'error' && (
-              <ErrorAlert message="No se pudo reenviar el código. Intenta de nuevo." />
+              <ErrorAlert message={t('resendError')} />
             )}
           </FieldGroup>
         </Form>

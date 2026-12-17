@@ -2,6 +2,9 @@
 
 import { Fragment } from 'react';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+
+import { translateIfKey } from '@/lib/i18n/translate-if-key';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -96,7 +99,7 @@ function useCrumbs(pathname: string): Crumb[] {
   if (documentId) {
     return [
       DOCUMENTS_PARENT_CRUMB,
-      { label: document?.fileName ?? 'Detalle del documento' },
+      { label: document?.fileName ?? 'navigation.documentDetail' },
     ];
   }
 
@@ -127,8 +130,12 @@ function useCrumbs(pathname: string): Crumb[] {
  * ```
  */
 export default function DashboardBreadcrumbs() {
+  const t = useTranslations();
   const pathname = usePathname();
-  const crumbs = useCrumbs(pathname);
+  const crumbs = useCrumbs(pathname).map((crumb) => ({
+    ...crumb,
+    label: translateIfKey(t, crumb.label),
+  }));
   const hasCrumbs = crumbs.length > 0;
 
   return (

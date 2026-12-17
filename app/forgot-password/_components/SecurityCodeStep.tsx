@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
@@ -23,6 +24,7 @@ export default function SecurityCodeStep({
   email,
   onSuccess,
 }: SecurityCodeStepProps) {
+  const t = useTranslations('auth.forgotPassword.codeStep');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'error'>(
@@ -67,7 +69,7 @@ export default function SecurityCodeStep({
       onSuccess(resetToken);
     } catch (error) {
       setVerifyError(
-        getErrorMessage(error, 'Código de verificación inválido o expirado'),
+        getErrorMessage(error, t('invalidCode')),
       );
     } finally {
       setIsSubmitting(false);
@@ -88,18 +90,20 @@ export default function SecurityCodeStep({
   return (
     <>
       <div>
-        <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">Verifica tu código</h2>
+        <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">{t('title')}</h2>
       </div>
       <div className="mt-8">
         <p className="mb-9 text-lg leading-relaxed text-[#68717c]">
-          Enviamos un código de verificación a <strong>{email}</strong>.
-          Ingrésalo para continuar.
+          {t.rich('description', {
+            email,
+            strong: (chunks) => <strong>{chunks}</strong>,
+          })}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)}>
-          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_button[aria-label='Mostrar_contraseña']]:text-[#68717c] [&_button[aria-label='Ocultar_contraseña']]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
+          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_[data-password-toggle]]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
             <Field data-invalid={errors.code ? true : undefined}>
-              <FieldLabel htmlFor="code">Código de verificación</FieldLabel>
+              <FieldLabel htmlFor="code">{t('codeLabel')}</FieldLabel>
               <Controller
                 control={control}
                 name="code"
@@ -111,7 +115,7 @@ export default function SecurityCodeStep({
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     maxLength={6}
-                    placeholder="Ingresa el código de 6 dígitos"
+                    placeholder={t('codePlaceholder')}
                     aria-invalid={!!errors.code}
                     aria-describedby={errors.code ? 'code-error' : undefined}
                   />
@@ -123,7 +127,7 @@ export default function SecurityCodeStep({
             {verifyError && <ErrorAlert message={verifyError} />}
 
             <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]">
-              {isSubmitting ? 'Verificando...' : 'Verificar código'}
+              {isSubmitting ? t('submitting') : t('submit')}
             </Button>
 
             <Button
@@ -134,14 +138,14 @@ export default function SecurityCodeStep({
               className="h-11 w-full rounded-lg text-base font-semibold"
             >
               {cooldown > 0
-                ? `Reenviar código (${cooldown}s)`
+                ? t('resendCooldown', { seconds: cooldown })
                 : resendState === 'sending'
-                  ? 'Reenviando...'
-                  : 'Reenviar código'}
+                  ? t('resending')
+                  : t('resend')}
             </Button>
 
             {resendState === 'error' && (
-              <ErrorAlert message="No se pudo reenviar el código. Intenta de nuevo." />
+              <ErrorAlert message={t('resendError')} />
             )}
           </FieldGroup>
         </Form>

@@ -1,9 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
+import { filePondAction } from '@/components/form/use-file-pond-labels';
 import { FormFileUpload } from '@/components/form/form-file-upload';
 import {
   DOCUMENT_FILE_ACCEPTED_TYPES,
-  DOCUMENT_FILE_LABELS,
+  DOCUMENT_FILE_MAX_SIZE,
   DOCUMENT_FILE_MAX_SIZE_BYTES,
   DOCUMENT_FILE_SIZE_BASE,
 } from '../_config/document-file.config';
@@ -43,6 +46,7 @@ export default function DocumentFilePicker({
   onLoadingChange,
   disabled,
 }: DocumentFilePickerProps) {
+  const t = useTranslations('documentCreate.upload');
   return (
     <FormFileUpload
       name="documentFile"
@@ -50,13 +54,15 @@ export default function DocumentFilePicker({
       onChange={onFileSelected}
       onLoadingChange={onLoadingChange}
       acceptedFileTypes={DOCUMENT_FILE_ACCEPTED_TYPES}
-      labelFileTypeNotAllowed={DOCUMENT_FILE_LABELS.typeNotAllowed}
-      labelFileTypeExpected={DOCUMENT_FILE_LABELS.expectedTypes}
+      labelFileTypeNotAllowed={t('typeNotAllowed')}
+      labelFileTypeExpected={t('expectedTypes')}
       maxFileSize={DOCUMENT_FILE_MAX_SIZE_BYTES}
       fileSizeBase={DOCUMENT_FILE_SIZE_BASE}
-      labelMaxFileSizeExceeded={DOCUMENT_FILE_LABELS.maxSizeExceeded}
-      labelMaxFileSize={DOCUMENT_FILE_LABELS.maxSize}
-      labelIdle={DOCUMENT_FILE_LABELS.idle}
+      labelMaxFileSizeExceeded={t('maxSizeExceeded', {
+        maxSize: DOCUMENT_FILE_MAX_SIZE,
+      })}
+      labelMaxFileSize={t('maxSize')}
+      labelIdle={t.markup('idle', { action: filePondAction })}
       disabled={disabled}
     />
   );

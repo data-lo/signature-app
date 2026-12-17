@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { translate, type Translate } from '@/lib/i18n/global-translator';
 import { Ban, CalendarClock, CircleAlert, CircleCheck, CircleX, Clock3, FilePenLine, FileText, ListChecks, Loader } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -53,7 +55,7 @@ const TONE_CLASSES: Record<DocumentStatusBadgeTone, string> = {
 };
 
 /** Etiqueta de la bandeja cuando la firma que falta es la del usuario. */
-export const MY_PENDING_SIGNATURE_LABEL = 'Por firmar';
+export const MY_PENDING_SIGNATURE_LABEL = 'documents.status.myPendingSignature';
 
 /** Familia de color e ícono de cada estado; el texto sale de `DOCUMENT_STATUS_LABELS`. */
 const STATUS_APPEARANCE: Record<
@@ -107,15 +109,16 @@ const STATUS_APPEARANCE: Record<
 export function resolveDocumentStatusBadge(
   status: DocumentStatus,
   participation?: DocumentParticipation,
+  t: Translate = translate,
 ): DocumentStatusBadgeView {
   if (
     status === DocumentStatus.PendingSignature &&
     participation === DocumentParticipation.RequiresMySignature
   ) {
-    return { label: MY_PENDING_SIGNATURE_LABEL, tone: 'action', icon: 'sign' };
+    return { label: t(MY_PENDING_SIGNATURE_LABEL), tone: 'action', icon: 'sign' };
   }
   const known = status in STATUS_APPEARANCE ? status : DocumentStatus.Created;
-  return { label: DOCUMENT_STATUS_LABELS[known], ...STATUS_APPEARANCE[known] };
+  return { label: t(DOCUMENT_STATUS_LABELS[known]), ...STATUS_APPEARANCE[known] };
 }
 
 /**
@@ -144,9 +147,11 @@ export default function DocumentStatusBadge({
   participation?: DocumentParticipation;
   className?: string;
 }) {
+  const t = useTranslations();
   const { label, tone, icon } = resolveDocumentStatusBadge(
     status,
     participation,
+    (key, values) => t(key as never, values as never),
   );
   const Icon = STATUS_ICONS[icon];
 

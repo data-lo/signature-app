@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -12,11 +13,12 @@ interface IdentityStepperProps {
 
 /** Muestra el avance sin permitir saltarse un paso. */
 export default function IdentityStepper({ identity, signature }: IdentityStepperProps) {
+  const t = useTranslations('identity.stepper');
   return (
-    <ol aria-label="Progreso de identidad y firma" className="flex w-full flex-col items-start gap-3 text-sm font-medium text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
+    <ol aria-label={t('label')} className="flex w-full flex-col items-start gap-3 text-sm font-medium text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
       {([
-        { label: 'Identidad', state: identity, number: 1 },
-        { label: 'Firma', state: signature, number: 2 },
+        { label: t('identity'), state: identity, number: 1 },
+        { label: t('signature'), state: signature, number: 2 },
       ] as const).map((step, index) => (
         <li key={step.label} aria-current={step.state === 'active' ? 'step' : undefined} className="flex items-center gap-2">
           {index > 0 && <span aria-hidden className="mr-1 hidden h-px w-8 bg-border sm:block sm:w-10" />}
@@ -24,7 +26,7 @@ export default function IdentityStepper({ identity, signature }: IdentityStepper
             {step.state === 'done' ? <Check className="size-4" strokeWidth={2.5} /> : step.number}
           </span>
           <span className={cn(step.state === 'active' && 'text-foreground')}>
-            {step.label} <span className="sr-only">{step.state === 'done' ? 'completada' : step.state === 'active' ? 'pendiente' : 'bloqueada'}</span>
+            {step.label} <span className="sr-only">{t(`states.${step.state}`)}</span>
           </span>
         </li>
       ))}

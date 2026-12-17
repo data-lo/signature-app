@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BadgeCheck, LockKeyhole, PencilLine, Signature, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -55,15 +57,16 @@ export default function SignatureCard({ status }: SignatureCardProps) {
 }
 
 function LockedSignature() {
+  const t = useTranslations('identity.signature');
   return (
     <Card className="rounded-xl bg-muted/30 ring-1 ring-dashed ring-border [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
       <CardHeader>
         <IdentityStepHeader
           step={2}
           icon={<LockKeyhole className="size-5" />}
-          title="Firma · bloqueada"
-          description="Podrás registrar tu firma cuando se apruebe tu identidad."
-          status={<Badge variant="secondary">Bloqueada</Badge>}
+          title={t('lockedTitle')}
+          description={t('lockedDescription')}
+          status={<Badge variant="secondary">{t('badges.locked')}</Badge>}
           muted
         />
       </CardHeader>
@@ -82,6 +85,7 @@ function LockedSignature() {
  * `RegisteredSignature`).
  */
 function SignatureCapture() {
+  const t = useTranslations('identity.signature');
   const [mode, setMode] = useState<'idle' | 'draw' | 'mobile'>('idle');
 
   const createSession = useCreateSignatureCaptureSession();
@@ -110,9 +114,9 @@ function SignatureCapture() {
         <IdentityStepHeader
           step={2}
           icon={<Signature className="size-5" />}
-          title="Registra tu firma"
-          description="Dibuja tu firma aquí o usa tu celular para trazarla con el dedo."
-          status={<Badge variant="warning">Pendiente</Badge>}
+          title={t('captureTitle')}
+          description={t('captureDescription')}
+          status={<Badge variant="warning">{t('badges.pending')}</Badge>}
         />
       </CardHeader>
 
@@ -127,7 +131,7 @@ function SignatureCapture() {
               disabled={createSession.isPending}
             >
               <Smartphone className="size-4" aria-hidden />
-              Dibujar en mi celular
+              {t('drawOnPhone')}
             </Button>
             <Button
               type="button"
@@ -136,7 +140,7 @@ function SignatureCapture() {
               disabled={createSession.isPending}
             >
               <PencilLine className="size-4" aria-hidden />
-              Dibujar mi firma
+              {t('draw')}
             </Button>
           </div>
         )}
@@ -178,6 +182,8 @@ function SignatureCapture() {
  * "volver a capturar": lo gobierna el estado de la credencial, que es la fuente de verdad.
  */
 function RegisteredSignature() {
+  const t = useTranslations('identity.signature');
+  const tr = useTranslate();
   const { data: user } = useCurrentUser();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const deleteMutation = useDeleteSignatureImage();
@@ -191,16 +197,16 @@ function RegisteredSignature() {
           <IdentityStepHeader
             step={2}
             icon={<BadgeCheck className="size-5" />}
-            title="Tu firma ha sido agregada"
-            description={signature ? 'Documento guardado' : 'No hay una imagen de firma disponible.'}
-            status={<Badge variant="success">Registrada</Badge>}
+            title={t('registeredTitle')}
+            description={signature ? t('stored') : t('noImage')}
+            status={<Badge variant="success">{t('badges.registered')}</Badge>}
           />
         </CardHeader>
         <CardContent className="flex flex-col items-start gap-4 sm:pl-[5.75rem]">
-          <DocumentFilePreview source={signature?.secureUrl ?? null} label="Tu firma ha sido agregada" emptyMessage="No hay una imagen de firma disponible." />
+          <DocumentFilePreview source={signature?.secureUrl ?? null} label={t('registeredTitle')} emptyMessage={t('noImage')} />
           {signature && (
             <Button type="button" variant="outline" className="min-h-11 self-end rounded-lg px-4 font-semibold" disabled={deleteMutation.isPending} onClick={() => setConfirmingDelete(true)}>
-              Eliminar firma
+              {t('delete')}
             </Button>
           )}
         </CardContent>
@@ -208,7 +214,7 @@ function RegisteredSignature() {
 
       <DeleteConfirmDialog
         open={confirmingDelete}
-        label={SIGNATURE_DOCUMENT.possessiveName}
+        label={tr(SIGNATURE_DOCUMENT.possessiveName)}
         onOpenChange={(open) => !open && setConfirmingDelete(false)}
         onConfirm={() =>
           signature &&

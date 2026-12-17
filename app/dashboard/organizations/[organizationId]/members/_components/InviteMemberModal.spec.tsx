@@ -1,10 +1,13 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
 import { getOrganizationRolesRequest } from '@/lib/api/organization-roles';
 import type { OrganizationRole } from '@/lib/api/organization-roles';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import InviteMemberModal from './InviteMemberModal';
-import { ROLES_LOAD_ERROR_MESSAGE } from './InviteMemberRoleSelect';
+import { ROLES_LOAD_ERROR_MESSAGE as ROLES_LOAD_ERROR_MESSAGE_KEY } from './InviteMemberRoleSelect';
+
+const ROLES_LOAD_ERROR_MESSAGE = translate(ROLES_LOAD_ERROR_MESSAGE_KEY);
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ refresh: jest.fn() }) }));
 jest.mock('@/lib/api/organization-roles');

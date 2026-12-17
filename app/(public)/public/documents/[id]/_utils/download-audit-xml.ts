@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { saveBlobAsFile } from './save-blob-as-file';
 import { logSafeError, logSafeSummary } from '@/lib/observability/safe-log';
 
@@ -32,7 +33,7 @@ export async function downloadAuditXml(
   } catch (error) {
     logSafeError('[XML de auditoría] Error de red al descargar', error);
     throw new AuditXmlDownloadError(
-      'No se pudo conectar para obtener el XML de auditoría. Revisa tu conexión e inténtalo de nuevo.',
+      translate('publicDocument.downloads.auditNetwork'),
     );
   }
 
@@ -50,7 +51,7 @@ export async function downloadAuditXml(
 
   if (blob.size === 0) {
     throw new AuditXmlDownloadError(
-      'El XML de auditoría llegó vacío, así que no se descargó nada.',
+      translate('publicDocument.downloads.auditEmpty'),
     );
   }
 
@@ -71,12 +72,12 @@ export async function downloadAuditXml(
  */
 function errorMessage(status: number): string {
   if (status === 404) {
-    return 'Este documento no tiene XML de auditoría disponible.';
+    return translate('publicDocument.downloads.auditUnavailable');
   }
 
   if (status === 422) {
-    return 'A este documento le falta evidencia para armar su XML de auditoría. Contacta a quien te lo compartió.';
+    return translate('publicDocument.downloads.auditIncomplete');
   }
 
-  return 'No se pudo obtener el XML de auditoría. Inténtalo de nuevo más tarde.';
+  return translate('publicDocument.downloads.auditFailed');
 }

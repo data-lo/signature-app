@@ -31,70 +31,70 @@ export const DASHBOARD_PAGES = {
     title: DOCUMENTS_SECTIONS.list.label,
     href: DOCUMENTS_SECTIONS.list.href,
     description:
-      'Consulta y da seguimiento a los documentos que creaste o en los que participas.',
+      'navigation.pages.documents',
   },
   documentCreate: {
     title: DOCUMENTS_SECTIONS.create.label,
     href: DOCUMENTS_SECTIONS.create.href,
     description:
-      'Carga tu documento, agrega a los participantes y envíalo a firma.',
+      'navigation.pages.documentCreate',
   },
   directory: {
     title: DASHBOARD_NAVIGATION.directory.label,
     href: DASHBOARD_NAVIGATION.directory.href,
     description:
-      'Guarda contactos para reutilizarlos al configurar firmantes o testigos.',
+      'navigation.pages.directory',
   },
   plans: {
     title: DASHBOARD_NAVIGATION.plans.label,
     href: DASHBOARD_NAVIGATION.plans.href,
     description:
-      'Elige el servicio que mejor se ajuste a tus necesidades de firma de documentos.',
+      'navigation.pages.plans',
   },
   subscriptions: {
     title: DASHBOARD_NAVIGATION.subscriptions.label,
     href: DASHBOARD_NAVIGATION.subscriptions.href,
     description:
-      'Consulta el estado de tu plan, lo que incluye y los documentos que te quedan.',
+      'navigation.pages.subscriptions',
   },
   billing: {
     title: DASHBOARD_NAVIGATION.billing.label,
     href: DASHBOARD_NAVIGATION.billing.href,
     description:
-      'Consulta y actualiza los datos fiscales con los que se emiten las facturas de esta cuenta.',
+      'navigation.pages.billing',
   },
   personalInformation: {
-    title: 'Información personal',
+    title: 'navigation.personalInformation',
     href: '/dashboard/personal-documents',
-    description: 'Revisa los datos de tu cuenta y cambia tu contraseña.',
+    description: 'navigation.pages.personalInformation',
   },
   identity: {
-    title: 'Identidad y firma',
+    title: 'navigation.identity',
     href: '/dashboard/personal-documents/identity',
     description:
-      'Verifica tu identidad y registra tu firma para firmar documentos de manera simple.',
+      'navigation.pages.identity',
   },
   organizationInformation: {
     title: DASHBOARD_NAVIGATION.organizationInformation.label,
     href: DASHBOARD_NAVIGATION.organizationInformation.href,
     description:
-      'Consulta y actualiza los datos con los que tu organización se identifica dentro y fuera de Firmalo.',
+      'navigation.pages.organizationInformation',
   },
   members: {
     title: DASHBOARD_NAVIGATION.members.label,
     description:
-      'Administra los miembros de tu organización, sus roles y su acceso. Los permisos de cada persona son los de su rol.',
+      'navigation.pages.members',
   },
   roles: {
     title: DASHBOARD_NAVIGATION.roles.label,
     href: DASHBOARD_NAVIGATION.roles.href,
     description:
-      'Administra los roles de tu organización. Los roles personalizados sólo usan los permisos técnicos del catálogo.',
+      'navigation.pages.roles',
   },
   createOrganization: {
-    title: 'Crear organización',
+    title: 'navigation.createOrganization',
     href: '/dashboard/organization/create',
     description:
-      'Crea un espacio de trabajo para colaborar con tu equipo y gestionar sus documentos.',
+      'navigation.pages.createOrganization',
   },
 } as const satisfies Record<string, DashboardPageHeading>;

@@ -1,5 +1,7 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { Sparkles } from 'lucide-react';
 import type { Control } from 'react-hook-form';
 
@@ -23,8 +25,8 @@ interface SmartSearchCardProps {
 }
 
 /** Lo que se lee en lugar de la casilla cuando la organización apagó la indexación. */
-export const SMART_SEARCH_UNAVAILABLE_MESSAGE =
-  'Tu organización desactivó la indexación de documentos, así que este documento no se agregará a la Búsqueda Inteligente.';
+export const SMART_SEARCH_UNAVAILABLE_MESSAGE: MessageKey =
+  'documentCreate.smartSearch.unavailable';
 
 /** Da nombre al grupo: lo referencia el `aria-labelledby` de la card. */
 const TITLE_ID = 'smart-search-card-title';
@@ -68,6 +70,7 @@ export default function SmartSearchCard({
   control,
   isAvailable = true,
 }: SmartSearchCardProps) {
+  const t = useTranslations('documentCreate');
   return (
     /**
      * `role="group"` con nombre: sin él la card es un div suelto y un lector de pantalla lee la
@@ -86,12 +89,10 @@ export default function SmartSearchCard({
             className="size-4 shrink-0 text-primary"
             aria-hidden
           />
-          Búsqueda Inteligente
+          {t('smartSearch.title')}
         </CardTitle>
         <CardDescription>
-          Al agregarlo, analizamos el contenido del documento para que después
-          puedas encontrarlo por lo que dice y no sólo por su nombre. Si lo
-          dejas fuera, seguirá disponible en tu listado de documentos.
+          {t('smartSearch.description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -100,11 +101,11 @@ export default function SmartSearchCard({
             control={control}
             name="isIndexable"
             id="isIndexable"
-            label="Agregar este documento a la Búsqueda Inteligente"
+            label={t('smartSearch.checkbox')}
           />
         ) : (
           <p className="text-sm text-muted-foreground">
-            {SMART_SEARCH_UNAVAILABLE_MESSAGE}
+            {t('smartSearch.unavailable')}
           </p>
         )}
       </CardContent>

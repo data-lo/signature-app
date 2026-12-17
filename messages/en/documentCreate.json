@@ -1,0 +1,201 @@
+{
+  "steps": {
+    "document": {
+      "title": "Upload the document",
+      "description": "Select the PDF you want to send for signature."
+    },
+    "signature": {
+      "title": "Set up the signature",
+      "description": "Choose how the participants will sign."
+    },
+    "participants": {
+      "title": "Add participants",
+      "description": "Add the people and drag each signer's name to their spot in the document."
+    },
+    "review": {
+      "title": "Review the request",
+      "description": "Check the details before sending the document."
+    }
+  },
+  "progressLabel": "Request progress",
+  "participantsHeading": "1. PARTICIPANTS AND WITNESSES",
+  "continueErrors": {
+    "upload": "Upload a document to continue.",
+    "signatureType": "Select the signature type to continue.",
+    "reviewer": "Select the user who will approve the document.",
+    "participantsWithMissing": "Complete the participants' details. {missing}",
+    "participants": "Complete the participants' details to continue."
+  },
+  "submitHint": "Complete the document, the settings and the pending signatures to send.",
+  "continue": "Continue",
+  "sending": "Sending request...",
+  "submit": "Send signature request",
+  "back": "Back",
+  "sent": {
+    "title": "Signature request sent",
+    "success": "Your signature request was sent successfully.",
+    "next": "Participants will receive an invitation to review and sign the document. We'll email you when the process is complete.",
+    "statusPrefix": "Check the status of your request in",
+    "confirm": "Got it"
+  },
+  "insufficientCredits": {
+    "title": "Insufficient balance for biometric signatures.",
+    "hint": "Remove biometric signers, change the signature type or buy more credits. Your document and its settings are kept.",
+    "unknown": "You don't have enough biometric credits for all biometric signers.",
+    "detail": "You need {required, plural, one {# credit} other {# credits}} and you have {available} available.",
+    "buyCredits": "Buy credits"
+  },
+  "loadingDocuments": "Loading your documents...",
+  "upload": {
+    "idle": "Drag your document here or <action>click to select one</action>",
+    "typeNotAllowed": "The document must be a PDF",
+    "expectedTypes": "Select a PDF file",
+    "maxSizeExceeded": "The document must be smaller than {maxSize}",
+    "maxSize": "The maximum size is '{filesize}'",
+    "helpText": "The document must be a PDF smaller than {maxSize} MB.",
+    "processing": "Processing document...",
+    "uploading": "Uploading document... {percent}%",
+    "progressLabel": "Document upload progress",
+    "tooLarge": "The document exceeds the maximum allowed size ({maxSize} MB). Reduce its size and try again.",
+    "connectionLost": "The connection was interrupted while sending the document. Check your connection and try again.",
+    "timeout": "Sending the document took too long and did not complete. Try again; your document and settings are kept."
+  },
+  "summary": {
+    "title": "Request summary",
+    "description": "See the details of your request while you prepare it.",
+    "document": "Document",
+    "pages": "Pages",
+    "signatureType": "Signature type",
+    "signers": "Signers",
+    "witnesses": "Witnesses"
+  },
+  "smartSearch": {
+    "title": "Smart Search",
+    "description": "When you add it, we analyze the document's content so you can later find it by what it says, not just by its name. If you leave it out, it will still be available in your document list.",
+    "checkbox": "Add this document to Smart Search",
+    "unavailable": "Your organization turned off document indexing, so this document won't be added to Smart Search."
+  },
+  "approval": {
+    "label": "Requires approval",
+    "helpLabel": "What does 'Requires approval' mean?",
+    "help": "If approval is required, the document will first go to an authorized user in your organization before it is sent to the signers."
+  },
+  "approvers": {
+    "none": "No approvers available",
+    "loading": "Loading approvers...",
+    "error": "The approvers couldn't be loaded. Try again.",
+    "forbidden": "You don't have permission to set up approvals in this organization.",
+    "label": "Approver",
+    "placeholder": "Select an approver",
+    "retry": "Retry"
+  },
+  "signatureTypes": {
+    "legend": "Signature type",
+    "SIMPLE": {
+      "label": "Graphic Signature",
+      "description": "Each signer will use their registered signature and verify their identity with a liveness check and a security code sent to their email.",
+      "short": "Registered signature and identity verification."
+    },
+    "ADVANCED": {
+      "label": "Advanced Electronic Signature (e.firma)",
+      "description": "Each signer will use their SAT e.firma (FIEL) by uploading their certificate (.cer) and private key (.key) and entering their password.",
+      "short": "SAT certificate and private key."
+    },
+    "BIOMETRIC": {
+      "label": "Biometric Signature",
+      "description": "Each signer must complete a liveness check and verify their identity with facial recognition; this capture backs the validity of their signature.",
+      "short": "Liveness check and facial recognition."
+    },
+    "biometricCharge": "1 biometric signature will be deducted from your balance for each signer.",
+    "simpleWarning": "To sign documents you need to set up your identity and signature.",
+    "configureHere": "Set it up here."
+  },
+  "twoFactor": {
+    "label": "Security code",
+    "helpLabel": "What does 'Security code' mean?",
+    "help": "Before signing, each participant must enter the verification code we'll send to their email."
+  },
+  "participants": {
+    "signer": "Signer",
+    "witness": "Witness",
+    "directory": "Directory",
+    "you": "You",
+    "dragToReorder": "Drag to reorder",
+    "position": "Position {position}",
+    "locateSignature": "Place signature",
+    "locateSignatureOf": "Place signature for {name}: {status}",
+    "placed": "Signature placed",
+    "unplaced": "Signature not placed",
+    "placedLower": "signature placed",
+    "unplacedLower": "signature not placed",
+    "removeSelf": "Remove me as a signer",
+    "remove": "Remove participant",
+    "addToDirectory": "Add to directory",
+    "signInOrder": "Sign in order",
+    "requiresOrder": "Requires signing in order",
+    "orderHelp": "Set the order in which they'll sign. With two or more signers you can drag them to rearrange them."
+  },
+  "signerFallback": "Signer {number}",
+  "includeMe": {
+    "label": "Include me as a signer",
+    "yourOrganization": "your organization",
+    "onBehalfOf": "You'll sign this document on behalf of <strong>{organization}</strong>.",
+    "personal": "You'll sign this document with your personal profile."
+  },
+  "directory": {
+    "searchTitle": "Search your directory",
+    "searchDescription": "Type part of a contact's first name, last names or email to find them.",
+    "searching": "Searching contacts",
+    "error": "We couldn't search the directory. Try again.",
+    "noResults": "No results",
+    "noResultsDescription": "We didn't find any contacts matching your search.",
+    "results": "Directory results",
+    "title": "Directory",
+    "description": "Search for a contact and add them as a signer or witness.",
+    "searchLabel": "Search contact by name or email",
+    "searchPlaceholder": "Search by name or email",
+    "noAccount": "No account",
+    "addAsWitness": "Add {name} as a witness",
+    "addAsSigner": "Add {name} as a signer"
+  },
+  "placement": {
+    "removeSignature": "Remove signature",
+    "addSignersHint": "Add signers to place their signature on the document.",
+    "loadingDocument": "Loading document...",
+    "missingFile": "You'll see the document preview here.",
+    "previewTitle": "Document preview"
+  },
+  "progress": {
+    "pending": "Pending",
+    "pages": "{count, plural, one {# page} other {# pages}}",
+    "signers": "{count, plural, one {# signer} other {# signers}}",
+    "witnesses": "{count, plural, one {# witness} other {# witnesses}}",
+    "missingSignatures": "{message} Pending: {signers}."
+  },
+  "fields": {
+    "firstName": "First name(s)",
+    "firstNamePlaceholder": "John",
+    "lastName": "Last name",
+    "lastNamePlaceholder": "Doe",
+    "email": "Email",
+    "emailPlaceholder": "john.doe@email.com",
+    "taxId": "RFC (optional)",
+    "taxIdPlaceholder": "PEAJ800101ABC"
+  },
+  "validation": {
+    "firstName": "Enter the participant's first name.",
+    "lastName": "Enter the participant's last name.",
+    "email": "Enter the participant's email.",
+    "emailInvalid": "Enter a valid email address.",
+    "taxIdFormat": "Enter a valid RFC: 12 or 13 characters (letters, YYMMDD date and check digits).",
+    "signatureType": "Select the signature type",
+    "atLeastOneSigner": "Add at least one signer or include yourself as a signer to continue.",
+    "signaturePositionRequired": "You must assign a signature spot to each participant before continuing.",
+    "signaturePositionTitle": "Signature not placed yet",
+    "reviewerRequired": "Select the user who will approve the document"
+  },
+  "errors": {
+    "createDocument": "An error occurred while sending the document for signature. Try again.",
+    "loadCreatedDocuments": "Your documents couldn't be loaded. Try again."
+  }
+}

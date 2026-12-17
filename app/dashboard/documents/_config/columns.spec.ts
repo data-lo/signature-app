@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import {
   DEFAULT_VISIBLE_DOCUMENT_COLUMNS,
   DOCUMENT_COLUMNS,
@@ -15,7 +16,7 @@ const ALL_COLUMNS = DOCUMENT_COLUMNS.map((column) => column.id);
 
 describe('columnas de la tabla de documentos', () => {
   it('lista las columnas de la tabla, en su orden, sin la de acciones', () => {
-    expect(DOCUMENT_COLUMNS.map((column) => column.label)).toEqual([
+    expect(DOCUMENT_COLUMNS.map((column) => translate(column.label))).toEqual([
       'Índice',
       'Documento',
       'Creado por',

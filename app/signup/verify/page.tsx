@@ -1,3 +1,4 @@
+import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import Link from 'next/link';
 import { FileSignature } from 'lucide-react';
 import VerifyOtpForm from './_components/VerifyOtpForm';
@@ -13,6 +14,9 @@ export default function VerifyOtpPage() {
           </span>
         </Link>
         <VerifyOtpForm />
+        <div className="flex justify-center">
+          <LocaleSwitcher showLabel />
+        </div>
       </div>
     </div>
   );

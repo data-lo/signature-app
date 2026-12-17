@@ -18,6 +18,7 @@
  * del backend (el endpoint de alta responde 403 salvo en SIGNATURE_PENDING).
  */
 
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ import PersonalDocumentCard from './PersonalDocumentCard';
 import { Form } from '@/components/form/form';
 
 export default function PersonalDocumentsForm() {
+  const t = useTranslations('personalDocuments.form');
   const {
     handleSubmit,
     setValue,
@@ -99,8 +101,8 @@ export default function PersonalDocumentsForm() {
         disabled={!isValid || uploadMutation.isPending}
       >
         {uploadMutation.isPending
-          ? 'Guardando documentos...'
-          : 'Guardar documentos'}
+          ? t('saving')
+          : t('save')}
       </Button>
     </Form>
   );

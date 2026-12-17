@@ -1,0 +1,121 @@
+{
+  "conservation": {
+    "tsaCertificate": "Certificate (TSA)",
+    "serialNumber": "Serial number",
+    "issued": "Issued",
+    "tsaSerial": "Certificate serial (TSA)",
+    "tsaIssued": "Certificate issuance (TSA)",
+    "title": "Conservation certificate (NOM-151)",
+    "pending": "This document's conservation certificate has not been issued yet. The document is already signed and valid; its certificate will be generated as soon as the SAT service is available again.",
+    "notIssued": "This document doesn't have a conservation certificate issued by a PSC.",
+    "unavailable": "We couldn't check the conservation certificate right now. The file verification is still valid; check the document's public information later.",
+    "loading": "Checking the conservation certificate…"
+  },
+  "info": {
+    "fileName": "Document name",
+    "pages": "Number of pages",
+    "createdBy": "Created by",
+    "title": "Document information"
+  },
+  "status": {
+    "VALID": {
+      "title": "Verified document",
+      "message": "The file matches a document signed in Firmalo that has not been altered and has verifiable evidence."
+    },
+    "INVALID": {
+      "title": "Integrity couldn't be confirmed",
+      "message": "The file doesn't match the recorded evidence: it may have been modified after it was signed."
+    },
+    "NOT_FOUND": {
+      "title": "No recorded evidence",
+      "message": "No evidence was found on our platform to verify this file's authenticity."
+    },
+    "PENDING": {
+      "title": "Evidence pending",
+      "message": "The document exists, but its evidence or sealing is still in progress. Check again later."
+    },
+    "ERROR": {
+      "title": "The file couldn't be processed",
+      "message": "The file doesn't have a valid format or couldn't be processed. Check that it's the final signed PDF you downloaded from Firmalo."
+    }
+  },
+  "failures": {
+    "FORMAT": {
+      "title": "We couldn't read the file",
+      "message": "The file isn't a final signed Firmalo PDF or it's damaged. Check that it's the file you downloaded and try again."
+    },
+    "NOT_FOUND": {
+      "title": "We didn't find evidence for this file",
+      "message": "There's no document signed in Firmalo that matches this file."
+    },
+    "TOO_LARGE": {
+      "title": "The file is too large",
+      "message": "The file exceeds the maximum size allowed for the check."
+    },
+    "NETWORK": {
+      "title": "We couldn't connect to the service",
+      "message": "Check your internet connection and try again. Your file wasn't sent."
+    },
+    "UNKNOWN": {
+      "title": "We couldn't verify the file",
+      "message": "An error occurred while processing the check. Try again later."
+    }
+  },
+  "result": {
+    "details": "Verification details",
+    "label": "Verification result",
+    "fileAnalyzed": "File analyzed",
+    "signedAt": "Signed on",
+    "viewPublicInformation": "View the document's public information",
+    "evidence": "Available evidence",
+    "evidenceDescription": "Fingerprints recorded when the document sealing was completed.",
+    "auditDigest": "Audit XML fingerprint (SHA-256)",
+    "pdfDigest": "Signed PDF fingerprint (SHA-256)",
+    "sealedAt": "Certificate issued"
+  },
+  "page": {
+    "eyebrow": "Public check",
+    "title": "Verify a document's integrity",
+    "description": "Check that the final PDF keeps its integrity and hasn't undergone unauthorized changes.",
+    "sectionLabel": "Verification check",
+    "howItWorks": "How it works",
+    "howItWorksDescription": "A simple check, without signing in.",
+    "fileHint": "For now, we only accept the final signed PDF file.",
+    "metaTitle": "Verify document | Firmalo",
+    "metaDescription": "Check whether a final signed PDF matches a document signed in Firmalo.",
+    "verifying": "Verifying…",
+    "verify": "Verify"
+  },
+  "upload": {
+    "label": "File to verify",
+    "idle": "Drag your document here or <action>click to select one</action>",
+    "typeNotAllowed": "Format not allowed",
+    "expectedTypes": "Select the final signed PDF",
+    "maxSizeExceeded": "The file is too large",
+    "maxSize": "The maximum is '{filesize}'"
+  },
+  "steps": {
+    "upload": {
+      "title": "Upload the file",
+      "description": "Select the final signed PDF."
+    },
+    "process": {
+      "title": "We process the file",
+      "description": "We identify the evidence available for its validation."
+    },
+    "result": {
+      "title": "See the result",
+      "description": "We show the status and the verifiable data."
+    }
+  },
+  "fileTypes": {
+    "AUDIT_XML": "Audit XML",
+    "FINAL_PDF": "Final PDF"
+  },
+  "validation": {
+    "fileRequired": "Select the final signed PDF.",
+    "pdfOnly": "Only the final signed PDF (.pdf) is accepted.",
+    "empty": "The file is empty.",
+    "tooLarge": "The file must be smaller than 50 MB."
+  }
+}

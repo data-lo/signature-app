@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /** Cuántas tarjetas fantasma se dibujan mientras carga el catálogo. */
@@ -11,11 +12,12 @@ const PLACEHOLDER_COUNT = 3;
  * indica que algo está por aparecer.
  */
 export default function PaymentServicesSkeleton() {
+  const t = useTranslations('plans.catalog');
   return (
     <div
       className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
       aria-busy="true"
-      aria-label="Cargando servicios"
+      aria-label={t('loading')}
     >
       {Array.from({ length: PLACEHOLDER_COUNT }).map((_, index) => (
         // Misma forma que `PaymentServiceCard`: periodicidad, nombre, descripción, precio,

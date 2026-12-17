@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Columns3, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -61,21 +62,22 @@ export default function DocumentsColumnsMenu({
   onReset,
   isDefault,
 }: DocumentsColumnsMenuProps) {
+  const t = useTranslations();
   const visible = new Set(visibleColumns);
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" aria-label="Personalizar columnas" className="h-12 gap-2 rounded-lg border-border bg-card px-4 text-base text-primary">
+          <Button variant="outline" aria-label={t('documents.columns.customize')} className="h-12 gap-2 rounded-lg border-border bg-card px-4 text-base text-primary">
             <Columns3 aria-hidden="true" />
-            Columnas
+            {t('documents.columns.button')}
           </Button>
         }
       />
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Columnas visibles</DropdownMenuLabel>
+          <DropdownMenuLabel>{t('documents.columns.visible')}</DropdownMenuLabel>
           {DOCUMENT_COLUMNS.map((column) => (
             <DropdownMenuCheckboxItem
               key={column.id}
@@ -85,10 +87,10 @@ export default function DocumentsColumnsMenu({
                 onColumnVisibilityChange(column.id, checked)
               }
             >
-              {column.label}
+              {t(column.label)}
               {column.alwaysVisible && (
                 <span className="ml-auto text-xs text-muted-foreground">
-                  Siempre visible
+                  {t('documents.columns.alwaysVisible')}
                 </span>
               )}
             </DropdownMenuCheckboxItem>
@@ -97,7 +99,7 @@ export default function DocumentsColumnsMenu({
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={isDefault} onClick={onReset}>
           <RotateCcw aria-hidden="true" />
-          Restablecer columnas
+          {t('documents.columns.reset')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

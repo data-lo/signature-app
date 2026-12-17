@@ -1,0 +1,32 @@
+{
+  "drawer": {
+    "emptyError": "Draw your signature before saving it.",
+    "hint": "Draw your signature with your mouse, finger or a stylus.",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "saving": "Saving...",
+    "save": "Save my signature",
+    "canvasLabel": "Area to draw your signature"
+  },
+  "biometric": {
+    "validationFailed": "The identity validation and liveness check couldn't be completed",
+    "linkExpired": "The previous link timed out. Please try again.",
+    "linkRenewed": "The previous link timed out. We generated a new one: please try again.",
+    "sessionAbandoned": "The verification session was abandoned before it finished. Start a new one to sign.",
+    "loading": "Checking the biometric signature...",
+    "locationNotice": "When you confirm, we'll ask for your location as evidence to complete the signature.",
+    "locationBlocked": "You can't sign without your location: {reason}. Enable location permission in your browser and try again.",
+    "consentIdentity": "I accept the live capture of my face and its comparison with my verified identity to validate this signature.",
+    "consentDocument": "I accept the capture of my official ID and my live face to compare them and validate this signature.",
+    "consentEvidence": "The image of my face will be kept as evidence and will be available in Base64 in the document's public verification.",
+    "requestingLocation": "Getting location...",
+    "preparingVerification": "Preparing verification...",
+    "start": "Sign with biometrics",
+    "retry": "Retry",
+    "signed": "Your biometric signature was recorded.",
+    "approved": "Verification approved. Recording your signature...",
+    "processing": "Your identity validation and liveness check is in progress. This screen will update as soon as we get the response.",
+    "reopen": "Didn't finish? Open the verification again",
+    "preparingSession": "Preparing the verification session..."
+  }
+}

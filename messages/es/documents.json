@@ -1,0 +1,138 @@
+{
+  "columns": {
+    "index": "Índice",
+    "document": "Documento",
+    "creator": "Creado por",
+    "participation": "Participación",
+    "status": "Estado",
+    "lastActivityAt": "Última actividad",
+    "createdAt": "Fecha de creación",
+    "signedAt": "Fecha de firma",
+    "customize": "Personalizar columnas",
+    "button": "Columnas",
+    "visible": "Columnas visibles",
+    "alwaysVisible": "Siempre visible",
+    "reset": "Restablecer columnas"
+  },
+  "views": {
+    "all": "Todos",
+    "requiresMySignature": "Pendientes de mi firma",
+    "pending": "En proceso",
+    "completed": "Completados",
+    "createdByMe": "Creados por mí",
+    "label": "Vistas de documentos"
+  },
+  "status": {
+    "CREATED": "Creado",
+    "PENDING_APPROVAL": "Pendiente de aprobación",
+    "PENDING_SIGNATURE": "Pendiente de firma",
+    "CERTIFICATION_PENDING": "Certificación en proceso",
+    "CERTIFICATION_FAILED": "Observación en certificado",
+    "COMPLETED": "Completado",
+    "REJECTED": "Rechazado",
+    "EXPIRED": "Expirado",
+    "CANCELLATION_PENDING": "Cancelación pendiente",
+    "CANCELLED": "Cancelado",
+    "myPendingSignature": "Por firmar"
+  },
+  "filters": {
+    "archived": "Archivados",
+    "rangeFrom": "desde {date}",
+    "rangeTo": "hasta {date}",
+    "participantChip": "Participante: {participant}",
+    "createdChip": "Creación {range}",
+    "signedChip": "Firma {range}",
+    "button": "Filtros",
+    "removeChip": "Quitar filtro: {label}",
+    "title": "Filtrar documentos",
+    "participation": "Participación",
+    "status": "Estado del documento",
+    "archive": "Archivo",
+    "participants": "Firmantes y revisores",
+    "participantPlaceholder": "Nombre o correo",
+    "createdAt": "Fecha de creación",
+    "createdFrom": "Creados desde",
+    "createdTo": "Creados hasta",
+    "signedAt": "Fecha de firma",
+    "signedFrom": "Firmados desde",
+    "signedTo": "Firmados hasta",
+    "clear": "Limpiar filtros"
+  },
+  "archive": {
+    "forbidden": "No tienes permiso para archivar este documento. Si lo necesitas, pide a un administrador de la organización que revise tu rol.",
+    "error": "Ocurrió un error al archivar el documento. Intenta de nuevo.",
+    "success": "Documento archivado"
+  },
+  "restore": {
+    "success": "Documento recuperado. Ya aparece de nuevo en tu listado.",
+    "forbidden": "No tienes permiso para recuperar este documento. Si lo necesitas, pide a un administrador de la organización que revise tu rol.",
+    "error": "Ocurrió un error al recuperar el documento. Intenta de nuevo."
+  },
+  "download": {
+    "error": "Ocurrió un error al descargar el documento. Intenta de nuevo."
+  },
+  "list": {
+    "loadError": "No se pudieron cargar los documentos. Intenta de nuevo más tarde.",
+    "personalSpace": "Mi espacio",
+    "search": "Buscar por documento o participante",
+    "archivedEmpty": {
+      "noMatchesTitle": "Ningún documento archivado coincide con la búsqueda o los filtros",
+      "emptyTitle": "No tienes documentos archivados",
+      "noMatchesDescription": "Prueba con otros criterios o vuelve a tus documentos activos.",
+      "emptyDescription": "Archiva un documento firmado desde su menú de acciones para encontrarlo aquí.",
+      "showActive": "Ver documentos activos"
+    }
+  },
+  "rowActions": {
+    "label": "Acciones de {fileName}",
+    "sign": "Firmar",
+    "downloading": "Descargando...",
+    "download": "Descargar",
+    "viewParticipants": "Ver participantes",
+    "share": "Compartir",
+    "archiving": "Archivando...",
+    "archive": "Archivar",
+    "restoring": "Recuperando...",
+    "restore": "Recuperar"
+  },
+  "participantsDialog": {
+    "title": "Participantes",
+    "descriptionNamed": "Personas involucradas en “{fileName}”.",
+    "description": "Personas involucradas en este documento.",
+    "loading": "Cargando participantes",
+    "loadError": "No se pudieron cargar los participantes de este documento.",
+    "signers": "Firmantes",
+    "witnesses": "Testigos"
+  },
+  "shareDialog": {
+    "copied": "Enlace copiado",
+    "copyError": "No se pudo copiar el enlace. Cópialo manualmente.",
+    "title": "Compartir documento",
+    "descriptionNamed": "Cualquiera con este enlace puede consultar la vista pública de “{fileName}”.",
+    "description": "Cualquiera con este enlace puede consultar la vista pública de este documento.",
+    "linkLabel": "Enlace público del documento",
+    "copy": "Copiar enlace"
+  },
+  "signatureTypes": {
+    "SIMPLE": "Simple",
+    "FIEL": "E.Firma",
+    "BIOMETRIC": "Biométrica"
+  },
+  "participation": {
+    "requiresMySignature": "Requiere tu firma",
+    "createdByMe": "Creado por ti",
+    "participant": "Participas"
+  },
+  "table": {
+    "empty": "No hay documentos para mostrar.",
+    "label": "Tabla de documentos",
+    "loading": "Cargando documentos",
+    "taxId": "RFC: {taxId}",
+    "pageSize": "Documentos por página",
+    "firstPage": "Primera página",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "lastPage": "Última página",
+    "ofPages": "de {lastPage}"
+  }
+}

@@ -1,5 +1,8 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { useController, type Control } from 'react-hook-form';
 import { FormCheckbox } from '@/components/form/form-checkbox';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -17,21 +20,10 @@ import type { CreateDocumentSignaturesFormValues } from '../_schemas';
 import type { DocumentSignatureType } from '../_schemas';
 import { Fragment } from 'react';
 
-/**
- * Aviso que aparece al elegir firma Simple sin tener la credencial lista.
- *
- * No impide seguir: el documento se crea igual y puede salir a firmar. Lo que advierte es que
- * quien lo está creando no va a poder firmarlo él mismo hasta configurar su identidad y su
- * firma — algo que sólo importa si además se incluye como firmante, pero que conviene saber
- * antes de mandar la solicitud y no al intentar firmar.
- */
-const SIMPLE_SIGNATURE_WARNING =
-  'Para firmar documentos es necesario configurar tu identidad y firma.';
-
-const OPTION_DETAILS: Record<DocumentSignatureType, { description: string; icon: typeof PenTool }> = {
-  SIMPLE: { description: 'Firma registrada y verificación de identidad.', icon: PenTool },
-  ADVANCED: { description: 'Certificado y llave privada del SAT.', icon: FileLock },
-  BIOMETRIC: { description: 'Prueba de vida y reconocimiento facial.', icon: ScanFace },
+const OPTION_DETAILS: Record<DocumentSignatureType, { description: MessageKey; icon: typeof PenTool }> = {
+  SIMPLE: { description: 'documentCreate.signatureTypes.SIMPLE.short', icon: PenTool },
+  ADVANCED: { description: 'documentCreate.signatureTypes.ADVANCED.short', icon: FileLock },
+  BIOMETRIC: { description: 'documentCreate.signatureTypes.BIOMETRIC.short', icon: ScanFace },
 };
 
 /**
@@ -52,6 +44,8 @@ export default function SignatureTypeField({
 }: {
   control: Control<CreateDocumentSignaturesFormValues>;
 }) {
+  const t = useTranslations('documentCreate');
+  const tr = useTranslate();
   const { field, fieldState } = useController({ control, name: 'signatureType' });
   const signatureType = field.value;
   const { isLoading, canSignWithSimpleSignature } = useSigningCredential();
@@ -67,8 +61,9 @@ export default function SignatureTypeField({
   return (
     <Fragment>
       <fieldset className="min-w-0 space-y-2" aria-describedby={fieldState.error ? 'signature-type-error' : undefined}>
-        <legend className="mb-2 text-sm font-medium">Tipo de firma</legend>
-        {SIGNATURE_TYPE_OPTIONS.map(({ value, label }) => {
+        <legend className="mb-2 text-sm font-medium">{t('signatureTypes.legend')}</legend>
+        {SIGNATURE_TYPE_OPTIONS.map(({ value, label: labelKey }) => {
+          const label = tr(labelKey);
           const { icon: Icon, description } = OPTION_DETAILS[value];
           const selected = signatureType === value;
           return (
@@ -87,7 +82,7 @@ export default function SignatureTypeField({
               <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold">{label}</span>
-                <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{description}</span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{tr(description)}</span>
               </span>
             </label>
           );
@@ -96,21 +91,21 @@ export default function SignatureTypeField({
       </fieldset>
       {signatureType && (
         <p role="status" className="text-sm leading-relaxed text-muted-foreground">
-          {SIGNATURE_TYPE_DESCRIPTIONS[signatureType]}
+          {tr(SIGNATURE_TYPE_DESCRIPTIONS[signatureType])}
         </p>
       )}
       {signatureType === 'BIOMETRIC' && (
         <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <TriangleAlert aria-hidden="true" />
           <AlertDescription className="text-amber-900 dark:text-amber-200">
-            Se descontará 1 firma biométrica de tu saldo por cada firmante.
+            {t('signatureTypes.biometricCharge')}
           </AlertDescription>
         </Alert>
       )}
       {showWarning && (
         <SigningCredentialWarning
-          message={SIMPLE_SIGNATURE_WARNING}
-          actionLabel="Configura aquí."
+          message={t('signatureTypes.simpleWarning')}
+          actionLabel={t('signatureTypes.configureHere')}
         />
       )}
       {(signatureType === 'ADVANCED' || signatureType === 'BIOMETRIC') && (
@@ -119,16 +114,16 @@ export default function SignatureTypeField({
           name="requiresTwoFactorAuth"
           label={
             <span className="flex items-center gap-1.5">
-              Código de seguridad
+              {t('twoFactor.label')}
               <Tooltip>
                 <TooltipTrigger
-                  aria-label="¿Qué significa 'Código de seguridad'?"
+                  aria-label={t('twoFactor.helpLabel')}
                   className="text-muted-foreground hover:text-foreground"
                 >
                   <Info className="size-3.5" />
                 </TooltipTrigger>
                 <TooltipContent>
-                  Antes de firmar, cada participante deberá ingresar el código de verificación que enviaremos a su correo electrónico.
+                  {t('twoFactor.help')}
                 </TooltipContent>
               </Tooltip>
             </span>

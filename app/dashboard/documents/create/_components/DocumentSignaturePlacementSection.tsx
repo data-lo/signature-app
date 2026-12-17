@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import type {
   Control,
@@ -47,6 +48,7 @@ export default function DocumentSignaturePlacementSection({
   onPageCountChange,
   highlightedSigner = null,
 }: DocumentSignaturePlacementSectionProps) {
+  const t = useTranslations('documentCreate');
   return (
     <section
       data-slot="form-section"
@@ -60,7 +62,7 @@ export default function DocumentSignaturePlacementSection({
           {state.isLoading ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              Cargando documento...
+              {t('placement.loadingDocument')}
             </div>
           ) : state.hasError && state.errorMessage ? (
             <div className="flex h-full items-center justify-center p-6">
@@ -77,7 +79,7 @@ export default function DocumentSignaturePlacementSection({
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted-foreground">
-              <h2 className="text-base font-semibold text-foreground">Vista previa del documento</h2>
+              <h2 className="text-base font-semibold text-foreground">{t('placement.previewTitle')}</h2>
               <p><em>{state.missingRequirementMessage}</em></p>
             </div>
           )}

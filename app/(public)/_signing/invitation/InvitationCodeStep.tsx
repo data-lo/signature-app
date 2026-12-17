@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -40,6 +41,7 @@ export default function InvitationCodeStep({
   maskedEmail,
   onVerified,
 }: InvitationCodeStepProps) {
+  const t = useTranslations('publicSigning');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
   const [emailDelivered, setEmailDelivered] = useState(true);
@@ -59,24 +61,25 @@ export default function InvitationCodeStep({
     <Card className="mx-auto w-full max-w-md">
       <CardHeader className="gap-1">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Confirma tu correo
+          {t('code.title')}
         </p>
         <CardTitle className="break-words">
           {documentName
-            ? `Vas a firmar: ${documentName}`
-            : 'Firma de documento'}
+            ? t('aboutToSign', { documentName })
+            : t('pageTitle')}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="text-sm">
-          Para proteger tu firma, enviaremos un código de 6 dígitos a{' '}
-          <span className="font-medium">{maskedEmail}</span>. Sin él no se
-          muestra el documento.
+          {t.rich('code.description', {
+            email: maskedEmail,
+            strong: (chunks) => <span className="font-medium">{chunks}</span>,
+          })}
         </p>
 
         {request.isError && (
           <ErrorAlert message={<>
-            {getErrorMessage(request.error, 'No pudimos enviar el código.')}
+            {getErrorMessage(request.error, t('code.sendFailed'))}
           </>} />
         )}
 
@@ -87,7 +90,7 @@ export default function InvitationCodeStep({
             onClick={() => request.mutate()}
           >
             <Mail className="size-4" aria-hidden />
-            {request.isPending ? 'Enviando código...' : 'Enviar código'}
+            {request.isPending ? t('code.sending') : t('code.send')}
           </Button>
         ) : (
           <form
@@ -99,21 +102,17 @@ export default function InvitationCodeStep({
           >
             {emailDelivered ? (
               <p role="status" className="text-xs text-muted-foreground">
-                Te enviamos el código a {maskedEmail}. Revisa también tu carpeta
-                de correo no deseado.
+                {t('code.sent', { email: maskedEmail })}
               </p>
             ) : (
-              <ErrorAlert message={<>
-                El código se generó, pero no pudimos enviar el correo. Solicita
-                otro en unos momentos.
-              </>} />
+              <ErrorAlert message={t('code.undelivered')} />
             )}
             <Input
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
-              placeholder="Código de 6 dígitos"
-              aria-label="Código de verificación"
+              placeholder={t('code.placeholder')}
+              aria-label={t('code.label')}
               value={code}
               onChange={(event) =>
                 setCode(event.target.value.replace(/\D/g, ''))
@@ -121,14 +120,14 @@ export default function InvitationCodeStep({
             />
             {verify.isError && (
               <ErrorAlert message={<>
-                {getErrorMessage(verify.error, 'El código no es válido.')}
+                {getErrorMessage(verify.error, t('code.invalid'))}
               </>} />
             )}
             <Button
               type="submit"
               disabled={verify.isPending || code.trim().length !== 6}
             >
-              {verify.isPending ? 'Verificando...' : 'Verificar código'}
+              {verify.isPending ? t('code.verifying') : t('code.verify')}
             </Button>
             <Button
               type="button"
@@ -136,7 +135,7 @@ export default function InvitationCodeStep({
               disabled={request.isPending}
               onClick={() => request.mutate()}
             >
-              Reenviar código
+              {t('code.resend')}
             </Button>
           </form>
         )}

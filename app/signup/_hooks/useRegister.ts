@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -93,8 +94,6 @@ async function acceptInvitationAfterRegister(
       '[register] la cuenta se creó, pero no se pudo aplicar la invitación',
       error,
     );
-    toast.error(
-      'Tu cuenta se creó, pero no pudimos unirte a la organización. Pide al administrador que te envíe una nueva invitación.',
-    );
+    toast.error(translate('auth.signup.invitationAcceptFailed'));
   }
 }

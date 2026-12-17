@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { translate, type Translate } from '@/lib/i18n/global-translator';
+
 interface DocumentUploadProgressProps {
   /** Porcentaje subido (0–100). */
   percent: number;
@@ -13,6 +16,7 @@ interface DocumentUploadProgressProps {
  * cuelgue.
  *
  * @param percent - Porcentaje subido (0–100).
+ * @param t - Traductor con el que se resuelven los textos; por omisión, el global (`translate`).
  * @returns El texto para el botón y el lector de pantalla.
  *
  * @example
@@ -21,10 +25,13 @@ interface DocumentUploadProgressProps {
  * uploadStatusLabel(100); // 'Procesando documento...'
  * ```
  */
-export function uploadStatusLabel(percent: number): string {
+export function uploadStatusLabel(
+  percent: number,
+  t: Translate = translate,
+): string {
   return percent >= 100
-    ? 'Procesando documento...'
-    : `Subiendo documento... ${percent}%`;
+    ? t('documentCreate.upload.processing')
+    : t('documentCreate.upload.uploading', { percent });
 }
 
 /**
@@ -41,16 +48,17 @@ export function uploadStatusLabel(percent: number): string {
 export default function DocumentUploadProgress({
   percent,
 }: DocumentUploadProgressProps) {
+  const tr = useTranslate();
   const clamped = Math.max(0, Math.min(100, percent));
 
   return (
     <div
       role="progressbar"
-      aria-label="Avance del envío del documento"
+      aria-label={tr('documentCreate.upload.progressLabel')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={clamped}
-      aria-valuetext={uploadStatusLabel(clamped)}
+      aria-valuetext={uploadStatusLabel(clamped, tr)}
       className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
     >
       <div

@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -12,11 +13,18 @@ import {
   type PublicDocumentView,
 } from '../../public/documents/[id]/_requests';
 import {
-  CONSERVATION_NOT_ISSUED_MESSAGE,
-  CONSERVATION_PENDING_MESSAGE,
+  CONSERVATION_NOT_ISSUED_MESSAGE as CONSERVATION_NOT_ISSUED_MESSAGE_KEY,
+  CONSERVATION_PENDING_MESSAGE as CONSERVATION_PENDING_MESSAGE_KEY,
 } from '@/app/(public)/_components/ConservationRecordSection';
-import { CONSERVATION_UNAVAILABLE_MESSAGE } from './VerifiedDocumentDetails';
+import { CONSERVATION_UNAVAILABLE_MESSAGE as CONSERVATION_UNAVAILABLE_MESSAGE_KEY } from './VerifiedDocumentDetails';
 
+const CONSERVATION_NOT_ISSUED_MESSAGE = translate(CONSERVATION_NOT_ISSUED_MESSAGE_KEY);
+const CONSERVATION_PENDING_MESSAGE = translate(CONSERVATION_PENDING_MESSAGE_KEY);
+const CONSERVATION_UNAVAILABLE_MESSAGE = translate(CONSERVATION_UNAVAILABLE_MESSAGE_KEY);
+
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: jest.fn(), push: jest.fn(), replace: jest.fn() }),
+}));
 jest.mock('../_requests', () => ({ verifyDocumentRequest: jest.fn() }));
 jest.mock('../../public/documents/[id]/_requests', () => ({
   getPublicDocumentRequest: jest.fn(),

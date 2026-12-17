@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import {
   useController,
@@ -59,6 +60,7 @@ export default function CollaboratorsFieldArray({
   onLocateSignature,
   canLocateSignature = false,
 }: CollaboratorsFieldArrayProps) {
+  const t = useTranslations('documentCreate');
   const { fields, append, remove, move } = useFieldArray({
     control,
     name: 'collaborators',
@@ -137,7 +139,7 @@ export default function CollaboratorsFieldArray({
             onClick={() => append(emptySigner())}
           >
             <Plus className="size-4" />
-            Firmante
+            {t('participants.signer')}
           </Button>
           <Button
             type="button"
@@ -146,7 +148,7 @@ export default function CollaboratorsFieldArray({
             onClick={() => append(emptyWitness())}
           >
             <Plus className="size-4" />
-            Testigo
+            {t('participants.witness')}
           </Button>
           <Button
             type="button"
@@ -155,7 +157,7 @@ export default function CollaboratorsFieldArray({
             onClick={() => setIsDirectoryOpen(true)}
           >
             <BookUser className="size-4" />
-            Directorio
+            {t('participants.directory')}
           </Button>
         </div>
         {showParticipantOptions && <RequiresOrderField control={control} compact />}
@@ -176,7 +178,7 @@ export default function CollaboratorsFieldArray({
 
       {fields.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          Agrega al menos un firmante o inclúyete como firmante para continuar.
+          {t('validation.atLeastOneSigner')}
         </p>
       )}
 

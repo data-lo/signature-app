@@ -3,13 +3,34 @@
  * viene de Stripe; acá sólo vive cómo se muestra.
  */
 
-/** Periodicidades de Stripe rotuladas en español, en singular y en plural. */
-const INTERVAL_LABELS: Record<string, { one: string; many: string }> = {
-  day: { one: 'día', many: 'días' },
-  week: { one: 'semana', many: 'semanas' },
-  month: { one: 'mes', many: 'meses' },
-  year: { one: 'año', many: 'años' },
-};
+import {
+  translate,
+  type MessageKey,
+  type Translate,
+} from '@/lib/i18n/global-translator';
+
+/** Periodicidades de Stripe con rótulo propio en los mensajes (`plans.interval.*`, `plans.cadence.*`). */
+const KNOWN_INTERVALS = ['day', 'week', 'month', 'year'] as const;
+
+type KnownInterval = (typeof KNOWN_INTERVALS)[number];
+
+/**
+ * Indica si Stripe mandó una periodicidad que ya rotulamos.
+ *
+ * @param interval - Periodicidad de Stripe.
+ * @returns `true` para `day`, `week`, `month` y `year`.
+ *
+ * @throws Nunca lanza.
+ *
+ * @example
+ * ```ts
+ * isKnownInterval('month'); // true
+ * isKnownInterval('fortnight'); // false
+ * ```
+ */
+function isKnownInterval(interval: string): interval is KnownInterval {
+  return (KNOWN_INTERVALS as readonly string[]).includes(interval);
+}
 
 /**
  * El formateo de importes se comparte con la compra de documentos desde suscripciones, así que
@@ -23,34 +44,38 @@ export { formatAmount } from '@/lib/format-currency';
  *
  * Se devuelve vacío en vez de "pago único" para que la tarjeta decida cómo rotularlo: el
  * importe ya se entiende solo cuando no hay recurrencia.
+ *
+ * @param interval - Periodicidad de Stripe (`month`, `year`…), o `null` en un pago único.
+ * @param intervalCount - Cada cuántos `interval` se cobra; `null` equivale a 1.
+ * @param t - Traductor; por omisión, el global.
+ * @returns El rótulo en el idioma elegido ("al mes" / "per month"), o `''` sin recurrencia.
+ * @throws Nunca lanza.
+ *
+ * @example
+ * ```ts
+ * formatInterval('month', 1); // 'al mes'
+ * formatInterval('month', 3); // 'cada 3 meses'
+ * formatInterval(null, null); // ''
+ * ```
  */
 export function formatInterval(
   interval: string | null,
   intervalCount: number | null,
+  t: Translate = translate,
 ): string {
   if (!interval) {
     return '';
   }
 
-  const labels = INTERVAL_LABELS[interval];
-  if (!labels) {
+  const count = intervalCount ?? 1;
+  if (!isKnownInterval(interval)) {
     // Periodicidad que Stripe agregue y todavía no rotulemos: se muestra tal cual antes que
     // mentir sobre cada cuánto se cobra.
-    return `cada ${intervalCount ?? 1} ${interval}`;
+    return t('plans.interval.unknown', { count, interval });
   }
 
-  const count = intervalCount ?? 1;
-
-  return count === 1 ? `al ${labels.one}` : `cada ${count} ${labels.many}`;
+  return t(`plans.interval.${interval}` as MessageKey, { count });
 }
-
-/** Periodicidades de Stripe como adjetivo del plan ("Plan mensual"). */
-const CADENCE_ADJECTIVES: Record<string, string> = {
-  day: 'diario',
-  week: 'semanal',
-  month: 'mensual',
-  year: 'anual',
-};
 
 /**
  * Rótulo de la periodicidad para el encabezado de la tarjeta: "Plan mensual", "Plan anual",
@@ -58,6 +83,7 @@ const CADENCE_ADJECTIVES: Record<string, string> = {
  *
  * @param interval - Periodicidad de Stripe (`month`, `year`…), o `null` en un pago único.
  * @param intervalCount - Cada cuántos `interval` se cobra; `null` equivale a 1.
+ * @param t - Traductor; por omisión, el global.
  * @returns El rótulo en sentence case.
  * @throws Nunca lanza.
  *
@@ -71,17 +97,16 @@ const CADENCE_ADJECTIVES: Record<string, string> = {
 export function formatPlanCadence(
   interval: string | null,
   intervalCount: number | null,
+  t: Translate = translate,
 ): string {
   if (!interval) {
-    return 'Pago único';
+    return t('plans.cadence.oneTime');
   }
 
   const count = intervalCount ?? 1;
-  const adjective = CADENCE_ADJECTIVES[interval];
-  if (count === 1 && adjective) {
-    return `Plan ${adjective}`;
+  if (!isKnownInterval(interval)) {
+    return t('plans.cadence.unknown', { count, interval });
   }
 
-  // "cada 3 meses" ya lo resuelve `formatInterval`, incluidas las periodicidades sin rotular.
-  return `Plan ${formatInterval(interval, count).replace(/^al /, 'cada ')}`;
+  return t(`plans.cadence.${interval}` as MessageKey, { count });
 }

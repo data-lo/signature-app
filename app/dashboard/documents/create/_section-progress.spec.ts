@@ -1,8 +1,11 @@
+import { translate } from '@/lib/i18n/global-translator';
 import {
   buildCreateDocumentProgress,
-  PENDING_LABEL,
+  PENDING_LABEL as PENDING_LABEL_KEY,
   type CreateDocumentProgressParams,
-} from './_section-progress';
+} from './_section-progress';
+
+const PENDING_LABEL = translate(PENDING_LABEL_KEY);
 
 function params(
   overrides: Partial<CreateDocumentProgressParams> = {},

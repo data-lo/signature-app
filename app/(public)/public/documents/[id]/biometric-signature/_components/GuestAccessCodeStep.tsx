@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
@@ -57,11 +58,12 @@ export default function GuestAccessCodeStep({
   notice,
   maskedEmail,
 }: GuestAccessCodeStepProps) {
+  const t = useTranslations('publicSigning');
   const destination =
     maskedEmail ??
     (invitation.email
       ? maskEmail(invitation.email)
-      : 'tu correo de invitación');
+      : t('guest.yourInvitationEmail'));
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
   const [emailDelivered, setEmailDelivered] = useState(true);
@@ -89,15 +91,16 @@ export default function GuestAccessCodeStep({
       )}
 
       <p className="text-sm">
-        Para firmar sin crear una cuenta, confirma que recibiste esta
-        invitación. Enviaremos un código de 6 dígitos a{' '}
-        <span className="font-medium">{destination}</span>.
+        {t.rich('guest.biometricCodeDescription', {
+          email: destination,
+          strong: (chunks) => <span className="font-medium">{chunks}</span>,
+        })}
       </p>
 
       {!sent ? (
         <Button type="button" disabled={request.isPending} onClick={sendCode}>
           <Mail className="size-4" aria-hidden />
-          {request.isPending ? 'Enviando código...' : 'Enviar código'}
+          {request.isPending ? t('code.sending') : t('code.send')}
         </Button>
       ) : (
         <form
@@ -108,30 +111,27 @@ export default function GuestAccessCodeStep({
           }}
         >
           {!emailDelivered && (
-            <ErrorAlert message={<>
-              El código se generó, pero no pudimos enviar el correo. Solicita
-              otro en unos momentos.
-            </>} />
+            <ErrorAlert message={t('code.undelivered')} />
           )}
           <Input
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
-            placeholder="Código de 6 dígitos"
-            aria-label="Código de verificación"
+            placeholder={t('code.placeholder')}
+            aria-label={t('code.label')}
             value={code}
             onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
           />
           {verify.isError && (
             <ErrorAlert message={<>
-              {getErrorMessage(verify.error, 'El código no es válido.')}
+              {getErrorMessage(verify.error, t('code.invalid'))}
             </>} />
           )}
           <Button
             type="submit"
             disabled={verify.isPending || code.trim().length !== 6}
           >
-            {verify.isPending ? 'Verificando...' : 'Verificar código'}
+            {verify.isPending ? t('code.verifying') : t('code.verify')}
           </Button>
           <Button
             type="button"
@@ -139,7 +139,7 @@ export default function GuestAccessCodeStep({
             disabled={request.isPending}
             onClick={sendCode}
           >
-            Reenviar código
+            {t('code.resend')}
           </Button>
         </form>
       )}

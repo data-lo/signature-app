@@ -1,5 +1,7 @@
 'use client';
 
+import { useFilePondLabels, filePondAction } from '@/components/form/use-file-pond-labels';
+import { useTranslations } from 'next-intl';
 import { FieldError } from '@/components/ui/field';
 import { useState } from 'react';
 import { FilePond, registerPlugin } from 'react-filepond';
@@ -34,17 +36,20 @@ export default function EfirmaFilePicker({
   fileLabel,
   onFileSelected,
 }: EfirmaFilePickerProps) {
+  const t = useTranslations('documentDetail.filePicker');
+  const filePondLabels = useFilePondLabels();
   const [extensionError, setExtensionError] = useState<string | null>(null);
 
   return (
     <div className="flex flex-col gap-1">
       <FilePond
+        {...filePondLabels}
         allowMultiple={false}
         maxFiles={1}
         credits={false}
         maxFileSize={MAX_FILE_SIZE_LABEL}
-        labelMaxFileSizeExceeded={`El archivo debe pesar menos de ${MAX_FILE_SIZE_LABEL}`}
-        labelIdle={`Arrastra tu ${fileLabel} (.${extension}) aquí o <span class="filepond--label-action">da clic para seleccionar uno</span>`}
+        labelMaxFileSizeExceeded={t('maxSize', { maxSize: MAX_FILE_SIZE_LABEL })}
+        labelIdle={t.markup('idle', { fileLabel, extension, action: filePondAction })}
         beforeAddFile={(item: FilePondFile) => {
           const isValidExtension = matchesExtension(
             item.fileExtension,
@@ -53,7 +58,7 @@ export default function EfirmaFilePicker({
           setExtensionError(
             isValidExtension
               ? null
-              : `El archivo debe tener extensión .${extension}`,
+              : t('wrongExtension', { extension }),
           );
           return isValidExtension;
         }}

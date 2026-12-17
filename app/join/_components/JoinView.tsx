@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,6 +32,7 @@ interface JoinViewProps {
  * ofrece unirse (`JoinExistingUser`) o crear la cuenta (`JoinNewUser`).
  */
 export default function JoinView({ token }: JoinViewProps) {
+  const t = useTranslations('auth.join');
   const router = useRouter();
   const [rfc, setRfc] = useState<string | null>(null);
   /** `null` mientras no se ha consultado un RFC; luego, si ese RFC tiene cuenta. */
@@ -44,12 +46,11 @@ export default function JoinView({ token }: JoinViewProps) {
     return (
       <Card className="max-w-md w-full">
         <CardHeader>
-          <CardTitle>Enlace inválido</CardTitle>
+          <CardTitle>{t('invalidLink.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Este enlace de invitación no es válido. Verifica que copiaste la
-            URL completa desde tu correo.
+            {t('invalidLink.description')}
           </p>
         </CardContent>
       </Card>
@@ -61,7 +62,7 @@ export default function JoinView({ token }: JoinViewProps) {
       <Card className="max-w-md w-full">
         <CardContent className="pt-6">
           <p className="text-sm text-muted-foreground">
-            Cargando invitación...
+            {t('loading')}
           </p>
         </CardContent>
       </Card>
@@ -72,12 +73,11 @@ export default function JoinView({ token }: JoinViewProps) {
     return (
       <Card className="max-w-md w-full">
         <CardHeader>
-          <CardTitle>Invitación no encontrada</CardTitle>
+          <CardTitle>{t('notFound.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            No encontramos esta invitación. Puede que ya no exista o que la
-            URL esté incompleta.
+            {t('notFound.description')}
           </p>
         </CardContent>
       </Card>
@@ -88,12 +88,14 @@ export default function JoinView({ token }: JoinViewProps) {
     return (
       <Card className="max-w-md w-full">
         <CardHeader>
-          <CardTitle>Invitación expirada</CardTitle>
+          <CardTitle>{t('expired.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Esta invitación a <strong>{invitation.organizationName}</strong>{' '}
-            ya expiró. Pide al administrador que te envíe una nueva.
+            {t.rich('expired.description', {
+              organizationName: invitation.organizationName,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </p>
         </CardContent>
       </Card>
@@ -104,12 +106,14 @@ export default function JoinView({ token }: JoinViewProps) {
     return (
       <Card className="max-w-md w-full">
         <CardHeader>
-          <CardTitle>Invitación ya utilizada</CardTitle>
+          <CardTitle>{t('accepted.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Esta invitación a <strong>{invitation.organizationName}</strong>{' '}
-            ya fue utilizada. Si ya tienes acceso, inicia sesión normalmente.
+            {t.rich('accepted.description', {
+              organizationName: invitation.organizationName,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </p>
         </CardContent>
       </Card>
@@ -183,7 +187,7 @@ export default function JoinView({ token }: JoinViewProps) {
     <Card className="max-w-md w-full">
       <CardHeader>
         <CardTitle>
-          Has sido invitado a {invitation.organizationName}
+          {t('invitedTo', { organizationName: invitation.organizationName })}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -203,7 +207,7 @@ export default function JoinView({ token }: JoinViewProps) {
         ) : (
           <div className="flex flex-col gap-4">
             <p className="text-sm text-muted-foreground">
-              Ingresa tu RFC para continuar.
+              {t('enterTaxId')}
             </p>
             <RfcForm
               onSubmit={handleRfcSubmit}

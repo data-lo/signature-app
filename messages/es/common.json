@@ -1,0 +1,123 @@
+{
+  "localeSwitcher": {
+    "label": "Cambiar idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "errors": {
+    "unexpected": "Ocurrió un error inesperado. Intenta de nuevo."
+  },
+  "metadata": {
+    "description": "Firmalo: Firma digital en México con Válidez Legal NOM-151"
+  },
+  "ui": {
+    "close": "Cerrar",
+    "toggleSidebar": "Mostrar u ocultar la barra lateral",
+    "sidebarTitle": "Barra lateral",
+    "sidebarDescription": "Muestra la barra lateral en pantallas pequeñas."
+  },
+  "loading": {
+    "field": "Cargando {label}",
+    "options": "Cargando opciones",
+    "generic": "Cargando..."
+  },
+  "password": {
+    "show": "Mostrar contraseña",
+    "hide": "Ocultar contraseña"
+  },
+  "form": {
+    "required": "Obligatorio"
+  },
+  "turnstile": {
+    "unavailable": "No se pudo cargar la verificación anti-bots. Revisa tu conexión e intenta de nuevo.",
+    "challengeFailed": "La verificación anti-bots no pudo completarse. Intenta de nuevo.",
+    "missingKey": "No se pudo cargar la verificación anti-bots. Recarga la página e intenta de nuevo.",
+    "retry": "Reintentar verificación"
+  },
+  "table": {
+    "actions": "Acciones"
+  },
+  "theme": {
+    "label": "Cambiar tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Usar configuración del sistema"
+  },
+  "errorPage": {
+    "status400": "Solicitud incorrecta",
+    "status403": "Acceso denegado",
+    "status404": "Recurso no encontrado",
+    "status500": "Error interno del servidor",
+    "status503": "Servicio no disponible",
+    "generic": "Ha ocurrido un error",
+    "code": "Error {statusCode}"
+  },
+  "pdf": {
+    "pageError": "No se pudo mostrar la página {pageNumber}.",
+    "page": "Página {pageNumber}",
+    "loading": "Cargando documento...",
+    "loadingProgress": "Cargando documento... {progress}%",
+    "loadError": "No se pudo cargar el documento. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "region": "Documento",
+    "controls": "Controles del documento",
+    "previousPage": "Página anterior",
+    "currentPage": "Página actual",
+    "ofPages": "de {pageCount}",
+    "nextPage": "Página siguiente",
+    "zoomOut": "Alejar",
+    "zoomLevel": "Nivel de zoom",
+    "zoomIn": "Acercar",
+    "fitWidth": "Ajustar al ancho"
+  },
+  "filePond": {
+    "idle": "Arrastra tu archivo aquí o <action>da clic para seleccionarlo</action>",
+    "invalidField": "El campo contiene archivos no válidos",
+    "waitingForSize": "Esperando el tamaño",
+    "sizeNotAvailable": "Tamaño no disponible",
+    "loading": "Cargando",
+    "loadError": "Error al cargar",
+    "processing": "Subiendo",
+    "processingComplete": "Subida completa",
+    "processingAborted": "Subida cancelada",
+    "processingError": "Error al subir",
+    "revertError": "Error al revertir",
+    "removeError": "Error al quitar",
+    "tapToCancel": "toca para cancelar",
+    "tapToRetry": "toca para reintentar",
+    "tapToUndo": "toca para deshacer",
+    "remove": "Quitar",
+    "abort": "Cancelar",
+    "retry": "Reintentar",
+    "cancel": "Cancelar",
+    "undo": "Deshacer",
+    "upload": "Subir",
+    "maxFileSizeExceeded": "El archivo es demasiado grande",
+    "maxFileSize": "El tamaño máximo es '{filesize}'",
+    "typeNotAllowed": "Tipo de archivo no permitido",
+    "expectedTypes": "Se espera '{allButLastType}' o '{lastType}'"
+  },
+  "geolocation": {
+    "permissionInstruction": "Activa el permiso de ubicación para poder firmar e inténtalo de nuevo.",
+    "reasons": {
+      "unsupported": "tu navegador no permite compartir ubicación aquí",
+      "permission-denied": "no diste permiso de ubicación",
+      "position-unavailable": "no se pudo determinar tu ubicación",
+      "timeout": "se agotó el tiempo de espera para obtener tu ubicación"
+    },
+    "cannotSign": "No se puede firmar sin tu ubicación: {reason}."
+  },
+  "actions": {
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "back": "Volver",
+    "continue": "Continuar",
+    "processing": "Procesando..."
+  },
+  "globalError": {
+    "title": "Algo salió mal",
+    "description": "Ocurrió un error inesperado. Ya lo registramos; vuelve a intentarlo en un momento.",
+    "retry": "Reintentar"
+  }
+}

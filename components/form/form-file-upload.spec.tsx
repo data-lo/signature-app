@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileStatus } from 'filepond';
@@ -93,13 +94,15 @@ describe('FormFileUpload', () => {
     expect(lastFilePondProps().maxFileSize).toBe('20971520');
   });
 
-  it('sólo pasa las opciones opcionales que llegan, para no pisar los valores por omisión de FilePond', () => {
+  it('sin opciones propias usa los textos traducidos y no pisa la base de tamaño de FilePond', () => {
     const { rerender } = render(<FormFileUpload onChange={jest.fn()} />);
 
     expect(lastFilePondProps()).not.toHaveProperty('fileSizeBase');
-    expect(lastFilePondProps()).not.toHaveProperty('labelMaxFileSize');
-    expect(lastFilePondProps()).not.toHaveProperty(
-      'fileValidateTypeLabelExpectedTypes',
+    expect(lastFilePondProps().labelMaxFileSize).toBe(
+      translate('common.filePond.maxFileSize'),
+    );
+    expect(lastFilePondProps().fileValidateTypeLabelExpectedTypes).toBe(
+      translate('common.filePond.expectedTypes'),
     );
 
     rerender(

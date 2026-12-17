@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { X } from 'lucide-react';
 import { activeFilterChips, type DocumentsFilters } from '../_config/filters';
 
@@ -23,7 +25,9 @@ export default function DocumentsFilterChips({
   filters,
   onChange,
 }: DocumentsFilterChipsProps) {
-  const chips = activeFilterChips(filters);
+  const t = useTranslations('documents.filters');
+  const translateKey = useTranslate();
+  const chips = activeFilterChips(filters, translateKey);
 
   if (chips.length === 0) return null;
 
@@ -37,7 +41,7 @@ export default function DocumentsFilterChips({
           {chip.label}
           <button
             type="button"
-            aria-label={`Quitar filtro: ${chip.label}`}
+            aria-label={t('removeChip', { label: chip.label })}
             onClick={() => onChange(chip.remove(filters))}
             className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >

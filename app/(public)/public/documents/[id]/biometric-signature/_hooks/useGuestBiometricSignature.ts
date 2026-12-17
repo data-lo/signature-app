@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
@@ -56,7 +57,7 @@ export function useRequestGuestAccessCode(
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo enviar el código. Intenta de nuevo.',
+          translate('publicSigning.code.sendFailedRetry'),
         ),
       ),
   });
@@ -174,7 +175,7 @@ export function useStartGuestBiometricSession(
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo iniciar la firma biométrica. Intenta de nuevo.',
+          translate('publicSigning.guest.startBiometricFailed'),
         ),
       );
     },

@@ -1,19 +1,20 @@
+import { translate, type Translate } from '@/lib/i18n/global-translator';
 import { z } from 'zod';
 import { signaturePositionSchema } from './signature-position.schema';
 
 const firstNameField = z
   .string()
   .trim()
-  .min(1, { message: 'Ingresa el nombre del participante.' });
+  .min(1, { message: 'documentCreate.validation.firstName' });
 const lastNameField = z
   .string()
   .trim()
-  .min(1, { message: 'Ingresa el apellido del participante.' });
+  .min(1, { message: 'documentCreate.validation.lastName' });
 const emailField = z
   .string()
   .trim()
-  .min(1, { message: 'Ingresa el correo electrónico del participante.' })
-  .email({ message: 'Ingresa un correo electrónico válido.' });
+  .min(1, { message: 'documentCreate.validation.email' })
+  .email({ message: 'documentCreate.validation.emailInvalid' });
 /** Forma de un RFC de persona física (13) o moral (12), ya normalizado. */
 const TAX_ID_PATTERN = /^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/;
 
@@ -234,10 +235,30 @@ export function countSigners(collaborators: CollaboratorFormValues[]): number {
 /**
  * Nombre con el que se identifica a un firmante en los mensajes de la pantalla: su nombre
  * completo, o su correo si todavía no lo capturó, o su posición en la lista si no tiene ninguno.
+ *
+ * @param signer - Firmante del formulario.
+ * @param signerNumber - Posición (1-based) del firmante entre los firmantes.
+ * @param t - Traductor con el que se resuelve el texto de respaldo ("Firmante 2" / "Signer 2").
+ * @returns El nombre completo, el correo o el texto de respaldo, en ese orden.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * signerLabel(emptySigner(), 2, translate); // 'Firmante 2'
+ * ```
  */
-function signerLabel(signer: SignerFormValues, signerNumber: number): string {
+function signerLabel(
+  signer: SignerFormValues,
+  signerNumber: number,
+  t: Translate,
+): string {
   const fullName = `${signer.firstName} ${signer.lastName}`.trim();
-  return fullName || signer.email.trim() || `Firmante ${signerNumber}`;
+  return (
+    fullName ||
+    signer.email.trim() ||
+    t('documentCreate.signerFallback', { number: signerNumber })
+  );
 }
 
 /**
@@ -246,6 +267,7 @@ function signerLabel(signer: SignerFormValues, signerNumber: number): string {
  * bloquea el envío) y la pantalla (que dice a quién le falta).
  *
  * @param collaborators - Colaboradores del formulario.
+ * @param t - Traductor con el que se resuelven los textos; por omisión, el global (`translate`).
  * @returns Los nombres de los firmantes sin posición; vacío si a nadie le falta.
  *
  * @example
@@ -255,13 +277,14 @@ function signerLabel(signer: SignerFormValues, signerNumber: number): string {
  */
 export function signersWithoutPosition(
   collaborators: CollaboratorFormValues[],
+  t: Translate = translate,
 ): string[] {
   return collaborators
     .filter(
       (collaborator): collaborator is SignerFormValues =>
         collaborator.collaboratorType === 'SIGNER',
     )
-    .map((signer, index) => ({ signer, label: signerLabel(signer, index + 1) }))
+    .map((signer, index) => ({ signer, label: signerLabel(signer, index + 1, t) }))
     .filter(({ signer }) => signer.signatures.length === 0)
     .map(({ label }) => label);
 }

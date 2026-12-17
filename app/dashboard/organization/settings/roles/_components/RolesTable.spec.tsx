@@ -1,10 +1,13 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import RolesTable, {
-  EMPTY_ROLES_MESSAGE,
+  EMPTY_ROLES_MESSAGE as EMPTY_ROLES_MESSAGE_KEY,
   ROLE_SECONDARY_COLUMN_CLASS,
 } from './RolesTable';
-import type { OrganizationRole, RolePermission } from '@/lib/api/organization-roles';
+import type { OrganizationRole, RolePermission } from '@/lib/api/organization-roles';
+
+const EMPTY_ROLES_MESSAGE = translate(EMPTY_ROLES_MESSAGE_KEY);
 
 const CATALOG_PERMISSIONS: RolePermission[] = [
   {

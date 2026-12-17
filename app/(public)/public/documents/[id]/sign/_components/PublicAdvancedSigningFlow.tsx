@@ -1,5 +1,9 @@
 'use client';
 
+import { GEOLOCATION_UNKNOWN_REASON } from '@/lib/hooks/geolocation-error-messages';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { translate } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
@@ -24,11 +28,9 @@ import {
 import GuestAdvancedAccessCodeStep from '../../advanced-signature/_components/GuestAdvancedAccessCodeStep';
 import SigningDocumentWorkspace from '@/app/(public)/_signing/SigningDocumentWorkspace';
 
-export const EXPIRED_ACCESS_NOTICE =
-  'Tu acceso venció o ya no es válido. Solicita un nuevo código para continuar con la firma.';
+export const EXPIRED_ACCESS_NOTICE: MessageKey = 'publicSigning.guest.accessInvalid';
 
-export const LINKED_INVITATION_NOTICE =
-  'Esta invitación ya está vinculada a una cuenta. Inicia sesión con esa cuenta para firmar.';
+export const LINKED_INVITATION_NOTICE: MessageKey = 'publicSigning.guest.linkedInvitation';
 
 interface PublicAdvancedSigningFlowProps {
   documentId: string;
@@ -44,9 +46,10 @@ interface PublicAdvancedSigningFlowProps {
 
 /** Encabezado con el paso en curso, para que el invitado sepa siempre dónde va. */
 function StepLabel({ step, text }: { step: 1 | 2; text: string }) {
+  const t = useTranslations('publicSigning');
   return (
     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-      Paso {step} de 2 · {text}
+      {t('guest.step', { step, text })}
     </p>
   );
 }
@@ -85,6 +88,7 @@ export default function PublicAdvancedSigningFlow({
   onSigned,
   onError,
 }: PublicAdvancedSigningFlowProps) {
+  const t = useTranslations('publicSigning');
   const { access, loaded, save, clear } = useGuestAccess(
     documentId,
     ADVANCED_GUEST_ACCESS_PREFIX,
@@ -113,7 +117,7 @@ export default function PublicAdvancedSigningFlow({
     setDialogOpen(false);
     const expired = isGuestAccessExpired(accessError);
     setInvitationLinked(!expired);
-    setNotice(expired ? EXPIRED_ACCESS_NOTICE : LINKED_INVITATION_NOTICE);
+    setNotice(translate(expired ? EXPIRED_ACCESS_NOTICE : LINKED_INVITATION_NOTICE));
   }, [accessError, clear]);
 
   async function handleSign(values: AdvancedSignatureSubmitValues) {
@@ -122,10 +126,10 @@ export default function PublicAdvancedSigningFlow({
 
     const { coords, error } = await requestLocation();
     if (error || !coords) {
-      const reason = error
-        ? GEOLOCATION_ERROR_MESSAGES[error]
-        : 'no se pudo determinar tu ubicación';
-      toast.error(`No se puede firmar sin tu ubicación: ${reason}.`);
+      const reason = translate(
+        error ? GEOLOCATION_ERROR_MESSAGES[error] : GEOLOCATION_UNKNOWN_REASON,
+      );
+      toast.error(translate('common.geolocation.cannotSign', { reason }));
       return;
     }
 
@@ -163,16 +167,15 @@ export default function PublicAdvancedSigningFlow({
         <CardContent className="flex flex-col items-center gap-3 pt-6 text-center">
           <CheckCircle2 className="size-10 text-emerald-600" aria-hidden />
           <p role="status" className="font-medium">
-            Firma registrada
+            {t('signatureRecorded')}
           </p>
           <p className="text-sm text-muted-foreground">
-            Firmaste con tu FIEL. Guardamos la evidencia de la firma: fecha y
-            hora, tu certificado y la validación por correo.
+            {t('guest.fielSigned')}
           </p>
           <p className="text-sm text-muted-foreground">
             {result.documentCompleted
-              ? 'El documento quedó firmado por todos. Puedes cerrar esta página.'
-              : 'Avisaremos a los demás firmantes. Puedes cerrar esta página.'}
+              ? t('completed.all')
+              : t('completed.others')}
           </p>
         </CardContent>
       </Card>
@@ -183,8 +186,8 @@ export default function PublicAdvancedSigningFlow({
     return (
       <Card className="mx-auto w-full max-w-md">
         <CardHeader className="gap-1">
-          <StepLabel step={1} text="Confirma tu correo" />
-          <CardTitle>Firma con FIEL sin cuenta</CardTitle>
+          <StepLabel step={1} text={t('code.title')} />
+          <CardTitle>{t('guest.fielTitle')}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {notice && (
@@ -198,9 +201,7 @@ export default function PublicAdvancedSigningFlow({
           {!invitationLinked && (
             <>
               <p className="text-sm text-muted-foreground">
-                No necesitas una cuenta. Confirma que recibiste la invitación y
-                después firma con tu FIEL: llave privada (.key), certificado
-                (.cer) y su contraseña.
+                {t('guest.fielDescription')}
               </p>
               <GuestAdvancedAccessCodeStep
                 documentId={documentId}
@@ -225,7 +226,7 @@ export default function PublicAdvancedSigningFlow({
         className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        Cargando documento...
+        {t('loadingDocument')}
       </p>
     );
   }
@@ -238,14 +239,14 @@ export default function PublicAdvancedSigningFlow({
       <Card className="mx-auto w-full max-w-md">
         <CardContent className="flex flex-col gap-3 pt-6">
           <ErrorAlert message={<>
-            No se pudo cargar el documento de esta invitación.
+            {t('guest.documentError')}
           </>} />
           <Button
             type="button"
             variant="outline"
             onClick={() => void documentQuery.refetch()}
           >
-            Reintentar
+            {t('retry')}
           </Button>
         </CardContent>
       </Card>
@@ -258,20 +259,19 @@ export default function PublicAdvancedSigningFlow({
     <SigningDocumentWorkspace fileUrl={document.fileUrl}>
       <Card>
         <CardHeader className="gap-1">
-          <StepLabel step={2} text="Revisa y firma" />
+          <StepLabel step={2} text={t('guest.reviewAndSign')} />
           <CardTitle className="break-words text-base">
             {document.fileName}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-xs text-emerald-700 dark:text-emerald-400">
-            Correo confirmado.
+            {t('emailConfirmed')}
           </p>
           {document.canSign && document.documentHash ? (
             <>
               <p className="text-sm text-muted-foreground">
-                Revisa el documento. Al firmar también te pediremos acceso a tu
-                ubicación.
+                {t('advanced.reviewAndLocation')}
               </p>
               <AdvancedSignaturePreparation />
               <Button
@@ -284,13 +284,12 @@ export default function PublicAdvancedSigningFlow({
                 ) : (
                   <KeyRound className="size-4" aria-hidden />
                 )}
-                {signing ? 'Firmando...' : 'Firmar'}
+                {signing ? t('signing') : t('sign')}
               </Button>
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Este documento no tiene una firma pendiente para ti en este
-              momento.
+              {t('errors.SIGNING_NOT_AVAILABLE')}
             </p>
           )}
         </CardContent>

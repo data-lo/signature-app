@@ -1,5 +1,8 @@
 'use client';
 
+import { permissionDescription } from '@/lib/i18n/permission-labels';
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useLocale, useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { RolePermission } from '@/lib/api/roles';
@@ -29,16 +32,23 @@ export default function RolePermissionsPreview({
   roleName,
   permissions,
   loading,
-  emptyHint = 'Selecciona un rol para ver los permisos que otorga.',
+  emptyHint,
 }: RolePermissionsPreviewProps) {
+  const t = useTranslations('members.rolePreview');
+  const tr = useTranslate();
+  const locale = useLocale();
   if (loading) {
     return (
-      <p className="text-sm text-muted-foreground">Cargando permisos...</p>
+      <p className="text-sm text-muted-foreground">{t('loading')}</p>
     );
   }
 
   if (!roleName) {
-    return <p className="text-sm text-muted-foreground">{emptyHint}</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {emptyHint ?? t('emptyHint')}
+      </p>
+    );
   }
 
   const catalogPermissions = permissions.filter(
@@ -50,13 +60,13 @@ export default function RolePermissionsPreview({
   return (
     <div className="flex flex-col gap-2 rounded-md border border-border p-3">
       <div className="flex items-center gap-2">
-        <span className="text-sm font-medium">Permisos de</span>
-        <Badge variant="secondary">{formatRoleName(roleName)}</Badge>
+        <span className="text-sm font-medium">{t('permissionsOf')}</span>
+        <Badge variant="secondary">{formatRoleName(roleName, tr)}</Badge>
       </div>
 
       {catalogPermissions.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Este rol no otorga todavía ninguno de los permisos del catálogo.
+          {t('noPermissions')}
         </p>
       ) : (
         <ul className="flex flex-col gap-1.5">
@@ -66,7 +76,7 @@ export default function RolePermissionsPreview({
               className="flex items-start gap-2 text-sm text-muted-foreground"
             >
               <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-              <span>{permission.description}</span>
+              <span>{permissionDescription(permission, locale, tr)}</span>
             </li>
           ))}
         </ul>
@@ -74,11 +84,7 @@ export default function RolePermissionsPreview({
 
       {internalPermissionCount > 0 && (
         <p className="text-xs text-muted-foreground">
-          Además incluye {internalPermissionCount}{' '}
-          {internalPermissionCount === 1
-            ? 'permiso interno de administración'
-            : 'permisos internos de administración'}
-          .
+          {t('internalPermissions', { count: internalPermissionCount })}
         </p>
       )}
     </div>
