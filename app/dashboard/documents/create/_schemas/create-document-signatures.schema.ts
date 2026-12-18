@@ -102,5 +102,7 @@ export const CREATE_DOCUMENT_DEFAULT_VALUES: CreateDocumentSignaturesFormValues 
      * modal que esta card reemplaza: ahí era el botón primario, el camino de menor resistencia.
      */
     isIndexable: true,
+    // Opt-in: sin decisión del autor no se envían recordatorios (mismo default que el backend).
+    remindersEnabled: false,
     collaborators: [],
   };

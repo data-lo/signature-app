@@ -198,5 +198,9 @@
   "errors": {
     "createDocument": "An error occurred while sending the document for signature. Try again.",
     "loadCreatedDocuments": "Your documents couldn't be loaded. Try again."
+  },
+  "reminders": {
+    "label": "Send daily reminders to signers",
+    "help": "Each signer will get an email every 24 hours while it's their turn to sign. Reminders stop once they sign or the request is closed."
   }
 }

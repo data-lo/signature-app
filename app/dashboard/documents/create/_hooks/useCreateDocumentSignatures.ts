@@ -46,6 +46,7 @@ export function useCreateDocumentSignatures() {
       requiresTwoFactorAuth,
       collaborators,
       isIndexable,
+      remindersEnabled,
       onUploadProgress,
     }: CreateDocumentSignaturesInput) =>
       createDocumentSignaturesRequest({
@@ -62,6 +63,7 @@ export function useCreateDocumentSignatures() {
           isSequential: requiresOrder,
           signatureType,
           isIndexable,
+          remindersEnabled,
         },
         collaborators: toCollaboratorPayloads(
           collaborators,

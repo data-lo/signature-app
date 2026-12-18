@@ -44,6 +44,7 @@ function Harness({
       requiresOrder: false,
       includeMeAsSigner: false,
       isIndexable: true,
+      remindersEnabled: false,
       collaborators,
     },
   });

@@ -27,6 +27,7 @@ const baseRequest = {
     isSequential: true,
     signatureType: 'SIMPLE' as const,
     isIndexable: true,
+    remindersEnabled: false,
   },
   collaborators: [],
   requiresDifferentSignatures: 'SIMPLE' as const,
@@ -75,6 +76,23 @@ describe('createDocumentSignaturesRequest', () => {
     expect(url).toBe('/api/v1/signing-workflows');
     expect((formData as FormData).get('file')).toBeInstanceOf(File);
   });
+
+  it.each([true, false])(
+    'serializa remindersEnabled=%s como booleano JSON dentro de documentData',
+    async (remindersEnabled) => {
+      await createDocumentSignaturesRequest({
+        ...baseRequest,
+        documentData: { ...baseRequest.documentData, remindersEnabled },
+      });
+
+      const formData = mockedPost.mock.calls[0][1] as FormData;
+      const raw = formData.get('documentData') as string;
+      expect(JSON.parse(raw)).toEqual(
+        expect.objectContaining({ remindersEnabled }),
+      );
+      expect(raw).toContain(`"remindersEnabled":${remindersEnabled}`);
+    },
+  );
 
   /**
    * Historia "Medir rendimiento y fallos de carga de documentos": la carga se mide con una sola

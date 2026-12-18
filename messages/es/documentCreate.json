@@ -198,5 +198,9 @@
   "errors": {
     "createDocument": "Ocurrió un error al enviar el documento a firma. Intenta de nuevo.",
     "loadCreatedDocuments": "No se pudieron cargar tus documentos. Intenta de nuevo."
+  },
+  "reminders": {
+    "label": "Enviar recordatorios diarios a los firmantes",
+    "help": "Cada firmante recibirá un correo cada 24 horas mientras le corresponda firmar. Los avisos se detendrán cuando firme o se cierre la solicitud."
   }
 }

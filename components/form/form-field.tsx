@@ -120,9 +120,12 @@ export function FormToggleShell({
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
       </Field>
       {description !== undefined && (
-        <FieldDescription>{description}</FieldDescription>
+        <FieldDescription id={fieldDescriptionId(id)}>
+          {description}
+        </FieldDescription>
       )}
       <FieldError
+        id={fieldErrorId(id)}
         errors={errorMessage ? [{ message: errorMessage }] : undefined}
       />
     </div>

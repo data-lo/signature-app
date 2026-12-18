@@ -101,6 +101,11 @@ export interface DocumentDataPayload {
    * que no ofrecen la opción.
    */
   isIndexable: boolean;
+  /**
+   * Si los firmantes reciben recordatorios diarios (ver `RemindersEnabledField`). Se manda
+   * siempre, `true` o `false`: el backend sólo acepta booleanos y guarda `false` si falta.
+   */
+  remindersEnabled: boolean;
 }
 
 /**
@@ -140,6 +145,8 @@ export interface CreateDocumentSignaturesInput {
    * porque esta entrada refleja el contrato de la mutación, no la forma del formulario.
    */
   isIndexable: boolean;
+  /** Casilla "Enviar recordatorios diarios a los firmantes" (ver `RemindersEnabledField`). */
+  remindersEnabled: boolean;
   /** Avance de la subida del archivo (ver `UploadProgressCallback`). */
   onUploadProgress?: UploadProgressCallback;
 }
