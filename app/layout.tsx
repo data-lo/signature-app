@@ -55,7 +55,6 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased ${WHATSAPP_CONTACT_CLEARANCE_CLASS}`}
       >
-        <Providers>{children}</Providers>
         <WhatsAppContactButton {...SUPPORT_WHATSAPP_CONTACT} />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>{children}</Providers>
