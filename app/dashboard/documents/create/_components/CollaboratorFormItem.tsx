@@ -186,6 +186,7 @@ export default function CollaboratorFormItem({
           label={tr(COLLABORATOR_SIGNER_TAX_ID_FIELD.label)}
           type={COLLABORATOR_SIGNER_TAX_ID_FIELD.type}
           placeholder={COLLABORATOR_SIGNER_TAX_ID_FIELD.placeholder && tr(COLLABORATOR_SIGNER_TAX_ID_FIELD.placeholder)}
+          description={COLLABORATOR_SIGNER_TAX_ID_FIELD.description && tr(COLLABORATOR_SIGNER_TAX_ID_FIELD.description)}
           normalizeOnBlur={normalizeTaxId}
         />
       )}

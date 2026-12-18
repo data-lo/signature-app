@@ -180,7 +180,8 @@
     "email": "Email",
     "emailPlaceholder": "john.doe@email.com",
     "taxId": "RFC (optional)",
-    "taxIdPlaceholder": "PEAJ800101ABC"
+    "taxIdPlaceholder": "PEAJ800101ABC",
+    "taxIdHelp": "If you enter the signer's RFC, it must match the one on their e.firma certificate. If it doesn't match, they won't be able to sign."
   },
   "validation": {
     "firstName": "Enter the participant's first name.",

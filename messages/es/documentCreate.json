@@ -180,7 +180,8 @@
     "email": "Email",
     "emailPlaceholder": "juan.perez@correo.com",
     "taxId": "RFC (opcional)",
-    "taxIdPlaceholder": "PEAJ800101ABC"
+    "taxIdPlaceholder": "PEAJ800101ABC",
+    "taxIdHelp": "Si ingresas el RFC del firmante, debe coincidir con el de su certificado de e.firma. Si no coincide, no podrá firmar."
   },
   "validation": {
     "firstName": "Ingresa el nombre del participante.",
