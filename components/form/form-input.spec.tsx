@@ -28,7 +28,12 @@ function Harness({ onSubmit }: { onSubmit?: (values: FormValues) => void }) {
         placeholder="Escribe tu apodo"
         required
       />
-      <FormInput control={control} name="alias" label="Alias" />
+      <FormInput
+        control={control}
+        name="alias"
+        label="Alias"
+        description="Así te verán los demás."
+      />
       <button type="submit">Guardar</button>
     </form>
   );
@@ -73,5 +78,27 @@ describe('FormInput', () => {
     renderWithProviders(<Harness />);
 
     expect(screen.getByLabelText(/alias/i)).toHaveValue('');
+  });
+
+  it('enlaza la descripción con aria-describedby y no deja el atributo sin descripción', () => {
+    renderWithProviders(<Harness />);
+
+    expect(screen.getByLabelText(/alias/i)).toHaveAccessibleDescription(
+      'Así te verán los demás.',
+    );
+    expect(screen.getByLabelText(/apodo/i)).not.toHaveAttribute(
+      'aria-describedby',
+    );
+  });
+
+  it('con error, el campo describe también el mensaje de error', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+
+    const input = screen.getByLabelText(/apodo/i);
+    await user.type(input, 'J');
+
+    expect(await screen.findByText('Mínimo 3 caracteres')).toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription('Mínimo 3 caracteres');
   });
 });

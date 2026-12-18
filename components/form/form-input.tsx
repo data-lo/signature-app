@@ -8,7 +8,11 @@ import {
   type FieldValues,
 } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
-import { FormFieldShell } from './form-field';
+import {
+  FormFieldShell,
+  fieldDescriptionId,
+  fieldErrorId,
+} from './form-field';
 
 export interface FormInputProps<TFieldValues extends FieldValues>
   extends Omit<
@@ -33,7 +37,8 @@ export interface FormInputProps<TFieldValues extends FieldValues>
  *
  * Es agnóstico del formulario que lo consuma (no conoce documentos, ni miembros, ni ningún
  * esquema concreto) y acepta las props nativas de `<input>` — `type`, `placeholder`,
- * `autoComplete`, `disabled`, etc. Para el campo de contraseña con el ojo de "mostrar/ocultar",
+ * `autoComplete`, `disabled`, etc. La descripción y el error quedan enlazados al `<input>` con
+ * `aria-describedby`, así que el lector de pantalla los lee al enfocar el campo. Para el campo de contraseña con el ojo de "mostrar/ocultar",
  * ver `components/form/text-field.tsx`, que trabaja con `register()` en vez de `control`.
  */
 export function FormInput<TFieldValues extends FieldValues>({
@@ -49,6 +54,14 @@ export function FormInput<TFieldValues extends FieldValues>({
 }: FormInputProps<TFieldValues>) {
   const { field, fieldState } = useController({ control, name });
   const inputId = id ?? `field-${name}`;
+  const describedBy =
+    [
+      inputProps['aria-describedby'],
+      description !== undefined ? fieldDescriptionId(inputId) : undefined,
+      fieldState.error ? fieldErrorId(inputId) : undefined,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <FormFieldShell
@@ -79,6 +92,7 @@ export function FormInput<TFieldValues extends FieldValues>({
         disabled={field.disabled ?? inputProps.disabled}
         aria-invalid={fieldState.error ? true : undefined}
         aria-required={required || undefined}
+        aria-describedby={describedBy}
       />
     </FormFieldShell>
   );

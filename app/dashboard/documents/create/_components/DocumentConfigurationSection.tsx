@@ -4,6 +4,7 @@ import type { Control } from 'react-hook-form';
 import { FormSection } from '@/components/form/form-section';
 import type { SectionState } from '../_interfaces/section-state.interface';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
+import RemindersEnabledField from './RemindersEnabledField';
 import RequiresApprovalField from './RequiresApprovalField';
 import SignatureTypeField from './SignatureTypeField';
 
@@ -13,8 +14,8 @@ interface DocumentConfigurationSectionProps {
 }
 
 /**
- * Sección de configuración del envío: qué tipo de firma se exige y si el documento necesita
- * aprobación previa. Cada campo decide si aplica a la cuenta activa — la sección solo los agrupa y
+ * Sección de configuración del envío: qué tipo de firma se exige, si el documento necesita
+ * aprobación previa y si los firmantes reciben recordatorios diarios. Cada campo decide si aplica a la cuenta activa — la sección solo los agrupa y
  * les pasa el contexto que necesitan.
  *
  * Dos decisiones que **no** viven aquí, ambas por el mismo criterio (son sobre *quién* firma, no
@@ -36,6 +37,7 @@ export default function DocumentConfigurationSection({
     >
       <SignatureTypeField control={control} />
       <RequiresApprovalField control={control} />
+      <RemindersEnabledField control={control} />
     </FormSection>
   );
 }

@@ -54,6 +54,7 @@ function formValues(
     requiresOrder: false,
     includeMeAsSigner,
     isIndexable: true,
+    remindersEnabled: false,
     collaborators,
   };
 }

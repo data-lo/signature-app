@@ -64,6 +64,12 @@ export const documentConfigurationSchema = z
      * valores que el usuario captura.
      */
     isIndexable: z.boolean(),
+    /**
+     * Si los firmantes reciben un recordatorio diario mientras les toque firmar (ver
+     * `RemindersEnabledField`). Independiente de `isIndexable`: se ofrece y se envía aunque la
+     * organización tenga apagada la Búsqueda Inteligente.
+     */
+    remindersEnabled: z.boolean(),
   })
   .superRefine((values, ctx) => {
     /**

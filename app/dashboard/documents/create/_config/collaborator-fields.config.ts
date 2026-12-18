@@ -17,6 +17,8 @@ export interface CollaboratorFieldConfig {
   label: MessageKey;
   type: 'text' | 'email';
   placeholder?: MessageKey;
+  /** Texto de ayuda visible debajo del campo, enlazado con `aria-describedby`. */
+  description?: MessageKey;
   required: boolean;
 }
 
@@ -48,12 +50,14 @@ export const COLLABORATOR_EMAIL_FIELD: CollaboratorFieldConfig = {
 
 /**
  * RFC opcional del firmante, sólo con firma FIEL (la decisión de mostrarlo es del componente, ver
- * `CollaboratorFormItem`). Si se captura, al firmar debe coincidir con el del certificado.
+ * `CollaboratorFormItem`). Si se captura, al firmar debe coincidir con el del certificado; la
+ * ayuda lo dice siempre, sin esperar a que haya un error.
  */
 export const COLLABORATOR_SIGNER_TAX_ID_FIELD: CollaboratorFieldConfig = {
   name: 'signerTaxId',
   label: 'documentCreate.fields.taxId',
   type: 'text',
   placeholder: 'documentCreate.fields.taxIdPlaceholder',
+  description: 'documentCreate.fields.taxIdHelp',
   required: false,
 };

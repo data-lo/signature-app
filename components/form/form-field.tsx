@@ -23,6 +23,32 @@ export interface FormFieldShellProps {
 }
 
 /**
+ * Id del texto de ayuda de un campo, derivado del `id` de su control.
+ *
+ * @param id - `id` del control (el mismo que recibe `FormFieldShell`).
+ * @returns El `id` que lleva la descripción, para enlazarla con `aria-describedby`.
+ * @throws Nunca.
+ * @example
+ * fieldDescriptionId('field-email'); // 'field-email-description'
+ */
+export function fieldDescriptionId(id: string): string {
+  return `${id}-description`;
+}
+
+/**
+ * Id del mensaje de error de un campo, derivado del `id` de su control.
+ *
+ * @param id - `id` del control (el mismo que recibe `FormFieldShell`).
+ * @returns El `id` que lleva el error, para enlazarlo con `aria-describedby`.
+ * @throws Nunca.
+ * @example
+ * fieldErrorId('field-email'); // 'field-email-error'
+ */
+export function fieldErrorId(id: string): string {
+  return `${id}-error`;
+}
+
+/**
  * Envoltura común de los campos del kit de formulario (`FormInput`, `FormSelect`,
  * `FormTextarea`, `FormFileUpload`): etiqueta + marca de obligatorio + control + descripción +
  * error, con los estilos del sistema de diseño (`components/ui/field`). No sabe nada de
@@ -52,9 +78,12 @@ export function FormFieldShell({
       )}
       {children}
       {description !== undefined && (
-        <FieldDescription>{description}</FieldDescription>
+        <FieldDescription id={fieldDescriptionId(id)}>
+          {description}
+        </FieldDescription>
       )}
       <FieldError
+        id={fieldErrorId(id)}
         errors={errorMessage ? [{ message: errorMessage }] : undefined}
       />
     </Field>
@@ -91,9 +120,12 @@ export function FormToggleShell({
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
       </Field>
       {description !== undefined && (
-        <FieldDescription>{description}</FieldDescription>
+        <FieldDescription id={fieldDescriptionId(id)}>
+          {description}
+        </FieldDescription>
       )}
       <FieldError
+        id={fieldErrorId(id)}
         errors={errorMessage ? [{ message: errorMessage }] : undefined}
       />
     </div>

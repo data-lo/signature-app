@@ -180,7 +180,8 @@
     "email": "Email",
     "emailPlaceholder": "john.doe@email.com",
     "taxId": "RFC (optional)",
-    "taxIdPlaceholder": "PEAJ800101ABC"
+    "taxIdPlaceholder": "PEAJ800101ABC",
+    "taxIdHelp": "If you enter the signer's RFC, it must match the one on their e.firma certificate. If it doesn't match, they won't be able to sign."
   },
   "validation": {
     "firstName": "Enter the participant's first name.",
@@ -197,5 +198,9 @@
   "errors": {
     "createDocument": "An error occurred while sending the document for signature. Try again.",
     "loadCreatedDocuments": "Your documents couldn't be loaded. Try again."
+  },
+  "reminders": {
+    "label": "Send daily reminders to signers",
+    "help": "Each signer will get an email every 24 hours while it's their turn to sign. Reminders stop once they sign or the request is closed."
   }
 }

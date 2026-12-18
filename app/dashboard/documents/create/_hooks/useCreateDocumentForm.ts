@@ -131,6 +131,8 @@ export function useCreateDocumentForm({
         // `SmartSearchCard`), pero el formulario la conserva marcada por omisión: se manda `false`
         // para no pedir algo que la organización no permite.
         isIndexable: isDocumentIndexingEnabled && values.isIndexable,
+        // Sin relación con la indexación: se envía tal cual la dejó el autor.
+        remindersEnabled: values.remindersEnabled,
         // Sin composición extra: desde la historia "Crear y eliminar automáticamente el
         // participante Usuario firmante", el creador que marcó "Incluirme como firmante" ya es
         // una tarjeta más dentro de `collaborators` (la agrega `CollaboratorsFieldArray`), así que
