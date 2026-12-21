@@ -289,7 +289,7 @@ export function signersWithoutPosition(
     .map(({ label }) => label);
 }
 
-/** Contraparte de `countSigners` para el resumen de la solicitud (ver `_section-progress.ts`). */
+/** Cuenta los participantes que son testigos. */
 export function countWitnesses(
   collaborators: CollaboratorFormValues[],
 ): number {

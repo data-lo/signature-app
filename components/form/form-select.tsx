@@ -27,6 +27,7 @@ export interface FormSelectProps<TFieldValues extends FieldValues> {
   name: FieldPath<TFieldValues>;
   label?: ReactNode;
   required?: boolean;
+  showRequiredIndicator?: boolean;
   description?: ReactNode;
   options: FormSelectOption[];
   placeholder?: string;
@@ -47,6 +48,7 @@ export function FormSelect<TFieldValues extends FieldValues>({
   name,
   label,
   required,
+  showRequiredIndicator = true,
   description,
   options,
   placeholder,
@@ -65,7 +67,7 @@ export function FormSelect<TFieldValues extends FieldValues>({
     <FormFieldShell
       id={selectId}
       label={label}
-      required={required}
+      required={required && showRequiredIndicator}
       description={description}
       errorMessage={fieldState.error?.message}
       className={containerClassName}

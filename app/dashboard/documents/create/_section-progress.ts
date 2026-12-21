@@ -6,17 +6,17 @@ import {
 } from './_schemas';
 
 /**
- * Qué tan completa está cada sección de la solicitud de firma, qué muestra su encabezado cuando
- * está contraída y qué dice el resumen fijo que vive debajo de los tres acordeones.
+ * Qué tan completa está cada sección de la solicitud de firma y qué muestra su encabezado
+ * cuando está contraída.
  *
  * Es una función pura, separada de `_section-rules.ts` a propósito: aquella responde "¿esta
  * sección se puede usar?" (habilitada, cargando, con error) y esta responde "¿ya está
  * configurada?". Ninguna sección se bloquea por el estado de otra —las tres se pueden abrir y
  * editar en cualquier momento—, así que "completa" es solo información: alimenta la palomita del
- * encabezado, el resumen y la habilitación del botón "Firmar".
+ * encabezado y la habilitación del botón "Firmar".
  */
 
-/** Lo que se muestra en el resumen mientras un dato todavía no existe. */
+/** Lo que se muestra en el encabezado mientras un dato todavía no existe. */
 export const PENDING_LABEL: MessageKey = 'documentCreate.progress.pending';
 
 export interface CreateDocumentProgressParams {
@@ -47,14 +47,6 @@ export interface SectionProgress {
   collapsedSummary: string;
 }
 
-export interface CreateDocumentSummary {
-  documentName: string;
-  pageCount: string;
-  signatureType: string;
-  signerCount: string;
-  witnessCount: string;
-}
-
 export interface CreateDocumentProgress {
   upload: SectionProgress;
   configuration: SectionProgress;
@@ -66,8 +58,6 @@ export interface CreateDocumentProgress {
    * ubicar, y el aviso sería ruido—.
    */
   signaturePlacement: { isComplete: boolean; missingMessage?: string };
-  /** Siempre presente: los datos que faltan se muestran como "Pendiente", no se ocultan. */
-  summary: CreateDocumentSummary;
   /**
    * Todo lo que la solicitud necesita: PDF cargado, tipo de firma elegido, al menos un firmante y
    * la firma de cada firmante ubicada en el documento.
@@ -76,12 +66,12 @@ export interface CreateDocumentProgress {
 }
 
 /**
- * Calcula el avance de cada sección de la solicitud, el resumen fijo y si ya se puede enviar.
+ * Calcula el avance de cada sección de la solicitud y si ya se puede enviar.
  *
  * @param params - Estado actual del archivo, la configuración y los participantes.
  * @param t - Traductor con el que se resuelven los textos ("Pendiente", conteos pluralizados, tipo
  *   de firma); por omisión, el global (`translate`). Los componentes pasan el de `useTranslate()`.
- * @returns El avance por sección, el resumen y `isReadyToSubmit`.
+ * @returns El avance por sección e `isReadyToSubmit`.
  *
  * @throws Nada.
  *
@@ -89,7 +79,7 @@ export interface CreateDocumentProgress {
  * ```ts
  * const progress = buildCreateDocumentProgress({ hasFile: false, isFileLoading: false,
  *   pageCount: null, signerCount: 0, witnessCount: 0 }, tr);
- * progress.summary.documentName; // 'Pendiente' | 'Pending'
+ * progress.upload.collapsedSummary; // 'Pendiente' | 'Pending'
  * ```
  */
 export function buildCreateDocumentProgress({
@@ -168,17 +158,6 @@ export function buildCreateDocumentProgress({
     configuration,
     participants,
     signaturePlacement,
-    summary: {
-      documentName: hasUsableFile && fileName ? fileName : pendingLabel,
-      pageCount: hasUsableFile ? pageCountLabel : pendingLabel,
-      signatureType: configuration.collapsedSummary,
-      signerCount: hasSigners
-        ? t('documentCreate.progress.signers', { count: signerCount })
-        : pendingLabel,
-      witnessCount: t('documentCreate.progress.witnesses', {
-        count: witnessCount,
-      }),
-    },
     isReadyToSubmit:
       upload.isComplete &&
       configuration.isComplete &&

@@ -65,8 +65,7 @@ export function useCreateDocumentForm({
     control: form.control,
     name: 'collaborators',
   });
-  // El resumen fijo y el encabezado del acordeón de configuración muestran el tipo elegido, así
-  // que se observa acá (una sola suscripción) en vez de que cada consumidor mire el formulario.
+  // El tipo elegido permite determinar si la configuración de firma está completa.
   const signatureType = useWatch({
     control: form.control,
     name: 'signatureType',

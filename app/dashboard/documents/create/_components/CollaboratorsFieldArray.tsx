@@ -2,231 +2,149 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import {
-  useController,
-  useFieldArray,
-  useWatch,
-  type Control,
-} from 'react-hook-form';
+import { useController, useFieldArray, useWatch, type Control } from 'react-hook-form';
 import { BookUser, Plus } from 'lucide-react';
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core';
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import CollaboratorFormItem from './CollaboratorFormItem';
+import CollaboratorRow from './CollaboratorRow';
 import DirectoryContactsDialog from './DirectoryContactsDialog';
-import SortableCollaboratorItem from './SortableCollaboratorItem';
+import SortableCollaboratorItem, { type DragHandleProps } from './SortableCollaboratorItem';
 import IncludeMeAsSignerField from './IncludeMeAsSignerField';
 import RequiresOrderField from './RequiresOrderField';
 import { resolveSelfSignerSync } from '../_mappers/self-signer.mapper';
 import {
   collaboratorFromDirectoryContact,
-  countSigners,
   emptySigner,
-  emptyWitness,
   isSelfSigner,
+  type CollaboratorFormValues,
   type CreateDocumentSignaturesFormValues,
 } from '../_schemas';
 
 interface CollaboratorsFieldArrayProps {
   control: Control<CreateDocumentSignaturesFormValues>;
   showParticipantOptions?: boolean;
-  onLocateSignature?: (index: number) => void;
-  canLocateSignature?: boolean;
+  onEditorOpenChange?: (open: boolean) => void;
 }
 
-/**
- * Escenario 2 de la historia: firmantes y testigos viven en un solo arreglo
- * (`collaborators`), diferenciados por `collaboratorType`. Este componente es dueño del arreglo
- * (alta, baja y reordenamiento); los errores de cada campo los muestra cada campo, y el error
- * general de "agrega al menos un firmante" lo muestra la sección que lo envuelve
- * (`DocumentParticipantsSection`).
- */
-export default function CollaboratorsFieldArray({
-  control,
-  showParticipantOptions = false,
-  onLocateSignature,
-  canLocateSignature = false,
-}: CollaboratorsFieldArrayProps) {
-  const t = useTranslations('documentCreate');
-  const { fields, append, remove, move } = useFieldArray({
-    control,
-    name: 'collaborators',
-  });
-  const requiresOrder = useWatch({ control, name: 'requiresOrder' });
-  // Modal del Directorio: el contacto elegido se agrega como una tarjeta más del arreglo (ver
-  // `collaboratorFromDirectoryContact` para cuándo nace como DIRECTORY y cuándo como MANUAL).
-  const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
+interface ParticipantEditor {
+  participant: CollaboratorFormValues;
+  fieldId?: string;
+}
 
-  // "Incluirme como firmante" se gobierna desde acá porque este componente es el dueño del
-  // arreglo: es el único que puede dar de alta y de baja tarjetas sin desincronizar el
-  // `useFieldArray`. El checkbox se lee y se escribe con `useController` (no por props) para que
-  // `IncludeMeAsSignerField` siga siendo solo el control visual.
-  const { field: includeMeAsSigner } = useController({
-    control,
-    name: 'includeMeAsSigner',
-  });
-  const currentUserQuery = useCurrentUser();
-  const currentUser = currentUserQuery.data;
+export default function CollaboratorsFieldArray({ control, showParticipantOptions = false, onEditorOpenChange }: CollaboratorsFieldArrayProps) {
+  const t = useTranslations('documentCreate');
+  const { fields, append, remove, move, update } = useFieldArray({ control, name: 'collaborators' });
+  const collaborators = useWatch({ control, name: 'collaborators' });
+  const requiresOrder = useWatch({ control, name: 'requiresOrder' });
+  const signatureType = useWatch({ control, name: 'signatureType' });
+  const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
+  const [editor, setEditor] = useState<ParticipantEditor | null>(null);
+  const { field: includeMeAsSigner } = useController({ control, name: 'includeMeAsSigner' });
+  const currentUser = useCurrentUser().data;
 
   useEffect(() => {
-    const sync = resolveSelfSignerSync({
-      includeMeAsSigner: includeMeAsSigner.value,
-      currentUser,
-      collaborators: fields,
-    });
-
+    const sync = resolveSelfSignerSync({ includeMeAsSigner: includeMeAsSigner.value, currentUser, collaborators: fields });
     if (sync.action === 'add') append(sync.signer);
     else if (sync.action === 'remove') remove(sync.index);
-    // Con `fields` en las dependencias el efecto se reevalúa después de cada alta/baja y vuelve a
-    // decidir: la segunda vuelta siempre resuelve 'none', así que no se realimenta.
   }, [includeMeAsSigner.value, currentUser, fields, append, remove]);
 
-  /**
-   * Quitar la tarjeta propia con su botón de cerrar también desmarca la opción. Si solo se
-   * quitara del arreglo, el efecto de arriba la volvería a agregar en el render siguiente (el
-   * checkbox seguiría marcado) y el botón se sentiría roto.
-   */
-  function handleRemove(index: number) {
-    if (isSelfSigner(fields[index])) {
-      includeMeAsSigner.onChange(false);
-      return;
-    }
-    remove(index);
+  function openEditor(participant: CollaboratorFormValues, fieldId?: string) {
+    setEditor({ participant, fieldId });
+    onEditorOpenChange?.(true);
   }
-  // El orden solo cobra sentido cuando hay al menos dos firmantes. El interruptor está justo
-  // junto a esta lista (`DocumentParticipantsSection`) y se puede activar antes, pero los
-  // controles de arrastre aparecen hasta entonces.
-  const canReorder = requiresOrder === true && countSigners(fields) >= 2;
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
+  function closeEditor() {
+    setEditor(null);
+    onEditorOpenChange?.(false);
+  }
 
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
+  function saveParticipant(participant: CollaboratorFormValues) {
+    if (editor?.fieldId) {
+      const index = fields.findIndex((field) => field.id === editor.fieldId);
+      if (index !== -1) update(index, participant);
+    } else {
+      append(participant);
+    }
+    closeEditor();
+  }
+
+  function handleRemove(index: number) {
+    if (isSelfSigner(fields[index])) includeMeAsSigner.onChange(false);
+    else remove(index);
+  }
+
+  const rows = fields.map((field, index) => ({ id: field.id, index, participant: collaborators[index] ?? field }));
+  const signers = rows.filter(({ participant }) => participant.collaboratorType === 'SIGNER');
+  const witnesses = rows.filter(({ participant }) => participant.collaboratorType === 'WITNESS');
+  const canReorder = requiresOrder === true && signers.length >= 2;
+  const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+
+  function handleDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return;
-
     const oldIndex = fields.findIndex((field) => field.id === active.id);
     const newIndex = fields.findIndex((field) => field.id === over.id);
-    if (oldIndex !== -1 && newIndex !== -1) {
-      move(oldIndex, newIndex);
-    }
+    if (oldIndex !== -1 && newIndex !== -1) move(oldIndex, newIndex);
+  }
+
+  function renderRow(row: (typeof rows)[number], orderIndex?: number, dragHandleProps?: DragHandleProps) {
+    const { participant, index, id } = row;
+    const canEdit = (!isSelfSigner(participant) && participant.source !== 'DIRECTORY') || (signatureType === 'ADVANCED' && participant.collaboratorType === 'SIGNER');
+    return <CollaboratorRow key={id} participant={participant} orderIndex={orderIndex} dragHandleProps={dragHandleProps} canEdit={canEdit} actionsDisabled={!!editor} onEdit={() => openEditor(participant, id)} onRemove={() => handleRemove(index)} />;
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            className="h-9 gap-1.5 px-2 text-xs"
-            onClick={() => append(emptySigner())}
-          >
-            <Plus className="size-4" />
-            {t('participants.signer')}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" className="h-11 gap-2 rounded-xl px-4 font-semibold" disabled={!!editor} onClick={() => openEditor(emptySigner())}>
+            <Plus aria-hidden="true" className="size-4" />{t('participants.add')}
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9 gap-1.5 px-2 text-xs"
-            onClick={() => append(emptyWitness())}
-          >
-            <Plus className="size-4" />
-            {t('participants.witness')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9 gap-1.5 px-2 text-xs"
-            onClick={() => setIsDirectoryOpen(true)}
-          >
-            <BookUser className="size-4" />
-            {t('participants.directory')}
+          <Button type="button" variant="outline" className="h-11 gap-2 rounded-xl border-border px-4 text-foreground hover:bg-muted hover:text-foreground" disabled={!!editor} onClick={() => setIsDirectoryOpen(true)}>
+            <BookUser aria-hidden="true" className="size-4 text-muted-foreground" />{t('participants.directory')}
           </Button>
         </div>
-        {showParticipantOptions && <RequiresOrderField control={control} compact />}
+        {showParticipantOptions && <IncludeMeAsSignerField control={control} compact disabled={!!editor} />}
       </div>
 
-      {showParticipantOptions && <IncludeMeAsSignerField control={control} />}
+      <DirectoryContactsDialog open={isDirectoryOpen} onOpenChange={setIsDirectoryOpen} onSelectSigner={(contact) => append(collaboratorFromDirectoryContact(contact, 'SIGNER'))} onSelectWitness={(contact) => append(collaboratorFromDirectoryContact(contact, 'WITNESS'))} />
 
-      <DirectoryContactsDialog
-        open={isDirectoryOpen}
-        onOpenChange={setIsDirectoryOpen}
-        onSelectSigner={(contact) =>
-          append(collaboratorFromDirectoryContact(contact, 'SIGNER'))
-        }
-        onSelectWitness={(contact) =>
-          append(collaboratorFromDirectoryContact(contact, 'WITNESS'))
-        }
-      />
+      <Separator />
+      <section aria-labelledby="signers-heading" className="flex flex-col gap-3">
+        <h3 id="signers-heading" className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('participants.signersHeading', { count: signers.length })}</h3>
+        {showParticipantOptions && signers.length >= 2 && <RequiresOrderField control={control} />}
+        {signers.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border px-4 py-6 text-center">
+            <p className="text-sm font-semibold text-foreground">{t('participants.emptySignersTitle')}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t('validation.atLeastOneSigner')}</p>
+          </div>
+        ) : canReorder ? (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={signers.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
+              <div className="divide-y divide-border/70 rounded-xl border border-border">
+                {signers.map((row, index) => <SortableCollaboratorItem key={row.id} id={row.id}>{(dragHandleProps) => renderRow(row, index + 1, dragHandleProps)}</SortableCollaboratorItem>)}
+              </div>
+            </SortableContext>
+          </DndContext>
+        ) : (
+          <div className="divide-y divide-border/70 rounded-xl border border-border">{signers.map((row) => renderRow(row))}</div>
+        )}
+      </section>
 
-      {fields.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          {t('validation.atLeastOneSigner')}
-        </p>
+      {witnesses.length > 0 && (
+        <>
+          <Separator />
+          <section aria-labelledby="witnesses-heading" className="flex flex-col gap-3">
+            <h3 id="witnesses-heading" className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('participants.witnessesHeading', { count: witnesses.length })}</h3>
+            <div className="divide-y divide-border/70 rounded-xl border border-border">{witnesses.map((row) => renderRow(row))}</div>
+          </section>
+        </>
       )}
 
-      {canReorder ? (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={fields.map((field) => field.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            <div className="flex flex-col gap-3">
-              {fields.map((field, index) => (
-                <SortableCollaboratorItem key={field.id} id={field.id}>
-                  {(dragHandleProps) => (
-                    <CollaboratorFormItem
-                      index={index}
-                      control={control}
-                      onRemove={() => handleRemove(index)}
-                      isSelf={isSelfSigner(field)}
-                      orderIndex={index + 1}
-                      dragHandleProps={dragHandleProps}
-                      onLocateSignature={onLocateSignature ? () => onLocateSignature(index) : undefined}
-                      canLocateSignature={canLocateSignature}
-                    />
-                  )}
-                </SortableCollaboratorItem>
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {fields.map((field, index) => (
-            <CollaboratorFormItem
-              key={field.id}
-              index={index}
-              control={control}
-              onRemove={() => handleRemove(index)}
-              isSelf={isSelfSigner(field)}
-              onLocateSignature={onLocateSignature ? () => onLocateSignature(index) : undefined}
-              canLocateSignature={canLocateSignature}
-            />
-          ))}
-        </div>
-      )}
+      {editor && <CollaboratorFormItem key={editor.fieldId ?? 'new'} participant={editor.participant} isNew={!editor.fieldId} signatureType={signatureType} onSave={saveParticipant} onCancel={closeEditor} />}
     </div>
   );
 }

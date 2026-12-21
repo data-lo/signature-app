@@ -5,12 +5,16 @@
       "description": "Select the PDF you want to send for signature."
     },
     "signature": {
-      "title": "Set up the signature",
-      "description": "Choose how the participants will sign."
+      "title": "How should participants sign?",
+      "description": "Choose one signature type for the entire document."
     },
     "participants": {
       "title": "Add participants",
-      "description": "Add the people and drag each signer's name to their spot in the document."
+      "description": "Specify who will sign the document and who will participate as a witness."
+    },
+    "placement": {
+      "title": "Place signatures",
+      "description": "Drag each signer's name to the place where they should sign the document."
     },
     "review": {
       "title": "Review the request",
@@ -24,7 +28,8 @@
     "signatureType": "Select the signature type to continue.",
     "reviewer": "Select the user who will approve the document.",
     "participantsWithMissing": "Complete the participants' details. {missing}",
-    "participants": "Complete the participants' details to continue."
+    "participants": "Complete the participants' details to continue.",
+    "participantEditor": "Save or cancel the participant's changes to continue."
   },
   "submitHint": "Complete the document, the settings and the pending signatures to send.",
   "continue": "Continue",
@@ -60,25 +65,18 @@
     "connectionLost": "The connection was interrupted while sending the document. Check your connection and try again.",
     "timeout": "Sending the document took too long and did not complete. Try again; your document and settings are kept."
   },
-  "summary": {
-    "title": "Request summary",
-    "description": "See the details of your request while you prepare it.",
-    "document": "Document",
-    "pages": "Pages",
-    "signatureType": "Signature type",
-    "signers": "Signers",
-    "witnesses": "Witnesses"
-  },
   "smartSearch": {
     "title": "Smart Search",
     "description": "When you add it, we analyze the document's content so you can later find it by what it says, not just by its name. If you leave it out, it will still be available in your document list.",
     "checkbox": "Add this document to Smart Search",
     "unavailable": "Your organization turned off document indexing, so this document won't be added to Smart Search."
   },
+  "sendOptions": {
+    "title": "Security and sending"
+  },
   "approval": {
-    "label": "Requires approval",
-    "helpLabel": "What does 'Requires approval' mean?",
-    "help": "If approval is required, the document will first go to an authorized user in your organization before it is sent to the signers."
+    "label": "Request prior approval",
+    "help": "An approver in your organization reviews the document before it is sent."
   },
   "approvers": {
     "none": "No approvers available",
@@ -106,16 +104,31 @@
       "description": "Each signer must complete a liveness check and verify their identity with facial recognition; this capture backs the validity of their signature.",
       "short": "Liveness check and facial recognition."
     },
-    "biometricCharge": "1 biometric signature will be deducted from your balance for each signer.",
+    "biometricCredit": "1 credit / signer",
+    "biometricInfo": "More information about Biometric Signature",
     "simpleWarning": "To sign documents you need to set up your identity and signature.",
     "configureHere": "Set it up here."
   },
   "twoFactor": {
-    "label": "Security code",
-    "helpLabel": "What does 'Security code' mean?",
-    "help": "Before signing, each participant must enter the verification code we'll send to their email."
+    "label": "Request security code",
+    "help": "It will be emailed before signing.",
+    "mandatory": "Required",
+    "mandatoryHelp": "Required for Graphic Signature. It will be emailed before signing."
   },
   "participants": {
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "removeShort": "Remove",
+    "cancel": "Cancel",
+    "save": "Save",
+    "role": "Participant type",
+    "newParticipant": "Add participant",
+    "editParticipant": "Edit participant",
+    "signersHeading": "Signers ({count})",
+    "emptySignersTitle": "Who will sign this document?",
+    "witnessesHeading": "Witnesses ({count})",
+    "witnessDescription": "They will receive a copy and updates about the document, but will not sign.",
     "signer": "Signer",
     "witness": "Witness",
     "directory": "Directory",
@@ -130,14 +143,15 @@
     "unplacedLower": "signature not placed",
     "removeSelf": "Remove me as a signer",
     "remove": "Remove participant",
-    "addToDirectory": "Add to directory",
-    "signInOrder": "Sign in order",
-    "requiresOrder": "Requires signing in order",
-    "orderHelp": "Set the order in which they'll sign. With two or more signers you can drag them to rearrange them."
+    "orderQuestion": "Do you want signers to sign in order?",
+    "orderDescription": "Everyone can sign at the same time, in any order.",
+    "orderEnabledDescription": "Signers will sign one at a time, following the order of the list.",
+    "orderWarning": "Each signer receives the document only after the previous person completes their signature. Drag <grip>the icon</grip> to change the order."
   },
   "signerFallback": "Signer {number}",
   "includeMe": {
     "label": "Include me as a signer",
+    "compactLabel": "Include me",
     "yourOrganization": "your organization",
     "onBehalfOf": "You'll sign this document on behalf of <strong>{organization}</strong>.",
     "personal": "You'll sign this document with your personal profile."
@@ -179,9 +193,11 @@
     "lastNamePlaceholder": "Doe",
     "email": "Email",
     "emailPlaceholder": "john.doe@email.com",
-    "taxId": "RFC (optional)",
+    "taxId": "Signer's RFC",
+    "restrictTaxId": "Restrict",
+    "taxIdLength": "12 or 13 characters",
     "taxIdPlaceholder": "PEAJ800101ABC",
-    "taxIdHelp": "If you enter the signer's RFC, it must match the one on their e.firma certificate. If it doesn't match, they won't be able to sign."
+    "taxIdHelp": "Only someone using the e.firma associated with this RFC can sign."
   },
   "validation": {
     "firstName": "Enter the participant's first name.",
@@ -189,8 +205,9 @@
     "email": "Enter the participant's email.",
     "emailInvalid": "Enter a valid email address.",
     "taxIdFormat": "Enter a valid RFC: 12 or 13 characters (letters, YYMMDD date and check digits).",
+    "taxIdRequired": "Enter the signer's RFC to apply the restriction.",
     "signatureType": "Select the signature type",
-    "atLeastOneSigner": "Add at least one signer or include yourself as a signer to continue.",
+    "atLeastOneSigner": "Add at least one signer to continue.",
     "signaturePositionRequired": "You must assign a signature spot to each participant before continuing.",
     "signaturePositionTitle": "Signature not placed yet",
     "reviewerRequired": "Select the user who will approve the document"
@@ -200,7 +217,7 @@
     "loadCreatedDocuments": "Your documents couldn't be loaded. Try again."
   },
   "reminders": {
-    "label": "Send daily reminders to signers",
-    "help": "Each signer will get an email every 24 hours while it's their turn to sign. Reminders stop once they sign or the request is closed."
+    "label": "Send daily reminders",
+    "help": "A reminder every 24 hours while it is their turn to sign."
   }
 }

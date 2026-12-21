@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import userEvent from '@testing-library/user-event';
-import { renderWithProviders, screen, waitFor } from '@/test-utils';
+import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import CollaboratorsFieldArray from './CollaboratorsFieldArray';
 import IncludeMeAsSignerField from './IncludeMeAsSignerField';
@@ -43,9 +43,11 @@ function signers(count: number) {
 function Harness({
   signerCount,
   requiresOrder,
+  showParticipantOptions = false,
 }: {
   signerCount: number;
   requiresOrder: boolean;
+  showParticipantOptions?: boolean;
 }) {
   const { control } = useForm<CreateDocumentSignaturesFormValues>({
     defaultValues: {
@@ -56,7 +58,7 @@ function Harness({
     },
   });
 
-  return <CollaboratorsFieldArray control={control} />;
+  return <CollaboratorsFieldArray control={control} showParticipantOptions={showParticipantOptions} />;
 }
 
 /**
@@ -100,6 +102,34 @@ beforeEach(() => {
 });
 
 describe('CollaboratorsFieldArray', () => {
+  it.each([0, 1, 2, 3])('muestra la tarjeta de orden solo desde dos firmantes (%i)', (signerCount) => {
+    renderWithProviders(<Harness signerCount={signerCount} requiresOrder={false} showParticipantOptions />);
+    const order = screen.queryByRole('switch', { name: '¿Quieres firmar en orden?' });
+    if (signerCount >= 2) {
+      expect(order).toBeVisible();
+      expect(order).not.toBeChecked();
+    } else {
+      expect(order).not.toBeInTheDocument();
+    }
+  });
+
+  it('al activar el orden muestra las posiciones de los firmantes', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness signerCount={2} requiresOrder={false} showParticipantOptions />);
+    await user.click(screen.getByRole('switch', { name: '¿Quieres firmar en orden?' }));
+    expect(screen.getByLabelText('Posición 1')).toBeVisible();
+    expect(screen.getByLabelText('Posición 2')).toBeVisible();
+  });
+
+  it('muestra el aviso de firmantes y oculta la sección cuando no hay testigos', () => {
+    renderWithProviders(<Harness signerCount={0} requiresOrder={false} />);
+    expect(within(screen.getByRole('region', { name: 'Firmantes (0)' })).getByText('¿Quiénes firmarán este documento?')).toBeVisible();
+    expect(screen.getByText('Agrega al menos un firmante para continuar.')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Testigos (0)' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Los testigos solo visualizan el flujo sin firmar.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Visualizan el flujo, no firman')).not.toBeInTheDocument();
+  });
+
   it('con requiresOrder activo y 2 firmantes: muestra drag handles y el índice de posición', () => {
     renderWithProviders(<Harness signerCount={2} requiresOrder />);
 
@@ -144,9 +174,8 @@ describe('CollaboratorsFieldArray · "Incluirme como firmante"', () => {
     await user.click(includeMeCheckbox());
 
     await waitFor(() => expect(selfCards()).toHaveLength(1));
-    expect(screen.getByDisplayValue('Creador')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Uno')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('creador@correo.com')).toBeInTheDocument();
+    expect(screen.getByText('Creador Uno')).toBeVisible();
+    expect(screen.getByText('creador@correo.com')).toBeVisible();
   });
 
   it('la tarjeta propia se muestra en solo lectura: sus datos vienen del perfil', async () => {
@@ -155,10 +184,8 @@ describe('CollaboratorsFieldArray · "Incluirme como firmante"', () => {
 
     await user.click(includeMeCheckbox());
 
-    await waitFor(() =>
-      expect(screen.getByDisplayValue('creador@correo.com')).toBeDisabled(),
-    );
-    expect(screen.getByDisplayValue('Creador')).toBeDisabled();
+    expect(await screen.findByText('creador@correo.com')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
   it('al desmarcar la opción, elimina la tarjeta', async () => {
@@ -171,7 +198,7 @@ describe('CollaboratorsFieldArray · "Incluirme como firmante"', () => {
     await user.click(includeMeCheckbox());
 
     await waitFor(() => expect(selfCards()).toHaveLength(0));
-    expect(screen.queryByDisplayValue('creador@correo.com')).toBeNull();
+    expect(screen.queryByText('creador@correo.com')).toBeNull();
   });
 
   it('marcar y desmarcar varias veces no acumula tarjetas duplicadas', async () => {
@@ -202,12 +229,12 @@ describe('CollaboratorsFieldArray · "Incluirme como firmante"', () => {
 
     await user.click(includeMeCheckbox());
     await waitFor(() => expect(selfCards()).toHaveLength(1));
-    expect(screen.getByDisplayValue('manual@correo.com')).toBeInTheDocument();
+    expect(screen.getByText('manual@correo.com')).toBeInTheDocument();
 
     await user.click(includeMeCheckbox());
 
     await waitFor(() => expect(selfCards()).toHaveLength(0));
-    expect(screen.getByDisplayValue('manual@correo.com')).toBeInTheDocument();
+    expect(screen.getByText('manual@correo.com')).toBeInTheDocument();
   });
 
   // Sin esto el botón se sentiría roto: al quitar solo la tarjeta, el checkbox seguiría marcado y
@@ -247,12 +274,12 @@ describe('CollaboratorsFieldArray · "Incluirme como firmante"', () => {
  */
 describe('CollaboratorsFieldArray · Directorio', () => {
   const addToDirectoryCheckboxes = () =>
-    screen.queryAllByRole('checkbox', { name: /agregar al directorio/i });
+    screen.queryAllByRole('checkbox', { name: /guardar en directorio/i });
 
-  it('muestra el botón Directorio junto a Firmante y Testigo', () => {
+  it('muestra el botón Directorio junto a Agregar', () => {
     renderWithProviders(<Harness signerCount={0} requiresOrder={false} />);
 
-    for (const name of ['Firmante', 'Testigo', 'Directorio']) {
+    for (const name of ['Agregar', 'Directorio']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
   });
@@ -271,29 +298,41 @@ describe('CollaboratorsFieldArray · Directorio', () => {
     ).toBeInTheDocument();
   });
 
-  it('cada tarjeta de firmante y de testigo trae "Agregar al directorio", sin marcar', async () => {
+  it('agrega y edita un testigo sin mostrar la casilla de guardar en directorio', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness signerCount={1} requiresOrder={false} />);
-
-    await user.click(screen.getByRole('button', { name: 'Testigo' }));
-
-    const checkboxes = addToDirectoryCheckboxes();
-    expect(checkboxes).toHaveLength(2);
-    for (const checkbox of checkboxes) {
-      expect(checkbox).not.toBeChecked();
-    }
+    await user.click(screen.getByRole('button', { name: 'Agregar' }));
+    const editor = screen.getByRole('region', { name: 'Agregar participante' });
+    await user.click(within(editor).getByRole('button', { name: 'Testigo' }));
+    expect(addToDirectoryCheckboxes()).toHaveLength(0);
+    await user.type(within(editor).getByLabelText(/nombre\(s\)/i), 'Ana');
+    await user.type(within(editor).getByLabelText(/apellido/i), 'García');
+    await user.type(within(editor).getByLabelText(/correo electrónico/i), 'ana@correo.com');
+    expect(within(editor).getByText('Recibirá copia y seguimiento del documento, pero no firmará.')).toBeVisible();
+    expect(within(editor).queryByLabelText(/función o relación/i)).not.toBeInTheDocument();
+    await user.click(within(editor).getByRole('button', { name: 'Agregar' }));
+    const witnesses = screen.getByRole('region', { name: 'Testigos (1)' });
+    expect(within(witnesses).getByText('Ana García')).toBeVisible();
+    await user.click(within(witnesses).getByRole('button', { name: 'Editar' }));
+    expect(addToDirectoryCheckboxes()).toHaveLength(0);
+    expect(screen.queryByLabelText(/función o relación/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await user.click(within(witnesses).getByRole('button', { name: 'Eliminar' }));
+    expect(screen.queryByRole('region', { name: /testigos/i })).not.toBeInTheDocument();
   });
 
-  it('el checkbox se marca y desmarca', async () => {
+  it('cancelar la edición conserva los datos y no añade participantes incompletos', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness signerCount={1} requiresOrder={false} />);
-    const [checkbox] = addToDirectoryCheckboxes();
-
-    await user.click(checkbox);
-    expect(checkbox).toBeChecked();
-
-    await user.click(checkbox);
-    expect(checkbox).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Editar' }));
+    await user.clear(screen.getByLabelText(/nombre\(s\)/i));
+    await user.type(screen.getByLabelText(/nombre\(s\)/i), 'Cambio');
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByText('Firmante0 Apellido')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Agregar' }));
+    await user.click(within(screen.getByRole('region', { name: 'Agregar participante' })).getByRole('button', { name: 'Agregar' }));
+    expect(await screen.findByText(/ingresa el nombre/i)).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Firmantes (1)' })).toBeVisible();
   });
 
   it('la tarjeta propia no trae el checkbox', async () => {
@@ -346,37 +385,26 @@ describe('CollaboratorsFieldArray · elegir del Directorio', () => {
   it('un contacto con usuario vinculado se agrega como firmante del Directorio, en solo lectura', async () => {
     await pickFromDirectory(ANA, 'firmante');
 
-    expect(
-      screen.getByText('Firmante', { selector: 'span' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Directorio', { selector: 'span' }),
-    ).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Ana')).toBeDisabled();
-    expect(screen.getByDisplayValue('ana@example.com')).toBeDisabled();
-    expect(
-      screen.queryByRole('checkbox', { name: /agregar al directorio/i }),
-    ).not.toBeInTheDocument();
+    const group = screen.getByRole('region', { name: 'Firmantes (1)' });
+    expect(within(group).getByText('Ana García')).toBeVisible();
+    expect(within(group).getByText('Directorio')).toBeVisible();
+    expect(within(group).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
   it('como testigo del Directorio no pide RFC', async () => {
     await pickFromDirectory(ANA, 'testigo');
-
-    expect(
-      screen.getByText('Testigo', { selector: 'span' }),
-    ).toBeInTheDocument();
+    const group = screen.getByRole('region', { name: 'Testigos (1)' });
+    expect(group).toHaveTextContent('Ana García');
     expect(screen.queryByLabelText(/rfc/i)).not.toBeInTheDocument();
+    expect(within(group).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
   it('un contacto sin usuario vinculado se agrega como captura manual editable', async () => {
     await pickFromDirectory({ ...ANA, linkedUserId: null }, 'testigo');
-
-    expect(
-      screen.queryByText('Directorio', { selector: 'span' }),
-    ).not.toBeInTheDocument();
+    const group = screen.getByRole('region', { name: 'Testigos (1)' });
+    expect(within(group).queryByText('Directorio')).not.toBeInTheDocument();
+    await userEvent.setup().click(within(group).getByRole('button', { name: 'Editar' }));
     expect(screen.getByDisplayValue('Ana')).toBeEnabled();
-    expect(
-      screen.getByRole('checkbox', { name: /agregar al directorio/i }),
-    ).not.toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: /guardar en directorio/i })).not.toBeInTheDocument();
   });
 });

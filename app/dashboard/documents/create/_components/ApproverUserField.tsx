@@ -114,6 +114,7 @@ export default function ApproverUserField({
       id="reviewerUserId"
       label={t('approvers.label')}
       required
+      showRequiredIndicator={false}
       options={approvers}
       placeholder={t('approvers.placeholder')}
     />

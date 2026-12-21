@@ -30,6 +30,7 @@ interface SignaturePageDropZoneProps {
   rejectedId: string | null;
   rejectionNonce: number;
   onDeleteBox: (collaboratorIndex: number, signatureId: string) => void;
+  editable?: boolean;
 }
 
 /**
@@ -72,10 +73,12 @@ export default function SignaturePageDropZone({
   rejectedId,
   rejectionNonce,
   onDeleteBox,
+  editable = true,
 }: SignaturePageDropZoneProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: `page-${pageNumber}`,
     data: { pageNumber },
+    disabled: !editable,
   });
 
   return (
@@ -107,6 +110,7 @@ export default function SignaturePageDropZone({
             colorClassName={box.colorClassName}
             isRejected={isRejected}
             onDelete={() => onDeleteBox(box.collaboratorIndex, box.id)}
+            editable={editable}
           />
         );
       })}

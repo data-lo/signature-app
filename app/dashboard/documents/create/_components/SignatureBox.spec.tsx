@@ -26,6 +26,12 @@ function renderBox(overrides: Partial<Parameters<typeof SignatureBox>[0]> = {}) 
 }
 
 describe('SignatureBox', () => {
+  it('en la vista previa conserva el recuadro sin permitir moverlo ni eliminarlo', () => {
+    renderBox({ editable: false, label: 'ANA GÓMEZ' });
+    expect(screen.getByText('ANA GÓMEZ')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /eliminar firma/i })).not.toBeInTheDocument();
+    expect(screen.getByText('ANA GÓMEZ').parentElement).not.toHaveAttribute('aria-roledescription', 'draggable');
+  });
   it('muestra el nombre del firmante centrado y en mayúsculas (Escenario 1 de la historia)', () => {
     renderBox({ label: 'ANA GÓMEZ' });
 

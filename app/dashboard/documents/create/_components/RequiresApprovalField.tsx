@@ -3,20 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useController, type Control } from 'react-hook-form';
-import { Info } from 'lucide-react';
 import { FormCheckbox } from '@/components/form/form-checkbox';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
 import ApproverUserField from './ApproverUserField';
 
 /**
  * Bug corregido: "Requiere aprobación" depende de que exista alguien con permisos dentro de una
- * organización para aprobar el documento (ver HELP_TEXT) — una cuenta PERSONAL no tiene
+ * organización para aprobar el documento — una cuenta PERSONAL no tiene
  * miembros ni permisos, así que la opción no debe ni mostrarse ahí. No solo se oculta: si el
  * usuario ya la había activado y cambia a su cuenta personal sin recargar (AccountSwitcher no
  * desmonta este formulario), se fuerza el valor a false para que el submit nunca la arrastre.
@@ -69,27 +63,18 @@ export default function RequiresApprovalField({
   }
 
   return (
-    <>
+    <div className="-mx-2 rounded-xl p-2 transition-colors hover:bg-muted/40">
       <FormCheckbox
         control={control}
         name="requiresApproval"
         id="requiresApproval"
-        label={
-          <span className="flex items-center gap-1.5">
-            {t('approval.label')}
-            <Tooltip>
-              <TooltipTrigger
-                aria-label={t('approval.helpLabel')}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <Info className="size-3.5" />
-              </TooltipTrigger>
-              <TooltipContent>{t('approval.help')}</TooltipContent>
-            </Tooltip>
-          </span>
-        }
+        label={t('approval.label')}
+        description={t('approval.help')}
+        className="gap-1 [&>[data-slot=field-description]]:pl-[30px]"
       />
-      <ApproverUserField control={control} />
-    </>
+      <div className={requiresApproval ? 'mt-3 pl-[30px]' : undefined}>
+        <ApproverUserField control={control} />
+      </div>
+    </div>
   );
 }

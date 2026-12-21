@@ -19,8 +19,12 @@ import type { CreateDocumentSignaturesFormValues } from '../_schemas';
  */
 export default function IncludeMeAsSignerField({
   control,
+  compact = false,
+  disabled = false,
 }: {
   control: Control<CreateDocumentSignaturesFormValues>;
+  compact?: boolean;
+  disabled?: boolean;
 }) {
   const t = useTranslations('documentCreate');
   const activeAccount = useAuthStore((state) => state.activeAccount);
@@ -38,9 +42,10 @@ export default function IncludeMeAsSignerField({
       control={control}
       name="includeMeAsSigner"
       id="includeMeAsSigner"
-      label={t('includeMe.label')}
+      label={t(compact ? 'includeMe.compactLabel' : 'includeMe.label')}
+      disabled={disabled}
       description={
-        includeMeAsSigner ? (
+        includeMeAsSigner && !compact ? (
           isOrganization ? (
             <>
               {t.rich('includeMe.onBehalfOf', {

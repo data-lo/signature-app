@@ -20,6 +20,7 @@ interface SignatureBoxProps {
   colorClassName: string;
   isRejected: boolean;
   onDelete: () => void;
+  editable?: boolean;
 }
 
 /**
@@ -39,12 +40,14 @@ export default function SignatureBox({
   colorClassName,
   isRejected,
   onDelete,
+  editable = true,
 }: SignatureBoxProps) {
   const t = useTranslations('documentCreate');
   const dndId = `box-${collaboratorIndex}-${id}`;
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: dndId,
+      disabled: !editable,
       data: {
         type: 'box',
         collaboratorIndex,
@@ -55,8 +58,8 @@ export default function SignatureBox({
   return (
     <div
       ref={setNodeRef}
-      {...listeners}
-      {...attributes}
+      {...(editable ? listeners : undefined)}
+      {...(editable ? attributes : undefined)}
       style={{
         left: `${xRatio * 100}%`,
         top: `${yRatio * 100}%`,
@@ -76,14 +79,15 @@ export default function SignatureBox({
         // caja ya colocada requieren que el evento de puntero aterrice en este nodo, y el
         // `.textLayer` lo interceptaba primero. z-10 lo deja por encima tanto del textLayer (2)
         // como del annotationLayer (3, ver AnnotationLayer.css).
-        'absolute z-10 flex touch-none cursor-grab items-center justify-center rounded border-2 bg-white/90 text-center text-[10px] leading-tight font-semibold text-foreground select-none',
+        'absolute z-10 flex items-center justify-center rounded border-2 bg-white/90 text-center text-[10px] leading-tight font-semibold text-foreground select-none',
+        editable && 'touch-none cursor-grab',
         colorClassName,
         isDragging && 'opacity-0',
         isRejected && 'animate-signature-reject border-destructive',
       )}
     >
       <span className="truncate px-1">{label}</span>
-      <button
+      {editable && <button
         type="button"
         aria-label={t('placement.removeSignature')}
         className="absolute -top-2 -right-2 flex size-4 items-center justify-center rounded-full bg-destructive text-white"
@@ -91,7 +95,7 @@ export default function SignatureBox({
         onClick={onDelete}
       >
         <X className="size-3" />
-      </button>
+      </button>}
     </div>
   );
 }

@@ -23,6 +23,7 @@ export interface FormInputProps<TFieldValues extends FieldValues>
   name: FieldPath<TFieldValues>;
   label?: ReactNode;
   required?: boolean;
+  showRequiredIndicator?: boolean;
   description?: ReactNode;
   /** Clases del contenedor (el campo completo); `className` sigue aplicando al `<input>`. */
   containerClassName?: string;
@@ -46,6 +47,7 @@ export function FormInput<TFieldValues extends FieldValues>({
   name,
   label,
   required,
+  showRequiredIndicator = true,
   description,
   containerClassName,
   normalizeOnBlur,
@@ -67,7 +69,7 @@ export function FormInput<TFieldValues extends FieldValues>({
     <FormFieldShell
       id={inputId}
       label={label}
-      required={required}
+      required={required && showRequiredIndicator}
       description={description}
       errorMessage={fieldState.error?.message}
       className={containerClassName}

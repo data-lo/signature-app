@@ -25,6 +25,7 @@ interface SignaturePlacementPdfPreviewProps {
    * las cercanas a lo visible, y el tamaño de una hoja todavía sin dibujar también hace falta.
    */
   onPageSize: (pageNumber: number, size: PageSizePt) => void;
+  editable?: boolean;
 }
 
 /**
@@ -58,6 +59,7 @@ function SignaturePlacementPdfPreview({
   onDeleteBox,
   onPageCountChange,
   onPageSize,
+  editable = true,
 }: SignaturePlacementPdfPreviewProps) {
   return (
     <PdfDocumentViewer
@@ -77,6 +79,7 @@ function SignaturePlacementPdfPreview({
           rejectedId={rejectedId}
           rejectionNonce={rejectionNonce}
           onDeleteBox={onDeleteBox}
+          editable={editable}
         />
       )}
     />

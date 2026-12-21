@@ -8,9 +8,9 @@ import {
   type CreateDocumentSignaturesFormValues,
 } from '../_schemas';
 
-const LABEL = 'Enviar recordatorios diarios a los firmantes';
+const LABEL = 'Enviar recordatorios diarios';
 const HELP =
-  'Cada firmante recibirá un correo cada 24 horas mientras le corresponda firmar. Los avisos se detendrán cuando firme o se cierre la solicitud.';
+  'Un aviso cada 24 horas mientras corresponda firmar.';
 
 let currentValue: () => boolean;
 

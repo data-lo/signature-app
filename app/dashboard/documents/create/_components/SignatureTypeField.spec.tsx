@@ -1,7 +1,8 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import SignatureTypeField from './SignatureTypeField';
+import SecurityCodeField from './SecurityCodeField';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
@@ -46,10 +47,15 @@ function Harness({
   signatureType?: DocumentSignatureType;
 }) {
   const { control } = useForm<CreateDocumentSignaturesFormValues>({
-    defaultValues: { signatureType } as never,
+    defaultValues: { signatureType, requiresTwoFactorAuth: false } as never,
   });
 
-  return <SignatureTypeField control={control} />;
+  return (
+    <>
+      <SignatureTypeField control={control} />
+      <SecurityCodeField control={control} />
+    </>
+  );
 }
 
 describe('SignatureTypeField', () => {
@@ -106,7 +112,8 @@ describe('SignatureTypeField', () => {
     render(<Harness signatureType="ADVANCED" />);
 
     expect(screen.queryByText(WARNING)).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Cada firmante utilizará su e.firma (FIEL) del SAT cargando su certificado (.cer), su llave privada (.key) e ingresando su contraseña.');
+    expect(screen.getByRole('checkbox', { name: 'Solicitar código de seguridad' })).toHaveAccessibleDescription('Se enviará por correo antes de firmar.');
+    expect(screen.getByText('Certificado y llave privada del SAT.')).toBeVisible();
   });
 
   it('sin tipo de firma elegido no avisa nada', () => {
@@ -143,15 +150,30 @@ describe('SignatureTypeField', () => {
         }),
       ).toBeInTheDocument();
       await user.click(biometricOption);
-      expect(screen.getByRole('checkbox', { name: 'Código de seguridad' })).toBeInTheDocument();
-      act(() => screen.getByRole('button', { name: "¿Qué significa 'Código de seguridad'?" }).focus());
-      expect(await screen.findByText('Antes de firmar, cada participante deberá ingresar el código de verificación que enviaremos a su correo electrónico.')).toBeInTheDocument();
-      expect(screen.getByText('Cada firmante deberá completar una prueba de vida y validar su identidad mediante reconocimiento facial; esta captura respaldará la validez de su firma.')).toBeInTheDocument();
-      expect(screen.getByRole('alert')).toHaveTextContent('Se descontará 1 firma biométrica de tu saldo por cada firmante.');
+      const securityCode = screen.getByRole('checkbox', { name: 'Solicitar código de seguridad' });
+      expect(securityCode).toBeVisible();
+      expect(securityCode).toHaveAccessibleDescription('Se enviará por correo antes de firmar.');
+      expect(screen.getByText('Se enviará por correo antes de firmar.')).toBeVisible();
+      await user.click(securityCode);
+      expect(securityCode).toBeChecked();
+      expect(biometricOption).toHaveAccessibleDescription('Prueba de vida y reconocimiento facial. 1 crédito / firmante');
+      expect(screen.getByText('1 crédito / firmante')).toBeVisible();
 
+      await user.click(screen.getByRole('button', { name: 'Más información sobre Firma Biométrica' }));
+      expect(await screen.findByText('Cada firmante deberá completar una prueba de vida y validar su identidad mediante reconocimiento facial; esta captura respaldará la validez de su firma.')).toBeVisible();
+      await user.keyboard('{Escape}');
+
+      await user.click(securityCode);
+      expect(securityCode).not.toBeChecked();
       await user.click(screen.getByRole('radio', { name: 'Firma Grafo' }));
-      expect(screen.getByRole('status')).toHaveTextContent('Cada firmante utilizará su firma registrada y validará su identidad mediante una prueba de vida y un código de seguridad enviado a su correo electrónico.');
-      expect(screen.getByRole('status')).not.toHaveTextContent('Se descontará 1 firma biométrica');
+      expect(securityCode).toBeChecked();
+      expect(securityCode).toHaveAttribute('aria-disabled', 'true');
+      expect(securityCode).toHaveAccessibleDescription('Requerido en Firma Grafo. Se enviará por correo antes de firmar.');
+      expect(screen.getByText('Obligatorio')).toBeVisible();
+
+      await user.click(biometricOption);
+      expect(securityCode).not.toBeChecked();
+      expect(securityCode).not.toHaveAttribute('aria-disabled', 'true');
     });
 
   });

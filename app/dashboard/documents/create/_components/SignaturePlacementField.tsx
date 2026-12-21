@@ -36,6 +36,7 @@ interface SignaturePlacementFieldProps {
   /** Se limita a reenviar el conteo del visor hacia la pantalla (ver `useDocumentFileSelection`). */
   onPageCountChange?: (pageCount: number) => void;
   highlightedSigner?: number | null;
+  editable?: boolean;
 }
 
 const REJECT_FLASH_MS = 350;
@@ -78,6 +79,7 @@ export default function SignaturePlacementField({
   setValue,
   onPageCountChange,
   highlightedSigner = null,
+  editable = true,
 }: SignaturePlacementFieldProps) {
   const t = useTranslations('documentCreate');
   const collaborators = useWatch({ control, name: 'collaborators' });
@@ -190,6 +192,7 @@ export default function SignaturePlacementField({
   }
 
   function handleDragStart(event: DragStartEvent) {
+    if (!editable) return;
     activeDragRef.current = true;
     setActiveDrag(event.active.data.current as SignatureDragPayload);
   }
@@ -198,6 +201,7 @@ export default function SignaturePlacementField({
     const { active, over } = event;
     activeDragRef.current = false;
     setActiveDrag(null);
+    if (!editable) return;
 
     const dragPayload = active.data.current as SignatureDragPayload;
     const pageNumber =
@@ -232,6 +236,7 @@ export default function SignaturePlacementField({
 
   const handleDeleteBox = useCallback(
     (collaboratorIndex: number, signatureId: string) => {
+      if (!editable) return;
       const collaborator = getValues(`collaborators.${collaboratorIndex}`);
       if (collaborator.collaboratorType !== 'SIGNER') return;
       setValue(
@@ -242,7 +247,7 @@ export default function SignaturePlacementField({
         { shouldDirty: true },
       );
     },
-    [getValues, setValue],
+    [editable, getValues, setValue],
   );
 
   function handleDragCancel() {
@@ -264,12 +269,12 @@ export default function SignaturePlacementField({
       onDragCancel={handleDragCancel}
     >
       <div className="flex h-full flex-col">
-        <SignerChipsBar
+        {editable && <SignerChipsBar
           signers={signers}
           rejectedId={rejectedId}
           rejectionNonce={rejectionNonce}
           highlightedSigner={highlightedSigner}
-        />
+        />}
         <div className="min-h-0 flex-1">
           <SignaturePlacementPdfPreview
             file={file}
@@ -279,6 +284,7 @@ export default function SignaturePlacementField({
             onDeleteBox={handleDeleteBox}
             onPageCountChange={onPageCountChange}
             onPageSize={handlePageSize}
+            editable={editable}
           />
         </div>
       </div>

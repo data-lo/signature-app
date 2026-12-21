@@ -1,147 +1,89 @@
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import userEvent from '@testing-library/user-event';
-import { renderWithProviders, screen } from '@/test-utils';
+import { renderWithProviders, screen, waitFor } from '@/test-utils';
 import CollaboratorFormItem from './CollaboratorFormItem';
-import {
-  createDocumentSignaturesSchema,
-  emptySigner,
-  emptyWitness,
-  type CollaboratorFormValues,
-  type CreateDocumentSignaturesFormValues,
-  type DocumentSignatureType,
-} from '../_schemas';
+import { emptySigner, emptyWitness, type CollaboratorFormValues, type DocumentSignatureType } from '../_schemas';
 
-const RFC_HELP =
-  'Si ingresas el RFC del firmante, debe coincidir con el de su certificado de e.firma. Si no coincide, no podrá firmar.';
-
-const signer = (n: number): CollaboratorFormValues => ({
+const RFC_HELP = 'Solo podrá firmar quien use la e.firma de este RFC.';
+const RFC_LENGTH = '12 o 13 caracteres';
+const signer = (number: number) => ({
   ...emptySigner(),
-  firstName: `Firmante${n}`,
+  firstName: `Firmante${number}`,
   lastName: 'Apellido',
-  email: `firmante${n}@correo.com`,
+  email: `firmante${number}@correo.com`,
 });
 
-/**
- * Monta las tarjetas con el esquema real de la pantalla: el formato del RFC se valida en
- * `createDocumentSignaturesSchema`, que es el que conoce el tipo de firma.
- */
-function Harness({
-  signatureType,
-  collaborators,
-}: {
+function Harness({ signatureType, participant = signer(1), onSave = jest.fn() }: {
   signatureType: DocumentSignatureType;
-  collaborators: CollaboratorFormValues[];
+  participant?: CollaboratorFormValues;
+  onSave?: (participant: CollaboratorFormValues) => void;
 }) {
-  const { control } = useForm<CreateDocumentSignaturesFormValues>({
-    resolver: zodResolver(createDocumentSignaturesSchema),
-    mode: 'onChange',
-    defaultValues: {
-      signatureType,
-      requiresTwoFactorAuth: true,
-      requiresApproval: false,
-      reviewerUserId: null,
-      requiresOrder: false,
-      includeMeAsSigner: false,
-      isIndexable: true,
-      remindersEnabled: false,
-      collaborators,
-    },
-  });
-
-  return (
-    <>
-      {collaborators.map((_, index) => (
-        <CollaboratorFormItem
-          key={index}
-          index={index}
-          control={control}
-          onRemove={jest.fn()}
-        />
-      ))}
-    </>
-  );
+  return <CollaboratorFormItem participant={participant} isNew={false} signatureType={signatureType} onSave={onSave} onCancel={jest.fn()} />;
 }
 
-const rfcInputs = () => screen.queryAllByLabelText(/^rfc \(opcional\)/i);
+const restriction = () => screen.getByRole('checkbox', { name: 'Restringir' });
+const rfcInput = () => screen.getByLabelText(/^rfc del firmante/i);
 
-describe('CollaboratorFormItem: ayuda del RFC del firmante', () => {
-  it('con firma avanzada, cada firmante muestra la ayuda sin clic y enlazada a su propio campo', () => {
-    renderWithProviders(
-      <Harness signatureType="ADVANCED" collaborators={[signer(1), signer(2)]} />,
-    );
+describe('CollaboratorFormItem: restricción por RFC del firmante', () => {
+  it('con e.firma muestra la opción desmarcada y solo pide el RFC al activarla', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness signatureType="ADVANCED" />);
+    expect(restriction()).not.toBeChecked();
+    expect(restriction()).toHaveAccessibleDescription(RFC_HELP);
+    expect(screen.queryByLabelText(/^rfc del firmante/i)).not.toBeInTheDocument();
 
-    const inputs = rfcInputs();
-    const helps = screen.getAllByText(RFC_HELP);
-    expect(inputs).toHaveLength(2);
-    expect(helps).toHaveLength(2);
-    expect(helps[0].id).not.toBe(helps[1].id);
-
-    inputs.forEach((input, index) => {
-      expect(input).toHaveAccessibleDescription(RFC_HELP);
-      expect(input).toHaveAttribute('aria-describedby', helps[index].id);
-    });
+    await user.click(restriction());
+    expect(rfcInput()).toBeVisible();
+    expect(rfcInput()).toBeRequired();
+    expect(screen.getByText(RFC_LENGTH)).toBeVisible();
+    expect(rfcInput()).toHaveAccessibleDescription(`${RFC_LENGTH} ${RFC_HELP}`);
   });
 
-  it('con formato inválido muestra el error junto con la ayuda y el campo describe ambos', async () => {
+  it('al restringir exige un RFC y muestra el mensaje de formato si el valor es inválido', async () => {
     const user = userEvent.setup();
-    renderWithProviders(
-      <Harness signatureType="ADVANCED" collaborators={[signer(1)]} />,
-    );
-
-    const [input] = rfcInputs();
-    await user.type(input, 'ABC');
-
+    const onSave = jest.fn();
+    renderWithProviders(<Harness signatureType="ADVANCED" onSave={onSave} />);
+    await user.click(restriction());
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText('Ingresa el RFC del firmante para aplicar la restricción.')).toBeVisible();
+    await user.type(rfcInput(), 'ABC');
     const error = await screen.findByText(/ingresa un rfc válido/i);
-    expect(screen.getByText(RFC_HELP)).toBeInTheDocument();
-    expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(input).toHaveAccessibleDescription(
-      `${RFC_HELP} ${error.textContent}`,
-    );
+    expect(rfcInput()).toHaveAttribute('aria-invalid', 'true');
+    expect(rfcInput()).toHaveAccessibleDescription(`${RFC_LENGTH} ${RFC_HELP} ${error.textContent}`);
+    expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('con un RFC válido no muestra error y la ayuda sigue visible', async () => {
+  it('guarda el RFC válido normalizado', async () => {
     const user = userEvent.setup();
-    renderWithProviders(
-      <Harness signatureType="ADVANCED" collaborators={[signer(1)]} />,
-    );
-
-    const [input] = rfcInputs();
-    await user.type(input, 'PEAJ800101ABC');
-
-    expect(screen.queryByText(/ingresa un rfc válido/i)).not.toBeInTheDocument();
-    expect(input).toHaveAccessibleDescription(RFC_HELP);
+    const onSave = jest.fn();
+    renderWithProviders(<Harness signatureType="ADVANCED" onSave={onSave} />);
+    await user.click(restriction());
+    await user.type(rfcInput(), 'peaj800101abc');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ signerTaxId: 'PEAJ800101ABC' })));
   });
 
-  it.each<[string, DocumentSignatureType]>([
-    ['Firma Grafo', 'SIMPLE'],
-    ['Firma Biométrica', 'BIOMETRIC'],
-  ])('con %s el firmante no muestra el RFC ni la ayuda', (_name, signatureType) => {
-    renderWithProviders(
-      <Harness signatureType={signatureType} collaborators={[signer(1)]} />,
-    );
-
-    expect(rfcInputs()).toHaveLength(0);
-    expect(screen.queryByText(RFC_HELP)).not.toBeInTheDocument();
+  it('al editar una restricción existente permite desactivarla y elimina el RFC del borrador', async () => {
+    const user = userEvent.setup();
+    const onSave = jest.fn();
+    renderWithProviders(<Harness signatureType="ADVANCED" participant={{ ...signer(1), signerTaxId: 'PEAJ800101ABC' }} onSave={onSave} />);
+    expect(restriction()).toBeChecked();
+    expect(rfcInput()).toHaveValue('PEAJ800101ABC');
+    await user.click(restriction());
+    expect(screen.queryByLabelText(/^rfc del firmante/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ signerTaxId: '' })));
   });
 
-  it('con firma avanzada el testigo no muestra el RFC ni la ayuda', () => {
-    renderWithProviders(
-      <Harness
-        signatureType="ADVANCED"
-        collaborators={[
-          {
-            ...emptyWitness(),
-            firstName: 'Testigo',
-            lastName: 'Uno',
-            email: 'testigo@correo.com',
-          },
-        ]}
-      />,
-    );
+  it.each<DocumentSignatureType>(['SIMPLE', 'BIOMETRIC'])('con %s el firmante no muestra la restricción', (signatureType) => {
+    renderWithProviders(<Harness signatureType={signatureType} />);
+    expect(screen.queryByRole('checkbox', { name: 'Restringir' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^rfc del firmante/i)).not.toBeInTheDocument();
+  });
 
-    expect(screen.getByLabelText(/^email/i)).toBeInTheDocument();
-    expect(rfcInputs()).toHaveLength(0);
-    expect(screen.queryByText(RFC_HELP)).not.toBeInTheDocument();
+  it('con firma avanzada el testigo no muestra el RFC ni la restricción', () => {
+    renderWithProviders(<Harness signatureType="ADVANCED" participant={{ ...emptyWitness(), firstName: 'Testigo', lastName: 'Uno', email: 'testigo@correo.com' }} />);
+    expect(screen.getByLabelText(/correo electrónico/i)).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Restringir' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^rfc del firmante/i)).not.toBeInTheDocument();
   });
 });

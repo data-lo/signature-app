@@ -5,12 +5,16 @@
       "description": "Selecciona el PDF que quieres enviar a firma."
     },
     "signature": {
-      "title": "Configura la firma",
-      "description": "Elige cómo firmarán los participantes."
+      "title": "¿Cómo deben firmar los participantes?",
+      "description": "Elige un tipo de firma para todo el documento."
     },
     "participants": {
       "title": "Añade participantes",
-      "description": "Agrega a las personas y arrastra el nombre de cada firmante a su lugar en el documento."
+      "description": "Indica quiénes firmarán el documento y quiénes participarán como testigos."
+    },
+    "placement": {
+      "title": "Ubica las firmas",
+      "description": "Arrastra el nombre de cada firmante al espacio donde debe firmar en el documento."
     },
     "review": {
       "title": "Revisa la solicitud",
@@ -22,9 +26,10 @@
   "continueErrors": {
     "upload": "Carga un documento para continuar.",
     "signatureType": "Selecciona el tipo de firma para continuar.",
-    "reviewer": "Selecciona el usuario que aprobará el documento.",
+    "reviewer": "Selecciona a la persona que aprobará el documento.",
     "participantsWithMissing": "Completa los datos de los participantes. {missing}",
-    "participants": "Completa los datos de los participantes para continuar."
+    "participants": "Completa los datos de los participantes para continuar.",
+    "participantEditor": "Guarda o cancela los cambios del participante para continuar."
   },
   "submitHint": "Completa el documento, la configuración y las firmas pendientes para enviar.",
   "continue": "Continuar",
@@ -60,33 +65,26 @@
     "connectionLost": "Se interrumpió la conexión mientras se enviaba el documento. Revisa tu conexión e inténtalo de nuevo.",
     "timeout": "El envío del documento tardó demasiado y no se completó. Inténtalo de nuevo; tu documento y la configuración se conservan."
   },
-  "summary": {
-    "title": "Resumen de la solicitud",
-    "description": "Consulta los detalles de tu solicitud mientras la preparas.",
-    "document": "Documento",
-    "pages": "Páginas",
-    "signatureType": "Tipo de firma",
-    "signers": "Firmantes",
-    "witnesses": "Testigos"
-  },
   "smartSearch": {
     "title": "Búsqueda Inteligente",
     "description": "Al agregarlo, analizamos el contenido del documento para que después puedas encontrarlo por lo que dice y no sólo por su nombre. Si lo dejas fuera, seguirá disponible en tu listado de documentos.",
     "checkbox": "Agregar este documento a la Búsqueda Inteligente",
     "unavailable": "Tu organización desactivó la indexación de documentos, así que este documento no se agregará a la Búsqueda Inteligente."
   },
+  "sendOptions": {
+    "title": "Seguridad y envío"
+  },
   "approval": {
-    "label": "Requiere aprobación",
-    "helpLabel": "¿Qué significa 'Requiere aprobación'?",
-    "help": "Si requiere aprobación, el documento pasará primero por un usuario autorizado de tu organización antes de enviarse a los firmantes."
+    "label": "Solicitar aprobación previa",
+    "help": "Alguien de tu organización revisará el documento antes de enviarlo."
   },
   "approvers": {
     "none": "No hay usuarios aprobadores disponibles",
     "loading": "Cargando usuarios aprobadores...",
     "error": "No se pudieron cargar los usuarios aprobadores. Intenta de nuevo.",
     "forbidden": "No tienes permiso para configurar aprobaciones en esta organización.",
-    "label": "Usuario aprobador",
-    "placeholder": "Selecciona un aprobador",
+    "label": "¿Quién aprueba este documento?",
+    "placeholder": "Selecciona a una persona de tu equipo",
     "retry": "Reintentar"
   },
   "signatureTypes": {
@@ -106,16 +104,31 @@
       "description": "Cada firmante deberá completar una prueba de vida y validar su identidad mediante reconocimiento facial; esta captura respaldará la validez de su firma.",
       "short": "Prueba de vida y reconocimiento facial."
     },
-    "biometricCharge": "Se descontará 1 firma biométrica de tu saldo por cada firmante.",
+    "biometricCredit": "1 crédito / firmante",
+    "biometricInfo": "Más información sobre Firma Biométrica",
     "simpleWarning": "Para firmar documentos es necesario configurar tu identidad y firma.",
     "configureHere": "Configura aquí."
   },
   "twoFactor": {
-    "label": "Código de seguridad",
-    "helpLabel": "¿Qué significa 'Código de seguridad'?",
-    "help": "Antes de firmar, cada participante deberá ingresar el código de verificación que enviaremos a su correo electrónico."
+    "label": "Solicitar código de seguridad",
+    "help": "Se enviará por correo antes de firmar.",
+    "mandatory": "Obligatorio",
+    "mandatoryHelp": "Requerido en Firma Grafo. Se enviará por correo antes de firmar."
   },
   "participants": {
+    "add": "Agregar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "removeShort": "Quitar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "role": "Tipo de participante",
+    "newParticipant": "Agregar participante",
+    "editParticipant": "Editar participante",
+    "signersHeading": "Firmantes ({count})",
+    "emptySignersTitle": "¿Quiénes firmarán este documento?",
+    "witnessesHeading": "Testigos ({count})",
+    "witnessDescription": "Recibirá copia y seguimiento del documento, pero no firmará.",
     "signer": "Firmante",
     "witness": "Testigo",
     "directory": "Directorio",
@@ -130,14 +143,15 @@
     "unplacedLower": "firma sin ubicar",
     "removeSelf": "Quitarme como firmante",
     "remove": "Quitar participante",
-    "addToDirectory": "Agregar al directorio",
-    "signInOrder": "Firmar en orden",
-    "requiresOrder": "Requiere firmas en orden",
-    "orderHelp": "Define el orden en que firmarán. Con dos o más firmantes podrás arrastrarlos para acomodarlos."
+    "orderQuestion": "¿Quieres firmar en orden?",
+    "orderDescription": "Todos pueden firmar al mismo tiempo, sin un orden específico.",
+    "orderEnabledDescription": "Firmarán uno por uno, siguiendo el orden de la lista.",
+    "orderWarning": "Cada firmante recibe el documento solo cuando la persona anterior completa su firma. Arrastra <grip>el ícono</grip> para cambiar el orden."
   },
   "signerFallback": "Firmante {number}",
   "includeMe": {
     "label": "Incluirme como firmante",
+    "compactLabel": "Incluirme",
     "yourOrganization": "tu organización",
     "onBehalfOf": "Firmarás este documento en nombre de <strong>{organization}</strong>.",
     "personal": "Firmarás este documento con tu perfil personal."
@@ -174,14 +188,16 @@
   },
   "fields": {
     "firstName": "Nombre(s)",
-    "firstNamePlaceholder": "Juan",
+    "firstNamePlaceholder": "Ej. Carlos",
     "lastName": "Apellido",
-    "lastNamePlaceholder": "Pérez",
-    "email": "Email",
-    "emailPlaceholder": "juan.perez@correo.com",
-    "taxId": "RFC (opcional)",
+    "lastNamePlaceholder": "Ej. Ruiz",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "carlos@empresa.com",
+    "taxId": "RFC del firmante",
+    "restrictTaxId": "Restringir",
+    "taxIdLength": "12 o 13 caracteres",
     "taxIdPlaceholder": "PEAJ800101ABC",
-    "taxIdHelp": "Si ingresas el RFC del firmante, debe coincidir con el de su certificado de e.firma. Si no coincide, no podrá firmar."
+    "taxIdHelp": "Solo podrá firmar quien use la e.firma de este RFC."
   },
   "validation": {
     "firstName": "Ingresa el nombre del participante.",
@@ -189,8 +205,9 @@
     "email": "Ingresa el correo electrónico del participante.",
     "emailInvalid": "Ingresa un correo electrónico válido.",
     "taxIdFormat": "Ingresa un RFC válido: 12 o 13 caracteres (letras, fecha AAMMDD y homoclave).",
+    "taxIdRequired": "Ingresa el RFC del firmante para aplicar la restricción.",
     "signatureType": "Selecciona el tipo de firma",
-    "atLeastOneSigner": "Agrega al menos un firmante o inclúyete como firmante para continuar.",
+    "atLeastOneSigner": "Agrega al menos un firmante para continuar.",
     "signaturePositionRequired": "Debes asignar un espacio de firma para cada participante antes de continuar.",
     "signaturePositionTitle": "Falta ubicar la firma",
     "reviewerRequired": "Selecciona el usuario que aprobará el documento"
@@ -200,7 +217,7 @@
     "loadCreatedDocuments": "No se pudieron cargar tus documentos. Intenta de nuevo."
   },
   "reminders": {
-    "label": "Enviar recordatorios diarios a los firmantes",
-    "help": "Cada firmante recibirá un correo cada 24 horas mientras le corresponda firmar. Los avisos se detendrán cuando firme o se cierre la solicitud."
+    "label": "Enviar recordatorios diarios",
+    "help": "Un aviso cada 24 horas mientras corresponda firmar."
   }
 }

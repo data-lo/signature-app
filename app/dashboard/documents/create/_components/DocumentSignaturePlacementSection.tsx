@@ -25,9 +25,10 @@ interface DocumentSignaturePlacementSectionProps {
   control: Control<CreateDocumentSignaturesFormValues>;
   getValues: UseFormGetValues<CreateDocumentSignaturesFormValues>;
   setValue: UseFormSetValue<CreateDocumentSignaturesFormValues>;
-  /** Páginas del PDF ya renderizado, para el encabezado del acordeón y el resumen de la solicitud. */
+  /** Páginas del PDF ya renderizado. */
   onPageCountChange?: (pageCount: number) => void;
   highlightedSigner?: number | null;
+  editable?: boolean;
 }
 
 /**
@@ -47,6 +48,7 @@ export default function DocumentSignaturePlacementSection({
   setValue,
   onPageCountChange,
   highlightedSigner = null,
+  editable = true,
 }: DocumentSignaturePlacementSectionProps) {
   const t = useTranslations('documentCreate');
   return (
@@ -76,6 +78,7 @@ export default function DocumentSignaturePlacementSection({
               setValue={setValue}
               onPageCountChange={onPageCountChange}
               highlightedSigner={highlightedSigner}
+              editable={editable}
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted-foreground">

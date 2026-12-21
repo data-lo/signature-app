@@ -1,13 +1,11 @@
 'use client';
 
-import type { MessageKey } from '@/lib/i18n/global-translator';
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import { useController, type Control } from 'react-hook-form';
-import { FormCheckbox } from '@/components/form/form-checkbox';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { FileLock, Info, PenTool, ScanFace, TriangleAlert } from 'lucide-react';
+import { Info } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { FieldError } from '@/components/ui/field';
 import { cn } from '@/lib/utils';
 import SigningCredentialWarning from '@/components/signing/SigningCredentialWarning';
@@ -17,14 +15,6 @@ import {
   SIGNATURE_TYPE_OPTIONS,
 } from '../_config/signature-type.config';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
-import type { DocumentSignatureType } from '../_schemas';
-import { Fragment } from 'react';
-
-const OPTION_DETAILS: Record<DocumentSignatureType, { description: MessageKey; icon: typeof PenTool }> = {
-  SIMPLE: { description: 'documentCreate.signatureTypes.SIMPLE.short', icon: PenTool },
-  ADVANCED: { description: 'documentCreate.signatureTypes.ADVANCED.short', icon: FileLock },
-  BIOMETRIC: { description: 'documentCreate.signatureTypes.BIOMETRIC.short', icon: ScanFace },
-};
 
 /**
  * Selector del tipo de firma exigido a TODO el documento (historia "Selección de tipo de firma al
@@ -59,77 +49,82 @@ export default function SignatureTypeField({
     signatureType === 'SIMPLE' && !isLoading && !canSignWithSimpleSignature;
 
   return (
-    <Fragment>
-      <fieldset className="min-w-0 space-y-2" aria-describedby={fieldState.error ? 'signature-type-error' : undefined}>
-        <legend className="mb-2 text-sm font-medium">{t('signatureTypes.legend')}</legend>
-        {SIGNATURE_TYPE_OPTIONS.map(({ value, label: labelKey }) => {
-          const label = tr(labelKey);
-          const { icon: Icon, description } = OPTION_DETAILS[value];
-          const selected = signatureType === value;
-          return (
-            <label key={value} className={cn('flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/50', selected ? 'border-primary bg-primary/5' : 'border-border')}>
-              <input
-                ref={value === 'SIMPLE' ? field.ref : undefined}
-                type="radio"
-                name={field.name}
-                value={value}
-                checked={selected}
-                onChange={() => field.onChange(value)}
-                onBlur={field.onBlur}
-                aria-label={label}
-                className="mt-1 size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              />
-              <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{label}</span>
-                <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{tr(description)}</span>
-              </span>
-            </label>
-          );
-        })}
+    <>
+      <fieldset className="min-w-0" aria-describedby={fieldState.error ? 'signature-type-error' : undefined}>
+        <legend className="sr-only">{t('signatureTypes.legend')}</legend>
+        <div className="divide-y divide-border/70 rounded-xl border border-border">
+          {SIGNATURE_TYPE_OPTIONS.map(({ value, label: labelKey }) => {
+            const id = `signature-type-${value.toLowerCase()}`;
+            const selected = signatureType === value;
+            const biometric = value === 'BIOMETRIC';
+            return (
+              <div
+                key={value}
+                className={cn(
+                  'relative flex items-start gap-3.5 px-4 py-3.5 transition-colors first:rounded-t-xl last:rounded-b-xl sm:px-5 sm:py-4',
+                  selected ? 'bg-primary/5' : 'hover:bg-muted/40',
+                )}
+              >
+                {selected && <span aria-hidden="true" className="absolute inset-y-0 start-0 w-[3px] bg-primary" />}
+                <input
+                  id={id}
+                  ref={value === 'SIMPLE' ? field.ref : undefined}
+                  type="radio"
+                  name={field.name}
+                  value={value}
+                  checked={selected}
+                  onChange={() => field.onChange(value)}
+                  onBlur={field.onBlur}
+                  aria-describedby={`${id}-description${biometric ? ` ${id}-credit` : ''}`}
+                  className="relative z-10 mt-0.5 size-[18px] shrink-0 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <label
+                        htmlFor={id}
+                        className={cn('cursor-pointer text-sm font-semibold after:absolute after:inset-0', selected ? 'text-primary' : 'text-foreground')}
+                      >
+                        {tr(labelKey)}
+                      </label>
+                      {biometric && (
+                        <Popover>
+                          <PopoverTrigger
+                            type="button"
+                            openOnHover
+                            aria-label={t('signatureTypes.biometricInfo')}
+                            className="relative z-10 inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+                          >
+                            <Info aria-hidden="true" className="size-4" />
+                          </PopoverTrigger>
+                          <PopoverContent align="center" side="top" className="w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-foreground p-3 text-xs leading-relaxed text-background">
+                            {tr(SIGNATURE_TYPE_DESCRIPTIONS.BIOMETRIC)}
+                          </PopoverContent>
+                        </Popover>
+                      )}
+                    </div>
+                    {biometric && (
+                      <Badge id={`${id}-credit`} variant="warning" className="rounded-full px-2.5 text-[11px]">
+                        {t('signatureTypes.biometricCredit')}
+                      </Badge>
+                    )}
+                  </div>
+                  <p id={`${id}-description`} className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
+                    {t(`signatureTypes.${value}.short`)}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
         {fieldState.error && <FieldError id="signature-type-error">{fieldState.error.message}</FieldError>}
       </fieldset>
-      {signatureType && (
-        <p role="status" className="text-sm leading-relaxed text-muted-foreground">
-          {tr(SIGNATURE_TYPE_DESCRIPTIONS[signatureType])}
-        </p>
-      )}
-      {signatureType === 'BIOMETRIC' && (
-        <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          <TriangleAlert aria-hidden="true" />
-          <AlertDescription className="text-amber-900 dark:text-amber-200">
-            {t('signatureTypes.biometricCharge')}
-          </AlertDescription>
-        </Alert>
-      )}
       {showWarning && (
         <SigningCredentialWarning
           message={t('signatureTypes.simpleWarning')}
           actionLabel={t('signatureTypes.configureHere')}
         />
       )}
-      {(signatureType === 'ADVANCED' || signatureType === 'BIOMETRIC') && (
-        <FormCheckbox
-          control={control}
-          name="requiresTwoFactorAuth"
-          label={
-            <span className="flex items-center gap-1.5">
-              {t('twoFactor.label')}
-              <Tooltip>
-                <TooltipTrigger
-                  aria-label={t('twoFactor.helpLabel')}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  <Info className="size-3.5" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  {t('twoFactor.help')}
-                </TooltipContent>
-              </Tooltip>
-            </span>
-          }
-        />
-      )}
-    </Fragment>
+    </>
   );
 }
