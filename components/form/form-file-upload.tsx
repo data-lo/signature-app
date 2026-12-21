@@ -60,7 +60,7 @@ export interface FormFileUploadProps {
  * Sobre la carga en dos tiempos: mientras FilePond procesa el archivo, cada disparo de
  * `onupdatefiles` trae una referencia de `File` distinta para el mismo archivo — propagarlas
  * todas hacía que cualquier previsualización aguas abajo (react-pdf) recargara el documento en
- * cada una y parpadeara. Por eso solo se propaga el archivo cuando FilePond lo deja en IDLE, y
+ * cada una y parpadeara. Se propaga una sola vez por ítem cuando FilePond lo deja en IDLE, y
  * mientras tanto se avisa por `onLoadingChange`.
  *
  * Bug corregido: un archivo rechazado por la validación (tamaño o tipo) dejaba al consumidor
@@ -110,6 +110,7 @@ export function FormFileUpload({
   const [remountKey, setRemountKey] = useState(0);
   const previousValueRef = useRef<File | null>(value ?? null);
   const clearedFromWidgetRef = useRef(false);
+  const settledFileIdRef = useRef<string | null>(null);
   // Sólo se pasan a FilePond si llegan: con `undefined` explícito FilePond pierde su valor por
   // omisión en vez de conservarlo.
   const optionalFilePondOptions = {
@@ -125,6 +126,7 @@ export function FormFileUpload({
     previousValueRef.current = value ?? null;
 
     if (hadFile && !value && !clearedFromWidgetRef.current) {
+      settledFileIdRef.current = null;
       setRemountKey((key) => key + 1);
     }
     clearedFromWidgetRef.current = false;
@@ -151,21 +153,28 @@ export function FormFileUpload({
             const item = fileItems[0];
 
             if (!item) {
+              settledFileIdRef.current = null;
               onLoadingChange?.(false);
               clearedFromWidgetRef.current = true;
               onChange(null);
               return;
             }
 
+            // FilePond puede volver a emitir el mismo ítem con otra referencia de File.
+            // Conservamos el archivo entregado al visor hasta que se elija otro.
+            if (settledFileIdRef.current === item.id) return;
             const isSettled = item.status === FileStatus.IDLE;
-            onLoadingChange?.(!isSettled);
-
             if (isSettled) {
+              settledFileIdRef.current = item.id;
+              onLoadingChange?.(false);
               onChange(item.file as File);
+            } else {
+              onLoadingChange?.(true);
             }
           }}
           onaddfile={(error) => {
             if (!error) return;
+            settledFileIdRef.current = null;
             onLoadingChange?.(false);
             clearedFromWidgetRef.current = true;
             onChange(null);

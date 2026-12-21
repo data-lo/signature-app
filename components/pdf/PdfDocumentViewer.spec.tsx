@@ -124,20 +124,20 @@ describe('PdfDocumentViewer', () => {
 
   it('el zoom cambia el ancho de render y "ajustar al ancho" lo restablece', async () => {
     await renderViewer();
-    // jsdom informa ancho 0: el visor usa el ancho mínimo legible (240 px).
-    expect(screen.getByText('Página dibujada 1 a 240px')).toBeInTheDocument();
+    // jsdom informa ancho 0: el visor conserva su ancho inicial hasta poder medirse.
+    expect(screen.getByText('Página dibujada 1 a 520px')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /^acercar$/i }));
 
     expect(screen.getByText('125%')).toBeInTheDocument();
-    expect(screen.getByText('Página dibujada 1 a 300px')).toBeInTheDocument();
+    expect(screen.getByText('Página dibujada 1 a 650px')).toBeInTheDocument();
 
     await userEvent.click(
       screen.getByRole('button', { name: /ajustar al ancho/i }),
     );
 
     expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(screen.getByText('Página dibujada 1 a 240px')).toBeInTheDocument();
+    expect(screen.getByText('Página dibujada 1 a 520px')).toBeInTheDocument();
   });
 
   it('con una sola hoja, anterior y siguiente quedan deshabilitados', async () => {

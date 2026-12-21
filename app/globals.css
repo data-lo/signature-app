@@ -128,6 +128,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Mantiene estable el ancho de la retícula al aparecer la barra de desplazamiento. */
+  html:has(#document-create-preview) {
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-background text-foreground font-sans;
   }

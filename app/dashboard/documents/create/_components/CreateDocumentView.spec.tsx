@@ -65,57 +65,23 @@ jest.mock('./DocumentFilePicker', () => ({
     </>
   ),
 }));
-/**
- * El panel real arrastra firmas sobre un PDF renderizado (react-pdf + dnd-kit), que jsdom no
- * puede dibujar. Se reemplaza por un botón que hace lo mismo que soltar una firma: escribe una
- * posición en `collaborators.{i}.signatures` de cada firmante que todavía no tenga ninguna. Desde
- * la historia "Hacer obligatorias las coordenadas de posición de firma" sin ese paso no se puede
- * enviar.
- */
+/** El PDF necesita canvas. El botón de prueba usa la misma colocación que una página real. */
 jest.mock('./SignaturePlacementField', () => ({
   __esModule: true,
-  default: ({
-    getValues,
-    setValue,
-    highlightedSigner,
-    editable = true,
-  }: {
-    getValues: (name: 'collaborators') => Array<{
-      collaboratorType: string;
-      signatures?: unknown[];
-    }>;
-    setValue: (name: string, value: unknown) => void;
-    highlightedSigner?: number | null;
-    editable?: boolean;
-  }) => (
-    <>
-      <div data-highlighted={highlightedSigner ?? 'none'}>Panel de ubicación de firmas</div>
-      {editable && <button
-        type="button"
-        onClick={() =>
-          getValues('collaborators').forEach((collaborator, index) => {
-            if (
-              collaborator.collaboratorType === 'SIGNER' &&
-              collaborator.signatures?.length === 0
-            ) {
-              setValue(`collaborators.${index}.signatures`, [
-                {
-                  id: `sig-${index}`,
-                  page: 1,
-                  xRatio: 0.1,
-                  yRatio: 0.1 + index * 0.1,
-                  widthRatio: 0.2,
-                  heightRatio: 0.08,
-                },
-              ]);
-            }
-          })
-        }
-      >
-        Colocar firmas de prueba
-      </button>}
-    </>
-  ),
+  default: ({ editable = true }: { editable?: boolean }) => {
+    const { useSignaturePlacement } = jest.requireActual<typeof import('./SignaturePlacementProvider')>('./SignaturePlacementProvider');
+    const placement = useSignaturePlacement();
+    return (
+      <>
+        <div>Panel de ubicación de firmas</div>
+        {editable && placement.activePlacement && (
+          <button type="button" onClick={() => placement.placeAtPoint(placement.activePlacement!.signer.number, 200, 140, { left: 0, top: 0, width: 1000, height: 1000 }, { width: 595.28, height: 841.89 })}>
+            Colocar firmas de prueba
+          </button>
+        )}
+      </>
+    );
+  },
 }));
 
 const mockedUseCurrentUser = useCurrentUser as jest.Mock;
@@ -166,9 +132,11 @@ async function selectSignatureType(
 /** Coloca la firma de cada firmante que todavía no la tenga (ver el mock del panel). */
 async function placeSignatures(user: ReturnType<typeof userEvent.setup>) {
   await openSection(user, /ubicar firmas/i);
-  return user.click(
-    screen.getByRole('button', { name: /colocar firmas de prueba/i }),
-  );
+  let next = screen.queryByRole('button', { name: /colocar firmas de prueba/i });
+  while (next) {
+    await user.click(next);
+    next = screen.queryByRole('button', { name: /colocar firmas de prueba/i });
+  }
 }
 
 function goToReview() {
@@ -322,6 +290,35 @@ describe('CreateDocumentView', () => {
   });
 
   describe('flujo guiado', () => {
+    it('mantiene el visor visible en todos los pasos y debajo del formulario con una columna', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<CreateDocumentView />);
+
+      const preview = document.getElementById('document-create-preview')!;
+      const form = preview.closest('form');
+      const stepSection = screen.getByRole('region', { name: 'Carga el documento' });
+      expect(form).toHaveClass('grid-cols-1', '@min-[960px]/document-create:grid-cols-2');
+      expect(stepSection.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(preview).toBeVisible();
+
+      await selectFile(user);
+      await selectSignatureType(user, /firma grafo/i);
+      expect(preview).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Ver documento' })).not.toBeInTheDocument();
+
+      await addSigner(user);
+      expect(preview).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByText('PASO 4 DE 5')).toBeVisible();
+      expect(preview).toBeVisible();
+
+      await placeSignatures(user);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByText('PASO 5 DE 5')).toBeVisible();
+      expect(preview).toBeVisible();
+      expect(document.getElementById('document-create-preview')).toBe(preview);
+    });
+
     it('bloquea el avance hasta completar cada uno de los cinco pasos', async () => {
       const user = userEvent.setup();
       renderWithProviders(<CreateDocumentView />);
@@ -352,9 +349,9 @@ describe('CreateDocumentView', () => {
       await user.click(screen.getByRole('button', { name: 'Cancelar' }));
       await user.click(next());
       expect(screen.getByText('PASO 4 DE 5')).toBeVisible();
-      await user.click(next());
-      expect(screen.getByRole('alert')).toHaveTextContent(/Debes asignar un espacio de firma/);
+      expect(next()).toBeDisabled();
       await placeSignatures(user);
+      expect(next()).toBeEnabled();
       await user.click(next());
       expect(screen.getByText('PASO 5 DE 5')).toBeVisible();
       expect(screen.queryByRole('button', { name: /colocar firmas de prueba/i })).not.toBeInTheDocument();
@@ -371,21 +368,20 @@ describe('CreateDocumentView', () => {
       await addSigner(user);
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
       expect(screen.getByText('PASO 4 DE 5')).toBeVisible();
-      expect(screen.getByText(/arrastra el nombre de cada firmante/i)).toBeVisible();
+      expect(screen.getByText(/haz clic en cualquier firmante/i)).toBeVisible();
       const scrollIntoView = jest.fn();
       const preview = screen.getByText('Panel de ubicación de firmas').closest('.scroll-mt-4');
       Object.defineProperty(preview, 'scrollIntoView', { value: scrollIntoView, configurable: true });
-      await user.click(screen.getByRole('button', { name: /ubicar firma de/i }));
+      await user.click(screen.getByRole('button', { name: 'Colocando firma de Juan Pérez' }));
       expect(scrollIntoView).toHaveBeenCalled();
-      expect(screen.getByText('Panel de ubicación de firmas')).toHaveAttribute('data-highlighted', '0');
+      expect(screen.getByText('Haz clic en el documento para ubicarla')).toBeVisible();
       await placeSignatures(user);
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
       expect(screen.getByText('PASO 5 DE 5')).toBeVisible();
       expect(screen.getByRole('button', { name: /enviar solicitud de firma/i })).toBeEnabled();
       await user.click(screen.getByRole('button', { name: 'Volver' }));
-      expect(screen.getByText('Firma ubicada')).toBeVisible();
-      const placedRow = screen.getByRole('button', { name: /ubicar firma de Juan Pérez/i }).parentElement!;
-      expect(within(placedRow).getByText('JP')).toHaveClass('rounded-full');
+      expect(screen.getByRole('button', { name: 'Agregar otra firma de Juan Pérez' })).toBeVisible();
+      expect(screen.getByText('1 de 1 firmante listo')).toBeVisible();
       await user.click(screen.getByRole('button', { name: 'Volver' }));
       expect(screen.getByRole('region', { name: 'Firmantes (1)' })).toHaveTextContent('Juan Pérez');
       await user.click(screen.getByRole('button', { name: 'Editar' }));
@@ -396,7 +392,7 @@ describe('CreateDocumentView', () => {
       await user.click(screen.getByRole('button', { name: 'Guardar' }));
       await waitFor(() => expect(screen.getByRole('region', { name: 'Firmantes (1)' })).toHaveTextContent('Carlos Pérez'));
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
-      expect(screen.getByText('Firma ubicada')).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Agregar otra firma de Carlos Pérez' })).toBeVisible();
     });
   });
 

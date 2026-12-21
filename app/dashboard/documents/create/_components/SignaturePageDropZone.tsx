@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils';
 import type { PageSizePt } from '@/lib/signature-geometry';
 import LazyPdfPage from '@/components/pdf/LazyPdfPage';
 import SignatureBox from './SignatureBox';
+import SignaturePlacementCursor from './SignaturePlacementCursor';
+import type { ActiveSignaturePlacement, useSignaturePlacement } from './SignaturePlacementProvider';
 
 export interface PlacedBoxView {
   id: string;
@@ -16,6 +18,8 @@ export interface PlacedBoxView {
   widthRatio: number;
   heightRatio: number;
   label: string;
+  signerNumber: number;
+  signatureNumber: number;
   colorClassName: string;
 }
 
@@ -31,6 +35,8 @@ interface SignaturePageDropZoneProps {
   rejectionNonce: number;
   onDeleteBox: (collaboratorIndex: number, signatureId: string) => void;
   editable?: boolean;
+  activePlacement?: ActiveSignaturePlacement | null;
+  onPlace?: ReturnType<typeof useSignaturePlacement>['placeAtPoint'];
 }
 
 /**
@@ -74,6 +80,8 @@ export default function SignaturePageDropZone({
   rejectionNonce,
   onDeleteBox,
   editable = true,
+  activePlacement,
+  onPlace,
 }: SignaturePageDropZoneProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: `page-${pageNumber}`,
@@ -92,13 +100,22 @@ export default function SignaturePageDropZone({
         size={pageSize}
         scrollRootRef={scrollRootRef}
       />
+      {editable && activePlacement && onPlace && (
+        <SignaturePlacementCursor
+          key={activePlacement.signer.collaboratorIndex}
+          pageNumber={pageNumber}
+          pageSize={pageSize}
+          boxes={boxes}
+          placement={activePlacement}
+          onPlace={onPlace}
+        />
+      )}
       {boxes.map((box) => {
         const dndId = `box-${box.collaboratorIndex}-${box.id}`;
         const isRejected = rejectedId === dndId;
         return (
           <SignatureBox
-            // Ver SignerChipsBar: cambiar el key remonta el nodo para reiniciar la animación de
-            // rechazo en rechazos consecutivos en el mismo lugar.
+            // Reinicia la animación en rechazos consecutivos de la misma caja.
             key={isRejected ? `${dndId}-reject-${rejectionNonce}` : dndId}
             id={box.id}
             collaboratorIndex={box.collaboratorIndex}
@@ -107,6 +124,8 @@ export default function SignaturePageDropZone({
             widthRatio={box.widthRatio}
             heightRatio={box.heightRatio}
             label={box.label}
+            signerNumber={box.signerNumber}
+            signatureNumber={box.signatureNumber}
             colorClassName={box.colorClassName}
             isRejected={isRejected}
             onDelete={() => onDeleteBox(box.collaboratorIndex, box.id)}

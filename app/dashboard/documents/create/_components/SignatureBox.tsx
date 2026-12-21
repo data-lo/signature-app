@@ -6,6 +6,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SignatureDragPayload } from './resolveSignatureDrop';
+import SignatureBoxLabel from './SignatureBoxLabel';
 
 interface SignatureBoxProps {
   /** id de la firma (React key) — distinto del id de dnd-kit, que se arma a partir de este. */
@@ -15,8 +16,9 @@ interface SignatureBoxProps {
   yRatio: number;
   widthRatio: number;
   heightRatio: number;
-  /** Nombre del firmante — se pinta en MAYÚSCULAS centrado (Escenario 1 de la historia). */
   label: string;
+  signerNumber: number;
+  signatureNumber: number;
   colorClassName: string;
   isRejected: boolean;
   onDelete: () => void;
@@ -37,6 +39,8 @@ export default function SignatureBox({
   widthRatio,
   heightRatio,
   label,
+  signerNumber,
+  signatureNumber,
   colorClassName,
   isRejected,
   onDelete,
@@ -79,22 +83,22 @@ export default function SignatureBox({
         // caja ya colocada requieren que el evento de puntero aterrice en este nodo, y el
         // `.textLayer` lo interceptaba primero. z-10 lo deja por encima tanto del textLayer (2)
         // como del annotationLayer (3, ver AnnotationLayer.css).
-        'absolute z-10 flex items-center justify-center rounded border-2 bg-white/90 text-center text-[10px] leading-tight font-semibold text-foreground select-none',
+        '@container/signature-box absolute z-10 flex items-center overflow-hidden rounded-[10px] border-2 select-none',
         editable && 'touch-none cursor-grab',
         colorClassName,
         isDragging && 'opacity-0',
         isRejected && 'animate-signature-reject border-destructive',
       )}
     >
-      <span className="truncate px-1">{label}</span>
+      <SignatureBoxLabel signerNumber={signerNumber} label={label} detail={t('placement.placedBox', { number: signatureNumber })} hasRemoveButton={editable} />
       {editable && <button
         type="button"
         aria-label={t('placement.removeSignature')}
-        className="absolute -top-2 -right-2 flex size-4 items-center justify-center rounded-full bg-destructive text-white"
+        className="absolute top-[clamp(2px,5cqw,10px)] right-[clamp(2px,5cqw,10px)] flex size-[clamp(10px,11cqw,24px)] items-center justify-center rounded-full bg-white/90 text-current transition-colors hover:bg-destructive/10 hover:text-destructive dark:bg-card/90"
         onPointerDown={(event) => event.stopPropagation()}
         onClick={onDelete}
       >
-        <X className="size-3" />
+        <X aria-hidden className="size-2/3" />
       </button>}
     </div>
   );

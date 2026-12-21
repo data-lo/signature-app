@@ -14,7 +14,7 @@ const filePondProps: Record<string, unknown>[] = [];
 jest.mock('react-filepond', () => ({
   registerPlugin: jest.fn(),
   FilePond: (props: {
-    onupdatefiles: (items: { status: number; file: File }[]) => void;
+    onupdatefiles: (items: { id: string; status: number; file: File }[]) => void;
     onaddfile: (error: unknown, item: unknown) => void;
   }) => {
     filePondProps.push(props);
@@ -24,8 +24,8 @@ jest.mock('react-filepond', () => ({
         <button
           type="button"
           onClick={() => {
-            props.onupdatefiles([{ status: FileStatus.LOADING, file }]);
-            props.onupdatefiles([{ status: FileStatus.IDLE, file }]);
+            props.onupdatefiles([{ id: 'valid', status: FileStatus.LOADING, file }]);
+            props.onupdatefiles([{ id: 'valid', status: FileStatus.IDLE, file }]);
             props.onaddfile(null, { file });
           }}
         >
@@ -34,7 +34,7 @@ jest.mock('react-filepond', () => ({
         <button
           type="button"
           onClick={() => {
-            props.onupdatefiles([{ status: FileStatus.LOADING, file }]);
+            props.onupdatefiles([{ id: 'invalid', status: FileStatus.LOADING, file }]);
             props.onaddfile(
               { main: 'El documento debe pesar menos de 20MB', sub: '' },
               { file },
@@ -72,6 +72,31 @@ describe('FormFileUpload', () => {
 
     expect(onChange).toHaveBeenLastCalledWith(expect.any(File));
     expect(onLoadingChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('ignora notificaciones repetidas del mismo archivo listo y acepta otro ítem', async () => {
+    const onChange = jest.fn();
+    const onLoadingChange = jest.fn();
+    render(<FormFileUpload onChange={onChange} onLoadingChange={onLoadingChange} />);
+
+    await userEvent.click(screen.getByRole('button', { name: /archivo válido/i }));
+    const originalFile = onChange.mock.calls[0][0];
+    const updateFiles = lastFilePondProps().onupdatefiles as (
+      items: { id: string; status: number; file: File }[],
+    ) => void;
+    const anotherFile = new File(['%PDF'], 'contrato.pdf', { type: 'application/pdf' });
+
+    updateFiles([{ id: 'valid', status: FileStatus.IDLE, file: anotherFile }]);
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenLastCalledWith(originalFile);
+    expect(onLoadingChange.mock.calls).toEqual([[true], [false]]);
+
+    updateFiles([{ id: 'replacement', status: FileStatus.LOADING, file: anotherFile }]);
+    updateFiles([{ id: 'replacement', status: FileStatus.IDLE, file: anotherFile }]);
+
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(onChange).toHaveBeenLastCalledWith(anotherFile);
   });
 
   it('bug corregido: un archivo rechazado por tamaño no deja la pantalla "cargando" para siempre', async () => {

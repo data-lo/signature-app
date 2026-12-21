@@ -223,8 +223,8 @@ export function usePdfViewerControls(
     };
   }, [scrollRef]);
 
-  // Ajuste al ancho del panel. Umbral de 2 px y rAF: la aparición de la barra de scroll vertical
-  // cambia el ancho interior y, sin umbral, el visor oscilaría entre dos anchos.
+  // El panel reserva espacio para la barra de desplazamiento. El umbral de 2 px descarta
+  // variaciones pequeñas y conservamos el ancho cuando el visor está oculto.
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
@@ -233,7 +233,9 @@ export function usePdfViewerControls(
     const updateWidth = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const next = computeFitWidth(container.clientWidth);
+        const width = container.clientWidth;
+        if (width === 0) return;
+        const next = computeFitWidth(width);
         if (Math.abs(fitWidthRef.current - next) < 2) return;
         captureAnchor();
         fitWidthRef.current = next;
