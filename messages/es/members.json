@@ -70,7 +70,7 @@
     "permissionCount": "{count, plural, one {# permiso} other {# permisos}}",
     "permissionsByRole": "Permisos por el rol {role}",
     "rowActions": "Acciones de {email}",
-    "editRole": "Editar Rol",
+    "editRole": "Editar",
     "deactivate": "Desactivar"
   },
   "status": {

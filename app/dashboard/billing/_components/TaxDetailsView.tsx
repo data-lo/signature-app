@@ -185,7 +185,7 @@ export default function TaxDetailsView() {
   const taxDetails = taxDetailsQuery.data;
 
   return (
-    <Card id="tax-details" className="w-full max-w-3xl">
+    <Card id="tax-details" className="mx-auto w-full max-w-3xl">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>

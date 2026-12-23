@@ -95,7 +95,7 @@
     "active": "Activo",
     "inactive": "Inactivo",
     "status": "Estatus",
-    "edit": "Modificar",
+    "edit": "Editar",
     "selectOrganization": "Selecciona una organización para gestionar sus permisos.",
     "forbidden": "No tienes permisos para gestionar los permisos de esta organización.",
     "title": "Permisos",

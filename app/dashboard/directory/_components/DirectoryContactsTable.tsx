@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import {
   Select,
   SelectContent,
@@ -62,7 +62,7 @@ interface DirectoryContactsTableProps {
   onPageSizeChange: (pageSize: DirectoryPageSize) => void;
   /** Búsqueda aplicada; con ella, el estado vacío dice que nada coincide en vez de "no hay contactos". */
   search?: string;
-  /** `DIRECTORY.UPDATE`: ofrece "Actualizar" en el menú de cada fila. */
+  /** `DIRECTORY.UPDATE`: ofrece "Editar" en el menú de cada fila. */
   canUpdate: boolean;
   /** `DIRECTORY.DELETE`: ofrece "Eliminar" en el menú de cada fila. */
   canDelete: boolean;
@@ -128,7 +128,7 @@ export function directoryRowNumber(
  * El pie es el de Documentos: selector "Contactos por página" (10, 25, 50), total de contactos,
  * primera/anterior/siguiente/última y el indicador "página de total". Se oculta sólo con error.
  *
- * El menú de tres puntos sólo ofrece lo que el permiso deja: "Actualizar" con `canUpdate` y
+ * El menú de tres puntos sólo ofrece lo que el permiso deja: "Editar" con `canUpdate` y
  * "Eliminar" con `canDelete`. Sin ninguno de los dos no hay columna de acciones, en vez de un
  * menú vacío.
  *
@@ -267,9 +267,9 @@ export default function DirectoryContactsTable({
                             {t('edit')}
                           </DropdownMenuItem>
                         )}
+                        {canUpdate && canDelete && <DropdownMenuSeparator />}
                         {canDelete && (
                           <DropdownMenuItem
-                            variant="destructive"
                             onClick={() => onDelete(contact)}
                           >
                             <Trash2 className="size-4" />

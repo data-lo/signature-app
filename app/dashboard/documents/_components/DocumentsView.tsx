@@ -201,7 +201,7 @@ export default function DocumentsView() {
   const knownTotalPages = result?.pagination.totalPages ?? 1;
 
   return (
-    <PageContainer data-documents-view className="min-h-full flex-1 bg-[#f6f7f9] md:p-[34px] dark:bg-background">
+    <PageContainer data-documents-view className="min-h-full flex-1 bg-[#f6f7f9] dark:bg-background">
       {/* Única puerta de entrada al alta desde la navegación: dejó de ser una entrada del
         sidebar, así que se ofrece acá, sobre la bandeja a la que el documento nuevo va a
         parar. La ruta es la misma de siempre y sigue abriéndose por URL directa. */}

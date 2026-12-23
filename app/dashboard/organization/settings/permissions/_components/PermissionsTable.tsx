@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Pencil, Trash2 } from 'lucide-react';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { DataTableRowActions } from '@/components/data-table/data-table-row-actions';
 import {
   Table,
@@ -59,8 +59,8 @@ export default function PermissionsTable({
                     <Pencil className="size-4" />
                     {t('edit')}
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    variant="destructive"
                     onClick={() => onDelete?.(permission)}
                   >
                     <Trash2 className="size-4" />

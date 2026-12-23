@@ -5,7 +5,7 @@ import { useTranslate } from '@/lib/i18n/use-translate';
 import type { MessageKey } from '@/lib/i18n/global-translator';
 import { useLocale, useTranslations } from 'next-intl';
 import { Pencil, Trash2 } from 'lucide-react';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import {
   Popover,
   PopoverContent,
@@ -140,7 +140,7 @@ function MemberIdentityCell({ member }: { member: OrganizationMember }) {
  * encabezado gris, estados con punto de color, fechas con tooltip y menú de acciones por fila.
  *
  * Las acciones sólo aparecen con `canManage` (lo decide `MembersManager` con `MEMBER.INVITE`).
- * Sobre el propietario, "Editar Rol" y "Desactivar" se ven deshabilitadas y explican por qué, en
+ * Sobre el propietario, "Editar" y "Desactivar" se ven deshabilitadas y explican por qué, en
  * vez de desaparecer: un menú que en una fila tiene opciones y en otra no deja a quien administra
  * preguntándose si es un error.
  *
@@ -261,7 +261,6 @@ export default function MembersTable({
                     <div className="flex items-center justify-end gap-1">
                       <DataTableRowActions
                         label={t('rowActions', { email: member.email })}
-                        contentClassName="w-auto min-w-44"
                       >
                         <DropdownMenuItem
                           onClick={() => onEditRole?.(member)}
@@ -275,8 +274,8 @@ export default function MembersTable({
                             }
                           />
                         </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem
-                          variant="destructive"
                           onClick={() => onRemove?.(member)}
                           disabled={!member.isActive || isOwner}
                         >

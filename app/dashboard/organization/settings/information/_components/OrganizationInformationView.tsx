@@ -276,7 +276,7 @@ export default function OrganizationInformationView() {
   }
 
   return (
-    <div className="flex w-full flex-col items-start gap-6">
+    <div className="flex w-full flex-col items-center gap-6">
       <OrganizationInfoCard
         organization={organizationQuery.data}
         canEdit={canUpdateOrganization}

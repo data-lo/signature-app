@@ -60,7 +60,7 @@ export function DataTableRowActions({
       >
         <Icon className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={cn('w-44', contentClassName)}>
+      <DropdownMenuContent align="end" className={cn('w-56 max-w-[calc(100vw-2rem)] rounded-2xl p-1.5 text-gray-700 shadow-lg dark:text-foreground [&_[role=menuitem]]:min-h-10 [&_[role=menuitem]]:gap-3 [&_[role=menuitem]]:rounded-lg [&_[role=menuitem]]:px-3 [&_svg]:stroke-[1.6] [&_[data-variant=default]_svg]:text-muted-foreground', contentClassName)}>
         {children}
       </DropdownMenuContent>
     </DropdownMenu>

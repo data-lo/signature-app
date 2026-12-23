@@ -61,7 +61,7 @@ interface FormDialogState {
  *
  * - `DIRECTORY.READ` muestra la tabla (la página ya lo exige para entrar).
  * - `DIRECTORY.CREATE` muestra "Crear contacto".
- * - `DIRECTORY.UPDATE` / `DIRECTORY.DELETE` muestran "Actualizar" / "Eliminar" en cada fila.
+ * - `DIRECTORY.UPDATE` / `DIRECTORY.DELETE` muestran "Editar" / "Eliminar" en cada fila.
  *
  * Los errores de las mutaciones se avisan con toast desde sus hooks y el modal queda abierto
  * para corregir (p. ej. un correo ya registrado); el de la consulta se pinta dentro de la tabla.

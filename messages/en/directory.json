@@ -37,7 +37,7 @@
     "createdAt": "Date added",
     "loading": "Loading contacts",
     "rowActions": "Actions for {name}",
-    "edit": "Update",
+    "edit": "Edit",
     "pageSize": "Contacts per page",
     "firstPage": "First page",
     "previousPage": "Previous page",

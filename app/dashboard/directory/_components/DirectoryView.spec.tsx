@@ -166,7 +166,7 @@ describe('DirectoryView', () => {
     await openRowActions(user, 'Ana García');
 
     expect(
-      await screen.findByRole('menuitem', { name: /actualizar/i }),
+      await screen.findByRole('menuitem', { name: /editar/i }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('menuitem', { name: /eliminar/i }),
@@ -229,14 +229,14 @@ describe('DirectoryView', () => {
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
-  it('"Actualizar" abre el mismo modal con los datos del contacto y guarda los cambios', async () => {
+  it('"Editar" abre el mismo modal con los datos del contacto y guarda los cambios', async () => {
     const user = userEvent.setup();
     mockedUpdate.mockResolvedValue({ ...CONTACTS[0], lastName: 'López' });
     renderView(ALL_DIRECTORY_PERMISSIONS);
 
     await openRowActions(user, 'Ana García');
     await user.click(
-      await screen.findByRole('menuitem', { name: /actualizar/i }),
+      await screen.findByRole('menuitem', { name: /editar/i }),
     );
 
     const dialog = await screen.findByRole('dialog');

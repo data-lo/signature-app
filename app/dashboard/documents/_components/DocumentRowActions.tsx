@@ -83,7 +83,6 @@ export default function DocumentRowActions({
   return (
     <DataTableRowActions
       label={t('label', { fileName })}
-      contentClassName="w-56 rounded-2xl p-1.5 text-gray-700 shadow-lg dark:text-foreground [&_[role=menuitem]]:h-10 [&_[role=menuitem]]:gap-3 [&_[role=menuitem]]:rounded-lg [&_[role=menuitem]]:px-3 [&_svg]:text-muted-foreground [&_svg]:stroke-[1.6]"
     >
       <DropdownMenuItem disabled={isDownloading} onClick={onDownload}>
         <Download className="size-4" />
