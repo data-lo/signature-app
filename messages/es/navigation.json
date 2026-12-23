@@ -9,6 +9,7 @@
   "roles": "Roles y permisos",
   "organizationPermissions": "Permisos de la organización",
   "requestSignature": "Solicitar firma",
+  "signatureFlow": "Flujo de firma",
   "personalInformation": "Información personal",
   "identity": "Identidad y firma",
   "createOrganization": "Crear organización",

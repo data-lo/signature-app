@@ -55,21 +55,21 @@ export function PageHeader({
     <div
       data-slot="page-header"
       className={cn(
-        'flex flex-wrap items-start justify-between gap-4',
+        'flex flex-wrap items-end justify-between gap-4',
         className,
       )}
     >
       <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
         {eyebrow && (
-          <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase dark:text-blue-300">
+          <p className="text-[13px] font-semibold tracking-wider text-primary uppercase dark:text-blue-300">
             {translate(eyebrow)}
           </p>
         )}
-        <h1 className="font-heading text-xl font-medium text-foreground [overflow-wrap:anywhere] sm:text-2xl">
+        <h1 className="font-heading text-3xl font-bold tracking-tight text-gray-900 [overflow-wrap:anywhere] dark:text-foreground">
           {translate(title)}
         </h1>
         {description && (
-          <p className="text-sm text-muted-foreground">{translate(description)}</p>
+          <p className="text-base text-muted-foreground">{translate(description)}</p>
         )}
       </div>
       {actions && (

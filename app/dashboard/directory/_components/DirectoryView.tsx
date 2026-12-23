@@ -192,7 +192,7 @@ export default function DirectoryView() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        className="mb-5 gap-5 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
+        className="mb-5"
         title={DASHBOARD_PAGES.directory.title}
         description={DASHBOARD_PAGES.directory.description}
         actions={

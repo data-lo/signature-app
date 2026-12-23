@@ -76,7 +76,7 @@ describe('DashboardBreadcrumbs', () => {
     it('mantiene la barra fija debajo del menú móvil', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents/create');
       const { container } = renderWithProviders(<DashboardBreadcrumbs />);
-      expect(container.firstChild).toHaveClass('sticky', 'top-12', 'md:top-0', 'bg-card');
+      expect(container.firstChild).toHaveClass('sticky', 'top-16', 'md:top-0', 'bg-background', 'border-b');
     });
 
     it('en el detalle de un documento muestra "Documentos / [nombre]" con el padre enlazado al listado', () => {
@@ -106,7 +106,7 @@ describe('DashboardBreadcrumbs', () => {
       expect(screen.queryByText('doc-1')).not.toBeInTheDocument();
     });
 
-    it('en el alta muestra "Documentos / Solicitar firma", con el padre enlazado al listado', () => {
+    it('en el alta muestra "Documentos / Flujo de firma", con el padre enlazado al listado', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents/create');
 
       renderWithProviders(<DashboardBreadcrumbs />);
@@ -115,7 +115,7 @@ describe('DashboardBreadcrumbs', () => {
         'href',
         '/dashboard/documents',
       );
-      expect(screen.getByText('Solicitar firma')).toHaveAttribute(
+      expect(screen.getByText('Flujo de firma')).toHaveAttribute(
         'aria-current',
         'page',
       );

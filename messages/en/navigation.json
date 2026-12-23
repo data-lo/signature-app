@@ -9,6 +9,7 @@
   "roles": "Roles and permissions",
   "organizationPermissions": "Organization permissions",
   "requestSignature": "Request signature",
+  "signatureFlow": "Signature workflow",
   "personalInformation": "Personal information",
   "identity": "Identity and signature",
   "createOrganization": "Create organization",

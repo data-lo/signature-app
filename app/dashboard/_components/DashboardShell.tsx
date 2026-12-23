@@ -42,7 +42,7 @@ export default function DashboardShell({
           <SidebarInset className="min-w-0">
             {/* En móvil la barra es un panel que se abre desde este botón: el encabezado queda
               pegado arriba para que el menú siga a mano en cualquier punto de la página. */}
-            <header className="sticky top-0 z-20 flex h-16 items-center border-b border-border bg-card px-4 md:hidden">
+            <header className="sticky top-0 z-20 flex h-16 items-center border-b border-border bg-background px-4 md:hidden">
               <SidebarTrigger />
             </header>
             <DashboardBreadcrumbs />

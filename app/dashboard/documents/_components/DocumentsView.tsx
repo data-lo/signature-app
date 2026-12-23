@@ -206,7 +206,7 @@ export default function DocumentsView() {
         sidebar, así que se ofrece acá, sobre la bandeja a la que el documento nuevo va a
         parar. La ruta es la misma de siempre y sigue abriéndose por URL directa. */}
       <PageHeader
-        className="mb-5 items-end gap-4 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-gray-900 dark:[&_h1]:text-foreground [&_h1+p]:text-base [&_p:first-child]:text-[13px] [&_p:first-child]:tracking-wider"
+        className="mb-5"
         eyebrow={eyebrow}
         title={DASHBOARD_PAGES.documents.title}
         description={DASHBOARD_PAGES.documents.description}

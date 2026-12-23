@@ -34,7 +34,7 @@ export const DASHBOARD_PAGES = {
       'navigation.pages.documents',
   },
   documentCreate: {
-    title: DOCUMENTS_SECTIONS.create.label,
+    title: 'navigation.signatureFlow',
     href: DOCUMENTS_SECTIONS.create.href,
     description:
       'navigation.pages.documentCreate',

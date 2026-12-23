@@ -87,9 +87,9 @@ export default function DocumentFileName({
         ref={nameRef}
         render={href ? <Link href={href} /> : <span tabIndex={0} />}
         className={cn(
-          'block w-full min-w-0 truncate rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          'block w-full min-w-0 truncate rounded-sm text-left uppercase outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
           href &&
-            'font-semibold text-primary underline-offset-3 hover:underline focus-visible:underline dark:text-blue-300',
+            'font-medium text-primary underline-offset-3 hover:underline focus-visible:underline dark:text-blue-300',
         )}
       >
         {fileName}
