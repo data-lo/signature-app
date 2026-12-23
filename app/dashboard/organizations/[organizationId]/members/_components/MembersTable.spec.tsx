@@ -299,7 +299,7 @@ describe('MembersTable — estructura de Documentos', () => {
     expect(
       container.querySelector('[data-slot="members-table-card"]'),
     ).toHaveClass('bg-card', 'border', 'rounded-xl');
-    expect(container.querySelector('thead')).toHaveClass('bg-muted/60');
+    expect(container.querySelector('thead')).toHaveClass('bg-[#fafafa]', 'dark:bg-muted');
   });
 
   it('con canManage pinta las columnas en orden y "Acciones" al final', () => {

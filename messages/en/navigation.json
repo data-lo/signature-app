@@ -38,6 +38,8 @@
   "activeAccount": "Active account",
   "language": "Language",
   "appearance": "Appearance",
+  "support": "Need help?",
+  "supportTooltip": "Need help? Contact us",
   "accountSwitcher": {
     "personalAccount": "My personal account",
     "organization": "Organization",
@@ -52,6 +54,9 @@
     }
   },
   "availability": {
+    "balance": "Available balance",
+    "documentsLabel": "documents",
+    "biometricLabel": "biometric signatures",
     "documents": "{count, plural, =0 {No documents available} one {# document} other {# documents}}",
     "biometric": "{count, plural, =0 {No biometric signatures available} one {# biometric signature} other {# biometric signatures}}"
   },

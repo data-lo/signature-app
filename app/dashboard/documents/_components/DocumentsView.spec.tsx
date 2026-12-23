@@ -808,6 +808,8 @@ describe('DocumentsView', () => {
   it('ofrece "Solicitar firma" desde la misma pantalla', () => {
     renderWithProviders(<DocumentsView />);
 
+    expect(document.querySelector('[data-documents-view]')).toBeInTheDocument();
+
     const request = screen.getByRole('button', { name: 'Solicitar firma' });
     expect(request).toHaveAttribute('href', '/dashboard/documents/create');
     for (const action of [

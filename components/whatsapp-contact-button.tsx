@@ -56,7 +56,7 @@ export interface WhatsAppContactButtonProps {
  * <WhatsAppIcon className="size-6" />
  * ```
  */
-function WhatsAppIcon(props: SVGProps<SVGSVGElement>) {
+export function WhatsAppIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 24 24"

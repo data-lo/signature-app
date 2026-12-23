@@ -30,8 +30,8 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
   const privacyUrl = process.env.PRIVACY_URL;
 
   return (
-    <main className="min-h-screen bg-white text-[#202733] lg:grid lg:grid-cols-2">
-      <section className="flex flex-col bg-[#f7f5f2] px-6 py-8 sm:px-12 lg:min-h-screen lg:px-[8.7%] lg:py-16">
+    <main className="min-h-screen bg-white text-[#202733] lg:grid lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
+      <section className="flex flex-col bg-[#edf1f8] px-6 py-8 sm:px-12 lg:min-h-0 lg:px-[8.7%] lg:py-16">
         <div className="flex items-center justify-between gap-4">
           <Link href="/" className="flex w-fit items-center gap-4">
           <Image
@@ -60,8 +60,8 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
 
       </section>
 
-      <section className="flex items-center justify-center px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
-        <div className="w-full max-w-[504px]">
+      <section className="flex justify-center px-6 py-14 sm:px-12 lg:min-h-0 lg:overflow-y-auto lg:px-16 lg:py-20">
+        <div className="my-auto w-full max-w-[504px]">
           <SignupForm
             defaultTaxId={taxId ?? rfc}
             invitationToken={token}

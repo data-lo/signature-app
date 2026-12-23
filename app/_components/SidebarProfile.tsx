@@ -42,9 +42,9 @@ export default function SidebarProfile() {
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#304f8d] text-sm font-semibold text-white group-data-[collapsible=icon]:size-8">{initials}</span>
         <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
           <span className="block truncate text-sm font-semibold">{name}</span>
-          <span className="block truncate text-xs text-[#767d89]">{mounted && activeEntry ? labelFor(activeEntry, accountT) : accountT('account')}</span>
+          <span className="block truncate text-xs text-[#767d89] dark:text-[#a6afbd]">{mounted && activeEntry ? labelFor(activeEntry, accountT) : accountT('account')}</span>
         </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-[#767d89] group-data-[collapsible=icon]:hidden" />
+        <ChevronsUpDown className="size-4 shrink-0 text-[#767d89] dark:text-[#a6afbd] group-data-[collapsible=icon]:hidden" />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-72 max-w-[calc(100vw-2rem)] rounded-2xl p-3 shadow-xl">
         <p className="px-2 pb-2 pt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('navigation.activeAccount')}</p>
@@ -61,13 +61,13 @@ export default function SidebarProfile() {
         <div className="flex items-center justify-between gap-2 px-2 py-2 text-sm">
           <span>{t('navigation.language')}</span>
           <div role="group" aria-label={t('common.localeSwitcher.label')} className="flex rounded-lg bg-muted p-0.5">
-            {(['es', 'en'] as const).map((option) => <Button variant="segment" key={option} type="button" lang={option} aria-label={t(`common.localeSwitcher.${option}`)} aria-pressed={locale === option} disabled={pending} onClick={() => { if (isAppLocale(option) && option !== locale) { persistLocale(option); startTransition(() => router.refresh()); } }}>{option.toUpperCase()}</Button>)}
+            {(['es', 'en'] as const).map((option) => <Button variant="segment" className="min-h-8 px-3 py-1 font-medium" key={option} type="button" lang={option} aria-label={t(`common.localeSwitcher.${option}`)} aria-pressed={locale === option} disabled={pending} onClick={() => { if (isAppLocale(option) && option !== locale) { persistLocale(option); startTransition(() => router.refresh()); } }}>{option.toUpperCase()}</Button>)}
           </div>
         </div>
         <div className="flex items-center justify-between gap-2 px-2 py-2 text-sm">
           <span>{t('navigation.appearance')}</span>
           <div role="group" aria-label={t('common.theme.label')} className="flex rounded-lg bg-muted p-0.5">
-            {(['light', 'dark'] as const).map((option) => <Button variant="segment" key={option} type="button" aria-pressed={mounted && resolvedTheme === option} onClick={() => setTheme(option)}>{t(`common.theme.${option}`)}</Button>)}
+            {(['light', 'dark'] as const).map((option) => <Button variant="segment" className="min-h-8 px-3 py-1 font-medium" key={option} type="button" aria-pressed={mounted && resolvedTheme === option} onClick={() => setTheme(option)}>{t(`common.theme.${option}`)}</Button>)}
           </div>
         </div>
         <div className="my-2 h-px bg-border" />

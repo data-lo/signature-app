@@ -302,7 +302,7 @@ function SortableHeader({
       size="inline"
       type="button"
       onClick={onToggle}
-      className="-mx-1 px-1 uppercase"
+      className="-mx-1 px-1 uppercase not-aria-disabled:hover:bg-transparent"
     >
       {children}
       <Icon aria-hidden="true" className={ariaSort === 'none' ? 'size-3.5 opacity-40' : 'size-3.5 text-primary dark:text-blue-300'} />
@@ -408,11 +408,8 @@ export default function DocumentsTable({
           recibe foco para que las flechas lo desplacen también desde el teclado. Encabezados y
           celdas viven en la misma tabla, así que se mueven juntos y no pierden la alineación.
 
-          El encabezado no se fija al desplazar en vertical: un contenedor con `overflow-x: auto`
-          también recorta en vertical, así que `sticky top-0` sólo se pegaría a él y no a la
-          ventana. Fijarlo exigiría darle a la tabla una altura propia con su propio scroll
-          vertical —dos barras anidadas y la paginación fuera de la vista—, y con 50 filas como
-          máximo por página no compensa.
+          El encabezado permanece visible dentro del área desplazable y la paginación queda
+          fuera de ella.
         */}
         <Table
           containerProps={{
@@ -421,7 +418,7 @@ export default function DocumentsTable({
             role: 'region',
             'aria-label': t('documents.table.label'),
             className:
-              'outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
+              'max-h-[80vh] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
           }}
           aria-busy={bodyState === 'loading' || undefined}
           style={{ minWidth: tableLayout.minWidth }}
@@ -657,7 +654,7 @@ export default function DocumentsTable({
           data-slot="documents-table-pagination"
           // `flex-wrap`: en pantallas angostas los botones bajan bajo el selector en vez de
           // salirse de la tarjeta, que los recortaría (`overflow-hidden`).
-          className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/40 px-5 py-3"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/40 px-5 py-3"
         >
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span id="documents-page-size-label">{t('documents.table.pageSize')}</span>

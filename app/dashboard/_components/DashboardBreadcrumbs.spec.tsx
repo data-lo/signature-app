@@ -19,30 +19,24 @@ describe('DashboardBreadcrumbs', () => {
     mockedUseDocumentDetail.mockReturnValue({ data: undefined });
   });
 
-  /**
-   * Las páginas principales ya las ubica el menú lateral y las nombra su encabezado: un
-   * breadcrumb de un nivel ("Documentos") o encabezado por un agrupador ("Pagos / Planes") sólo
-   * repetía eso.
-   */
   describe('páginas principales', () => {
     it.each([
       '/dashboard/documents',
       '/dashboard/directory',
       '/dashboard/plans',
       '/dashboard/subscriptions',
+      '/dashboard/billing',
       '/dashboard/personal-documents',
       '/dashboard/organization/settings/information',
       '/dashboard/organization/settings/roles',
       '/dashboard/organization/settings/permissions',
       '/dashboard/organization/create',
-    ])('en %s no muestra breadcrumb', (pathname) => {
+    ])('en %s oculta la barra superior', (pathname) => {
       mockUsePathname.mockReturnValue(pathname);
 
-      renderWithProviders(<DashboardBreadcrumbs />);
+      const { container } = renderWithProviders(<DashboardBreadcrumbs />);
 
-      expect(
-        screen.queryByRole('navigation', { name: 'breadcrumb' }),
-      ).not.toBeInTheDocument();
+      expect(container).toBeEmptyDOMElement();
     });
 
     it('en el listado de documentos no consulta ningún documento', () => {
@@ -66,7 +60,7 @@ describe('DashboardBreadcrumbs', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('en una ruta desconocida también conserva el saldo, sin breadcrumb', () => {
+    it('en una ruta desconocida no muestra la barra', () => {
       mockUsePathname.mockReturnValue('/dashboard/unknown-route');
 
       renderWithProviders(<DashboardBreadcrumbs />);
@@ -79,6 +73,12 @@ describe('DashboardBreadcrumbs', () => {
   });
 
   describe('páginas de detalle o subordinadas', () => {
+    it('mantiene la barra fija debajo del menú móvil', () => {
+      mockUsePathname.mockReturnValue('/dashboard/documents/create');
+      const { container } = renderWithProviders(<DashboardBreadcrumbs />);
+      expect(container.firstChild).toHaveClass('sticky', 'top-12', 'md:top-0', 'bg-card');
+    });
+
     it('en el detalle de un documento muestra "Documentos / [nombre]" con el padre enlazado al listado', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents/doc-1');
       mockedUseDocumentDetail.mockReturnValue({

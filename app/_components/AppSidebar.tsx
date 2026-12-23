@@ -44,6 +44,10 @@ import {
 import { NAV_GROUP_LABELS } from '@/app/dashboard/_config/nav-groups';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import SidebarProfile from './SidebarProfile';
+import { SUPPORT_WHATSAPP_CONTACT } from '@/app/_config/support-contact.config';
+import { buildWhatsAppUrl } from '@/lib/whatsapp-url';
+import { WhatsAppIcon } from '@/components/whatsapp-contact-button';
+import { useKnownBillingAccess } from '@/lib/hooks/useBillingAccess';
 
 /** Nombre de la marca: texto visible, tooltip y nombre accesible del enlace de inicio. */
 export const BRAND_NAME = 'Firmalo';
@@ -428,6 +432,7 @@ export default function AppSidebar() {
   const t = useTranslations();
   const pathname = usePathname();
   const activeAccount = useAuthStore((state) => state.activeAccount);
+  const billing = useKnownBillingAccess(activeAccount?.id);
   const lockedWithoutPlan = useOrganizationPlanAccess() === 'locked';
   const { authorization } = usePermissions();
 
@@ -494,7 +499,7 @@ export default function AppSidebar() {
         {navGroups.map((group) => (
           <SidebarGroup key={group.key}>
             {group.label && (
-              <SidebarGroupLabel className="uppercase tracking-wider text-[#767d89]">{t(group.label as never)}</SidebarGroupLabel>
+              <SidebarGroupLabel className="uppercase tracking-wider text-[#767d89] dark:text-[#a6afbd]">{t(group.label as never)}</SidebarGroupLabel>
             )}
             <SidebarGroupContent>
               {/* `SidebarMenu` trae `gap-0`: dos entradas seguidas quedaban pegadas, y con una
@@ -532,7 +537,41 @@ export default function AppSidebar() {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border">
+      <SidebarFooter className="gap-3 border-t border-sidebar-border pt-4">
+        {billing && (
+          <div className="rounded-md border border-sidebar-border bg-muted/40 p-3 group-data-[collapsible=icon]:hidden">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('navigation.availability.balance')}</p>
+            <div className="mt-2 grid grid-cols-2">
+              <div className="min-w-0 pr-3">
+                <p className="text-lg font-semibold leading-tight tabular-nums">{billing.credits.document.available}</p>
+                <p className="text-xs text-muted-foreground">{t('navigation.availability.documentsLabel')}</p>
+              </div>
+              <div className="min-w-0 border-l border-sidebar-border pl-3">
+                <p className="text-lg font-semibold leading-tight tabular-nums">{billing.credits.biometric.available}</p>
+                <p className="text-xs text-muted-foreground">{t('navigation.availability.biometricLabel')}</p>
+              </div>
+            </div>
+          </div>
+        )}
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              className="h-10 rounded-md px-3 text-sm text-[#505660] hover:bg-emerald-50 hover:text-emerald-700 dark:text-[#a6afbd] dark:hover:bg-emerald-950 dark:hover:text-emerald-300"
+              tooltip={t('navigation.supportTooltip')}
+              render={
+                <a
+                  href={buildWhatsAppUrl(SUPPORT_WHATSAPP_CONTACT.baseUrl, SUPPORT_WHATSAPP_CONTACT.phoneNumber, SUPPORT_WHATSAPP_CONTACT.message)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t('navigation.supportTooltip')}
+                />
+              }
+            >
+              <WhatsAppIcon className="text-emerald-600 dark:text-emerald-400" />
+              <span>{t('navigation.support')}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <SidebarProfile />
       </SidebarFooter>
       <SidebarRail />

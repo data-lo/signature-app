@@ -38,6 +38,8 @@
   "activeAccount": "Cuenta activa",
   "language": "Idioma",
   "appearance": "Apariencia",
+  "support": "¿Necesitas ayuda?",
+  "supportTooltip": "¿Necesitas ayuda? Contáctanos",
   "accountSwitcher": {
     "personalAccount": "Mi cuenta personal",
     "organization": "Organización",
@@ -52,6 +54,9 @@
     }
   },
   "availability": {
+    "balance": "Saldo disponible",
+    "documentsLabel": "documentos",
+    "biometricLabel": "biométricas",
     "documents": "{count, plural, =0 {Sin documentos disponibles} one {# documento} other {# documentos}}",
     "biometric": "{count, plural, =0 {Sin firmas biométricas disponibles} one {# firma biométrica} other {# firmas biométricas}}"
   },

@@ -22,6 +22,7 @@ jest.mock('@/lib/store/useAuthStore', () => ({
   useAuthStore: (selector: (state: unknown) => unknown) =>
     selector({
       accountsList: [],
+      billingByAccountId: {},
       activeAccount: {
         id: 'acc-1',
         accountType: 'PERSONAL',
