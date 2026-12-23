@@ -7,6 +7,7 @@ import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SignatureDragPayload } from './resolveSignatureDrop';
 import SignatureBoxLabel from './SignatureBoxLabel';
+import type { CSSProperties } from 'react';
 
 interface SignatureBoxProps {
   /** id de la firma (React key) — distinto del id de dnd-kit, que se arma a partir de este. */
@@ -20,6 +21,7 @@ interface SignatureBoxProps {
   signerNumber: number;
   signatureNumber: number;
   colorClassName: string;
+  colorStyle?: CSSProperties;
   isRejected: boolean;
   onDelete: () => void;
   editable?: boolean;
@@ -42,6 +44,7 @@ export default function SignatureBox({
   signerNumber,
   signatureNumber,
   colorClassName,
+  colorStyle,
   isRejected,
   onDelete,
   editable = true,
@@ -65,6 +68,8 @@ export default function SignatureBox({
       {...(editable ? listeners : undefined)}
       {...(editable ? attributes : undefined)}
       style={{
+        ...colorStyle,
+        ...(isRejected ? { borderColor: 'var(--destructive)' } : {}),
         left: `${xRatio * 100}%`,
         top: `${yRatio * 100}%`,
         width: `${widthRatio * 100}%`,

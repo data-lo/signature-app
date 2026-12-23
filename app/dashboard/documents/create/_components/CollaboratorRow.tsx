@@ -10,6 +10,7 @@ import type { DragHandleProps } from './SortableCollaboratorItem';
 interface CollaboratorRowProps {
   participant: CollaboratorFormValues;
   orderIndex?: number;
+  signerIndex?: number;
   dragHandleProps?: DragHandleProps;
   canEdit: boolean;
   actionsDisabled: boolean;
@@ -17,8 +18,9 @@ interface CollaboratorRowProps {
   onRemove: () => void;
 }
 
-export default function CollaboratorRow({ participant, orderIndex, dragHandleProps, canEdit, actionsDisabled, onEdit, onRemove }: CollaboratorRowProps) {
+export default function CollaboratorRow({ participant, orderIndex, signerIndex, dragHandleProps, canEdit, actionsDisabled, onEdit, onRemove }: CollaboratorRowProps) {
   const t = useTranslations('documentCreate.participants');
+  const tc = useTranslations('common.actions');
   const isSelf = isSelfSigner(participant);
   const fullName = `${participant.firstName} ${participant.lastName}`.trim() || participant.email || t(participant.collaboratorType === 'SIGNER' ? 'signer' : 'witness');
 
@@ -29,7 +31,8 @@ export default function CollaboratorRow({ participant, orderIndex, dragHandlePro
           <GripVertical aria-hidden="true" className="size-4" />
         </button>
       )}
-      <CollaboratorAvatar participant={participant} orderIndex={orderIndex} />
+      {orderIndex !== undefined && <span aria-hidden className="text-sm font-medium text-muted-foreground">{orderIndex}.</span>}
+      <CollaboratorAvatar participant={participant} orderIndex={orderIndex} signerIndex={signerIndex} />
       <div className="min-w-0 flex-1 basis-32">
         <div className="flex flex-wrap items-center gap-2">
           <span className="break-words text-sm font-semibold text-foreground">{fullName}</span>
@@ -43,7 +46,6 @@ export default function CollaboratorRow({ participant, orderIndex, dragHandlePro
           <Button
             type="button"
             variant="ghost"
-            className="h-9 rounded-xl px-2.5 text-muted-foreground hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/10"
             disabled={actionsDisabled}
             onClick={onEdit}
           >
@@ -52,13 +54,13 @@ export default function CollaboratorRow({ participant, orderIndex, dragHandlePro
         )}
         <Button
           type="button"
-          variant="ghost"
-          className="h-9 rounded-xl px-2.5 text-muted-foreground hover:bg-destructive/5 hover:text-destructive dark:hover:bg-destructive/10"
+          variant="destructive-ghost"
           disabled={actionsDisabled}
           onClick={onRemove}
-          aria-label={isSelf ? t('removeSelf') : t('delete')}
+          aria-label={isSelf ? t('removeSelf') : undefined}
+          aria-description={fullName}
         >
-          {t(isSelf ? 'removeShort' : 'delete')}
+          {isSelf ? t('removeShort') : tc('delete')}
         </Button>
       </div>
     </div>

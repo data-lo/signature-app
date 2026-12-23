@@ -93,9 +93,9 @@ export default function AccountSigningAccess({
           onClick={continueWithAccount}
         >
           {redirecting ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
+            <Loader2 className="animate-spin" aria-hidden />
           ) : (
-            <LogIn className="size-4" aria-hidden />
+            <LogIn aria-hidden />
           )}
           {hasSession ? t('publicSigning.account.continue') : t('publicSigning.account.signIn')}
         </Button>

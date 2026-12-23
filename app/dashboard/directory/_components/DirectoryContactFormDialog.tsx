@@ -136,17 +136,16 @@ export default function DirectoryContactFormDialog({
             <Button
               type="button"
               variant="outline"
-              className="h-11 rounded-lg px-5 text-base font-semibold"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
             >
               {tc('cancel')}
             </Button>
-            <Button type="submit" className="h-11 rounded-lg px-5 text-base font-semibold" disabled={!isValid || submitting}>
+            <Button type="submit" disabled={!isValid || submitting}>
               {submitting
-                ? t('saving')
+                ? tc('saving')
                 : isEditing
-                  ? t('saveChanges')
+                  ? tc('save')
                   : t('createTitle')}
             </Button>
           </DialogFooter>

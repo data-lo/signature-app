@@ -108,9 +108,9 @@ describe('PersonalDocumentCard', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: /eliminar/i })).toHaveClass(
-      'bg-destructive/10',
-      'text-destructive',
+    expect(screen.getByRole('button', { name: /eliminar/i })).toHaveAttribute(
+      'data-variant',
+      'destructive-outline',
     );
   });
 });

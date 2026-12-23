@@ -39,6 +39,7 @@ export default function EditPreRegistrationForm({
   onCancel,
 }: EditPreRegistrationFormProps) {
   const t = useTranslations('auth.signup.edit');
+  const tc = useTranslations('common.actions');
   const updatePreRegistration = useUpdatePreRegistration();
   const {
     register,
@@ -148,14 +149,12 @@ export default function EditPreRegistrationForm({
           disabled={updatePreRegistration.isPending}
           className="w-full"
         >
-          {updatePreRegistration.isPending
-            ? t('submitting')
-            : t('submit')}
+          {tc(updatePreRegistration.isPending ? 'saving' : 'save')}
         </Button>
 
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           className="w-full"
           disabled={updatePreRegistration.isPending}
           onClick={onCancel}

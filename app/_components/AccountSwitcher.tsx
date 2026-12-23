@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Building2, ChevronDown, Loader2, Plus } from 'lucide-react';
@@ -41,7 +43,7 @@ import type { AccountListEntry } from '@/lib/store/types/auth-store.types';
  * labelFor(account, t); // 'Acme S.A. de C.V.'
  * ```
  */
-function labelFor(
+export function labelFor(
   account: AccountListEntry,
   t: ReturnType<typeof useTranslations<'navigation.accountSwitcher'>>,
 ): string {
@@ -84,7 +86,7 @@ export default function AccountSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={isSwitching}
-        className="flex items-center gap-1 outline-none hover:text-foreground disabled:opacity-60"
+        render={<Button variant="ghost" />}
       >
         {isSwitching ? (
           <Loader2 className="size-3.5 animate-spin" />

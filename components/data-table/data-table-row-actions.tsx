@@ -23,7 +23,6 @@ import { cn } from '@/lib/utils';
  * @param props.label - Nombre accesible del disparador (p. ej. "Acciones de ana@acme.com").
  * @param props.children - Las opciones del menú.
  * @param props.contentClassName - Clases extra del contenedor de opciones (p. ej. su ancho).
- * @param props.triggerClassName - Clases adicionales del botón de opciones.
  * @param props.appearance - `compact` (por omisión): tres puntos verticales sin borde, como en
  *   Miembros y Roles. `outlined`: `⋯` horizontal en un botón con borde.
  * @returns El menú de la fila.
@@ -39,13 +38,11 @@ export function DataTableRowActions({
   label,
   children,
   contentClassName,
-  triggerClassName,
   appearance = 'compact',
 }: {
   label: string;
   children: ReactNode;
   contentClassName?: string;
-  triggerClassName?: string;
   appearance?: 'compact' | 'outlined';
 }) {
   const isOutlined = appearance === 'outlined';
@@ -56,8 +53,7 @@ export function DataTableRowActions({
         render={
           <Button
             variant={isOutlined ? 'outline' : 'ghost'}
-            size="icon-sm"
-            className={cn(isOutlined && 'cursor-pointer border-border bg-card hover:bg-muted aria-expanded:bg-muted', triggerClassName)}
+            size="icon"
             aria-label={label}
           />
         }

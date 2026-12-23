@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { ShieldOff } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 
 interface UnauthorizedViewProps {
   /** Qué se intentó abrir, cuando decirlo ayuda. Omitirlo deja el texto genérico. */
@@ -48,9 +48,9 @@ export function UnauthorizedView({
         </p>
       </div>
 
-      <Button render={<Link href={backHref} />} variant="outline">
+      <Link href={backHref} className={buttonVariants({ variant: 'outline' })}>
         {t('back')}
-      </Button>
+      </Link>
     </div>
   );
 }

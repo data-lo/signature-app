@@ -198,10 +198,9 @@ export default function DirectoryView() {
         actions={
           canCreate && (
             <Button
-              className="h-12 rounded-lg px-5 text-base font-semibold"
               onClick={() => setFormDialog({ open: true, contact: null })}
             >
-              <Plus className="size-4" />
+              <Plus />
               {t('create')}
             </Button>
           )

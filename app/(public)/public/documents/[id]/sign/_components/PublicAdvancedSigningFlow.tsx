@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
-import { CheckCircle2, KeyRound, Loader2 } from 'lucide-react';
+import { CheckCircle2, Signature, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -280,9 +280,9 @@ export default function PublicAdvancedSigningFlow({
                 onClick={() => setDialogOpen(true)}
               >
                 {signing ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  <Loader2 className="animate-spin" aria-hidden />
                 ) : (
-                  <KeyRound className="size-4" aria-hidden />
+                  <Signature aria-hidden />
                 )}
                 {signing ? t('signing') : t('sign')}
               </Button>

@@ -47,8 +47,7 @@
     "draw": "Draw my signature",
     "registeredTitle": "Your signature has been added",
     "stored": "Document saved",
-    "noImage": "There is no signature image available.",
-    "delete": "Delete signature"
+    "noImage": "There is no signature image available."
   },
   "view": {
     "loading": "Loading your information...",

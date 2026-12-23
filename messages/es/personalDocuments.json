@@ -44,9 +44,7 @@
   },
   "deleteDialog": {
     "title": "¿Eliminar {label}?",
-    "description": "Esta acción no se puede deshacer. Tendrás que volver a subir el archivo si lo necesitas de nuevo.",
-    "deleting": "Eliminando...",
-    "confirm": "Eliminar"
+    "description": "Esta acción no se puede deshacer. Tendrás que volver a subir el archivo si lo necesitas de nuevo."
   },
   "dropzone": {
     "typeNotAllowed": "Formato de archivo no permitido",
@@ -63,25 +61,14 @@
     "description": "Para cambiarla necesitas escribir la contraseña que usas hoy.",
     "current": "Contraseña actual",
     "new": "Nueva contraseña",
-    "confirm": "Confirmar nueva contraseña",
-    "saving": "Guardando...",
-    "save": "Guardar cambios"
+    "confirm": "Confirmar nueva contraseña"
   },
   "card": {
     "optional": "(opcional)",
     "stored": "Documento guardado",
     "open": "Abrir",
-    "delete": "Eliminar",
     "emptyPreview": "Aquí verás {name} en cuanto elijas el archivo, antes de guardarlo.",
     "selectFile": "Selecciona el archivo"
-  },
-  "partial": {
-    "saving": "Guardando...",
-    "save": "Guardar {name}"
-  },
-  "form": {
-    "saving": "Guardando documentos...",
-    "save": "Guardar documentos"
   },
   "view": {
     "loading": "Cargando tu información...",
@@ -93,8 +80,6 @@
     "email": "Correo",
     "notRegistered": "No registrado",
     "phone": "Teléfono",
-    "secondaryEmail": "Correo secundario",
-    "saving": "Guardando...",
-    "save": "Guardar cambios"
+    "secondaryEmail": "Correo secundario"
   }
 }

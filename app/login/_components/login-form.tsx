@@ -93,7 +93,7 @@ export default function LoginForm() {
             <Button
               type="submit"
               disabled={loginMutation.isPending}
-              className="mt-5 h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]"
+              className="mt-5 w-full"
             >
               {loginMutation.isPending
                 ? t('submitting')

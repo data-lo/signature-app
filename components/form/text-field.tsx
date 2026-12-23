@@ -117,13 +117,13 @@ function TextField({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="absolute inset-y-0 right-0 h-full w-11 rounded-l-none text-muted-foreground hover:bg-transparent hover:text-foreground"
+          size="icon-input"
+          className="absolute inset-y-0 right-0"
           data-password-toggle=""
           onClick={() => setShowPassword((prev) => !prev)}
           aria-label={showPassword ? t('hide') : t('show')}
         >
-          {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+          {showPassword ? <EyeOff /> : <Eye />}
         </Button>
       </div>
       {help}

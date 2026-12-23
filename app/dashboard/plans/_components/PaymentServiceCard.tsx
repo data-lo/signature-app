@@ -117,14 +117,7 @@ export default function PaymentServiceCard({
   const boton = (
     <Button
       type="button"
-      variant="brand"
-      /**
-       * El bloqueo NO usa `disabled:opacity-50` de la variante porque no usa `disabled` (ver
-       * abajo): se replica el atenuado sobre `aria-disabled` para que un botón que no se puede
-       * pulsar tampoco parezca pulsable. Se omite `pointer-events-none` a propósito — es lo que
-       * mataría el hover del que depende el tooltip.
-       */
-      className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+      className="w-full"
       /**
        * Se deshabilitan todas las tarjetas mientras una compra está en curso: el navegador
        * ya está por irse a Stripe, y un segundo clic abriría otra sesión que nadie va a
@@ -148,7 +141,7 @@ export default function PaymentServiceCard({
     >
       {isSubmitting ? (
         <>
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2 className="animate-spin" />
           {t('redirecting')}
         </>
       ) : service.interval ? (

@@ -4,7 +4,6 @@ import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ThumbsUp } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -101,7 +100,6 @@ export default function DocumentSentDialog({
           <AlertDialogAction
             onClick={() => router.push(CREATED_BY_ME_DOCUMENTS_HREF)}
           >
-            <ThumbsUp aria-hidden />
             {t('sent.confirm')}
           </AlertDialogAction>
         </AlertDialogFooter>

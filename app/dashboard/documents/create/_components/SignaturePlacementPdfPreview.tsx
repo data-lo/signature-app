@@ -28,18 +28,16 @@ export default function SignaturePlacementPdfPreview({ file, placement, onPageCo
         pageSizes.forEach((size, index) => recordPageSize(index + 1, size));
       }}
       requestedPage={requestedPage}
-      renderToolbar={editable ? (controls) => <SignaturePlacementToolbar {...controls} fileName={file.name} boxesByPage={boxesByPage} /> : undefined}
+      renderToolbar={(controls) => <SignaturePlacementToolbar {...controls} fileName={file.name} />}
       abovePages={editable && (activePlacement || allPlaced) ? <SignaturePlacementBanner placement={activePlacement} onFinish={finishPlacement} /> : undefined}
       renderPage={({ pageNumber, pageCount, size, pageWidth, scrollRootRef }) => {
         const boxes = boxesByPage.get(pageNumber) ?? [];
         return (
           <div key={pageNumber} style={{ width: pageWidth }}>
-            {editable && (
-              <div className="mb-2 flex items-center justify-between gap-2 px-1 text-xs text-muted-foreground sm:text-sm">
-                <span>{t('pageOf', { page: pageNumber, total: pageCount })}</span>
-                <span>{t('signatureCount', { count: boxes.length })}</span>
-              </div>
-            )}
+            <div className="mb-2 flex items-center justify-between gap-2 px-1 text-xs text-muted-foreground sm:text-sm">
+              <span>{t('pageOf', { page: pageNumber, total: pageCount })}</span>
+              {boxes.length > 0 && <span>{t('signatureCount', { count: boxes.length })}</span>}
+            </div>
             <SignaturePageDropZone
               pageNumber={pageNumber}
               pageWidth={pageWidth}

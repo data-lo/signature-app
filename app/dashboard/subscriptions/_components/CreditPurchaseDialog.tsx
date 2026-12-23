@@ -23,8 +23,6 @@ import type {
 /** Estado de la consulta de ofertas que decide cómo se dibuja el botón. */
 export type CreditOffersStatus = 'loading' | 'error' | 'ready';
 
-export const SUBSCRIPTION_ACTION_BUTTON_CLASS = 'h-12 rounded-lg px-5 text-base font-semibold';
-
 /**
  * Acción de compra de UN tipo de crédito: «Comprar documentos» o «Comprar firmas biométricas».
  *
@@ -78,12 +76,11 @@ export default function CreditPurchaseDialog({
     unavailableMessage: tr(textKeys.unavailableMessage),
     dialogDescription: tr(textKeys.dialogDescription),
   };
-  const variant = 'brand';
 
   if (status === 'loading') {
     return (
-      <Button type="button" variant={variant} className={SUBSCRIPTION_ACTION_BUTTON_CLASS} disabled>
-        <Loader2 className="size-4 animate-spin" aria-hidden />
+      <Button type="button" disabled>
+        <Loader2 className="animate-spin" aria-hidden />
         {texts.buyLabel}
       </Button>
     );
@@ -91,26 +88,38 @@ export default function CreditPurchaseDialog({
 
   if (status === 'error' || offer === null) {
     const showWarning = status === 'ready';
+    const disabledButton = (
+      <Button
+        type="button"
+        disabled
+        aria-describedby={showWarning ? warningId : undefined}
+      >
+        <Plus aria-hidden />
+        {texts.buyLabel}
+      </Button>
+    );
+    if (!showWarning) return disabledButton;
+
     return (
       <div className="flex flex-col items-start gap-2">
-        {showWarning ? <Tooltip><TooltipTrigger render={<span tabIndex={0} aria-label={texts.buyLabel} aria-describedby={warningId} className="inline-flex cursor-not-allowed" />}><Button
-          type="button" variant={variant} className={SUBSCRIPTION_ACTION_BUTTON_CLASS} disabled aria-describedby={warningId}>
-          <Plus className="size-4" aria-hidden />{texts.buyLabel}
-        </Button></TooltipTrigger><TooltipContent>{texts.unavailableMessage}</TooltipContent></Tooltip> : <Button
-          type="button"
-          variant={variant}
-          className={SUBSCRIPTION_ACTION_BUTTON_CLASS}
-          disabled
-          aria-describedby={showWarning ? warningId : undefined}
-        >
-          <Plus className="size-4" aria-hidden />
-          {texts.buyLabel}
-        </Button>}
-        {showWarning ? (
-          <p id={warningId} className="sr-only">
-            {texts.unavailableMessage}
-          </p>
-        ) : null}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span
+                tabIndex={0}
+                aria-label={texts.buyLabel}
+                aria-describedby={warningId}
+                className="inline-flex cursor-not-allowed"
+              />
+            }
+          >
+            {disabledButton}
+          </TooltipTrigger>
+          <TooltipContent>{texts.unavailableMessage}</TooltipContent>
+        </Tooltip>
+        <p id={warningId} className="sr-only">
+          {texts.unavailableMessage}
+        </p>
       </div>
     );
   }
@@ -125,7 +134,7 @@ export default function CreditPurchaseDialog({
         }
       }}
     >
-      <DialogTrigger render={<Button variant={variant} className={SUBSCRIPTION_ACTION_BUTTON_CLASS} />}>
+      <DialogTrigger render={<Button />}>
         <Plus className="size-4" aria-hidden />
         {texts.buyLabel}
       </DialogTrigger>

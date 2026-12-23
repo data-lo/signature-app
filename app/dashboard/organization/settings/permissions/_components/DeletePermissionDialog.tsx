@@ -51,7 +51,7 @@ export default function DeletePermissionDialog({
             onClick={() => permission && onConfirm(permission.id)}
             disabled={confirming}
           >
-            {confirming ? t('deleting') : t('delete')}
+            {tc(confirming ? 'deleting' : 'delete')}
           </Button>
         </DialogFooter>
       </DialogContent>

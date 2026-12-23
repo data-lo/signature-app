@@ -18,9 +18,7 @@
   },
   "deleteDialog": {
     "title": "Delete this contact?",
-    "description": "{name} ({email}) will no longer appear in your directory. You can add them again later.",
-    "deleting": "Deleting...",
-    "confirm": "Delete"
+    "description": "{name} ({email}) will no longer appear in your directory. You can add them again later."
   },
   "formDialog": {
     "createTitle": "Create contact",
@@ -29,9 +27,7 @@
     "createDescription": "Save a contact to reuse as a signer or witness.",
     "firstName": "First name",
     "lastName": "Last name",
-    "email": "Email",
-    "saving": "Saving...",
-    "saveChanges": "Save changes"
+    "email": "Email"
   },
   "table": {
     "empty": "There are no contacts in the directory yet.",
@@ -42,7 +38,6 @@
     "loading": "Loading contacts",
     "rowActions": "Actions for {name}",
     "edit": "Update",
-    "delete": "Delete",
     "pageSize": "Contacts per page",
     "firstPage": "First page",
     "previousPage": "Previous page",

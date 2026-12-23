@@ -4,6 +4,7 @@ import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-tr
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { Signature } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import SignatureVerificationCard, {
@@ -114,7 +115,6 @@ export default function DocumentSignaturePanel({
           </p>
           <Button
             nativeButton={false}
-            size="sm"
             render={<Link href="/dashboard/personal-documents/identity" />}
           >
             {t('sign.setUpMySignature')}
@@ -185,6 +185,7 @@ export default function DocumentSignaturePanel({
               disabled={signing.isRequestingLocation || signing.isSigning}
               onClick={signing.onSign}
             >
+              <Signature aria-hidden />
               {signButtonLabel(signing, tr)}
             </Button>
           </div>
@@ -207,8 +208,8 @@ export default function DocumentSignaturePanel({
         <div className="border-t border-border pt-3">
           <Button
             type="button"
-            variant="outline"
-            className="w-full border-destructive/50 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
+            variant="destructive-outline"
+            className="w-full"
             onClick={onRejectClick}
           >
             {t('rejectDocument')}

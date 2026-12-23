@@ -224,7 +224,7 @@ describe('VerifyOtpForm', () => {
         'SuperSecret123',
       );
       await user.click(
-        screen.getByRole('button', { name: /guardar y enviar código/i }),
+        screen.getByRole('button', { name: /^guardar$/i }),
       );
 
       await waitFor(() =>
@@ -255,7 +255,7 @@ describe('VerifyOtpForm', () => {
       const user = await openEditForm();
 
       await user.click(
-        screen.getByRole('button', { name: /guardar y enviar código/i }),
+        screen.getByRole('button', { name: /^guardar$/i }),
       );
 
       expect(
@@ -285,7 +285,7 @@ describe('VerifyOtpForm', () => {
         'SuperSecret123',
       );
       await user.click(
-        screen.getByRole('button', { name: /guardar y enviar código/i }),
+        screen.getByRole('button', { name: /^guardar$/i }),
       );
 
       expect(
@@ -314,7 +314,7 @@ describe('VerifyOtpForm', () => {
         'SuperSecret123',
       );
       await user.click(
-        screen.getByRole('button', { name: /guardar y enviar código/i }),
+        screen.getByRole('button', { name: /^guardar$/i }),
       );
       expect(
         await screen.findByText(/ya existe un usuario registrado/i),
@@ -330,7 +330,7 @@ describe('VerifyOtpForm', () => {
       await user.clear(emailInput);
       await user.type(emailInput, 'ana@empresa.com.mx');
       await user.click(
-        screen.getByRole('button', { name: /guardar y enviar código/i }),
+        screen.getByRole('button', { name: /^guardar$/i }),
       );
 
       expect(

@@ -213,11 +213,11 @@ export default function BiometricSignaturePanel({
       </div>
       <Button
         type="button"
-        className="h-11 w-full text-base font-semibold"
+        className="w-full"
         disabled={isBusy || !consented}
         onClick={handleStart}
       >
-        {retry ? <RotateCcw className="size-4" aria-hidden /> : <ScanFace className="size-4" aria-hidden />}
+        {retry ? <RotateCcw aria-hidden /> : <ScanFace aria-hidden />}
         {isRequestingLocation
           ? t('signing.biometric.requestingLocation')
           : isStarting

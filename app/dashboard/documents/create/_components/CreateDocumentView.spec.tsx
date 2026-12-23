@@ -68,14 +68,14 @@ jest.mock('./DocumentFilePicker', () => ({
 /** El PDF necesita canvas. El botón de prueba usa la misma colocación que una página real. */
 jest.mock('./SignaturePlacementField', () => ({
   __esModule: true,
-  default: ({ editable = true }: { editable?: boolean }) => {
+  default: function MockSignaturePlacementField({ editable = true }: { editable?: boolean }) {
     const { useSignaturePlacement } = jest.requireActual<typeof import('./SignaturePlacementProvider')>('./SignaturePlacementProvider');
     const placement = useSignaturePlacement();
     return (
       <>
         <div>Panel de ubicación de firmas</div>
         {editable && placement.activePlacement && (
-          <button type="button" onClick={() => placement.placeAtPoint(placement.activePlacement!.signer.number, 200, 140, { left: 0, top: 0, width: 1000, height: 1000 }, { width: 595.28, height: 841.89 })}>
+          <button type="button" onClick={() => placement.placeAtPoint(placement.activePlacement!.signer.number, (0.1 + 160 / 595.28 / 2) * 1000, (0.1 + 46.5 / 841.89 / 2) * 1000, { left: 0, top: 0, width: 1000, height: 1000 }, { width: 595.28, height: 841.89 })}>
             Colocar firmas de prueba
           </button>
         )}
@@ -145,7 +145,7 @@ function goToReview() {
 
 function sendButton() {
   goToReview();
-  return screen.getByRole('button', { name: /enviar solicitud de firma/i });
+  return screen.getByRole('button', { name: translate('documentCreate.submit') });
 }
 
 /** La casilla de la card de Búsqueda Inteligente, que acompaña al botón de enviar. */
@@ -296,6 +296,7 @@ describe('CreateDocumentView', () => {
 
       const preview = document.getElementById('document-create-preview')!;
       const form = preview.closest('form');
+      const layout = form?.className;
       const stepSection = screen.getByRole('region', { name: 'Carga el documento' });
       expect(form).toHaveClass('grid-cols-1', '@min-[960px]/document-create:grid-cols-2');
       expect(stepSection.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -310,6 +311,7 @@ describe('CreateDocumentView', () => {
       expect(preview).toBeVisible();
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
       expect(screen.getByText('PASO 4 DE 5')).toBeVisible();
+      expect(form?.className).toBe(layout);
       expect(preview).toBeVisible();
 
       await placeSignatures(user);
@@ -356,7 +358,7 @@ describe('CreateDocumentView', () => {
       expect(screen.getByText('PASO 5 DE 5')).toBeVisible();
       expect(screen.queryByRole('button', { name: /colocar firmas de prueba/i })).not.toBeInTheDocument();
       expect(mutate).not.toHaveBeenCalled();
-      await user.click(screen.getByRole('button', { name: /enviar solicitud de firma/i }));
+      await user.click(screen.getByRole('button', { name: translate('documentCreate.submit') }));
       expect(mutate).toHaveBeenCalledTimes(1);
     });
 
@@ -378,7 +380,7 @@ describe('CreateDocumentView', () => {
       await placeSignatures(user);
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
       expect(screen.getByText('PASO 5 DE 5')).toBeVisible();
-      expect(screen.getByRole('button', { name: /enviar solicitud de firma/i })).toBeEnabled();
+      expect(screen.getByRole('button', { name: translate('documentCreate.submit') })).toBeEnabled();
       await user.click(screen.getByRole('button', { name: 'Volver' }));
       expect(screen.getByRole('button', { name: 'Agregar otra firma de Juan Pérez' })).toBeVisible();
       expect(screen.getByText('1 de 1 firmante listo')).toBeVisible();
@@ -499,10 +501,10 @@ describe('CreateDocumentView', () => {
               signatures: [
                 expect.objectContaining({
                   page: 1,
-                  xRatio: 0.1,
-                  yRatio: 0.1,
-                  widthRatio: 0.2,
-                  heightRatio: 0.08,
+                  xRatio: expect.closeTo(0.1),
+                  yRatio: expect.closeTo(0.1),
+                  widthRatio: expect.closeTo(160 / 595.28),
+                  heightRatio: expect.closeTo(46.5 / 841.89),
                 }),
               ],
             }),

@@ -46,9 +46,7 @@
     "title": "Editar rol",
     "description": "Selecciona el nuevo rol para {email} dentro de la organización.",
     "role": "Rol",
-    "rolePlaceholder": "Selecciona un rol",
-    "saving": "Guardando...",
-    "save": "Guardar"
+    "rolePlaceholder": "Selecciona un rol"
   },
   "invite": {
     "sent": "Invitación enviada correctamente",

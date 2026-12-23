@@ -63,6 +63,7 @@
     "controls": "Document controls",
     "previousPage": "Previous page",
     "currentPage": "Current page",
+    "lastPage": "Last page",
     "ofPages": "of {pageCount}",
     "nextPage": "Next page",
     "zoomOut": "Zoom out",
@@ -113,7 +114,11 @@
     "retry": "Retry",
     "back": "Back",
     "continue": "Continue",
-    "processing": "Processing..."
+    "processing": "Processing...",
+    "save": "Save",
+    "saving": "Saving...",
+    "delete": "Delete",
+    "deleting": "Deleting..."
   },
   "globalError": {
     "title": "Something went wrong",

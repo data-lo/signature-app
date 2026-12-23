@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { X } from 'lucide-react';
@@ -39,14 +40,15 @@ export default function DocumentsFilterChips({
           className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 py-1 pr-1 pl-2.5 text-xs text-foreground"
         >
           {chip.label}
-          <button
+          <Button
+            size="icon-inline"
+            variant="ghost"
             type="button"
             aria-label={t('removeChip', { label: chip.label })}
             onClick={() => onChange(chip.remove(filters))}
-            className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            <X className="size-3" />
-          </button>
+            <X />
+          </Button>
         </span>
       ))}
     </div>

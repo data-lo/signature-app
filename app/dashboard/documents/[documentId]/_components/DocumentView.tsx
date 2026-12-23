@@ -282,7 +282,7 @@ export default function DocumentView({
         {IS_CANCELLATION_REQUEST_ENABLED && document.canRequestCancellation && (
           <Button
             type="button"
-            variant="destructive"
+            variant="destructive-outline"
             onClick={() => cancellation.onOpenRequestDialog(true)}
           >
             {t('cancellation.request')}
@@ -292,7 +292,7 @@ export default function DocumentView({
         {document.canConfirmCancellation && (
           <Button
             type="button"
-            variant="destructive"
+            variant="destructive-outline"
             onClick={() => cancellation.onOpenConfirmDialog(true)}
           >
             {t('cancellation.confirm')}

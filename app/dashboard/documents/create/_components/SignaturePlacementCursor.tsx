@@ -65,7 +65,7 @@ export default function SignaturePlacementCursor({ pageNumber, pageSize, boxes, 
         <span
           aria-hidden
           className={cn('@container/signature-box pointer-events-none absolute flex items-center overflow-hidden rounded-[10px] border-2 border-dashed shadow-sm opacity-90', placement.signer.colorClassName, (collides || rejected) && 'border-destructive bg-red-50 text-destructive dark:bg-red-950')}
-          style={{ left: `${candidate.xRatio * 100}%`, top: `${candidate.yRatio * 100}%`, width: `${widthRatio * 100}%`, height: `${heightRatio * 100}%` }}
+          style={{ ...(!(collides || rejected) ? placement.signer.colorStyle.surface : {}), left: `${candidate.xRatio * 100}%`, top: `${candidate.yRatio * 100}%`, width: `${widthRatio * 100}%`, height: `${heightRatio * 100}%` }}
         >
           <SignatureBoxLabel signerNumber={placement.signer.number} label={placement.signer.label} detail={collides || rejected ? t('overlap') : t('clickToPlace', { number: placement.signer.signatures.length + 1 })} />
         </span>

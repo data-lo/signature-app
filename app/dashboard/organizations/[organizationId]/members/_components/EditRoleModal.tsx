@@ -187,7 +187,7 @@ export default function EditRoleModal({
             onClick={handleConfirm}
             disabled={!roleId || !rolesQuery.isSuccess || confirming}
           >
-            {confirming ? t('saving') : t('save')}
+            {tc(confirming ? 'saving' : 'save')}
           </Button>
         </DialogFooter>
       </DialogContent>

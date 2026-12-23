@@ -46,9 +46,7 @@
     "title": "Edit role",
     "description": "Select the new role for {email} within the organization.",
     "role": "Role",
-    "rolePlaceholder": "Select a role",
-    "saving": "Saving...",
-    "save": "Save"
+    "rolePlaceholder": "Select a role"
   },
   "invite": {
     "sent": "Invitation sent successfully",

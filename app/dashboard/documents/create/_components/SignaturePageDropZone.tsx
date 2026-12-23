@@ -1,6 +1,6 @@
 'use client';
 
-import type { RefObject } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { cn } from '@/lib/utils';
 import type { PageSizePt } from '@/lib/signature-geometry';
@@ -21,6 +21,7 @@ export interface PlacedBoxView {
   signerNumber: number;
   signatureNumber: number;
   colorClassName: string;
+  colorStyle: CSSProperties;
 }
 
 interface SignaturePageDropZoneProps {
@@ -127,6 +128,7 @@ export default function SignaturePageDropZone({
             signerNumber={box.signerNumber}
             signatureNumber={box.signatureNumber}
             colorClassName={box.colorClassName}
+            colorStyle={box.colorStyle}
             isRejected={isRejected}
             onDelete={() => onDeleteBox(box.collaboratorIndex, box.id)}
             editable={editable}

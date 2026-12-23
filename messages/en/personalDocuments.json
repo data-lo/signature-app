@@ -44,9 +44,7 @@
   },
   "deleteDialog": {
     "title": "Delete {label}?",
-    "description": "This action can't be undone. You'll have to upload the file again if you need it.",
-    "deleting": "Deleting...",
-    "confirm": "Delete"
+    "description": "This action can't be undone. You'll have to upload the file again if you need it."
   },
   "dropzone": {
     "typeNotAllowed": "File format not allowed",
@@ -63,25 +61,14 @@
     "description": "To change it you need to enter the password you use today.",
     "current": "Current password",
     "new": "New password",
-    "confirm": "Confirm new password",
-    "saving": "Saving...",
-    "save": "Save changes"
+    "confirm": "Confirm new password"
   },
   "card": {
     "optional": "(optional)",
     "stored": "Document saved",
     "open": "Open",
-    "delete": "Delete",
     "emptyPreview": "You'll see {name} here as soon as you choose the file, before saving it.",
     "selectFile": "Select the file"
-  },
-  "partial": {
-    "saving": "Saving...",
-    "save": "Save {name}"
-  },
-  "form": {
-    "saving": "Saving documents...",
-    "save": "Save documents"
   },
   "view": {
     "loading": "Loading your information...",
@@ -93,8 +80,6 @@
     "email": "Email",
     "notRegistered": "Not registered",
     "phone": "Phone",
-    "secondaryEmail": "Secondary email",
-    "saving": "Saving...",
-    "save": "Save changes"
+    "secondaryEmail": "Secondary email"
   }
 }

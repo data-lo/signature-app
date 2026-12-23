@@ -132,7 +132,7 @@ describe('PermissionsView', () => {
       permissions: ['ORGANIZATION.READ'],
     });
 
-    const [rowActionsTrigger] = screen.getAllByRole('button', { name: '' });
+    const rowActionsTrigger = screen.getByRole('button', { name: 'Acciones de Aprobar documentos' });
     await user.click(rowActionsTrigger);
     await user.click(await screen.findByRole('menuitem', { name: /modificar/i }));
 
@@ -158,7 +158,7 @@ describe('PermissionsView', () => {
       permissions: ['ORGANIZATION.READ'],
     });
 
-    const [rowActionsTrigger] = screen.getAllByRole('button', { name: '' });
+    const rowActionsTrigger = screen.getByRole('button', { name: 'Acciones de Aprobar documentos' });
     await user.click(rowActionsTrigger);
     await user.click(await screen.findByRole('menuitem', { name: /eliminar/i }));
 

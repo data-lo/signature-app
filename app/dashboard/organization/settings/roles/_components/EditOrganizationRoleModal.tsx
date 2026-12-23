@@ -116,7 +116,7 @@ export default function EditOrganizationRoleModal({
               {tc('cancel')}
             </Button>
             <Button type="submit" disabled={!isValid || confirming}>
-              {confirming ? t('saving') : t('save')}
+              {tc(confirming ? 'saving' : 'save')}
             </Button>
           </DialogFooter>
         </Form>

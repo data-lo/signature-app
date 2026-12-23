@@ -265,7 +265,7 @@ export default function SignupForm({
             <Button
               type="submit"
               disabled={registerMutation.isPending}
-              className="mt-2 h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]"
+              className="mt-2 w-full"
             >
               {registerMutation.isPending
                 ? t('submitting')

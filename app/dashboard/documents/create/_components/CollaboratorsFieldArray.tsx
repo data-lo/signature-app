@@ -7,7 +7,6 @@ import { BookUser, Plus } from 'lucide-react';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import CollaboratorFormItem from './CollaboratorFormItem';
 import CollaboratorRow from './CollaboratorRow';
@@ -15,6 +14,7 @@ import DirectoryContactsDialog from './DirectoryContactsDialog';
 import SortableCollaboratorItem, { type DragHandleProps } from './SortableCollaboratorItem';
 import IncludeMeAsSignerField from './IncludeMeAsSignerField';
 import RequiresOrderField from './RequiresOrderField';
+import { signerIndexAt } from './signer-colors';
 import { resolveSelfSignerSync } from '../_mappers/self-signer.mapper';
 import {
   collaboratorFromDirectoryContact,
@@ -93,18 +93,19 @@ export default function CollaboratorsFieldArray({ control, showParticipantOption
   function renderRow(row: (typeof rows)[number], orderIndex?: number, dragHandleProps?: DragHandleProps) {
     const { participant, index, id } = row;
     const canEdit = (!isSelfSigner(participant) && participant.source !== 'DIRECTORY') || (signatureType === 'ADVANCED' && participant.collaboratorType === 'SIGNER');
-    return <CollaboratorRow key={id} participant={participant} orderIndex={orderIndex} dragHandleProps={dragHandleProps} canEdit={canEdit} actionsDisabled={!!editor} onEdit={() => openEditor(participant, id)} onRemove={() => handleRemove(index)} />;
+    const signerIndex = participant.collaboratorType === 'SIGNER' ? signerIndexAt(rows.map((item) => item.participant), index) : undefined;
+    return <CollaboratorRow key={id} participant={participant} orderIndex={orderIndex} signerIndex={signerIndex} dragHandleProps={dragHandleProps} canEdit={canEdit} actionsDisabled={!!editor} onEdit={() => openEditor(participant, id)} onRemove={() => handleRemove(index)} />;
   }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" className="h-11 gap-2 rounded-xl px-4 font-semibold" disabled={!!editor} onClick={() => openEditor(emptySigner())}>
-            <Plus aria-hidden="true" className="size-4" />{t('participants.add')}
+          <Button type="button" variant="secondary" disabled={!!editor} onClick={() => openEditor(emptySigner())}>
+            <Plus aria-hidden="true" />{t('participants.add')}
           </Button>
-          <Button type="button" variant="outline" className="h-11 gap-2 rounded-xl border-border px-4 text-foreground hover:bg-muted hover:text-foreground" disabled={!!editor} onClick={() => setIsDirectoryOpen(true)}>
-            <BookUser aria-hidden="true" className="size-4 text-muted-foreground" />{t('participants.directory')}
+          <Button type="button" variant="outline" disabled={!!editor} onClick={() => setIsDirectoryOpen(true)}>
+            <BookUser aria-hidden />{t('participants.directory')}
           </Button>
         </div>
         {showParticipantOptions && <IncludeMeAsSignerField control={control} compact disabled={!!editor} />}
@@ -112,39 +113,43 @@ export default function CollaboratorsFieldArray({ control, showParticipantOption
 
       <DirectoryContactsDialog open={isDirectoryOpen} onOpenChange={setIsDirectoryOpen} onSelectSigner={(contact) => append(collaboratorFromDirectoryContact(contact, 'SIGNER'))} onSelectWitness={(contact) => append(collaboratorFromDirectoryContact(contact, 'WITNESS'))} />
 
-      <Separator />
+      {editor && <CollaboratorFormItem key={editor.fieldId ?? 'new'} participant={editor.participant} isNew={!editor.fieldId} signatureType={signatureType} onSave={saveParticipant} onCancel={closeEditor} />}
+
+      <div inert={!!editor} className={editor ? 'flex flex-col gap-6 opacity-50' : 'flex flex-col gap-6'}>
       <section aria-labelledby="signers-heading" className="flex flex-col gap-3">
         <h3 id="signers-heading" className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('participants.signersHeading', { count: signers.length })}</h3>
-        {showParticipantOptions && signers.length >= 2 && <RequiresOrderField control={control} />}
         {signers.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border px-4 py-6 text-center">
             <p className="text-sm font-semibold text-foreground">{t('participants.emptySignersTitle')}</p>
             <p className="mt-1 text-sm text-muted-foreground">{t('validation.atLeastOneSigner')}</p>
           </div>
-        ) : canReorder ? (
+        ) : (
+          <div className="overflow-hidden rounded-xl border border-border">
+          {showParticipantOptions && signers.length >= 2 && <RequiresOrderField control={control} disabled={!!editor} />}
+          {canReorder ? (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={signers.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
-              <div className="divide-y divide-border/70 rounded-xl border border-border">
+              <div className="divide-y divide-border/70">
                 {signers.map((row, index) => <SortableCollaboratorItem key={row.id} id={row.id}>{(dragHandleProps) => renderRow(row, index + 1, dragHandleProps)}</SortableCollaboratorItem>)}
               </div>
             </SortableContext>
           </DndContext>
-        ) : (
-          <div className="divide-y divide-border/70 rounded-xl border border-border">{signers.map((row) => renderRow(row))}</div>
+          ) : (
+            <div className="divide-y divide-border/70">{signers.map((row) => renderRow(row))}</div>
+          )}
+          </div>
         )}
       </section>
 
       {witnesses.length > 0 && (
         <>
-          <Separator />
           <section aria-labelledby="witnesses-heading" className="flex flex-col gap-3">
             <h3 id="witnesses-heading" className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('participants.witnessesHeading', { count: witnesses.length })}</h3>
             <div className="divide-y divide-border/70 rounded-xl border border-border">{witnesses.map((row) => renderRow(row))}</div>
           </section>
         </>
       )}
-
-      {editor && <CollaboratorFormItem key={editor.fieldId ?? 'new'} participant={editor.participant} isNew={!editor.fieldId} signatureType={signatureType} onSave={saveParticipant} onCancel={closeEditor} />}
+      </div>
     </div>
   );
 }

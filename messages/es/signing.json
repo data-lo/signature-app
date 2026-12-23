@@ -4,8 +4,6 @@
     "hint": "Dibuja tu firma con el mouse, el dedo o un lápiz óptico.",
     "cancel": "Cancelar",
     "clear": "Limpiar",
-    "saving": "Guardando...",
-    "save": "Guardar mi firma",
     "canvasLabel": "Área para dibujar tu firma"
   },
   "biometric": {

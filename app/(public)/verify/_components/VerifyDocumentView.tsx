@@ -137,17 +137,15 @@ export function VerifyDocumentView() {
 
             <Button
               type="submit"
-              size="lg"
-              className="min-h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]"
               disabled={!canVerify}
             >
               {isPending ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  <Loader2 className="animate-spin" aria-hidden />
                   {t('page.verifying')}
                 </>
               ) : (
-                <><SearchCheck className="size-4" aria-hidden />{t('page.verify')}</>
+                <><SearchCheck aria-hidden />{t('page.verify')}</>
               )}
             </Button>
 

@@ -55,7 +55,7 @@ export function PdfLoadErrorMessage({ onRetry }: { onRetry: () => void }) {
       className="mt-20 flex flex-col items-center gap-3 px-6 text-center"
     >
       <ErrorAlert message={t('loadError')} />
-      <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+      <Button type="button" variant="outline" onClick={onRetry}>
         <RotateCw aria-hidden />
         {t('retry')}
       </Button>

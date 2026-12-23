@@ -21,6 +21,7 @@ jest.mock('@/lib/hooks/useCurrentUser', () => ({
 jest.mock('@/lib/store/useAuthStore', () => ({
   useAuthStore: (selector: (state: unknown) => unknown) =>
     selector({
+      accountsList: [],
       activeAccount: {
         id: 'acc-1',
         accountType: 'PERSONAL',
@@ -34,9 +35,8 @@ jest.mock('@/lib/hooks/useOrganizationPlanAccess', () => ({
 jest.mock('@/lib/hooks/usePermissions', () => ({
   usePermissions: () => ({ authorization: { permissions: mockPermissions } }),
 }));
-jest.mock('./AccountSwitcher', () => ({
-  __esModule: true,
-  default: () => null,
+jest.mock('@/lib/hooks/useSwitchActiveAccount', () => ({
+  useSwitchActiveAccount: () => ({ switchActiveAccount: jest.fn(), isSwitching: false }),
 }));
 jest.mock('@/components/theme-toggle', () => ({ ThemeToggle: () => null }));
 
@@ -280,12 +280,12 @@ describe('AppSidebar — desplazamiento de las entradas', () => {
     );
   });
 
-  it('"Cerrar sesión" queda fuera del área que se desplaza', () => {
+  it('el perfil queda fuera del área que se desplaza', () => {
     const { container } = renderSidebar();
 
     const content = container.querySelector('[data-slot="sidebar-content"]')!;
-    const logout = screen.getByRole('button', { name: /cerrar sesión/i });
-    expect(content).not.toContainElement(logout);
-    expect(logout.closest('[data-slot="sidebar-footer"]')).not.toBeNull();
+    const profile = screen.getByRole('button', { name: 'Ana López' });
+    expect(content).not.toContainElement(profile);
+    expect(profile.closest('[data-slot="sidebar-footer"]')).not.toBeNull();
   });
 });

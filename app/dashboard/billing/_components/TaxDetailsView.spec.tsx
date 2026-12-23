@@ -217,7 +217,7 @@ describe('TaxDetailsView', () => {
 
       await fillLegalPerson(user);
       await user.click(
-        screen.getByRole('button', { name: 'Guardar datos fiscales' }),
+        screen.getByRole('button', { name: 'Guardar' }),
       );
 
       await waitFor(() =>
@@ -244,7 +244,7 @@ describe('TaxDetailsView', () => {
       await user.type(screen.getByLabelText(/^rfc/i), 'LOPA800101AB1');
       await user.type(screen.getByLabelText(/código postal fiscal/i), '066');
       await user.click(
-        screen.getByRole('button', { name: 'Guardar datos fiscales' }),
+        screen.getByRole('button', { name: 'Guardar' }),
       );
 
       expect(
@@ -302,7 +302,7 @@ describe('TaxDetailsView', () => {
         /razón social \/ nombre legal/i,
       );
       expect(legalName).toHaveValue('ACME SA DE CV');
-      const submit = screen.getByRole('button', { name: 'Guardar cambios' });
+      const submit = screen.getByRole('button', { name: 'Guardar' });
       expect(submit).toBeDisabled();
 
       await user.clear(legalName);
@@ -338,7 +338,7 @@ describe('TaxDetailsView', () => {
         /razón social \/ nombre legal/i,
       );
       await user.type(legalName, ' 2');
-      await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
       expect(
         await screen.findByText(
@@ -361,10 +361,10 @@ describe('TaxDetailsView', () => {
 
       renderWithProviders(<TaxDetailsView />, { permissions: MANAGER });
 
-      await screen.findByRole('button', { name: 'Guardar datos fiscales' });
+      await screen.findByRole('button', { name: 'Guardar' });
       await fillLegalPerson(user);
       await user.click(
-        screen.getByRole('button', { name: 'Guardar datos fiscales' }),
+        screen.getByRole('button', { name: 'Guardar' }),
       );
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -372,8 +372,8 @@ describe('TaxDetailsView', () => {
       );
       await waitFor(() => expect(mockedGet).toHaveBeenCalledTimes(2));
       expect(
-        await screen.findByRole('button', { name: 'Guardar cambios' }),
-      ).toBeInTheDocument();
+        await screen.findByRole('button', { name: 'Guardar' }),
+      ).toBeDisabled();
     });
   });
 });

@@ -4,7 +4,7 @@ import * as React from 'react';
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
 
 import { cn } from '@/lib/utils';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, type ButtonProps } from '@/components/ui/button';
 
 /**
  * Variante de `dialog.tsx` para interrupciones que el usuario tiene que reconocer: a diferencia
@@ -132,13 +132,13 @@ function AlertDialogDescription({
 
 /** Acción que confirma y cierra. En un aviso de una sola salida, es el único botón. */
 function AlertDialogAction({
-  className,
+  variant,
   ...props
-}: AlertDialogPrimitive.Close.Props) {
+}: AlertDialogPrimitive.Close.Props & Pick<ButtonProps, 'variant'>) {
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-action"
-      className={cn(buttonVariants(), className)}
+      render={<Button variant={variant} />}
       {...props}
     />
   );

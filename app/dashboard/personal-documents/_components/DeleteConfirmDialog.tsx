@@ -52,7 +52,7 @@ export default function DeleteConfirmDialog({
             onClick={onConfirm}
             disabled={confirming}
           >
-            {confirming ? t('deleting') : t('confirm')}
+            {tc(confirming ? 'deleting' : 'delete')}
           </Button>
         </DialogFooter>
       </DialogContent>

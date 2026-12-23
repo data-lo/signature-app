@@ -2,7 +2,6 @@
   "columns": {
     "index": "Índice",
     "document": "Documento",
-    "creator": "Creado por",
     "participation": "Participación",
     "status": "Estado",
     "lastActivityAt": "Última actividad",
@@ -86,6 +85,7 @@
   "rowActions": {
     "label": "Acciones de {fileName}",
     "sign": "Firmar",
+    "review": "Revisar",
     "downloading": "Descargando...",
     "download": "Descargar",
     "viewParticipants": "Ver participantes",
@@ -115,7 +115,7 @@
   },
   "signatureTypes": {
     "SIMPLE": "Simple",
-    "FIEL": "E.Firma",
+    "FIEL": "FIEL",
     "BIOMETRIC": "Biométrica"
   },
   "participation": {
@@ -127,7 +127,6 @@
     "empty": "No hay documentos para mostrar.",
     "label": "Tabla de documentos",
     "loading": "Cargando documentos",
-    "taxId": "RFC: {taxId}",
     "pageSize": "Documentos por página",
     "firstPage": "Primera página",
     "previousPage": "Página anterior",

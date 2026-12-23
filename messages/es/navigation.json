@@ -35,6 +35,9 @@
     "roles": "Administra los roles de tu organización. Los roles personalizados sólo usan los permisos técnicos del catálogo.",
     "createOrganization": "Crea un espacio de trabajo para colaborar con tu equipo y gestionar sus documentos."
   },
+  "activeAccount": "Cuenta activa",
+  "language": "Idioma",
+  "appearance": "Apariencia",
   "accountSwitcher": {
     "personalAccount": "Mi cuenta personal",
     "organization": "Organización",

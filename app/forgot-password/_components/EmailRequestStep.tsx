@@ -69,7 +69,7 @@ export default function EmailRequestStep({ onSuccess }: EmailRequestStepProps) {
 
             {requestError && <ErrorAlert message={requestError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]">
+            <Button type="submit" disabled={isSubmitting} className="w-full">
               {isSubmitting ? t('emailStep.submitting') : t('emailStep.submit')}
             </Button>
           </FieldGroup>

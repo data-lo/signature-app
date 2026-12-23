@@ -53,14 +53,13 @@ export function AuditXmlDownload({ documentId }: { documentId: string }) {
         <Button
           type="button"
           variant="outline"
-          size="sm"
           disabled={downloading}
           onClick={handleDownload}
         >
           {downloading ? (
-            <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            <Loader2 className="animate-spin" aria-hidden />
           ) : (
-            <Download className="size-3.5" aria-hidden />
+            <Download aria-hidden />
           )}
           {t('downloads.audit')}
         </Button>

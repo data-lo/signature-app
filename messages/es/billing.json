@@ -94,10 +94,7 @@
     "invoiceUsage": "Uso de CFDI",
     "invoiceUsagePlaceholder": "Selecciona el uso de CFDI",
     "invoiceUsageDescription": "Sólo se listan los usos permitidos para el régimen elegido.",
-    "choosePersonTypeFirst": "Elige primero el tipo de persona.",
-    "saving": "Guardando...",
-    "saveChanges": "Guardar cambios",
-    "save": "Guardar datos fiscales"
+    "choosePersonTypeFirst": "Elige primero el tipo de persona."
   },
   "view": {
     "emptyReadOnly": "Esta cuenta todavía no tiene datos fiscales registrados. Pide a quien administra la facturación que los capture.",

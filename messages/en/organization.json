@@ -51,8 +51,6 @@
       "address": "Address",
       "domainAllowed": "Allowed domain"
     },
-    "saving": "Saving...",
-    "save": "Save changes",
     "title": "General information",
     "description": "The details your organization uses to identify itself inside and outside Firmalo.",
     "selectOrganization": "Select an organization to see its information.",
@@ -69,10 +67,10 @@
     "warning": "If you turn off this option, you won't be able to use our smart search.",
     "readOnly": "Only people who can edit the organization's information can change this option.",
     "title": "Smart search",
-    "description": "We analyze the content of your documents so you can find them by what they say and not just by their name.",
-    "saving": "Saving..."
+    "description": "We analyze the content of your documents so you can find them by what they say and not just by their name."
   },
   "permissions": {
+    "rowActions": "Actions for {name}",
     "validation": {
       "nameRequired": "The name is required"
     },
@@ -92,14 +90,10 @@
     "createAction": "Create",
     "deleteTitle": "Delete this permission?",
     "deleteDescription": "Are you sure you want to delete \"{name}\" from the catalog? It will also be removed from any member who had it assigned.",
-    "deleting": "Deleting...",
-    "delete": "Delete",
     "editTitle": "Edit permission",
     "editDescription": "Update this permission's name or status.",
     "active": "Active",
     "inactive": "Inactive",
-    "saving": "Saving...",
-    "save": "Save",
     "status": "Status",
     "edit": "Edit",
     "selectOrganization": "Select an organization to manage its permissions.",
@@ -128,8 +122,6 @@
     "createAction": "Create",
     "editTitle": "Edit role",
     "editDescription": "Change {name}'s name or permissions.",
-    "saving": "Saving...",
-    "save": "Save",
     "checkboxes": {
       "releasedNotice": "{released} was also unchecked because it requires «{required}».",
       "loadError": "The permission catalog couldn't be loaded.",

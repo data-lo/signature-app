@@ -227,7 +227,7 @@ export default function MembersTable({
                     */
                     <Popover>
                       <PopoverTrigger
-                        render={<Button variant="ghost" size="sm" />}
+                        render={<Button variant="ghost" />}
                       >
                         {t('permissionCount', { count: permissions.length })}
                       </PopoverTrigger>

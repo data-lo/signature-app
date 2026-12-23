@@ -4,8 +4,6 @@
     "hint": "Draw your signature with your mouse, finger or a stylus.",
     "cancel": "Cancel",
     "clear": "Clear",
-    "saving": "Saving...",
-    "save": "Save my signature",
     "canvasLabel": "Area to draw your signature"
   },
   "biometric": {

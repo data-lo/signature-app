@@ -9,11 +9,10 @@ import { WHATSAPP_CONTACT_CONTENT_CLEARANCE_CLASS } from '@/components/whatsapp-
 import AppSidebar from '../../_components/AppSidebar';
 import { DocumentsCountProvider } from '../../_components/DocumentsCountContext';
 import AuthProvider from './AuthProvider';
-import DashboardBreadcrumbs from './DashboardBreadcrumbs';
 import OrganizationPlanGuard from './OrganizationPlanGuard';
 
 /**
- * La parte cliente del dashboard: barra lateral, migas y guarda de plan.
+ * La parte cliente del dashboard: barra lateral y guarda de plan.
  *
  * Se separó del layout cuando éste pasó a ser un Server Component: el layout necesita ser
  * asíncrono para leer la cookie de cuenta activa y pedir los permisos antes de renderizar, y un
@@ -50,7 +49,6 @@ export default function DashboardShell({
             <header className="sticky top-0 z-20 flex h-12 items-center border-b border-border bg-background px-4 md:hidden">
               <SidebarTrigger />
             </header>
-            <DashboardBreadcrumbs />
             <OrganizationPlanGuard>{children}</OrganizationPlanGuard>
           </SidebarInset>
         </SidebarProvider>

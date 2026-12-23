@@ -87,7 +87,6 @@ export default function ApproverUserField({
         <Button
           type="button"
           variant="outline"
-          size="sm"
           onClick={() => void approversQuery.refetch()}
           disabled={approversQuery.isFetching}
         >

@@ -89,6 +89,7 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
   const activeAccountId = useAuthStore((state) => state.activeAccount?.id);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const t = useTranslations('billing.form');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const personTypeOptions = PERSON_TYPE_OPTIONS.map((option) => ({
     value: option.value,
@@ -267,14 +268,9 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
         <div>
           <Button
             type="submit"
-            size="sm"
             disabled={saving || (exists && !isDirty)}
           >
-            {saving
-              ? t('saving')
-              : exists
-                ? t('saveChanges')
-                : t('save')}
+            {tc(saving ? 'saving' : 'save')}
           </Button>
         </div>
       </FieldGroup>

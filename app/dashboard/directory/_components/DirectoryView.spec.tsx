@@ -249,7 +249,7 @@ describe('DirectoryView', () => {
     await user.clear(lastName);
     await user.type(lastName, 'López');
     await user.click(
-      within(dialog).getByRole('button', { name: 'Guardar cambios' }),
+      within(dialog).getByRole('button', { name: 'Guardar' }),
     );
 
     await waitFor(() =>

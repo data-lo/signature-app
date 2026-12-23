@@ -51,20 +51,20 @@ export default function DocumentsViewTabs({
       onValueChange={(next) => {
         if (next !== value) onChange(next as DocumentView);
       }}
-      className="mb-5 border-b border-border"
+      className="mb-6 border-b border-border"
     >
       <div className="-mb-px overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <TabsList
           variant="line"
           aria-label={t('documents.views.label')}
-          className="h-auto gap-7 p-0 group-data-horizontal/tabs:!h-auto sm:gap-8"
+          className="h-auto gap-6 p-0 group-data-horizontal/tabs:!h-auto"
         >
           {DOCUMENT_INBOX_TABS.map((view) => (
             <TabsTrigger
               key={view}
               value={view}
               aria-controls={controlsId}
-              className="h-auto flex-none rounded-none px-0 pt-2 pb-4 text-base font-normal text-muted-foreground after:!bottom-0 after:h-[2px] after:bg-primary hover:text-foreground data-active:font-semibold data-active:text-primary"
+              className="h-auto flex-none rounded-none px-0 pt-2 pb-4 text-sm font-medium text-muted-foreground after:!bottom-0 after:h-[2px] after:bg-primary hover:text-foreground data-active:font-semibold data-active:text-primary dark:data-active:text-blue-300"
             >
               {t(DOCUMENT_VIEW_LABELS[view])}
             </TabsTrigger>

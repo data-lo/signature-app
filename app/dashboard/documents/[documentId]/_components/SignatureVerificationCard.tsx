@@ -58,7 +58,7 @@ export default function SignatureVerificationCard({
       {!codeRequested ? (
         <Button
           type="button"
-          className={inline ? 'h-11 w-full text-base font-semibold' : 'w-full'}
+          className="w-full"
           disabled={isRequestingCode}
           onClick={onRequestCode}
         >
@@ -76,7 +76,7 @@ export default function SignatureVerificationCard({
           />
           <Button
             type="button"
-            className={inline ? 'h-11 w-full text-base font-semibold' : 'w-full'}
+            className="w-full"
             disabled={isVerifyingCode || !codeInput}
             onClick={onVerifyCode}
           >
@@ -85,8 +85,8 @@ export default function SignatureVerificationCard({
           </Button>
           <Button
             type="button"
-            variant={inline ? 'outline' : 'ghost'}
-            className={inline ? 'h-11 w-full' : undefined}
+            variant="outline"
+            className="w-full"
             disabled={isRequestingCode}
             onClick={onRequestCode}
           >

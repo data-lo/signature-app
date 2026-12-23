@@ -45,18 +45,14 @@ function ToggleChip({
   children: React.ReactNode;
 }) {
   return (
-    <button
+    <Button
+      variant={active ? 'default' : 'outline'}
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
-        active
-          ? 'border-primary bg-primary text-primary-foreground hover:border-primary-hover hover:bg-primary-hover'
-          : 'border-border text-muted-foreground hover:bg-muted'
-      }`}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -200,7 +196,6 @@ export default function DocumentsFilterPanel({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
           onClick={() =>
             onChange({
               ...DEFAULT_DOCUMENTS_FILTERS,

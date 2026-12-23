@@ -31,6 +31,7 @@ export default function SignatureDrawer({
   alignActions?: 'default' | 'end';
 }) {
   const t = useTranslations('signing.drawer');
+  const tc = useTranslations('common.actions');
   const padRef = useRef<SignaturePadHandle>(null);
   const [hasStroke, setHasStroke] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,11 +73,11 @@ export default function SignatureDrawer({
 
       {error && <ErrorAlert message={<>{error}</>} />}
 
-      <div className={alignActions === 'end' ? 'flex flex-wrap justify-end gap-2 [&_button]:min-h-11 [&_button]:px-4' : 'flex flex-wrap gap-2'}>
+      <div className={alignActions === 'end' ? 'flex flex-wrap justify-end gap-2' : 'flex flex-wrap gap-2'}>
         {onCancel && (
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             onClick={onCancel}
             disabled={saving}
           >
@@ -90,23 +91,23 @@ export default function SignatureDrawer({
           onClick={handleClear}
           disabled={!hasStroke || saving}
         >
-          <Eraser className="size-4" aria-hidden />
+          <Eraser aria-hidden />
           {t('clear')}
         </Button>
 
         <Button
           type="button"
-          className={alignActions === 'end' ? 'bg-[#3a5895] font-semibold text-white hover:bg-[#2a407a]' : 'flex-1'}
+          className={alignActions === 'end' ? undefined : 'flex-1'}
           onClick={handleSave}
           disabled={!hasStroke || saving}
         >
           {saving ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-              {t('saving')}
+              <Loader2 className="animate-spin" aria-hidden />
+              {tc('saving')}
             </>
           ) : (
-            (saveLabel ?? t('save'))
+            (saveLabel ?? tc('save'))
           )}
         </Button>
       </div>

@@ -37,10 +37,10 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, need
         {needsSetup && <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <AlertDescription className="text-amber-900 dark:text-amber-200">{t('guided.setUpSimple')}</AlertDescription>
         </Alert>}
-        {needsSetup && <Link href="/dashboard/personal-documents/identity" className={buttonVariants({ variant: 'outline', className: 'h-11 w-full' })}>{t('sign.setUpMySignature')}</Link>}
+        {needsSetup && <Link href="/dashboard/personal-documents/identity" className={buttonVariants({ variant: 'outline', className: 'w-full' })}>{t('sign.setUpMySignature')}</Link>}
         <div className="flex flex-col gap-3">
-          <Button type="button" className="h-11 w-full text-base font-semibold" disabled={needsSetup} onClick={() => onStepChange(2)}>{t('continue')}</Button>
-          {canReject && <Button type="button" variant="outline" className="h-11 w-full border-destructive/50 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive" onClick={onReject}>{t('rejectDocument')}</Button>}
+          <Button type="button" className="w-full" disabled={needsSetup} onClick={() => onStepChange(2)}>{t('continue')}</Button>
+          {canReject && <Button type="button" variant="destructive-outline" className="w-full" onClick={onReject}>{t('rejectDocument')}</Button>}
         </div>
       </> : <>
         <h2 className="text-lg font-semibold">{t('guided.confirmTitle')}</h2>
@@ -51,11 +51,11 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, need
         </Alert>
         {signing.geoBlockedReason && <ErrorAlert message={signing.geoBlockedReason === tr(GEOLOCATION_ERROR_MESSAGES['permission-denied']) ? tr(GEOLOCATION_PERMISSION_INSTRUCTION) : tr('common.geolocation.cannotSign', { reason: signing.geoBlockedReason })} />}
         {requiresVerification ? <SignatureVerificationCard {...verification} inline /> : <>
-          <Button type="button" className="h-11 w-full text-base font-semibold" disabled={busy || needsSetup} onClick={signing.onSign}>
+          <Button type="button" className="w-full" disabled={busy || needsSetup} onClick={signing.onSign}>
             <Signature aria-hidden="true" />{signing.isRequestingLocation ? t('sign.gettingLocation') : signing.isSigning ? t('sign.signing') : t('sign.sign')}
           </Button>
         </>}
-        <Button type="button" variant="outline" className="h-11 w-full" disabled={busy} onClick={() => onStepChange(1)}>{t('guided.backToReview')}</Button>
+        <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => onStepChange(1)}>{t('guided.backToReview')}</Button>
       </>}
     </section>
   );

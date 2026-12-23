@@ -79,7 +79,6 @@ export function SealDownloads({
       <Button
         type="button"
         variant="outline"
-        size="sm"
         disabled={!sealEvidence.integrityFileBase64}
         onClick={() => {
           if (!sealEvidence.integrityFileBase64) return;
@@ -89,14 +88,13 @@ export function SealDownloads({
           );
         }}
       >
-        <Download className="size-3.5" aria-hidden />
+        <Download aria-hidden />
         {t('downloads.nom151')}
       </Button>
 
       <Button
         type="button"
         variant="outline"
-        size="sm"
         disabled={!sealEvidence.timestampFileBase64}
         onClick={() => {
           if (!sealEvidence.timestampFileBase64) return;
@@ -106,21 +104,20 @@ export function SealDownloads({
           );
         }}
       >
-        <Download className="size-3.5" aria-hidden />
+        <Download aria-hidden />
         {t('downloads.timestamp')}
       </Button>
 
       <Button
         type="button"
         variant="outline"
-        size="sm"
         disabled={!downloads.canonical || downloadingCanonical}
         onClick={handleCanonicalDownload}
       >
         {downloadingCanonical ? (
-          <Loader2 className="size-3.5 animate-spin" aria-hidden />
+          <Loader2 className="animate-spin" aria-hidden />
         ) : (
-          <Download className="size-3.5" aria-hidden />
+          <Download aria-hidden />
         )}
         {t('downloads.canonical')}
       </Button>

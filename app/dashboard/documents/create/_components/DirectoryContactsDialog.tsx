@@ -173,7 +173,7 @@ function DirectoryContactRow({
   const fullName = `${contact.firstName} ${contact.lastName}`;
 
   return (
-    <li className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-0">
+    <li className="flex flex-col gap-3 border-b border-border py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-col">
         <span className="truncate font-medium text-foreground">{fullName}</span>
         <span className="truncate text-xs text-muted-foreground">
@@ -181,25 +181,23 @@ function DirectoryContactRow({
           {!contact.linkedUserId && ` · ${t('directory.noAccount')}`}
         </span>
       </div>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex flex-wrap gap-2 sm:shrink-0">
         <Button
           type="button"
           variant="outline"
-          size="sm"
           aria-label={t('directory.addAsWitness', { name: fullName })}
           onClick={onSelectWitness}
         >
-          <Eye className="size-3.5" />
+          <Eye />
           {t('participants.witness')}
         </Button>
         <Button
           type="button"
           variant="outline"
-          size="sm"
           aria-label={t('directory.addAsSigner', { name: fullName })}
           onClick={onSelectSigner}
         >
-          <UserPlus className="size-3.5" />
+          <UserPlus />
           {t('participants.signer')}
         </Button>
       </div>

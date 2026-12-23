@@ -5,7 +5,7 @@ import { translate, type Translate } from '@/lib/i18n/global-translator';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { KeyRound, Loader2 } from 'lucide-react';
+import { Signature, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -160,9 +160,9 @@ export default function SessionAdvancedSignatureFlow({
             onClick={() => setDialogOpen(true)}
           >
             {signing ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
+              <Loader2 className="animate-spin" aria-hidden />
             ) : (
-              <KeyRound className="size-4" aria-hidden />
+              <Signature aria-hidden />
             )}
             {signing ? t('signing') : t('sign')}
           </Button>

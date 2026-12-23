@@ -119,7 +119,7 @@ export default function DocumentApprovalActions({
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="destructive-outline"
             disabled={isDeciding}
             onClick={() => setIsRejecting(true)}
           >

@@ -15,6 +15,8 @@ function renderBox(overrides: Partial<Parameters<typeof SignatureBox>[0]> = {}) 
         widthRatio={0.2}
         heightRatio={0.08}
         label="ANA GÓMEZ"
+        signerNumber={1}
+        signatureNumber={1}
         colorClassName="border-blue-300 bg-blue-50"
         isRejected={false}
         onDelete={onDelete}
@@ -32,12 +34,13 @@ describe('SignatureBox', () => {
     expect(screen.queryByRole('button', { name: /eliminar firma/i })).not.toBeInTheDocument();
     expect(screen.getByText('ANA GÓMEZ').parentElement).not.toHaveAttribute('aria-roledescription', 'draggable');
   });
-  it('muestra el nombre del firmante centrado y en mayúsculas (Escenario 1 de la historia)', () => {
+  it('muestra el número y nombre del firmante y el número de firma', () => {
     renderBox({ label: 'ANA GÓMEZ' });
 
     const label = screen.getByText('ANA GÓMEZ');
     expect(label).toBeInTheDocument();
-    expect(label.parentElement).not.toHaveClass('uppercase');
+    expect(label.parentElement).toHaveTextContent('1. ANA GÓMEZ');
+    expect(screen.getByText('Firma · #1')).toBeVisible();
   });
 
   it('no renderiza ningún control de redimensionamiento (Escenario 5 de la historia)', () => {
@@ -51,6 +54,8 @@ describe('SignatureBox', () => {
           widthRatio={0.2}
           heightRatio={0.08}
           label="ANA GÓMEZ"
+          signerNumber={1}
+          signatureNumber={1}
           colorClassName="border-blue-300 bg-blue-50"
           isRejected={false}
           onDelete={jest.fn()}

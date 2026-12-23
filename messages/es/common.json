@@ -63,6 +63,7 @@
     "controls": "Controles del documento",
     "previousPage": "Página anterior",
     "currentPage": "Página actual",
+    "lastPage": "Última página",
     "ofPages": "de {pageCount}",
     "nextPage": "Página siguiente",
     "zoomOut": "Alejar",
@@ -113,7 +114,11 @@
     "retry": "Reintentar",
     "back": "Volver",
     "continue": "Continuar",
-    "processing": "Procesando..."
+    "processing": "Procesando...",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "delete": "Eliminar",
+    "deleting": "Eliminando..."
   },
   "globalError": {
     "title": "Algo salió mal",

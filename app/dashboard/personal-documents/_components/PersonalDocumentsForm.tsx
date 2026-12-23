@@ -35,7 +35,7 @@ import PersonalDocumentCard from './PersonalDocumentCard';
 import { Form } from '@/components/form/form';
 
 export default function PersonalDocumentsForm() {
-  const t = useTranslations('personalDocuments.form');
+  const tc = useTranslations('common.actions');
   const {
     handleSubmit,
     setValue,
@@ -100,9 +100,7 @@ export default function PersonalDocumentsForm() {
         className="w-full sm:w-auto sm:self-start"
         disabled={!isValid || uploadMutation.isPending}
       >
-        {uploadMutation.isPending
-          ? t('saving')
-          : t('save')}
+        {tc(uploadMutation.isPending ? 'saving' : 'save')}
       </Button>
     </Form>
   );

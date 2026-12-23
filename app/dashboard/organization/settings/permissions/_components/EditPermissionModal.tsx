@@ -90,7 +90,7 @@ export default function EditPermissionModal({
             onClick={handleConfirm}
             disabled={!name.trim() || confirming}
           >
-            {confirming ? t('saving') : t('save')}
+            {tc(confirming ? 'saving' : 'save')}
           </Button>
         </DialogFooter>
       </DialogContent>

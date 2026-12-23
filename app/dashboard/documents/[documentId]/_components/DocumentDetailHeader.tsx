@@ -42,8 +42,8 @@ export default function DocumentDetailHeader({ documentId, fileName, creator, sh
       description={t('header.requestedBy', { creator })}
       actions={
         <>
-          <Button type="button" className="h-11 gap-2 px-4 font-semibold" disabled={download.isPending} onClick={() => download.mutate(documentId)}>
-            {download.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
+          <Button type="button" disabled={download.isPending} onClick={() => download.mutate(documentId)}>
+            {download.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
             {download.isPending ? t('header.preparingDownload') : t('header.download')}
           </Button>
           {shareAction}

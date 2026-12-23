@@ -291,10 +291,10 @@ export default function DocumentCreditPurchaseForm({
       ) : null}
 
       <DialogFooter>
-        <Button type="submit" variant="brand" disabled={!canSubmit}>
+        <Button type="submit" disabled={!canSubmit}>
           {isBusy ? (
             <>
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="animate-spin" />
               {t('redirecting')}
             </>
           ) : (

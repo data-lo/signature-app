@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Loader2 } from 'lucide-react';
@@ -44,13 +45,13 @@ export default function IdentitySignatureView() {
     return (
       <div className="flex flex-col items-start gap-3">
         <ErrorAlert message={t('loadError')} />
-        <button
+        <Button
+          variant="outline"
           type="button"
-          className="text-sm underline"
           onClick={() => refetch()}
         >
           {t('retry')}
-        </button>
+        </Button>
       </div>
     );
   }

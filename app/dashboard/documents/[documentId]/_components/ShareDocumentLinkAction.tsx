@@ -50,20 +50,16 @@ export default function ShareDocumentLinkAction({
       <Button
         type="button"
         variant={compact ? 'ghost' : 'outline'}
-        className={
-          compact
-            ? 'w-full text-primary hover:bg-primary/10 hover:text-primary'
-            : publicLink ? 'h-11 px-4 font-semibold' : 'w-full'
-        }
+        className={publicLink ? undefined : 'w-full'}
         disabled={status === 'copying'}
         onClick={onShare}
       >
         {status === 'copying' ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2 className="animate-spin" />
         ) : status === 'copied' && !publicLink ? (
-          <Check className="size-4" />
+          <Check />
         ) : (
-          <Link2 className="size-4" />
+          <Link2 />
         )}
         {label}
       </Button>
@@ -86,7 +82,6 @@ export default function ShareDocumentLinkAction({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
             className="self-end"
             onClick={onDismissFallback}
           >

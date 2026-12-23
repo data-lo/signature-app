@@ -3,7 +3,7 @@
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import { CheckCircle2, ExternalLink } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import {
   Card,
   CardAction,
@@ -59,6 +59,7 @@ export default function PersonalDocumentCard({
   optional,
 }: PersonalDocumentCardProps) {
   const t = useTranslations('personalDocuments.card');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const isStored = storedUrl !== null;
 
@@ -84,35 +85,25 @@ export default function PersonalDocumentCard({
         {isStored && (
           <CardAction className="flex items-center gap-1">
             {showOpen && (
-              <Button
+              <ButtonLink
+                href={storedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 variant="ghost"
-                size="sm"
-                render={
-                  <a
-                    href={storedUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
               >
                 <ExternalLink className="size-4" />
                 {t('open')}
-              </Button>
+              </ButtonLink>
             )}
             {onDelete && (
               <Button
                 type="button"
-                variant={deleteVariant}
-                size="sm"
-                className={
-                  deleteVariant === 'ghost'
-                    ? 'text-destructive hover:text-destructive'
-                    : undefined
-                }
+                variant={deleteVariant === 'ghost' ? 'destructive-ghost' : 'destructive-outline'}
+                aria-description={tr(config.label)}
                 disabled={deleting}
                 onClick={onDelete}
               >
-                {t('delete')}
+                {tc('delete')}
               </Button>
             )}
           </CardAction>

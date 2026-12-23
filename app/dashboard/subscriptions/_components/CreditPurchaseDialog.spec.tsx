@@ -381,12 +381,12 @@ describe('CreditPurchaseDialog', () => {
       [
         'document',
         /comprar documentos/i,
-        'No se pueden comprar documentos para este plan',
+        translate(CREDIT_PURCHASE_TEXTS.document.unavailableMessage),
       ],
       [
         'biometric',
         /comprar firmas biométricas/i,
-        'No se pueden comprar firmas biométricas para este plan',
+        translate(CREDIT_PURCHASE_TEXTS.biometric.unavailableMessage),
       ],
     ] as const)(
       '%s: sin oferta queda deshabilitado con su advertencia específica',

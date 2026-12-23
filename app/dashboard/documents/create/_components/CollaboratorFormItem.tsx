@@ -8,7 +8,6 @@ import { FormInput } from '@/components/form/form-input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
 import { formatPersonName } from '@/lib/format-person-name';
 import { useTranslate } from '@/lib/i18n/use-translate';
 import {
@@ -46,6 +45,7 @@ export default function CollaboratorFormItem({
   onCancel,
 }: CollaboratorFormItemProps) {
   const t = useTranslations('documentCreate');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const [restrictTaxId, setRestrictTaxId] = useState(
     participant.collaboratorType === 'SIGNER' && Boolean(participant.signerTaxId?.trim()),
@@ -103,7 +103,7 @@ export default function CollaboratorFormItem({
   return (
     <section
       aria-labelledby="participant-editor-title"
-      className="@container flex flex-col gap-5 rounded-xl border border-primary/25 bg-primary/[0.035] p-4 sm:p-5 [&_[data-slot=field-label]]:text-slate-700 dark:[&_[data-slot=field-label]]:text-slate-200"
+      className="@container flex flex-col gap-5 rounded-xl border border-border bg-muted/30 p-4 shadow-sm sm:p-5 [&_[data-slot=field-label]]:text-slate-700 dark:[&_[data-slot=field-label]]:text-slate-200"
       onKeyDown={(event) => {
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') {
           event.preventDefault();
@@ -112,7 +112,7 @@ export default function CollaboratorFormItem({
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 id="participant-editor-title" className="text-base font-semibold text-[#1b2e66] dark:text-blue-300">
+        <h3 id="participant-editor-title" className="text-base font-semibold text-foreground">
           {t(isNew ? 'participants.newParticipant' : 'participants.editParticipant')}
         </h3>
         {isNew && (
@@ -121,10 +121,9 @@ export default function CollaboratorFormItem({
               <Button
                 key={value}
                 type="button"
-                variant="ghost"
+                variant="segment"
                 aria-pressed={role === value}
                 onClick={() => changeRole(value)}
-                className={cn('h-8 rounded-md px-3 text-sm', role === value ? 'bg-card text-primary shadow-sm hover:bg-card hover:text-primary dark:text-blue-300' : 'text-slate-600 dark:text-slate-300')}
               >
                 {t(value === 'SIGNER' ? 'participants.signer' : 'participants.witness')}
               </Button>
@@ -198,13 +197,12 @@ export default function CollaboratorFormItem({
       <div className="flex items-center justify-end gap-2 border-t border-primary/10 pt-4">
         <Button
           type="button"
-          variant="ghost"
-          className={cn('h-9 text-slate-600 dark:text-slate-300', isNew && 'rounded-xl px-4 hover:bg-slate-200/70 hover:text-slate-600 dark:hover:bg-slate-700/60 dark:hover:text-slate-300')}
+          variant="outline"
           onClick={onCancel}
         >
           {t('participants.cancel')}
         </Button>
-        <Button type="button" className="h-9 rounded-lg px-4" disabled={form.formState.isSubmitting} onClick={() => void submit()}>{t(isNew ? 'participants.add' : 'participants.save')}</Button>
+        <Button type="button" disabled={form.formState.isSubmitting} onClick={() => void submit()}>{isNew ? t('participants.add') : tc('save')}</Button>
       </div>
     </section>
   );

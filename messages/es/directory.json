@@ -18,9 +18,7 @@
   },
   "deleteDialog": {
     "title": "¿Eliminar este contacto?",
-    "description": "{name} ({email}) dejará de aparecer en tu directorio. Podrás volver a agregarlo más adelante.",
-    "deleting": "Eliminando...",
-    "confirm": "Eliminar"
+    "description": "{name} ({email}) dejará de aparecer en tu directorio. Podrás volver a agregarlo más adelante."
   },
   "formDialog": {
     "createTitle": "Crear contacto",
@@ -29,9 +27,7 @@
     "createDescription": "Guarda un contacto para reutilizarlo como firmante o testigo.",
     "firstName": "Nombre",
     "lastName": "Apellido",
-    "email": "Correo electrónico",
-    "saving": "Guardando...",
-    "saveChanges": "Guardar cambios"
+    "email": "Correo electrónico"
   },
   "table": {
     "empty": "Todavía no hay contactos en el directorio.",
@@ -42,7 +38,6 @@
     "loading": "Cargando contactos",
     "rowActions": "Acciones de {name}",
     "edit": "Actualizar",
-    "delete": "Eliminar",
     "pageSize": "Contactos por página",
     "firstPage": "Primera página",
     "previousPage": "Página anterior",

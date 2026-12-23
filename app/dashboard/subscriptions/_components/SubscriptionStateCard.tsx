@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { getErrorMessage } from '@/lib/error-handler';
 import { useBillingAccess } from '@/lib/hooks/useBillingAccess';
 import { usePermissions } from '@/lib/hooks/usePermissions';
@@ -26,7 +26,6 @@ import { useResumeSubscription } from '../_hooks/useResumeSubscription';
 import { formatPeriodEnd } from '../_utils/format-period-end';
 import CancelSubscriptionDialog from './CancelSubscriptionDialog';
 import CreditPurchaseDialog, {
-  SUBSCRIPTION_ACTION_BUTTON_CLASS,
   type CreditOffersStatus,
 } from './CreditPurchaseDialog';
 import { useCreditOffers } from '../_hooks/useCreditOffers';
@@ -289,9 +288,9 @@ function PlanCard({
 function SeePlansButton() {
   const t = useTranslations('subscriptions.card');
   return (
-    <Button render={<Link href={PLANS_ROUTE} />} variant="outline" className={SUBSCRIPTION_ACTION_BUTTON_CLASS}>
+    <Link href={PLANS_ROUTE} className={buttonVariants({ variant: 'outline' })}>
       {t('seePlans')}
-    </Button>
+    </Link>
   );
 }
 
@@ -381,9 +380,9 @@ export default function SubscriptionStateCard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button render={<Link href={PLANS_ROUTE} />} variant="brand" className={SUBSCRIPTION_ACTION_BUTTON_CLASS}>
+          <Link href={PLANS_ROUTE} className={buttonVariants()}>
             {t('seePlans')}
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     );

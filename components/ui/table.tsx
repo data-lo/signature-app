@@ -5,7 +5,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Tabla con su propio contenedor de desplazamiento horizontal.
+ * Tabla con desplazamiento horizontal y vertical dentro de su contenedor.
  *
  * El contenedor es lo único que se desplaza cuando las columnas no caben: así la pantalla que la
  * contiene conserva su ancho. Una tabla ancha que deba poder recorrerse con teclado le pasa
@@ -31,8 +31,9 @@ function Table({
   return (
     <div
       data-slot="table-container"
+      tabIndex={0}
       {...containerProps}
-      className={cn('relative w-full overflow-x-auto', containerProps?.className)}
+      className={cn('relative max-h-[60vh] w-full overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-ring', containerProps?.className)}
     >
       <table
         data-slot="table"
@@ -47,7 +48,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot="table-header"
-      className={cn('[&_tr]:border-b', className)}
+      className={cn('sticky top-0 z-10 bg-card [&_tr]:border-b', className)}
       {...props}
     />
   );

@@ -49,7 +49,7 @@ export default function CancelSubscriptionDialog({
   return (
     <AlertDialog>
       <AlertDialogTrigger
-        render={<Button variant="destructive" className="h-12 rounded-lg px-5 text-base font-semibold" />}
+        render={<Button variant="destructive-outline" />}
         disabled={disabled}
       >
         {t('trigger')}
@@ -76,8 +76,8 @@ export default function CancelSubscriptionDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>{t('keep')}</AlertDialogCancel>
           <AlertDialogAction
+            variant="destructive"
             onClick={onConfirm}
-            className="bg-destructive/10 text-destructive hover:bg-destructive/20"
           >
             {t('confirm')}
           </AlertDialogAction>

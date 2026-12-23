@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { ExternalLink, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { ButtonLink } from '@/components/ui/button';
 
 interface VerificationQrPanelProps {
   /** URL hospedada de Didit: es lo que codifica el QR y lo que abre el botón. */
@@ -100,15 +100,15 @@ export default function VerificationQrPanel({
   const isSigningLayout = layout === 'signing';
   const button = (
     <div className={isSigningLayout ? 'flex w-full' : 'flex justify-end'}>
-      <Button
-        variant="default"
-        size={isSigningLayout ? 'lg' : 'sm'}
-        className={isSigningLayout ? 'min-h-11 w-full rounded-lg bg-[#3a5895] px-4 font-semibold text-white hover:bg-[#2a407a]' : 'min-h-11 rounded-lg bg-[#3a5895] px-4 font-semibold text-white hover:bg-[#2a407a]'}
-        render={<a href={url} target="_blank" rel="noopener noreferrer" />}
+      <ButtonLink
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={isSigningLayout ? 'w-full' : undefined}
       >
         <ExternalLink className="size-4" />
         {isSigningLayout ? t('startValidation') : t('openVerification')}
-      </Button>
+      </ButtonLink>
     </div>
   );
 

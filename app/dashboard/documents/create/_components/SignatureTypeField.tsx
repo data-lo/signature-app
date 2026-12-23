@@ -4,6 +4,7 @@ import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import { useController, type Control } from 'react-hook-form';
 import { Info } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { FieldError } from '@/components/ui/field';
@@ -93,7 +94,7 @@ export default function SignatureTypeField({
                             type="button"
                             openOnHover
                             aria-label={t('signatureTypes.biometricInfo')}
-                            className="relative z-10 inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+                            render={<Button variant="ghost" size="icon-inline" className="relative z-10" />}
                           >
                             <Info aria-hidden="true" className="size-4" />
                           </PopoverTrigger>

@@ -6,17 +6,10 @@ import { useTranslations } from 'next-intl';
 import { useWatch, type Control, type UseFormGetValues, type UseFormSetValue } from 'react-hook-form';
 import { cn } from '@/lib/utils';
 import type { PageSizePt, RectLike } from '@/lib/signature-geometry';
-import type { CreateDocumentSignaturesFormValues, SignaturePosition } from '../_schemas';
+import type { CreateDocumentSignaturesFormValues, SignaturePosition, SignerFormValues } from '../_schemas';
 import type { PlacedBoxView } from './SignaturePageDropZone';
 import { resolveSignatureDrop, type ResolveSignatureDropResult, type SignatureDragPayload } from './resolveSignatureDrop';
-
-const COLORS = [
-  { box: 'border-primary bg-[#edf2fc] text-primary dark:border-blue-700 dark:bg-blue-950 dark:text-blue-200', dot: 'bg-primary' },
-  { box: 'border-teal-600 bg-teal-50 text-teal-800 dark:border-teal-700 dark:bg-teal-950 dark:text-teal-200', dot: 'bg-teal-600' },
-  { box: 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200', dot: 'bg-amber-600' },
-  { box: 'border-purple-400 bg-purple-50 text-purple-900 dark:border-purple-700 dark:bg-purple-950 dark:text-purple-200', dot: 'bg-purple-600' },
-  { box: 'border-pink-400 bg-pink-50 text-pink-900 dark:border-pink-700 dark:bg-pink-950 dark:text-pink-200', dot: 'bg-pink-600' },
-];
+import { signerColors, signerIndexAt } from './signer-colors';
 
 export interface PlacementSigner {
   collaboratorIndex: number;
@@ -24,6 +17,8 @@ export interface PlacementSigner {
   label: string;
   colorClassName: string;
   dotClassName: string;
+  colorStyle: ReturnType<typeof signerColors>;
+  participant: SignerFormValues;
   signatures: SignaturePosition[];
 }
 
@@ -90,12 +85,12 @@ export default function SignaturePlacementProvider({ control, getValues, setValu
       const name = `${collaborator.firstName} ${collaborator.lastName}`.trim().toLocaleLowerCase('es-MX')
         .split(/\s+/).map((part) => part.charAt(0).toLocaleUpperCase('es-MX') + part.slice(1)).join(' ');
       const label = name || t('signerFallback', { number });
-      const color = COLORS[(number - 1) % COLORS.length];
-      const signer = { collaboratorIndex, number, label, colorClassName: color.box, dotClassName: color.dot, signatures: collaborator.signatures };
+      const color = signerColors(signerIndexAt(collaborators, collaboratorIndex));
+      const signer = { collaboratorIndex, number, label, colorClassName: '', dotClassName: '', colorStyle: color, participant: collaborator, signatures: collaborator.signatures };
       signers.push(signer);
       for (const [signatureIndex, position] of collaborator.signatures.entries()) {
         const boxes = boxesByPage.get(position.page) ?? [];
-        boxes.push({ ...position, collaboratorIndex, label, signerNumber: number, signatureNumber: signatureIndex + 1, colorClassName: color.box });
+        boxes.push({ ...position, collaboratorIndex, label, signerNumber: number, signatureNumber: signatureIndex + 1, colorClassName: '', colorStyle: color.surface });
         boxesByPage.set(position.page, boxes);
       }
     });
@@ -107,7 +102,7 @@ export default function SignaturePlacementProvider({ control, getValues, setValu
     const signer = selection === 'auto'
       ? signers.find((candidate) => candidate.signatures.length === 0)
       : signers.find((candidate) => candidate.collaboratorIndex === selection.collaboratorIndex);
-    if (signer) activePlacement = { signer, kind: selection === 'auto' ? 'single' : selection.kind };
+    if (signer) activePlacement = { signer, kind: 'multiple' };
   }
 
   // Al regresar al paso 4 se retoma desde el primer firmante pendiente.
@@ -119,8 +114,11 @@ export default function SignaturePlacementProvider({ control, getValues, setValu
   }, [editable]);
 
   const finishPlacement = useCallback(() => {
-    setSelection((current) => typeof current === 'object' && current.kind === 'multiple' ? 'auto' : 'idle');
-  }, []);
+    const currentIndex = signers.findIndex((signer) => signer.collaboratorIndex === activePlacement?.signer.collaboratorIndex);
+    const remaining = [...signers.slice(currentIndex + 1), ...signers.slice(0, Math.max(currentIndex, 0))];
+    const next = remaining.find((signer) => signer.signatures.length === 0);
+    setSelection(next ? { collaboratorIndex: next.collaboratorIndex, kind: 'multiple' } : 'idle');
+  }, [activePlacement, signers]);
 
   useEffect(() => {
     if (!activePlacement) return;
@@ -146,7 +144,7 @@ export default function SignaturePlacementProvider({ control, getValues, setValu
   function startPlacement(collaboratorIndex: number) {
     const signer = signers.find((candidate) => candidate.collaboratorIndex === collaboratorIndex);
     if (!editable || !signer) return;
-    setSelection({ collaboratorIndex, kind: signer.signatures.length ? 'multiple' : 'single' });
+    setSelection({ collaboratorIndex, kind: 'multiple' });
     onFocusPreview?.();
   }
 
@@ -169,8 +167,8 @@ export default function SignaturePlacementProvider({ control, getValues, setValu
   function commit(result: ResolveSignatureDropResult, isNew: boolean) {
     if (result.outcome !== 'committed') return false;
     setValue(`collaborators.${result.collaboratorIndex}.signatures`, result.signatures, { shouldDirty: true });
-    if (isNew && activePlacement?.kind === 'single' && activePlacement.signer.collaboratorIndex === result.collaboratorIndex) {
-      setSelection('auto');
+    if (isNew && selection === 'auto' && activePlacement?.signer.collaboratorIndex === result.collaboratorIndex) {
+      setSelection({ collaboratorIndex: result.collaboratorIndex, kind: 'multiple' });
     }
     return true;
   }
@@ -234,7 +232,7 @@ export default function SignaturePlacementProvider({ control, getValues, setValu
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
         {children}
         <DragOverlay dropAnimation={null}>
-          {draggedSigner && <div className={cn('rounded-lg border-2 px-3 py-2 text-xs font-semibold shadow-sm', draggedSigner.colorClassName)}>{draggedSigner.label}</div>}
+          {draggedSigner && <div style={draggedSigner.colorStyle.surface} className={cn('rounded-lg border-2 px-3 py-2 text-xs font-semibold shadow-sm', draggedSigner.colorClassName)}>{draggedSigner.label}</div>}
         </DragOverlay>
       </DndContext>
     </SignaturePlacementContext.Provider>

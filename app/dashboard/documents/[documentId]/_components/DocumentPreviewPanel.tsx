@@ -48,7 +48,6 @@ export default function DocumentPreviewPanel({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 disabled={isRetrying}
                 onClick={onRetry}
               >

@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,7 +14,6 @@ import {
   IdCard,
   Users,
   KeyRound,
-  LogOut,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -31,11 +29,6 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar';
-import { Separator } from '@/components/ui/separator';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
-import { useLogout } from '@/lib/hooks/useLogout';
-import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useOrganizationPlanAccess } from '@/lib/hooks/useOrganizationPlanAccess';
 import { PLANS_ROUTE } from '@/lib/billing/organization-plan-access';
@@ -50,7 +43,7 @@ import {
 } from '@/app/dashboard/documents/_config/sections';
 import { NAV_GROUP_LABELS } from '@/app/dashboard/_config/nav-groups';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
-import AccountSwitcher from './AccountSwitcher';
+import SidebarProfile from './SidebarProfile';
 
 /** Nombre de la marca: texto visible, tooltip y nombre accesible del enlace de inicio. */
 export const BRAND_NAME = 'Firmalo';
@@ -434,27 +427,9 @@ export function visibleNavGroups(
 export default function AppSidebar() {
   const t = useTranslations();
   const pathname = usePathname();
-  const logoutMutation = useLogout();
-  const { data: currentUser } = useCurrentUser();
   const activeAccount = useAuthStore((state) => state.activeAccount);
   const lockedWithoutPlan = useOrganizationPlanAccess() === 'locked';
   const { authorization } = usePermissions();
-
-  /**
-   * Bug corregido: este componente vive dentro de `<Suspense fallback={null}>` (ver
-   * app/dashboard/layout.tsx, requerido por `useSearchParams()`), mientras que otros componentes
-   * de la misma página (p. ej. CreateDocumentView) también llaman `useCurrentUser()` — comparten
-   * la misma query key ('currentUser') fuera de ese boundary. React puede hidratar ese
-   * sub-árbol suspendido en un momento distinto al del resto de la página: si el otro
-   * componente ya resolvió la query para cuando este boundary hidrata, el primer render del
-   * cliente ve datos ya disponibles mientras el HTML de SSR (congelado antes de que cualquier
-   * fetch pudiera resolver) todavía dice "Cargando..." — mismatch de hidratación. Igual que ya
-   * se hace con `activeAccount` (`skipHydration` + rehidratación manual en `AuthProvider`), se
-   * fuerza el estado de carga en el primer render del cliente y solo se refleja el dato real
-   * después de montar.
-   */
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
 
   const navGroups = visibleNavGroups(NAV_GROUPS, {
     accountType: activeAccount?.accountType,
@@ -519,7 +494,7 @@ export default function AppSidebar() {
         {navGroups.map((group) => (
           <SidebarGroup key={group.key}>
             {group.label && (
-              <SidebarGroupLabel>{t(group.label as never)}</SidebarGroupLabel>
+              <SidebarGroupLabel className="uppercase tracking-wider text-[#767d89]">{t(group.label as never)}</SidebarGroupLabel>
             )}
             <SidebarGroupContent>
               {/* `SidebarMenu` trae `gap-0`: dos entradas seguidas quedaban pegadas, y con una
@@ -531,6 +506,7 @@ export default function AppSidebar() {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
+                      className="h-10 rounded-md px-3 text-sm hover:text-sidebar-accent-foreground data-active:text-sidebar-accent-foreground"
                       isActive={item.label === activeItemLabel}
                       tooltip={t(item.label as never)}
                       render={
@@ -556,46 +532,8 @@ export default function AppSidebar() {
         ))}
       </SidebarContent>
 
-      <SidebarFooter>
-        <div className="flex items-center justify-between gap-2 px-2 group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center gap-3">
-            <ThemeToggle className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" />
-            <LocaleSwitcher />
-          </div>
-          <AccountSwitcher />
-        </div>
-
-        <Separator className="my-1 group-data-[collapsible=icon]:hidden" />
-
-        <div className="flex flex-col gap-0.5 rounded-md px-2 py-1.5 group-data-[collapsible=icon]:hidden">
-          <p className="break-words text-sm font-medium text-foreground">
-            {mounted && currentUser
-              ? `${currentUser.firstName} ${currentUser.lastName}`
-              : t('common.loading.generic')}
-          </p>
-          <p className="break-words text-xs text-muted-foreground">
-            {mounted ? (currentUser?.email ?? '—') : '—'}
-          </p>
-        </div>
-
-        <Separator className="my-1 group-data-[collapsible=icon]:hidden" />
-
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip={t('navigation.logout')}
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
-            >
-              <LogOut />
-              <span>
-                {logoutMutation.isPending
-                  ? t('navigation.loggingOut')
-                  : t('navigation.logout')}
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      <SidebarFooter className="border-t border-sidebar-border">
+        <SidebarProfile />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

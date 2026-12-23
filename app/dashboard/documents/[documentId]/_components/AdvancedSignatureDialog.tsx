@@ -5,6 +5,7 @@ import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Signature } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -140,6 +141,7 @@ export default function AdvancedSignatureDialog({
               {t('cancel')}
             </Button>
             <Button type="submit" disabled={confirming}>
+              <Signature aria-hidden />
               {confirming ? t('fiel.validatingAndSigning') : t('fiel.signDocument')}
             </Button>
           </DialogFooter>

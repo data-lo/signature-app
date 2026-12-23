@@ -33,8 +33,8 @@ export default function GuidedBiometricSigning({ step, onStepChange, fileName, b
         <h2 className="text-lg font-semibold">{t('guided.reviewTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('guided.reviewConfirm')}</p>
         <div className="flex flex-col gap-3">
-          <Button type="button" className="h-11 w-full text-base font-semibold" onClick={() => onStepChange(2)}>{t('continue')}</Button>
-          {canReject && <Button type="button" variant="outline" className="h-11 w-full border-destructive/50 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive" onClick={onReject}>{t('rejectDocument')}</Button>}
+          <Button type="button" className="w-full" onClick={() => onStepChange(2)}>{t('continue')}</Button>
+          {canReject && <Button type="button" variant="destructive-outline" className="w-full" onClick={onReject}>{t('rejectDocument')}</Button>}
         </div>
       </> : <>
         <h2 className="text-lg font-semibold">{t('guided.confirmTitle')}</h2>
@@ -43,7 +43,7 @@ export default function GuidedBiometricSigning({ step, onStepChange, fileName, b
           {identityRequired && <ErrorAlert title={tr(BIOMETRIC_IDENTITY_REQUIRED_TITLE)} message={<><p>{tr(BIOMETRIC_IDENTITY_REQUIRED_MESSAGE)}</p><Link href="/dashboard/personal-documents/identity" className="font-medium underline underline-offset-3">{t('biometricIdentity.verify')}</Link></>} />}
           {biometric && <BiometricSignaturePanel {...biometric} />}
         </>}
-        <Button type="button" variant="outline" className="h-11 w-full" disabled={busy} onClick={() => onStepChange(1)}>{t('guided.backToReview')}</Button>
+        <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => onStepChange(1)}>{t('guided.backToReview')}</Button>
       </>}
     </section>
   );

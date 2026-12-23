@@ -4,7 +4,7 @@ import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
@@ -24,6 +24,7 @@ import SignaturePlacementProvider from './SignaturePlacementProvider';
 import DocumentSignaturePlacementSection from './DocumentSignaturePlacementSection';
 import CreatedDocumentsSection from './CreatedDocumentsSection';
 import DocumentSentDialog from './DocumentSentDialog';
+import DocumentReviewSummary from './DocumentReviewSummary';
 import DocumentUploadProgress, {
   uploadStatusLabel,
 } from './DocumentUploadProgress';
@@ -175,9 +176,9 @@ export default function CreateDocumentView({
           className="mt-6 grid min-w-0 grid-cols-1 items-start gap-6 @min-[960px]/document-create:grid-cols-2"
         >
           <div className="flex min-w-0 flex-col gap-4 @min-[960px]/document-create:col-start-2 @min-[960px]/document-create:row-start-1">
-            <section aria-labelledby="create-step-title" className={cn('border border-border bg-card shadow-sm', step === 1 || step === PARTICIPANTS_STEP || step === PLACEMENT_STEP ? 'rounded-2xl p-6 sm:p-8' : 'rounded-xl p-5 sm:p-6')}>
+            <section aria-labelledby="create-step-title" className={cn('border border-border bg-card shadow-sm', step > 0 ? 'rounded-2xl p-6 sm:p-8' : 'rounded-xl p-5 sm:p-6')}>
               <StepProgress step={step + 1} total={STEPS.length} label={t('progressLabel')} />
-              <h2 id="create-step-title" className={cn('font-semibold tracking-tight text-foreground', step === 1 || step === PARTICIPANTS_STEP || step === PLACEMENT_STEP ? 'mt-5 text-xl leading-snug sm:text-[22px]' : 'mt-3 text-lg')}>{t(`steps.${STEPS[step]}.title`)}</h2>
+              <h2 id="create-step-title" className={cn('font-semibold tracking-tight text-foreground', step > 0 ? 'mt-5 text-xl leading-snug sm:text-[22px]' : 'mt-3 text-lg')}>{t(`steps.${STEPS[step]}.title`)}</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t(`steps.${STEPS[step]}.description`)}</p>
 
               <div className="mt-5" hidden={step !== 0}>
@@ -190,6 +191,7 @@ export default function CreateDocumentView({
                 <DocumentParticipantsSection state={sections.participants} control={createDocumentForm.form.control} onEditorOpenChange={setIsParticipantEditorOpen} />
               </div>
               {step === PLACEMENT_STEP && <SignaturePlacementPanel />}
+              {step === REVIEW_STEP && <DocumentReviewSummary control={createDocumentForm.form.control} file={fileSelection.file} pageCount={fileSelection.pageCount} />}
               <div className="mt-5" hidden={step !== REVIEW_STEP}>
                 <SmartSearchCard control={createDocumentForm.form.control} isAvailable={createDocumentForm.isDocumentIndexingEnabled} />
                 <div className="mt-4 space-y-3">
@@ -210,17 +212,18 @@ export default function CreateDocumentView({
 
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-border/70 pt-5">
                 {step > 0 && (
-                  <Button type="button" variant="ghost" className="h-11 gap-2 rounded-xl px-3 text-muted-foreground hover:text-foreground" onClick={() => changeStep(step - 1)}>
-                    <ArrowLeft aria-hidden="true" className="size-4" />
+                  <Button type="button" variant="ghost" onClick={() => changeStep(step - 1)}>
+                    <ArrowLeft aria-hidden="true" />
                     {t('back')}
                   </Button>
                 )}
                 {step < REVIEW_STEP ? (
-                  <Button key="continue" type="button" className={cn('ml-auto min-h-11 min-w-0 flex-1 rounded-xl px-4 py-2 font-semibold whitespace-normal', step === PLACEMENT_STEP ? 'sm:max-w-[240px]' : 'sm:max-w-[164px]')} disabled={step === PLACEMENT_STEP && !canContinue} onClick={(event) => { event.preventDefault(); handleContinue(); }}>
+                  <Button key="continue" type="button" className="ml-auto" disabled={(step === PLACEMENT_STEP && !canContinue) || (step === PARTICIPANTS_STEP && isParticipantEditorOpen)} onClick={(event) => { event.preventDefault(); handleContinue(); }}>
                     {t('continue')}
                   </Button>
                 ) : (
-                  <Button key="submit" type="submit" className="ml-auto min-h-11 min-w-0 flex-1 rounded-xl px-4 py-2 font-semibold whitespace-normal sm:max-w-[260px]" disabled={!sections.submission.isEnabled}>
+                  <Button key="submit" type="submit" className="ml-auto" disabled={!sections.submission.isEnabled}>
+                    {!sections.submission.isLoading && <Send aria-hidden="true" />}
                     {sections.submission.isLoading
                       ? createDocumentForm.uploadProgress === null ? t('sending') : uploadStatusLabel(createDocumentForm.uploadProgress, tr)
                       : t('submit')}

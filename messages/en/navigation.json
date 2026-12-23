@@ -35,6 +35,9 @@
     "roles": "Manage your organization's roles. Custom roles only use the technical permissions from the catalog.",
     "createOrganization": "Create a workspace to collaborate with your team and manage its documents."
   },
+  "activeAccount": "Active account",
+  "language": "Language",
+  "appearance": "Appearance",
   "accountSwitcher": {
     "personalAccount": "My personal account",
     "organization": "Organization",

@@ -126,7 +126,7 @@ export default function SecurityCodeStep({
 
             {verifyError && <ErrorAlert message={verifyError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]">
+            <Button type="submit" disabled={isSubmitting} className="w-full">
               {isSubmitting ? t('submitting') : t('submit')}
             </Button>
 
@@ -135,7 +135,7 @@ export default function SecurityCodeStep({
               variant="outline"
               disabled={resendState === 'sending' || cooldown > 0}
               onClick={handleResend}
-              className="h-11 w-full rounded-lg text-base font-semibold"
+              className="w-full"
             >
               {cooldown > 0
                 ? t('resendCooldown', { seconds: cooldown })

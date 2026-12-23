@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+
 import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
@@ -41,10 +43,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             <DropdownMenuTrigger
               type="button"
               aria-label={t('label')}
-              className={
-                className ??
-                'flex items-center gap-1 text-muted-foreground hover:text-foreground'
-              }
+              render={<Button variant="ghost" size="icon" className={className} />}
             />
           }
         >

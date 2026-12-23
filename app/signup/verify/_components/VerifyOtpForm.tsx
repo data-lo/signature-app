@@ -191,7 +191,7 @@ export default function VerifyOtpForm() {
 
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={resendState === 'sending'}
               onClick={handleResend}
               className="w-full"

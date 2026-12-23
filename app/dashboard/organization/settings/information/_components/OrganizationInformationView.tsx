@@ -86,7 +86,7 @@ function OrganizationInfoForm({
 }: {
   organization: OrganizationProfile;
 }) {
-  const t = useTranslations('organization.information');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const updateMutation = useUpdateOrganization(organization.id);
 
@@ -132,10 +132,9 @@ function OrganizationInfoForm({
         <div>
           <Button
             type="submit"
-            size="sm"
             disabled={!isDirty || updateMutation.isPending}
           >
-            {updateMutation.isPending ? t('saving') : t('save')}
+            {tc(updateMutation.isPending ? 'saving' : 'save')}
           </Button>
         </div>
       </FieldGroup>

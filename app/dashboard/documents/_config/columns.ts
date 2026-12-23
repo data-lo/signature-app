@@ -18,7 +18,6 @@ import type { MessageKey } from '@/lib/i18n/global-translator';
 export type DocumentColumnId =
   | 'index'
   | 'document'
-  | 'creator'
   | 'participation'
   | 'status'
   | 'lastActivityAt'
@@ -48,16 +47,15 @@ export const DOCUMENT_COLUMNS: readonly DocumentColumnDefinition[] = [
     alwaysVisible: true,
     width: 360,
   },
-  { id: 'creator', label: 'documents.columns.creator', width: 168 },
-  { id: 'participation', label: 'documents.columns.participation', width: 144 },
-  { id: 'status', label: 'documents.columns.status', width: 380 },
-  { id: 'lastActivityAt', label: 'documents.columns.lastActivityAt', width: 152 },
-  { id: 'createdAt', label: 'documents.columns.createdAt', width: 144 },
-  { id: 'signedAt', label: 'documents.columns.signedAt', width: 144 },
+  { id: 'participation', label: 'documents.columns.participation', width: 184 },
+  { id: 'status', label: 'documents.columns.status', width: 264 },
+  { id: 'lastActivityAt', label: 'documents.columns.lastActivityAt', width: 200 },
+  { id: 'createdAt', label: 'documents.columns.createdAt', width: 192 },
+  { id: 'signedAt', label: 'documents.columns.signedAt', width: 168 },
 ];
 
 /** Ancho fijo de la columna de acciones, que no es configurable y se pinta siempre. */
-export const DOCUMENT_ACTIONS_COLUMN_WIDTH = 88;
+export const DOCUMENT_ACTIONS_COLUMN_WIDTH = 152;
 
 /** Ancho fijo, calculado o flexible de una columna del `colgroup`. */
 export interface DocumentTableLayoutColumn {
@@ -73,19 +71,10 @@ export interface DocumentTableLayout {
   minWidth: number;
 }
 
-/**
- * Configuración con la que abre la tabla si el usuario no guardó otra: la de la bandeja
- * (Documento, Creado por, Estado, Última actividad y Fecha de firma).
- *
- * "Fecha de creación", "#" y "Participación" siguen en el personalizador. El tipo de firma
- * se muestra debajo del nombre del documento.
- */
 export const DEFAULT_VISIBLE_DOCUMENT_COLUMNS: readonly DocumentColumnId[] = [
   'document',
-  'creator',
   'status',
   'lastActivityAt',
-  'signedAt',
 ];
 
 const DOCUMENT_COLUMN_IDS = new Set<string>(
@@ -169,7 +158,7 @@ export function normalizeVisibleDocumentColumns(
  * @example
  * ```ts
  * documentTableLayout(['document']);
- * // { columns: [{ id: 'document', width: 360 }, { id: 'actions', width: null }], minWidth: 448 }
+ * // { columns: [{ id: 'document', width: 360 }, { id: 'actions', width: null }], minWidth: 512 }
  * ```
  */
 export function documentTableLayout(

@@ -1,56 +1,72 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, File, Minus, Plus } from 'lucide-react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
+import { ArrowRightToLine, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import type { PdfViewerToolbarProps } from '@/components/pdf/PdfViewerToolbar';
-import type { PlacedBoxView } from './SignaturePageDropZone';
+import { parsePageInput, type PdfViewerToolbarProps } from '@/components/pdf/PdfViewerToolbar';
 
 interface SignaturePlacementToolbarProps extends PdfViewerToolbarProps {
   fileName: string;
-  boxesByPage: Map<number, PlacedBoxView[]>;
 }
 
-/** El visor de ubicación muestra las páginas con sus respectivos conteos de firmas. */
-export default function SignaturePlacementToolbar({ fileName, boxesByPage, currentPage, pageCount, onPageChange, zoom, canZoomIn, canZoomOut, isFitWidth, onZoomIn, onZoomOut, onFitWidth }: SignaturePlacementToolbarProps) {
-  const t = useTranslations('documentCreate.placement');
-  const pdf = useTranslations('common.pdf');
+/** Encabezado del visor durante todos los pasos de la solicitud. */
+export default function SignaturePlacementToolbar({ fileName, currentPage, pageCount, onPageChange, zoom, canZoomIn, canZoomOut, isFitWidth, onZoomIn, onZoomOut, onFitWidth }: SignaturePlacementToolbarProps) {
+  const t = useTranslations('common.pdf');
   const loaded = pageCount !== null;
-  const count = boxesByPage.get(currentPage)?.length ?? 0;
+  const [draft, setDraft] = useState(String(currentPage));
+  const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    if (!isEditing) setDraft(String(currentPage));
+  }, [currentPage, isEditing]);
+
+  function commitDraft() {
+    setIsEditing(false);
+    const page = loaded ? parsePageInput(draft, pageCount) : null;
+    if (page !== null && page !== currentPage) onPageChange(page);
+    setDraft(String(page ?? currentPage));
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commitDraft();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setIsEditing(false);
+      setDraft(String(currentPage));
+    }
+  }
 
   return (
-    <div role="toolbar" aria-label={pdf('controls')} className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
-      <div className="flex min-w-0 flex-1 basis-40 items-center gap-2.5">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><File aria-hidden className="size-5" /></div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground" title={fileName}>{fileName}</p>
-          {loaded && <p className="text-xs text-muted-foreground">{t('signaturesOnPage', { count, page: currentPage })}</p>}
+    <div role="toolbar" aria-label={t('controls')} className="@container/pdf-toolbar shrink-0 border-b border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 @min-[720px]/pdf-toolbar:grid @min-[720px]/pdf-toolbar:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:px-5">
+        <p className="w-full min-w-0 truncate text-sm font-medium text-foreground @min-[720px]/pdf-toolbar:w-auto sm:text-base" title={fileName}>{fileName}</p>
+        <div className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+          <Button type="button" variant="ghost" size="icon" aria-label={t('previousPage')} disabled={!loaded || currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}><ChevronLeft aria-hidden /></Button>
+          <input
+            aria-label={t('currentPage')}
+            inputMode="numeric"
+            autoComplete="off"
+            className="h-9 w-14 rounded-xl border-0 bg-muted px-1 text-center text-sm font-semibold text-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
+            value={loaded ? draft : ''}
+            disabled={!loaded}
+            onFocus={(event) => { setIsEditing(true); event.currentTarget.select(); }}
+            onChange={(event) => setDraft(event.target.value)}
+            onBlur={() => { if (isEditing) commitDraft(); }}
+            onKeyDown={handleKeyDown}
+          />
+          <span className="whitespace-nowrap text-sm tabular-nums sm:text-base"><span className="mr-1 text-muted-foreground/60" aria-hidden>/</span> {pageCount ?? '–'}</span>
+          <Button type="button" variant="ghost" size="icon" aria-label={t('nextPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)}><ChevronRight aria-hidden /></Button>
+          <span aria-hidden className="mx-1 h-5 w-px bg-border" />
+          <Button type="button" variant="ghost" size="icon" aria-label={t('lastPage')} title={t('lastPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => { if (loaded) onPageChange(pageCount); }}><ArrowRightToLine aria-hidden /></Button>
         </div>
-      </div>
-      <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={pdf('previousPage')} disabled={!loaded || currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}><ChevronLeft aria-hidden /></Button>
-        <span className="text-xs text-foreground">{t('pageLabel')}</span>
-        <select
-          aria-label={pdf('currentPage')}
-          className="h-7 max-w-24 rounded-md border border-border bg-muted/40 px-1 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          disabled={!loaded}
-          value={loaded ? currentPage : ''}
-          onChange={(event) => onPageChange(Number(event.target.value))}
-        >
-          {!loaded && <option value="">–</option>}
-          {Array.from({ length: pageCount ?? 0 }, (_, index) => {
-            const page = index + 1;
-            const signatures = boxesByPage.get(page)?.length ?? 0;
-            return <option key={page} value={page}>{page}{signatures ? ` (${signatures})` : ''}</option>;
-          })}
-        </select>
-        <span className="text-xs whitespace-nowrap text-muted-foreground">{pdf('ofPages', { pageCount: pageCount ?? '–' })}</span>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={pdf('nextPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)}><ChevronRight aria-hidden /></Button>
-      </div>
-      <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={pdf('zoomOut')} disabled={!loaded || !canZoomOut} onClick={onZoomOut}><Minus aria-hidden /></Button>
-        <button type="button" aria-label={pdf('fitWidth')} title={pdf('fitWidth')} disabled={!loaded || isFitWidth} className="min-w-12 rounded px-1 py-1 text-center text-sm tabular-nums text-foreground enabled:hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" onClick={onFitWidth}>{Math.round(zoom * 100)}%</button>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={pdf('zoomIn')} disabled={!loaded || !canZoomIn} onClick={onZoomIn}><Plus aria-hidden /></Button>
+        <div className="ml-auto flex shrink-0 items-center justify-end gap-2 text-muted-foreground">
+          <Button type="button" variant="ghost" size="icon" aria-label={t('zoomOut')} disabled={!loaded || !canZoomOut} onClick={onZoomOut}><Minus aria-hidden /></Button>
+          <Button variant="ghost" type="button" aria-label={t('fitWidth')} title={t('fitWidth')} disabled={!loaded || isFitWidth} className="min-w-12 tabular-nums" onClick={onFitWidth}>{Math.round(zoom * 100)}%</Button>
+          <Button type="button" variant="ghost" size="icon" aria-label={t('zoomIn')} disabled={!loaded || !canZoomIn} onClick={onZoomIn}><Plus aria-hidden /></Button>
+        </div>
       </div>
     </div>
   );

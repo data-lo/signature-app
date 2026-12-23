@@ -352,7 +352,7 @@ export default function PublicInvitationEntry({
           disabled={logout.isPending}
           onClick={switchAccount}
         >
-          <LogOut className="size-4" aria-hidden />
+          <LogOut aria-hidden />
           {t('entry.switchAccount')}
         </Button>
         {guestButton}
@@ -377,7 +377,7 @@ export default function PublicInvitationEntry({
       </div>
       <div className="flex flex-col gap-1">
         <Button type="button" variant="outline" onClick={goToLogin}>
-          <LogIn className="size-4" aria-hidden />
+          <LogIn aria-hidden />
           {t('account.signIn')}
         </Button>
         <p className="text-xs text-muted-foreground">

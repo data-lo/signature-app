@@ -14,11 +14,11 @@
     },
     "placement": {
       "title": "Place signatures",
-      "description": "Click any signer (or drag them) to place their signature on the page you need."
+      "description": "Select a signer and place their signatures on the pages you need."
     },
     "review": {
-      "title": "Review the request",
-      "description": "Check the details before sending the document."
+      "title": "Review and send the document",
+      "description": "Review the settings and participants before starting the signing process."
     }
   },
   "progressLabel": "Request progress",
@@ -35,6 +35,18 @@
   "continue": "Continue",
   "sending": "Sending request...",
   "submit": "Send signature request",
+  "reviewSummary": {
+    "document": "Document and settings",
+    "placed": "{count, plural, one {# signature placed} other {# signatures placed}}",
+    "securityCode": "Security code by email",
+    "approval": "Prior approval",
+    "approvalWithName": "Prior approval ({name})",
+    "reminders": "Daily reminders",
+    "biometricCredits": "{count, plural, one {# biometric credit} other {# biometric credits}}",
+    "inOrder": "In order",
+    "taxId": "Tax ID: {taxId}",
+    "pages": "{count, plural, one {Page} other {Pages}} {pages}"
+  },
   "back": "Back",
   "sent": {
     "title": "Signature request sent",
@@ -67,7 +79,7 @@
   },
   "smartSearch": {
     "title": "Smart Search",
-    "description": "When you add it, we analyze the document's content so you can later find it by what it says, not just by its name. If you leave it out, it will still be available in your document list.",
+    "description": "Index the document's content to find it by what it says, not just its name. If you turn this off, it will still be available in your document list.",
     "checkbox": "Add this document to Smart Search",
     "unavailable": "Your organization turned off document indexing, so this document won't be added to Smart Search."
   },
@@ -118,10 +130,8 @@
   "participants": {
     "add": "Add",
     "edit": "Edit",
-    "delete": "Delete",
     "removeShort": "Remove",
     "cancel": "Cancel",
-    "save": "Save",
     "role": "Participant type",
     "newParticipant": "Add participant",
     "editParticipant": "Edit participant",
@@ -183,13 +193,11 @@
     "placementProgress": "Signature placement progress",
     "signatureCount": "{count, plural, one {# signature} other {# signatures}}",
     "pageShort": "Page {page}",
-    "pageLabel": "Pg.",
     "pageOf": "Page {page} of {total}",
-    "signaturesOnPage": "{count, plural, one {# signature} other {# signatures}} on page {page}",
     "unplaced": "Not placed",
     "locate": "Place",
     "placing": "Placing",
-    "addSignature": "+ Signature",
+    "addSignature": "Signature",
     "done": "Done",
     "cancel": "Cancel",
     "singleRowHint": "Click the document to place the signature",

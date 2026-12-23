@@ -36,7 +36,7 @@ export default function PendingParticipantDocumentView({ document, file, shareAc
       <aside aria-label={t('info.title')} className="flex min-w-0 flex-col gap-4">
         <DocumentApprovalActions documentId={document.id} documentStatus={document.status} myRole={document.myRole} myStatus={document.myStatus} />
         {!terminal && document.status !== DocumentStatus.CancellationPending && (document.myRole === ParticipantRole.Signer || document.myStatus !== ParticipantStatus.Pending) && <DocumentStatusNotices documentStatus={document.status} myStatus={document.myStatus} canSign={document.canSign} canConfirmCancellation={document.canConfirmCancellation} />}
-        {document.canConfirmCancellation && <Button type="button" variant="destructive" onClick={onConfirmCancellationClick}>{t('cancellation.confirm')}</Button>}
+        {document.canConfirmCancellation && <Button type="button" variant="destructive-outline" onClick={onConfirmCancellationClick}>{t('cancellation.confirm')}</Button>}
         <section className="rounded-xl border bg-card p-4"><h2 className="font-semibold">{t('participantsCount', { count: document.participants.length })}</h2><DocumentParticipantsCard participants={document.participants} showStatus={false} /></section>
         <section className="rounded-xl border bg-card p-4"><h2 className="font-semibold">{t('info.title')}</h2><InfoRow label="ID" value={document.id} mono /><InfoRow label={t('info.pages')} value={document.totalPages} /></section>
         {terminal ? <p className="text-sm text-muted-foreground">{t('pendingView.recordUnavailable')}</p> : <Alert variant="default" className="has-[>svg]:gap-x-2"><Info aria-hidden="true" /><AlertDescription>{t('pendingView.evidenceLater')}</AlertDescription></Alert>}

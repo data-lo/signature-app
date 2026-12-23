@@ -82,9 +82,9 @@ export default function AccountSigningLogin({
           onClick={continueToDocument}
         >
           {redirecting ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
+            <Loader2 className="animate-spin" aria-hidden />
           ) : (
-            <LogIn className="size-4" aria-hidden />
+            <LogIn aria-hidden />
           )}
           {hasSession ? t('account.goToDocument') : t('account.signIn')}
         </Button>

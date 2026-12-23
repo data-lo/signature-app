@@ -169,6 +169,7 @@ export default function DirectoryContactsTable({
   errorMessage,
 }: DirectoryContactsTableProps) {
   const t = useTranslations('directory.table');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const hasActions = canUpdate || canDelete;
   const columnCount = hasActions ? 5 : 4;
@@ -259,7 +260,7 @@ export default function DirectoryContactsTable({
                 {hasActions && (
                   <TableCell>
                     <div className="flex items-center justify-end">
-                      <DataTableRowActions label={t('rowActions', { name: fullName })} triggerClassName="size-9 cursor-pointer hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary">
+                      <DataTableRowActions label={t('rowActions', { name: fullName })}>
                         {canUpdate && (
                           <DropdownMenuItem onClick={() => onEdit(contact)}>
                             <Pencil className="size-4" />
@@ -272,7 +273,7 @@ export default function DirectoryContactsTable({
                             onClick={() => onDelete(contact)}
                           >
                             <Trash2 className="size-4" />
-                            {t('delete')}
+                            {tc('delete')}
                           </DropdownMenuItem>
                         )}
                       </DataTableRowActions>
@@ -324,21 +325,21 @@ export default function DirectoryContactsTable({
           <div className="flex items-center gap-1 text-muted-foreground">
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               aria-label={t('firstPage')}
               disabled={!hasPrevPage}
               onClick={() => requestPage(1)}
             >
-              <ChevronsLeft className="size-4" />
+              <ChevronsLeft />
             </Button>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               aria-label={t('previousPage')}
               disabled={!hasPrevPage}
               onClick={() => requestPage(page - 1)}
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft />
             </Button>
             <span
               data-slot="directory-table-page-indicator"
@@ -353,21 +354,21 @@ export default function DirectoryContactsTable({
             </span>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               aria-label={t('nextPage')}
               disabled={!hasNextPage}
               onClick={() => requestPage(page + 1)}
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight />
             </Button>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               aria-label={t('lastPage')}
               disabled={!hasNextPage}
               onClick={() => requestPage(lastPage)}
             >
-              <ChevronsRight className="size-4" />
+              <ChevronsRight />
             </Button>
           </div>
         </div>

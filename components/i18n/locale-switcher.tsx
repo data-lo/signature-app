@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+
 import Cookies from 'js-cookie';
 import { Languages } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -91,10 +93,7 @@ export function LocaleSwitcher({
               aria-label={t('label')}
               disabled={isPending}
               data-testid="locale-switcher"
-              className={
-                className ??
-                'flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground'
-              }
+              render={<Button variant="ghost" size={showLabel ? 'default' : 'icon'} className={className} />}
             />
           }
         >

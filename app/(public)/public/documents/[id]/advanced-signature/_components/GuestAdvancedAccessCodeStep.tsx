@@ -73,7 +73,7 @@ export default function GuestAdvancedAccessCodeStep({
 
       {!sent ? (
         <Button type="button" disabled={request.isPending} onClick={sendCode}>
-          <Mail className="size-4" aria-hidden />
+          <Mail aria-hidden />
           {request.isPending ? t('code.sending') : t('code.send')}
         </Button>
       ) : (
@@ -113,7 +113,7 @@ export default function GuestAdvancedAccessCodeStep({
           </Button>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             disabled={request.isPending}
             onClick={sendCode}
           >

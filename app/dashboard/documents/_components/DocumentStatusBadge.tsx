@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { translate, type Translate } from '@/lib/i18n/global-translator';
-import { Ban, CalendarClock, CircleAlert, CircleCheck, CircleX, Clock3, FilePenLine, FileText, ListChecks, Loader } from 'lucide-react';
+import { Circle } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { DocumentParticipation, DocumentStatus } from '@/lib/enums/document';
@@ -17,63 +17,38 @@ export type DocumentStatusBadgeTone =
   | 'danger'
   | 'neutral';
 
-/** Ícono que acompaña al texto; refuerza el significado sin depender del color. */
-type DocumentStatusBadgeIcon = 'sign' | 'process' | 'approval' | 'cancellation' | 'check' | 'rejected' | 'cancelled' | 'expired' | 'draft' | 'attention';
-
-const STATUS_ICONS = {
-  sign: FilePenLine,
-  process: Loader,
-  approval: ListChecks,
-  cancellation: Clock3,
-  check: CircleCheck,
-  rejected: CircleX,
-  cancelled: Ban,
-  expired: CalendarClock,
-  draft: FileText,
-  attention: CircleAlert,
-} satisfies Record<DocumentStatusBadgeIcon, typeof FileText>;
-
 export interface DocumentStatusBadgeView {
   label: string;
   tone: DocumentStatusBadgeTone;
-  icon: DocumentStatusBadgeIcon;
 }
 
-/**
- * Colores de cada familia, con contraste AA del texto sobre su fondo. El azul de "En espera" es
- * el de login y registro (`#2a407a` sobre `#e8edf7`).
- */
 const TONE_CLASSES: Record<DocumentStatusBadgeTone, string> = {
-  action:
-    'bg-[#fdf1d8] text-[#6b4a0f] dark:bg-amber-500/15 dark:text-amber-200',
-  waiting:
-    'bg-[#e8edf7] text-[#2a407a] dark:bg-blue-500/15 dark:text-blue-200',
-  success:
-    'bg-[#e5f2e9] text-[#1f5a35] dark:bg-emerald-500/15 dark:text-emerald-200',
-  danger: 'bg-[#fbe7e5] text-[#8a2a20] dark:bg-red-500/15 dark:text-red-200',
-  neutral: 'bg-[#eeece8] text-[#4a4f57] dark:bg-white/10 dark:text-gray-200',
+  action: 'border-amber-200 bg-amber-50 text-amber-800 [&_svg]:text-amber-600 dark:bg-amber-500/15 dark:text-amber-200',
+  waiting: 'border-primary/15 bg-[#f4f7fc] text-primary dark:bg-blue-500/15 dark:text-blue-200',
+  success: 'border-emerald-200 bg-emerald-50 text-emerald-800 [&_svg]:text-emerald-500 dark:bg-emerald-500/15 dark:text-emerald-200',
+  danger: 'border-red-200 bg-red-50 text-red-700 [&_svg]:text-red-600 dark:bg-red-500/15 dark:text-red-200',
+  neutral: 'border-gray-200 bg-gray-50 text-gray-700 dark:bg-white/10 dark:text-gray-200',
 };
 
 /** Etiqueta de la bandeja cuando la firma que falta es la del usuario. */
 export const MY_PENDING_SIGNATURE_LABEL = 'documents.status.myPendingSignature';
 
-/** Familia de color e ícono de cada estado; el texto sale de `DOCUMENT_STATUS_LABELS`. */
+/** Familia de color de cada estado; el texto sale de `DOCUMENT_STATUS_LABELS`. */
 const STATUS_APPEARANCE: Record<
   DocumentStatus,
-  Pick<DocumentStatusBadgeView, 'tone' | 'icon'>
+  DocumentStatusBadgeTone
 > = {
-  [DocumentStatus.Created]: { tone: 'neutral', icon: 'draft' },
-  [DocumentStatus.PendingApproval]: { tone: 'waiting', icon: 'approval' },
-  [DocumentStatus.PendingSignature]: { tone: 'waiting', icon: 'process' },
+  [DocumentStatus.Created]: 'neutral',
+  [DocumentStatus.PendingApproval]: 'action',
+  [DocumentStatus.PendingSignature]: 'waiting',
   // Firmado por todos, sin la certificación terminada: todavía no es el verde del final.
-  [DocumentStatus.CertificationPending]: { tone: 'action', icon: 'process' },
-  // Se detuvo y requiere revisión, pero no es un final: punto y no cruz.
-  [DocumentStatus.CertificationFailed]: { tone: 'danger', icon: 'attention' },
-  [DocumentStatus.Completed]: { tone: 'success', icon: 'check' },
-  [DocumentStatus.Rejected]: { tone: 'danger', icon: 'rejected' },
-  [DocumentStatus.Expired]: { tone: 'neutral', icon: 'expired' },
-  [DocumentStatus.CancellationPending]: { tone: 'action', icon: 'cancellation' },
-  [DocumentStatus.Cancelled]: { tone: 'neutral', icon: 'cancelled' },
+  [DocumentStatus.CertificationPending]: 'action',
+  [DocumentStatus.CertificationFailed]: 'danger',
+  [DocumentStatus.Completed]: 'success',
+  [DocumentStatus.Rejected]: 'danger',
+  [DocumentStatus.Expired]: 'neutral',
+  [DocumentStatus.CancellationPending]: 'action',
+  [DocumentStatus.Cancelled]: 'neutral',
 };
 
 /**
@@ -84,7 +59,7 @@ const STATUS_APPEARANCE: Record<
  *
  * Única excepción: un documento en `PendingSignature` cuya firma pendiente es la del usuario
  * (`participation` `requires_my_signature`, calculada por el backend por fila) dice **"Por firmar"**,
- * en ámbar. La columna "Participación" está oculta en la vista predeterminada, así
+ * en azul. La columna "Participación" está oculta en la vista predeterminada, así
  * que sin esta excepción la bandeja no distinguiría lo que el usuario tiene que firmar. Es la
  * misma distinción que separa la pestaña "Pendientes de mi firma" del resto.
  *
@@ -94,16 +69,16 @@ const STATUS_APPEARANCE: Record<
  * @param status - Estado del documento.
  * @param participation - Papel del usuario en el documento; ausente en respuestas antiguas, que
  *   nunca se rotulan como firma pendiente del usuario.
- * @returns Texto, familia de color e ícono de la etiqueta.
+ * @returns Texto y familia de color de la etiqueta.
  *
  * @throws Nada: cubre todos los estados.
  *
  * @example
  * ```ts
  * resolveDocumentStatusBadge(DocumentStatus.PendingSignature, DocumentParticipation.RequiresMySignature);
- * // { label: 'Por firmar', tone: 'action', icon: 'sign' }
+ * // { label: 'Por firmar', tone: 'waiting' }
  * resolveDocumentStatusBadge(DocumentStatus.Completed);
- * // { label: 'Completado', tone: 'success', icon: 'check' }
+ * // { label: 'Completado', tone: 'success' }
  * ```
  */
 export function resolveDocumentStatusBadge(
@@ -115,10 +90,10 @@ export function resolveDocumentStatusBadge(
     status === DocumentStatus.PendingSignature &&
     participation === DocumentParticipation.RequiresMySignature
   ) {
-    return { label: t(MY_PENDING_SIGNATURE_LABEL), tone: 'action', icon: 'sign' };
+    return { label: t(MY_PENDING_SIGNATURE_LABEL), tone: 'waiting' };
   }
   const known = status in STATUS_APPEARANCE ? status : DocumentStatus.Created;
-  return { label: t(DOCUMENT_STATUS_LABELS[known]), ...STATUS_APPEARANCE[known] };
+  return { label: t(DOCUMENT_STATUS_LABELS[known]), tone: STATUS_APPEARANCE[known] };
 }
 
 /**
@@ -148,30 +123,23 @@ export default function DocumentStatusBadge({
   className?: string;
 }) {
   const t = useTranslations();
-  const { label, tone, icon } = resolveDocumentStatusBadge(
+  const { label, tone } = resolveDocumentStatusBadge(
     status,
     participation,
     (key, values) => t(key as never, values as never),
   );
-  const Icon = STATUS_ICONS[icon];
 
   return (
     <span
       data-slot="document-status-badge"
       data-tone={tone}
       className={cn(
-        'inline-flex w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-tight font-medium whitespace-nowrap',
+        'inline-flex w-max items-center gap-1.5 rounded-[8px] border px-3 py-1.5 text-[13px] leading-[18px] dark:border-current/20 font-medium whitespace-nowrap',
         TONE_CLASSES[tone],
         className,
       )}
     >
-      <Icon
-        aria-hidden="true"
-        className={cn(
-          'size-3.5 shrink-0',
-          icon === 'check' && 'fill-emerald-600 text-white dark:fill-emerald-400 dark:text-emerald-950',
-        )}
-      />
+      <Circle aria-hidden="true" className="size-[7px] shrink-0 fill-current" />
       <span>{label}</span>
     </span>
   );

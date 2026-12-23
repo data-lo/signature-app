@@ -42,6 +42,7 @@ const EMPTY_FORM: ChangePasswordFormValues = {
  */
 export default function PasswordCard() {
   const t = useTranslations('personalDocuments.password');
+  const tc = useTranslations('common.actions');
   const changeMutation = useChangePassword();
 
   const {
@@ -99,10 +100,10 @@ export default function PasswordCard() {
             <div>
               <Button
                 type="submit"
-                size="sm"
+                aria-description={t('title')}
                 disabled={!isDirty || !isValid || changeMutation.isPending}
               >
-                {changeMutation.isPending ? t('saving') : t('save')}
+                {tc(changeMutation.isPending ? 'saving' : 'save')}
               </Button>
             </div>
           </FieldGroup>

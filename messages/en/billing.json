@@ -94,10 +94,7 @@
     "invoiceUsage": "CFDI use",
     "invoiceUsagePlaceholder": "Select the CFDI use",
     "invoiceUsageDescription": "Only the uses allowed for the chosen regime are listed.",
-    "choosePersonTypeFirst": "Choose the taxpayer type first.",
-    "saving": "Saving...",
-    "saveChanges": "Save changes",
-    "save": "Save tax details"
+    "choosePersonTypeFirst": "Choose the taxpayer type first."
   },
   "view": {
     "emptyReadOnly": "This account doesn't have tax details yet. Ask whoever manages billing to enter them.",

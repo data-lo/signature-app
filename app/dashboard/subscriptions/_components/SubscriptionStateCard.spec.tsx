@@ -1,4 +1,5 @@
 import { translate } from '@/lib/i18n/global-translator';
+import { CREDIT_PURCHASE_TEXTS } from '../_utils/purchase-labels';
 import type { ReactNode } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -47,9 +48,9 @@ const BIOMETRIC_OFFER: CreditOffer = {
   stripePriceId: 'price_bio',
 };
 
-const DOCUMENT_WARNING = 'No se pueden comprar documentos para este plan';
+const DOCUMENT_WARNING = translate(CREDIT_PURCHASE_TEXTS.document.unavailableMessage);
 const BIOMETRIC_WARNING =
-  'No se pueden comprar firmas biométricas para este plan';
+  translate(CREDIT_PURCHASE_TEXTS.biometric.unavailableMessage);
 
 const PERSONAL_ACCOUNT_ID = 'cuenta-personal-1';
 const ORGANIZATION_ACCOUNT_ID = 'cuenta-org-1';
@@ -956,12 +957,12 @@ describe('jerarquía de la tarjeta', () => {
     givenActiveAccount(PERSONAL_ACCOUNT_ID);
   });
 
-  /** Si el elemento lleva el relleno de marca de la variante `brand` (clase exacta). */
+  /** Si el elemento lleva el relleno de marca de la variante predeterminada (clase exacta). */
   function isPrimary(element: HTMLElement): boolean {
     return element.className.split(/\s+/).includes('bg-primary');
   }
 
-  /** Botones y enlaces con aspecto de acción primaria (variante `brand`). */
+  /** Botones y enlaces con aspecto de acción primaria (variante predeterminada). */
   function primaryActions(): HTMLElement[] {
     return [
       ...screen.queryAllByRole('button'),

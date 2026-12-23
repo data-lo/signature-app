@@ -3,35 +3,43 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
 
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+// Todos los botones de acción comparten tipografía y altura mínima, incluso en tablas.
+const buttonStyles = cva(
+  [
+    'group/button inline-flex max-w-full cursor-pointer items-center justify-center rounded-md border border-transparent bg-clip-padding text-center text-sm font-semibold whitespace-normal select-none',
+    'transition-colors duration-150 motion-reduce:transition-none outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:focus-visible:ring-blue-300',
+    'disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/40',
+    '[&>svg]:pointer-events-none [&>svg]:shrink-0 [&>svg]:size-4',
+  ],
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
-        brand: 'bg-primary text-primary-foreground hover:bg-primary-hover',
-        outline:
-          'border-primary bg-transparent text-primary hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary',
+        default:
+          'bg-primary text-primary-foreground not-aria-disabled:hover:bg-primary-hover not-aria-disabled:active:bg-primary-hover',
         secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary aria-expanded:text-secondary-foreground aria-expanded:hover:bg-secondary-hover',
+          'border-primary/25 bg-primary/5 text-primary hover:bg-primary/10 aria-expanded:bg-primary/10 dark:border-blue-300/30 dark:bg-blue-300/10 dark:text-blue-200 dark:hover:bg-blue-300/20 dark:aria-expanded:bg-blue-300/20',
+        outline:
+          'border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
         ghost:
-          'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
+          'text-foreground/75 not-aria-disabled:hover:bg-foreground/5 aria-expanded:bg-foreground/5',
         destructive:
-          'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
-        link: 'text-primary underline-offset-4 hover:underline',
+          'bg-red-700 text-white hover:bg-red-800 focus-visible:ring-red-700 dark:focus-visible:ring-red-300',
+        'destructive-outline':
+          'border-red-700/30 text-red-700 hover:bg-red-50 dark:border-red-300/40 dark:text-red-300 dark:hover:bg-red-400/10',
+        'destructive-ghost':
+          'text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-400/10',
+        segment:
+          'text-foreground/75 hover:bg-foreground/5 aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm dark:aria-pressed:text-blue-200',
+        whatsapp: 'bg-[#25D366] text-[#0b2e22] hover:bg-[#20bd5a]',
+        link: 'text-primary underline-offset-4 hover:underline dark:text-blue-300',
       },
       size: {
-        default:
-          'h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: 'h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        icon: 'size-8',
-        'icon-xs':
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm':
-          'size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg',
-        'icon-lg': 'size-9',
+        default: 'min-h-11 gap-2 px-4 py-2',
+        icon: 'size-11 shrink-0',
+        // Los controles dentro de un campo, chip o texto respetan la altura del contenedor.
+        'icon-input': 'h-full w-11 shrink-0 rounded-l-none',
+        'icon-inline': 'size-6 shrink-0',
+        inline: 'gap-1 border-0',
       },
     },
     defaultVariants: {
@@ -41,19 +49,45 @@ const buttonVariants = cva(
   },
 );
 
+// Los enlaces de navegación usan las mismas reglas sin perder su semántica.
+function buttonVariants(options?: Parameters<typeof buttonStyles>[0]) {
+  return cn(buttonStyles(options));
+}
+
+type ButtonProps = ButtonPrimitive.Props & VariantProps<typeof buttonStyles>;
+
 function Button({
   className,
   variant = 'default',
   size = 'default',
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-variant={variant}
+      data-size={size}
+      className={buttonVariants({ variant, size, className })}
       {...props}
     />
   );
 }
 
-export { Button, buttonVariants };
+function ButtonLink({
+  variant = 'default',
+  size = 'default',
+  className,
+  ...props
+}: React.ComponentProps<'a'> & VariantProps<typeof buttonStyles>) {
+  return (
+    <a
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={buttonVariants({ variant, size, className })}
+      {...props}
+    />
+  );
+}
+
+export { Button, ButtonLink, buttonVariants, type ButtonProps };

@@ -80,7 +80,7 @@ export default function NewPasswordStep({
 
             {resetError && <ErrorAlert message={resetError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]">
+            <Button type="submit" disabled={isSubmitting} className="w-full">
               {isSubmitting ? t('submitting') : t('submit')}
             </Button>
           </FieldGroup>

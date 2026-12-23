@@ -808,9 +808,16 @@ describe('DocumentsView', () => {
   it('ofrece "Solicitar firma" desde la misma pantalla', () => {
     renderWithProviders(<DocumentsView />);
 
-    expect(
-      screen.getByRole('button', { name: 'Solicitar firma' }),
-    ).toHaveAttribute('href', '/dashboard/documents/create');
+    const request = screen.getByRole('button', { name: 'Solicitar firma' });
+    expect(request).toHaveAttribute('href', '/dashboard/documents/create');
+    for (const action of [
+      request,
+      screen.getByRole('button', { name: 'Filtros' }),
+      screen.getByRole('button', { name: 'Personalizar columnas' }),
+    ]) {
+      expect(action).toHaveClass('min-h-11', 'text-sm', 'font-semibold', '[&>svg]:size-4');
+      expect(action.querySelector('svg')).toBeInTheDocument();
+    }
     expect(
       screen.queryByRole('button', { name: /crear documento/i }),
     ).not.toBeInTheDocument();
@@ -1219,7 +1226,6 @@ describe('DocumentsView', () => {
       expect(options.map((option) => option.textContent)).toEqual([
         'Índice',
         'DocumentoSiempre visible',
-        'Creado por',
         'Participación',
         'Estado',
         'Última actividad',
@@ -1232,18 +1238,14 @@ describe('DocumentsView', () => {
           .map((option) => option.textContent),
       ).toEqual([
         'DocumentoSiempre visible',
-        'Creado por',
         'Estado',
         'Última actividad',
-        'Fecha de firma',
       ]);
       expect(headers()).toEqual([
         'Documento',
-        'Creado por',
         'Estado',
         'Última actividad',
-        'Fecha de firma',
-        '',
+        'Acciones',
       ]);
       expect(
         within(menu).getByRole('menuitemcheckbox', { name: /documento/i }),
@@ -1253,26 +1255,27 @@ describe('DocumentsView', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('oculta y vuelve a mostrar una columna en su posición, sin cerrar el menú', async () => {
+    it('muestra y vuelve a ocultar una columna en su posición, sin cerrar el menú', async () => {
       const user = userEvent.setup();
       renderWithProviders(<DocumentsView />);
       const menu = await openMenu(user);
-      const creator = within(menu).getByRole('menuitemcheckbox', {
-        name: 'Creado por',
+      const participation = within(menu).getByRole('menuitemcheckbox', {
+        name: 'Participación',
       });
 
-      await user.click(creator);
+      await user.click(participation);
 
-      expect(headers()).not.toContain('Creado por');
-      expect(creator).toHaveAttribute('aria-checked', 'false');
+      expect(headers().slice(0, 2)).toEqual(['Documento', 'Participación']);
+      expect(participation).toHaveAttribute('aria-checked', 'true');
       expect(screen.getByRole('menu')).toBeInTheDocument();
       // La fila sigue pintando una celda por encabezado.
       const row = screen.getByText('contrato.pdf').closest('tr')!;
       expect(within(row).getAllByRole('cell')).toHaveLength(headers().length);
 
-      await user.click(creator);
+      await user.click(participation);
 
-      expect(headers().slice(0, 2)).toEqual(['Documento', 'Creado por']);
+      expect(headers()).not.toContain('Participación');
+      expect(participation).toHaveAttribute('aria-checked', 'false');
     });
 
     it('la columna de acciones sigue aunque se oculten todas las demás', async () => {
@@ -1289,7 +1292,7 @@ describe('DocumentsView', () => {
         }
       }
 
-      expect(headers()).toEqual(['Documento', '']);
+      expect(headers()).toEqual(['Documento', 'Acciones']);
       expect(
         screen.getByRole('columnheader', { name: 'Acciones' }),
       ).toBeInTheDocument();
@@ -1305,13 +1308,13 @@ describe('DocumentsView', () => {
 
       expect(JSON.parse(window.localStorage.getItem(storageKey)!)).toEqual({
         version: 2,
-        visible: ['document', 'creator', 'status', 'lastActivityAt', 'createdAt', 'signedAt'],
+        visible: ['document', 'status', 'lastActivityAt', 'createdAt'],
       });
 
       unmount();
       renderWithProviders(<DocumentsView />);
 
-      expect(headers()).toContain('Fecha de firma');
+      expect(headers()).not.toContain('Fecha de firma');
       expect(headers()).toContain('Fecha de creación');
     });
 
@@ -1333,7 +1336,7 @@ describe('DocumentsView', () => {
         'Última actividad',
         'Fecha de creación',
         'Fecha de firma',
-        '',
+        'Acciones',
       ]);
     });
 
@@ -1342,20 +1345,21 @@ describe('DocumentsView', () => {
       renderWithProviders(<DocumentsView />);
 
       expect(headers()).toContain('Última actividad');
-      expect(headers()).toHaveLength(6);
+      expect(headers()).toHaveLength(4);
     });
 
-    it('al restablecer una preferencia con fecha de creación muestra la fecha de firma predeterminada', async () => {
+    it('al restablecer una preferencia con fecha de creación oculta las dos fechas opcionales', async () => {
       window.localStorage.setItem(storageKey, '{"version":2,"visible":["document","creator","status","lastActivityAt","createdAt"]}');
       const user = userEvent.setup();
       renderWithProviders(<DocumentsView />);
 
+      expect(headers()).not.toContain('Creado por');
       expect(headers()).toContain('Fecha de creación');
       expect(headers()).not.toContain('Fecha de firma');
       const menu = await openMenu(user);
       await user.click(within(menu).getByRole('menuitem', { name: /restablecer columnas/i }));
 
-      expect(headers()).toContain('Fecha de firma');
+      expect(headers()).not.toContain('Fecha de firma');
       expect(headers()).not.toContain('Fecha de creación');
     });
 
@@ -1366,14 +1370,14 @@ describe('DocumentsView', () => {
       );
       const user = userEvent.setup();
       renderWithProviders(<DocumentsView />);
-      expect(headers()).toEqual(['Documento', '']);
+      expect(headers()).toEqual(['Documento', 'Acciones']);
 
       const menu = await openMenu(user);
       await user.click(
         within(menu).getByRole('menuitem', { name: /restablecer columnas/i }),
       );
 
-      expect(headers()).toHaveLength(6);
+      expect(headers()).toHaveLength(4);
       expect(window.localStorage.getItem(storageKey)).toBeNull();
     });
 

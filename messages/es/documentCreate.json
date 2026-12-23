@@ -14,11 +14,11 @@
     },
     "placement": {
       "title": "Ubica las firmas",
-      "description": "Haz clic en cualquier firmante (o arrástralo) y coloca su firma en la página que necesites."
+      "description": "Selecciona un firmante y coloca sus firmas en las páginas que necesites."
     },
     "review": {
-      "title": "Revisa la solicitud",
-      "description": "Comprueba los datos antes de enviar el documento."
+      "title": "Revisa y envía el documento",
+      "description": "Verifica la configuración y los participantes antes de iniciar el proceso de firma."
     }
   },
   "progressLabel": "Progreso de la solicitud",
@@ -34,7 +34,19 @@
   "submitHint": "Completa el documento, la configuración y las firmas pendientes para enviar.",
   "continue": "Continuar",
   "sending": "Enviando solicitud...",
-  "submit": "Enviar solicitud de firma",
+  "submit": "Enviar",
+  "reviewSummary": {
+    "document": "Documento y configuración",
+    "placed": "{count, plural, one {# firma ubicada} other {# firmas ubicadas}}",
+    "securityCode": "Código de seguridad por correo",
+    "approval": "Aprobación previa",
+    "approvalWithName": "Aprobación previa ({name})",
+    "reminders": "Recordatorios diarios",
+    "biometricCredits": "{count, plural, one {# crédito biométrico} other {# créditos biométricos}}",
+    "inOrder": "En orden",
+    "taxId": "RFC: {taxId}",
+    "pages": "{count, plural, one {Pág.} other {Págs.}} {pages}"
+  },
   "back": "Volver",
   "sent": {
     "title": "Solicitud de firma enviada",
@@ -67,7 +79,7 @@
   },
   "smartSearch": {
     "title": "Búsqueda Inteligente",
-    "description": "Al agregarlo, analizamos el contenido del documento para que después puedas encontrarlo por lo que dice y no sólo por su nombre. Si lo dejas fuera, seguirá disponible en tu listado de documentos.",
+    "description": "Indexa el contenido del documento para encontrarlo por lo que dice y no solo por su nombre. Aunque lo desactives, seguirá en tu listado.",
     "checkbox": "Agregar este documento a la Búsqueda Inteligente",
     "unavailable": "Tu organización desactivó la indexación de documentos, así que este documento no se agregará a la Búsqueda Inteligente."
   },
@@ -118,10 +130,8 @@
   "participants": {
     "add": "Agregar",
     "edit": "Editar",
-    "delete": "Eliminar",
     "removeShort": "Quitar",
     "cancel": "Cancelar",
-    "save": "Guardar",
     "role": "Tipo de participante",
     "newParticipant": "Agregar participante",
     "editParticipant": "Editar participante",
@@ -183,13 +193,11 @@
     "placementProgress": "Progreso de ubicación de firmas",
     "signatureCount": "{count, plural, one {# firma} other {# firmas}}",
     "pageShort": "Pág. {page}",
-    "pageLabel": "Pág.",
     "pageOf": "Página {page} de {total}",
-    "signaturesOnPage": "{count, plural, one {# firma} other {# firmas}} en Pág. {page}",
     "unplaced": "Sin ubicar",
     "locate": "Ubicar",
     "placing": "Colocando",
-    "addSignature": "+ Firma",
+    "addSignature": "Firma",
     "done": "Listo",
     "cancel": "Cancelar",
     "singleRowHint": "Haz clic en el documento para ubicarla",
@@ -210,7 +218,7 @@
     "placedBox": "Firma · #{number}",
     "overlap": "Espacio ocupado. Elige otra ubicación.",
     "allPlaced": "Todas las firmas están ubicadas.",
-    "allPlacedHelp": "Puedes agregar más firmas o continuar con la revisión."
+    "allPlacedHelp": "Puedes agregar más o continuar con la revisión."
   },
   "progress": {
     "pending": "Pendiente",

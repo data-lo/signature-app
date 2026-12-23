@@ -47,8 +47,7 @@
     "draw": "Dibujar mi firma",
     "registeredTitle": "Tu firma ha sido agregada",
     "stored": "Documento guardado",
-    "noImage": "No hay una imagen de firma disponible.",
-    "delete": "Eliminar firma"
+    "noImage": "No hay una imagen de firma disponible."
   },
   "view": {
     "loading": "Cargando tu información...",

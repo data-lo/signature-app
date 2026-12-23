@@ -237,10 +237,10 @@ function StartButton({
 }) {
   const t = useTranslations('identity.didit');
   return (
-    <Button type="button" className="min-h-11 rounded-lg bg-[#3a5895] px-4 font-semibold text-white hover:bg-[#2a407a]" onClick={onStart} disabled={starting}>
+    <Button type="button" onClick={onStart} disabled={starting}>
       {starting ? (
         <>
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2 className="animate-spin" />
           {t('opening')}
         </>
       ) : (

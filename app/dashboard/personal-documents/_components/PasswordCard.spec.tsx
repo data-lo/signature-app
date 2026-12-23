@@ -17,7 +17,7 @@ const field = {
 };
 
 const saveButton = () =>
-  screen.getByRole('button', { name: /guardar cambios/i });
+  screen.getByRole('button', { name: /^guardar$/i });
 
 describe('PasswordCard', () => {
   const changeMutate = jest.fn();
@@ -46,7 +46,7 @@ describe('PasswordCard', () => {
     expect(field.confirm()).toBeInTheDocument();
   });
 
-  describe('botón "Guardar cambios"', () => {
+  describe('botón "Guardar"', () => {
     /** El estado inicial es el formulario vacío: sin escribir nada no hay cambio que guardar. */
     it('arranca deshabilitado', () => {
       renderWithProviders(<PasswordCard />);

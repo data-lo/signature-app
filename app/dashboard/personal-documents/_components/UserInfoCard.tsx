@@ -21,6 +21,7 @@ interface UserInfoCardProps {
 
 export default function UserInfoCard({ user }: UserInfoCardProps) {
   const t = useTranslations('personalDocuments.userInfo');
+  const tc = useTranslations('common.actions');
   const updateMutation = useUpdatePersonalInformation();
 
   const {
@@ -95,10 +96,10 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
             <div>
               <Button
                 type="submit"
-                size="sm"
+                aria-description={t('title')}
                 disabled={!isDirty || !isValid || updateMutation.isPending}
               >
-                {updateMutation.isPending ? t('saving') : t('save')}
+                {tc(updateMutation.isPending ? 'saving' : 'save')}
               </Button>
             </div>
           </FieldGroup>

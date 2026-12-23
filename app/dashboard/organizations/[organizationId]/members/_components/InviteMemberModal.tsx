@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { UserPlus } from 'lucide-react';
+import { Send, UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import {
@@ -134,7 +134,7 @@ export default function InviteMemberModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" />}>
+      <DialogTrigger render={<Button />}>
         <UserPlus className="size-4" />
         {t('title')}
       </DialogTrigger>
@@ -176,6 +176,7 @@ export default function InviteMemberModal({
               type="submit"
               disabled={!rolesReady || !isValid || isPending}
             >
+              {!isPending && <Send aria-hidden />}
               {isPending ? t('sending') : t('send')}
             </Button>
           </DialogFooter>

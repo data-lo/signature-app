@@ -100,15 +100,15 @@ export default function ShareDocumentDialog({
             onFocus={(event) => event.currentTarget.select()}
             className="font-mono text-xs"
           />
-          <Button variant="brand" onClick={handleCopy} className="shrink-0">
+          <Button onClick={handleCopy} className="shrink-0">
             {copied ? (
               <>
-                <Check className="size-4" />
+                <Check />
                 {t('copied')}
               </>
             ) : (
               <>
-                <Copy className="size-4" />
+                <Copy />
                 {t('copy')}
               </>
             )}

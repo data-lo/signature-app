@@ -51,8 +51,6 @@
       "address": "Domicilio",
       "domainAllowed": "Dominio permitido"
     },
-    "saving": "Guardando...",
-    "save": "Guardar cambios",
     "title": "Datos generales",
     "description": "Los datos con los que tu organización se identifica dentro y fuera de Firmalo.",
     "selectOrganization": "Selecciona una organización para ver su información.",
@@ -69,10 +67,10 @@
     "warning": "Si desactivas esta opción, no podrás usar nuestra búsqueda inteligente.",
     "readOnly": "Sólo quien puede editar la información de la organización puede cambiar esta opción.",
     "title": "Búsqueda inteligente",
-    "description": "Analizamos el contenido de tus documentos para que puedas encontrarlos por lo que dicen y no sólo por su nombre.",
-    "saving": "Guardando..."
+    "description": "Analizamos el contenido de tus documentos para que puedas encontrarlos por lo que dicen y no sólo por su nombre."
   },
   "permissions": {
+    "rowActions": "Acciones de {name}",
     "validation": {
       "nameRequired": "El nombre es obligatorio"
     },
@@ -92,14 +90,10 @@
     "createAction": "Crear",
     "deleteTitle": "¿Eliminar este permiso?",
     "deleteDescription": "¿Estás seguro de que deseas eliminar \"{name}\" del catálogo? También se quitará de cualquier miembro que lo tuviera asignado.",
-    "deleting": "Eliminando...",
-    "delete": "Eliminar",
     "editTitle": "Modificar permiso",
     "editDescription": "Actualiza el nombre o el estatus de este permiso.",
     "active": "Activo",
     "inactive": "Inactivo",
-    "saving": "Guardando...",
-    "save": "Guardar",
     "status": "Estatus",
     "edit": "Modificar",
     "selectOrganization": "Selecciona una organización para gestionar sus permisos.",
@@ -128,8 +122,6 @@
     "createAction": "Crear",
     "editTitle": "Editar rol",
     "editDescription": "Cambia el nombre o los permisos de {name}.",
-    "saving": "Guardando...",
-    "save": "Guardar",
     "checkboxes": {
       "releasedNotice": "También se desmarcó {released} porque requiere «{required}».",
       "loadError": "No se pudo cargar el catálogo de permisos.",

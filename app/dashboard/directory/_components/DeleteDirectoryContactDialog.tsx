@@ -63,7 +63,6 @@ export default function DeleteDirectoryContactDialog({
           <Button
             type="button"
             variant="outline"
-            className="h-11 rounded-lg px-5 text-base font-semibold"
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
@@ -72,11 +71,10 @@ export default function DeleteDirectoryContactDialog({
           <Button
             type="button"
             variant="destructive"
-            className="h-11 rounded-lg px-5 text-base font-semibold"
             onClick={() => contact && onConfirm(contact.id)}
             disabled={confirming}
           >
-            {confirming ? t('deleting') : t('confirm')}
+            {tc(confirming ? 'deleting' : 'delete')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,14 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
+import { Pencil, Trash2 } from 'lucide-react';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DataTableRowActions } from '@/components/data-table/data-table-row-actions';
 import {
   Table,
   TableBody,
@@ -33,6 +28,7 @@ export default function PermissionsTable({
   onDelete,
 }: PermissionsTableProps) {
   const t = useTranslations('organization.permissions');
+  const tc = useTranslations('common.actions');
   return (
     <Table>
       <TableHeader>
@@ -58,26 +54,19 @@ export default function PermissionsTable({
             </TableCell>
             {canManage && (
               <TableCell>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={<Button variant="ghost" size="icon-sm" />}
+                <DataTableRowActions label={t('rowActions', { name: permission.name })}>
+                  <DropdownMenuItem onClick={() => onEdit?.(permission)}>
+                    <Pencil className="size-4" />
+                    {t('edit')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => onDelete?.(permission)}
                   >
-                    <MoreVertical className="size-4" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => onEdit?.(permission)}>
-                      <Pencil className="size-4" />
-                      {t('edit')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => onDelete?.(permission)}
-                    >
-                      <Trash2 className="size-4" />
-                      {t('delete')}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    <Trash2 className="size-4" />
+                    {tc('delete')}
+                  </DropdownMenuItem>
+                </DataTableRowActions>
               </TableCell>
             )}
           </TableRow>

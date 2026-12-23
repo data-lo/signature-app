@@ -1,13 +1,14 @@
 import type { SVGProps } from 'react';
 
 import { buildWhatsAppUrl } from '@/lib/whatsapp-url';
+import { ButtonLink } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 /**
  * Espacio que hay que reservar al final del documento para que el botón no tape el último
  * control de la página en pantallas chicas: ahí, al llegar al final del scroll, ya no hay forma
- * de mover el contenido por encima del botón. Son los 48 px del botón, los 16 px que lo separan
- * del borde y 16 px de aire, más el área segura de iOS. Desde `sm` no hace falta: el contenido
+ * de mover el contenido por encima del botón. Son los 44 px del botón, los 16 px que lo separan
+ * del borde y 20 px de aire, más el área segura de iOS. Desde `sm` no hace falta: el contenido
  * deja libre la esquina y el scroll ya lo despeja.
  *
  * Se aplica al `<body>` en el layout raíz; si cambia el tamaño o la posición del botón, hay que
@@ -19,7 +20,7 @@ export const WHATSAPP_CONTACT_CLEARANCE_CLASS =
 /**
  * Espacio extra, desde `sm`, para las áreas de contenido que ponen controles en la esquina
  * inferior derecha al final de la página (la paginación de las tablas del dashboard). Son los
- * 48 px del botón, los 24 px que lo separan del borde y 24 px de aire. En móvil ya lo cubre
+ * 44 px del botón, los 24 px que lo separan del borde y 28 px de aire. En móvil ya lo cubre
  * `WHATSAPP_CONTACT_CLEARANCE_CLASS`.
  *
  * Va en el contenedor que crece con la página (en el dashboard, `SidebarInset`), no en el
@@ -79,7 +80,7 @@ function WhatsAppIcon(props: SVGProps<SVGSVGElement>) {
  * Diseño:
  * - `z-40`: por encima del contenido y de la barra lateral (`z-10`/`z-20`), por debajo de
  *   diálogos, hojas y menús (`z-50`), que lo tapan mientras están abiertos.
- * - En pantallas chicas es un círculo de 48 px sólo con el ícono, para tapar lo menos posible;
+ * - En pantallas chicas es un botón de 44 px sólo con el ícono, para tapar lo menos posible;
  *   desde `sm` muestra también el texto. Respeta el área segura inferior de iOS.
  * - Verde de WhatsApp con ícono y texto oscuros: el blanco sobre `#25D366` no llega al
  *   contraste AA (1.98:1); el `#0b2e22` da 7.4:1.
@@ -105,21 +106,22 @@ export function WhatsAppContactButton({
   if (!href) return null;
 
   return (
-    <a
+    <ButtonLink
+      variant="whatsapp"
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={ariaLabel}
       data-testid="whatsapp-contact-button"
       className={cn(
-        'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 inline-flex size-12 items-center justify-center gap-2 rounded-full bg-[#25D366] text-[#0b2e22] shadow-lg shadow-black/15 transition-colors outline-none hover:bg-[#20bd5a] focus-visible:ring-[3px] focus-visible:ring-[#0b2e22]/40 focus-visible:ring-offset-2 print:hidden sm:right-6 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:w-auto sm:px-5',
+        'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 w-11 shadow-lg shadow-black/15 max-sm:px-0 print:hidden sm:right-6 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:w-auto',
         className,
       )}
     >
-      <WhatsAppIcon className="size-6 shrink-0" />
-      <span className="sr-only text-sm font-semibold sm:not-sr-only">
+      <WhatsAppIcon />
+      <span className="sr-only sm:not-sr-only">
         {label}
       </span>
-    </a>
+    </ButtonLink>
   );
 }

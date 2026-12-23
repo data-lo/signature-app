@@ -121,7 +121,7 @@ export default function PdfViewerToolbar({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           focusableWhenDisabled
           aria-label={t('previousPage')}
           disabled={!isLoaded || currentPage <= 1}
@@ -155,7 +155,7 @@ export default function PdfViewerToolbar({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           focusableWhenDisabled
           aria-label={t('nextPage')}
           disabled={!isLoaded || currentPage >= pageCount}
@@ -169,7 +169,7 @@ export default function PdfViewerToolbar({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           focusableWhenDisabled
           aria-label={t('zoomOut')}
           disabled={!isLoaded || !canZoomOut}
@@ -187,7 +187,7 @@ export default function PdfViewerToolbar({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           focusableWhenDisabled
           aria-label={t('zoomIn')}
           disabled={!isLoaded || !canZoomIn}
@@ -198,7 +198,7 @@ export default function PdfViewerToolbar({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           focusableWhenDisabled
           aria-label={t('fitWidth')}
           title={t('fitWidth')}

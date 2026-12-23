@@ -89,7 +89,7 @@ export default function InvitationCodeStep({
             disabled={request.isPending}
             onClick={() => request.mutate()}
           >
-            <Mail className="size-4" aria-hidden />
+            <Mail aria-hidden />
             {request.isPending ? t('code.sending') : t('code.send')}
           </Button>
         ) : (
@@ -131,7 +131,7 @@ export default function InvitationCodeStep({
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={request.isPending}
               onClick={() => request.mutate()}
             >
