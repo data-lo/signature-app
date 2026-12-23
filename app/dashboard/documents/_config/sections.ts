@@ -1,4 +1,4 @@
-import { FilePlus, Files, type LucideIcon } from 'lucide-react';
+import { File, FilePlus, type LucideIcon } from 'lucide-react';
 
 /**
  * Fuente única de verdad del módulo de documentos: nombre, ruta e icono de cada entrada.
@@ -35,7 +35,7 @@ export const DOCUMENTS_SECTIONS: Record<DocumentsSectionKey, DocumentsSection> =
       key: 'list',
       label: 'navigation.documents',
       href: DOCUMENTS_BASE_PATH,
-      icon: Files,
+      icon: File,
     },
     create: {
       key: 'create',

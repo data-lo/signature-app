@@ -211,9 +211,7 @@ describe('TaxDetailsView', () => {
       expect(
         await screen.findByRole('combobox', { name: /régimen fiscal/i }),
       ).toBeDisabled();
-      expect(
-        screen.getAllByText('Elige primero el tipo de persona.'),
-      ).toHaveLength(2);
+      expect(screen.queryByText('Elige primero el tipo de persona.')).not.toBeInTheDocument();
 
       await fillLegalPerson(user);
       await user.click(

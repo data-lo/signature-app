@@ -128,7 +128,7 @@ describe('PaymentServicesView', () => {
   it('crea la sesión sólo al pulsar Comprar, con el precio de esa tarjeta', async () => {
     renderCatalog();
 
-    const botones = await screen.findAllByRole('button', { name: /comprar/i });
+    const botones = await screen.findAllByRole('button', { name: /comprar|suscribirse/i });
     await userEvent.click(botones[0]);
 
     await waitFor(() => expect(mockedCreateSession).toHaveBeenCalledTimes(1));
@@ -142,7 +142,7 @@ describe('PaymentServicesView', () => {
 
     renderCatalog();
 
-    const botones = await screen.findAllByRole('button', { name: /comprar/i });
+    const botones = await screen.findAllByRole('button', { name: /comprar|suscribirse/i });
     await userEvent.click(botones[0]);
 
     await waitFor(() =>
@@ -185,7 +185,7 @@ describe('PaymentServicesView', () => {
 
       await screen.findByText('Plan actual');
 
-      const botones = screen.getAllByRole('button', { name: /comprar/i });
+      const botones = screen.getAllByRole('button', { name: /comprar|suscribirse/i });
       const dePlanes = botones.filter(
         (boton) => boton.getAttribute('aria-disabled') === 'true',
       );
@@ -203,7 +203,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       await userEvent.click(
-        screen.getAllByRole('button', { name: /comprar/i })[0],
+        screen.getAllByRole('button', { name: /comprar|suscribirse/i })[0],
       );
 
       expect(mockedCreateSession).not.toHaveBeenCalled();
@@ -215,7 +215,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       const premium = screen
-        .getAllByRole('button', { name: /comprar/i })
+        .getAllByRole('button', { name: /comprar|suscribirse/i })
         .find(
           (boton) => boton.getAttribute('aria-disabled') === 'true',
         ) as HTMLElement;
@@ -230,7 +230,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       const bloqueado = screen
-        .getAllByRole('button', { name: /comprar/i })
+        .getAllByRole('button', { name: /comprar|suscribirse/i })
         .find(
           (boton) => boton.getAttribute('aria-disabled') === 'true',
         ) as HTMLElement;
@@ -251,7 +251,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       const suelto = screen
-        .getAllByRole('button', { name: /comprar/i })
+        .getAllByRole('button', { name: /comprar|suscribirse/i })
         .find((boton) => boton.getAttribute('aria-disabled') !== 'true');
       expect(suelto).toBeDefined();
 
@@ -278,7 +278,7 @@ describe('PaymentServicesView', () => {
       renderCatalog();
 
       const botones = await screen.findAllByRole('button', {
-        name: /comprar/i,
+        name: /comprar|suscribirse/i,
       });
       expect(botones).toHaveLength(3);
       for (const boton of botones) {
@@ -304,7 +304,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       const bloqueados = screen
-        .getAllByRole('button', { name: /comprar/i })
+        .getAllByRole('button', { name: /comprar|suscribirse/i })
         .filter((boton) => boton.getAttribute('aria-disabled') === 'true');
       expect(bloqueados).toHaveLength(2);
     });
@@ -320,7 +320,7 @@ describe('PaymentServicesView', () => {
       renderCatalog();
 
       const botones = await screen.findAllByRole('button', {
-        name: /comprar/i,
+        name: /comprar|suscribirse/i,
       });
       for (const boton of botones) {
         expect(boton).not.toHaveAttribute('aria-disabled', 'true');
@@ -345,7 +345,7 @@ describe('PaymentServicesView', () => {
 
     expect(screen.getByLabelText(/cargando servicios/i)).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /comprar/i }),
+      screen.queryByRole('button', { name: /comprar|suscribirse/i }),
     ).not.toBeInTheDocument();
   });
 });
@@ -367,7 +367,7 @@ describe('sin BILLING.MANAGE', () => {
 
     expect(await screen.findByText('Plan Pro')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /comprar/i }),
+      screen.queryByRole('button', { name: /comprar|suscribirse/i }),
     ).not.toBeInTheDocument();
   });
 });

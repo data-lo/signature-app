@@ -24,6 +24,8 @@ interface TextFieldProps extends Omit<
    * que se encimaría con la del esquema.
    */
   required?: boolean;
+  /** Permite ocultar el indicador visual sin cambiar el estado accesible del campo. */
+  showRequiredIndicator?: boolean;
 }
 
 /** Campo de texto o contraseña con etiqueta, ayuda y errores compartidos. */
@@ -33,6 +35,7 @@ function TextField({
   error,
   description,
   required,
+  showRequiredIndicator = true,
   type,
   className,
   ...props
@@ -55,7 +58,7 @@ function TextField({
   );
 
   return (
-    <FormFieldShell id={id} label={label} required={required} description={description} errorMessage={error?.message}>
+    <FormFieldShell id={id} label={label} required={required && showRequiredIndicator} description={description} errorMessage={error?.message}>
       {isPassword ? <div className="relative">
         {input}
         <Button

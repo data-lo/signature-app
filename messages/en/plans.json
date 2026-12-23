@@ -52,7 +52,7 @@
     "activePlanTooltip": "You have an active plan",
     "includes": "Includes",
     "redirecting": "Redirecting to Stripe...",
-    "buyPlan": "Buy plan",
+    "subscribePlan": "Subscribe",
     "buy": "Buy",
     "currentPlan": "Current plan"
   }

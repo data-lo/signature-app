@@ -145,7 +145,7 @@ export default function PaymentServiceCard({
           {t('redirecting')}
         </>
       ) : service.interval ? (
-        t('buyPlan')
+        t('subscribePlan')
       ) : (
         t('buy')
       )}

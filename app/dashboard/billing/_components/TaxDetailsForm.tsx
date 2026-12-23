@@ -95,7 +95,6 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
     value: option.value,
     label: tr(option.label),
   }));
-  const choosePersonTypeFirst = t('choosePersonTypeFirst');
 
   const {
     control,
@@ -188,6 +187,7 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
             id="tax-details-personType"
             label={t('personType')}
             required
+            showRequiredIndicator={false}
             options={personTypeOptions}
             placeholder={t('personTypePlaceholder')}
             disabled={saving}
@@ -196,8 +196,8 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
             id="tax-details-legalName"
             label={t('legalName')}
             required
+            showRequiredIndicator={false}
             placeholder="ACME SA DE CV"
-            description={t('legalNameDescription')}
             error={errors.legalName}
             readOnly={saving}
             maxLength={254}
@@ -207,10 +207,10 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
             id="tax-details-taxId"
             label={t('taxId')}
             required
+            showRequiredIndicator={false}
             placeholder={
               personType === 'NATURAL_PERSON' ? 'LOPA800101AB1' : 'ACM800101AB1'
             }
-            description={t('taxIdDescription')}
             error={errors.taxId}
             readOnly={saving}
             autoCapitalize="characters"
@@ -228,6 +228,7 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
             id="tax-details-taxPostalCode"
             label={t('postalCode')}
             required
+            showRequiredIndicator={false}
             placeholder="06600"
             inputMode="numeric"
             maxLength={5}
@@ -241,9 +242,9 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
             id="tax-details-taxRegimeCode"
             label={t('taxRegime')}
             required
+            showRequiredIndicator={false}
             options={regimeOptions}
             placeholder={t('taxRegimePlaceholder')}
-            description={personType ? undefined : choosePersonTypeFirst}
             disabled={saving || !personType}
           />
           <FormSelect
@@ -252,13 +253,9 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
             id="tax-details-invoiceUsageCode"
             label={t('invoiceUsage')}
             required
+            showRequiredIndicator={false}
             options={usageOptions}
             placeholder={t('invoiceUsagePlaceholder')}
-            description={
-              personType
-                ? t('invoiceUsageDescription')
-                : choosePersonTypeFirst
-            }
             disabled={saving || !personType}
           />
         </div>

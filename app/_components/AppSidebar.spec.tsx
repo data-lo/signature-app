@@ -1,5 +1,5 @@
 import { translate, type MessageKey } from '@/lib/i18n/global-translator';
-import { BookUser } from 'lucide-react';
+import { UsersRound } from 'lucide-react';
 import {
   NAV_GROUPS,
   isRouteWithin,
@@ -272,7 +272,7 @@ describe('entrada Directorio', () => {
     expect(item).toMatchObject({
       label: 'navigation.directory',
       href: '/dashboard/directory',
-      icon: BookUser,
+      icon: UsersRound,
     });
     expect(item.isActive('/dashboard/directory')).toBe(true);
     expect(item.isActive('/dashboard/documents')).toBe(false);

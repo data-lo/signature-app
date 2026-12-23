@@ -5,15 +5,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BookUser,
-  Building2,
+  Building,
   CreditCard,
-  FileText,
   ReceiptText,
-  User,
+  UserRound,
   IdCard,
-  Users,
-  KeyRound,
+  UsersRound,
+  UserRoundPlus,
+  RotateCw,
+  Shield,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -261,7 +261,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.directory.title,
         href: DASHBOARD_PAGES.directory.href,
-        icon: BookUser,
+        icon: UsersRound,
         isActive: (pathname: string) =>
           isRouteWithin(pathname, DASHBOARD_NAVIGATION.directory.href),
         anyPermissions: DASHBOARD_NAVIGATION.directory.anyPermissions,
@@ -283,7 +283,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.subscriptions.title,
         href: DASHBOARD_PAGES.subscriptions.href,
-        icon: ReceiptText,
+        icon: RotateCw,
         isActive: (pathname) =>
           isRouteWithin(pathname, '/dashboard/subscriptions'),
         anyPermissions: DASHBOARD_NAVIGATION.subscriptions.anyPermissions,
@@ -291,7 +291,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.billing.title,
         href: DASHBOARD_PAGES.billing.href,
-        icon: FileText,
+        icon: ReceiptText,
         isActive: (pathname) => isRouteWithin(pathname, '/dashboard/billing'),
         anyPermissions: DASHBOARD_NAVIGATION.billing.anyPermissions,
       },
@@ -304,7 +304,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.personalInformation.title,
         href: DASHBOARD_PAGES.personalInformation.href,
-        icon: User,
+        icon: UserRound,
         // Su sub-árbol incluye "Identidad y firma", que tiene entrada propia: ahí gana la
         // entrada más específica (ver `resolveActiveNavItemLabel`).
         isActive: (pathname) =>
@@ -333,7 +333,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.organizationInformation.title,
         href: DASHBOARD_PAGES.organizationInformation.href,
-        icon: Building2,
+        icon: Building,
         isActive: (pathname) =>
           isRouteWithin(
             pathname,
@@ -349,7 +349,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/dashboard/documents',
         buildHref: (organizationId) =>
           `/dashboard/organizations/${organizationId}/members`,
-        icon: Users,
+        icon: UserRoundPlus,
         isActive: (pathname) =>
           /^\/dashboard\/organizations\/[^/]+\/members(\/|$)/.test(
             normalizePathname(pathname),
@@ -359,7 +359,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.roles.title,
         href: DASHBOARD_PAGES.roles.href,
-        icon: KeyRound,
+        icon: Shield,
         isActive: (pathname) =>
           isRouteWithin(pathname, '/dashboard/organization/settings/roles'),
         anyPermissions: DASHBOARD_NAVIGATION.roles.anyPermissions,
@@ -511,7 +511,7 @@ export default function AppSidebar() {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
-                      className="h-10 rounded-md px-3 text-sm hover:text-sidebar-accent-foreground data-active:text-sidebar-accent-foreground"
+                      className="h-10 rounded-md px-3 text-sm hover:text-sidebar-accent-foreground data-active:text-sidebar-accent-foreground [&>svg]:size-[18px] group-data-[collapsible=icon]:[&>svg]:size-4"
                       isActive={item.label === activeItemLabel}
                       tooltip={t(item.label as never)}
                       render={

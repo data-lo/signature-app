@@ -150,7 +150,7 @@ describe('PaymentServiceCard — estructura', () => {
       );
       expect(
         within(footer as HTMLElement).getByRole('button', {
-          name: 'Comprar plan',
+          name: 'Suscribirse',
         }),
       ).toBeInTheDocument();
     },
@@ -177,7 +177,7 @@ describe('PaymentServiceCard — estructura', () => {
     renderCard(PLAN, { onBuy });
 
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Comprar plan' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Suscribirse' })).toHaveFocus();
     await user.keyboard('{Enter}');
 
     expect(onBuy).toHaveBeenCalledWith('price_plus');
