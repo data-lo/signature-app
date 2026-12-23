@@ -48,12 +48,14 @@ export default function SidebarProfile() {
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-72 max-w-[calc(100vw-2rem)] rounded-2xl p-3 shadow-xl">
         <p className="px-2 pb-2 pt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('navigation.activeAccount')}</p>
-        {accounts.map((account) => (
-          <DropdownMenuItem key={account.id} disabled={isSwitching} onClick={() => void switchActiveAccount(account)} className={cn('min-h-10 rounded-xl px-2 text-sm', account.id === activeAccount?.id && selectedClass)}>
-            <span className="min-w-0 flex-1 truncate">{labelFor(account, accountT)}</span>
-            {account.id === activeAccount?.id && <Check className="size-4" aria-label={accountT('current')} />}
-          </DropdownMenuItem>
-        ))}
+        <div className="flex flex-col gap-1">
+          {accounts.map((account) => (
+            <DropdownMenuItem key={account.id} disabled={isSwitching} onClick={() => void switchActiveAccount(account)} className={cn('min-h-10 rounded-xl px-2 text-sm', account.id === activeAccount?.id && selectedClass)}>
+              <span className="min-w-0 flex-1 truncate">{labelFor(account, accountT)}</span>
+              {account.id === activeAccount?.id && <Check className="size-4" aria-label={accountT('current')} />}
+            </DropdownMenuItem>
+          ))}
+        </div>
         <DropdownMenuItem onClick={() => router.push('/dashboard/organization/create')} className="min-h-9 px-2 text-muted-foreground">
           <Plus className="size-4" />{accountT('createOrganization')}
         </DropdownMenuItem>

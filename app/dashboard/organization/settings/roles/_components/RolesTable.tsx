@@ -21,6 +21,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableCard } from '@/components/data-table/data-table-card';
+import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+import type { ReactNode } from 'react';
 import {
   DataTableActionsHead,
   DataTableHeader,
@@ -38,6 +40,7 @@ import { formatRoleName } from '@/lib/format-role-name';
 import { formatShortDate } from '@/lib/format-datetime';
 
 interface RolesTableProps {
+  toolbar?: ReactNode;
   roles: OrganizationRole[];
   canManage: boolean;
   onEdit: (role: OrganizationRole) => void;
@@ -80,6 +83,7 @@ function catalogPermissionsOf(role: OrganizationRole) {
  * ```
  */
 export default function RolesTable({
+  toolbar,
   roles,
   canManage,
   onEdit,
@@ -100,7 +104,8 @@ export default function RolesTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <DataTableCard data-slot="roles-table-card">
+      <DataTableCard data-slot="roles-table-card" className="rounded-[20px] shadow-none">
+        {toolbar && <DataTableToolbar>{toolbar}</DataTableToolbar>}
         <Table aria-busy={bodyState === 'loading' || undefined}>
           <DataTableHeader>
             <TableHead>{t('name')}</TableHead>

@@ -1,12 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { FieldError } from '@/components/ui/field';
 import type { FormEventHandler } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Form } from '@/components/form/form';
+import { FormFieldShell } from '@/components/form/form-field';
 
 interface RejectDocumentFormProps {
   /** `register('reason')` del formulario que gobierna la sección. */
@@ -31,18 +31,17 @@ export default function RejectDocumentForm({
       onSubmit={onSubmit}
       className="flex flex-col gap-4"
     >
-      <label htmlFor="rejection-reason" className="text-sm font-medium text-foreground">{t('reject.reason')}</label>
-      <Textarea
+      <FormFieldShell id="rejection-reason" label={t('reject.reason')} errorMessage={errorMessage}>
+        <Textarea
         id="rejection-reason"
+        className="rounded-lg bg-card px-4 text-base md:text-base"
         placeholder={t('reject.placeholder')}
         aria-invalid={Boolean(errorMessage)}
         aria-describedby={errorMessage ? 'rejection-reason-error' : undefined}
         disabled={isRejecting}
         {...reasonField}
-      />
-      {errorMessage && (
-        <FieldError id="rejection-reason-error">{errorMessage}</FieldError>
-      )}
+        />
+      </FormFieldShell>
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isRejecting}>
           {t('cancel')}

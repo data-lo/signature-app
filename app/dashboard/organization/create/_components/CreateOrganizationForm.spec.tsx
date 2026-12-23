@@ -77,7 +77,7 @@ describe('CreateOrganizationForm', () => {
     );
 
     expect(mutate).toHaveBeenCalledWith({
-      name: 'Acme',
+      name: 'ACME',
       organizationName: 'Acme Corp S.A. de C.V.',
     });
   });

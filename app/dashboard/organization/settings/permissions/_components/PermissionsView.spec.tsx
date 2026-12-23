@@ -134,7 +134,7 @@ describe('PermissionsView', () => {
 
     const rowActionsTrigger = screen.getByRole('button', { name: 'Acciones de Aprobar documentos' });
     await user.click(rowActionsTrigger);
-    await user.click(await screen.findByRole('menuitem', { name: /modificar/i }));
+    await user.click(await screen.findByRole('menuitem', { name: /editar/i }));
 
     expect(
       await screen.findByText(/actualiza el nombre o el estatus/i),

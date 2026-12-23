@@ -5,7 +5,7 @@ import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/form/text-field';
 import { getErrorMessage } from '@/lib/error-handler';
 import { maskEmail } from '../../biometric-signature/_components/GuestAccessCodeStep';
 import type { GuestAccess, GuestInvitation } from '../_requests';
@@ -91,7 +91,9 @@ export default function GuestAdvancedAccessCodeStep({
           ) : (
             <ErrorAlert message={t('code.undelivered')} />
           )}
-          <Input
+          <TextField
+            id="advanced-access-code"
+            label={t('code.label')}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}

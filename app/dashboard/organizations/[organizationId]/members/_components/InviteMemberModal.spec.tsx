@@ -5,7 +5,8 @@ import { getOrganizationRolesRequest } from '@/lib/api/organization-roles';
 import type { OrganizationRole } from '@/lib/api/organization-roles';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import InviteMemberModal from './InviteMemberModal';
-import { ROLES_LOAD_ERROR_MESSAGE as ROLES_LOAD_ERROR_MESSAGE_KEY } from './InviteMemberRoleSelect';
+import { ROLES_LOAD_ERROR_MESSAGE as ROLES_LOAD_ERROR_MESSAGE_KEY } from './InviteMemberRoleSelect';
+
 
 const ROLES_LOAD_ERROR_MESSAGE = translate(ROLES_LOAD_ERROR_MESSAGE_KEY);
 
@@ -54,13 +55,13 @@ describe('InviteMemberModal', () => {
   async function openModal() {
     const user = userEvent.setup();
     renderWithProviders(<InviteMemberModal organizationId="org-1" />);
-    await user.click(screen.getByRole('button', { name: /invitar miembro/i }));
+    await user.click(screen.getByRole('button', { name: /^invitar$/i }));
     const dialog = await screen.findByRole('dialog');
     return { user, dialog };
   }
 
   function submitButton(dialog: HTMLElement) {
-    return within(dialog).getByRole('button', { name: /enviar invitación/i });
+    return within(dialog).getByRole('button', { name: /^invitar$/i });
   }
 
   it('no pide los roles hasta que se abre el modal', () => {
@@ -78,7 +79,7 @@ describe('InviteMemberModal', () => {
     expect(mockedGetRoles).toHaveBeenCalledWith('org-1');
   });
 
-  it('mientras cargan, muestra el skeleton y no deja enviar', async () => {
+  it('mientras cargan, muestra el skeleton y permite validar el formulario', async () => {
     mockedGetRoles.mockReturnValue(new Promise(() => {}));
 
     const { user, dialog } = await openModal();
@@ -92,7 +93,7 @@ describe('InviteMemberModal', () => {
       within(dialog).getByLabelText(/correo electrónico/i),
       'nuevo@empresa.com',
     );
-    expect(submitButton(dialog)).toBeDisabled();
+    expect(submitButton(dialog)).toBeEnabled();
   });
 
   it('al cargar, ofrece los roles de la organización sin OWNER y propone MIEMBRO', async () => {
@@ -131,6 +132,16 @@ describe('InviteMemberModal', () => {
     await waitFor(() => expect(submitButton(dialog)).toBeEnabled());
   });
 
+  it('muestra el error al intentar invitar sin correo y no muestra la etiqueta obligatorio', async () => {
+    mockedGetRoles.mockResolvedValue(ROLES);
+    const { user, dialog } = await openModal();
+    await within(dialog).findByRole('combobox', { name: /rol/i });
+    expect(within(dialog).queryByText(/obligatorio/i)).not.toBeInTheDocument();
+    expect(submitButton(dialog)).toBeEnabled();
+    await user.click(submitButton(dialog));
+    expect(await within(dialog).findByText(/el correo es obligatorio/i)).toBeVisible();
+  });
+
   describe('si los roles no cargan', () => {
     beforeEach(() => {
       jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -140,7 +151,7 @@ describe('InviteMemberModal', () => {
       jest.restoreAllMocks();
     });
 
-    it('muestra un error claro y no deja enviar', async () => {
+    it('muestra un error claro cuando no se pueden cargar los roles', async () => {
       mockedGetRoles.mockRejectedValue(new Error('500'));
 
       const { user, dialog } = await openModal();
@@ -152,7 +163,7 @@ describe('InviteMemberModal', () => {
         within(dialog).getByLabelText(/correo electrónico/i),
         'nuevo@empresa.com',
       );
-      expect(submitButton(dialog)).toBeDisabled();
+      expect(submitButton(dialog)).toBeEnabled();
     });
 
     it('cerrar y volver a abrir el modal reintenta la consulta', async () => {
@@ -164,7 +175,7 @@ describe('InviteMemberModal', () => {
       await user.click(within(dialog).getByRole('button', { name: /cancelar/i }));
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-      await user.click(screen.getByRole('button', { name: /invitar miembro/i }));
+      await user.click(screen.getByRole('button', { name: /^invitar$/i }));
       const reopened = await screen.findByRole('dialog');
 
       expect(

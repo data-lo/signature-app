@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Send, UserPlus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import {
@@ -46,7 +46,7 @@ interface InviteMemberModalProps {
  * Los roles son los de la ORGANIZACIÓN (`GET /organizations/:organizationId/roles`: los de
  * sistema más los propios), no sólo los de sistema: así se puede invitar con un rol
  * personalizado. Se piden al abrir el modal y no antes, y OWNER nunca se ofrece. Mientras cargan
- * —o si fallan— el envío queda deshabilitado: sin roles no hay rol válido que mandar.
+ * —o si fallan— no se envía la invitación hasta que se recuperen los roles.
  *
  * @param props - Organización activa, para revalidar su sección al terminar.
  * @returns El botón de invitar con su formulario en un modal.
@@ -73,7 +73,6 @@ export default function InviteMemberModal({
     handleSubmit,
     reset,
     setValue,
-    formState: { isValid },
   } = useForm<InviteMemberFormValues>({
     resolver: zodResolver(inviteMemberSchema),
     mode: 'onChange',
@@ -111,7 +110,7 @@ export default function InviteMemberModal({
   }
 
   function onSubmit(values: InviteMemberFormValues) {
-    // El botón ya está deshabilitado sin roles; esto cubre también el envío con Enter.
+    // No se envía una invitación mientras no se conozcan los roles de la organización.
     if (!rolesReady) return;
 
     startTransition(async () => {
@@ -135,8 +134,8 @@ export default function InviteMemberModal({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button />}>
-        <UserPlus className="size-4" />
-        {t('title')}
+        <Plus className="size-4" />
+        {t('send')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -153,8 +152,8 @@ export default function InviteMemberModal({
               id="invite-email"
               label={t('email')}
               type="email"
-              placeholder={t('emailPlaceholder')}
               required
+              showRequiredIndicator={false}
             />
 
             <InviteMemberRoleSelect
@@ -174,9 +173,8 @@ export default function InviteMemberModal({
             </Button>
             <Button
               type="submit"
-              disabled={!rolesReady || !isValid || isPending}
+              disabled={isPending}
             >
-              {!isPending && <Send aria-hidden />}
               {isPending ? t('sending') : t('send')}
             </Button>
           </DialogFooter>

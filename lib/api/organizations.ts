@@ -107,7 +107,10 @@ export async function updateOrganizationRequest(
     success: boolean;
     message: string;
     data: OrganizationProfile;
-  }>(`/api/v1/organizations/${organizationId}`, payload);
+  }>(`/api/v1/organizations/${organizationId}`, {
+    ...payload,
+    ...(payload.displayName !== undefined && { displayName: payload.displayName.trim().toUpperCase() }),
+  });
 
   return data.data;
 }

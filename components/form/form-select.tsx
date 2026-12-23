@@ -14,7 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { FormFieldShell } from './form-field';
+import { FormFieldShell, fieldDescriptionId, fieldErrorId } from './form-field';
+import { cn } from '@/lib/utils';
 
 export interface FormSelectOption {
   value: string;
@@ -88,10 +89,11 @@ export function FormSelect<TFieldValues extends FieldValues>({
       >
         <SelectTrigger
           id={selectId}
-          className={className ?? 'w-full'}
+          className={cn('w-full data-[size=default]:h-11 rounded-lg bg-card px-4 text-base', className)}
           onBlur={field.onBlur}
           aria-invalid={fieldState.error ? true : undefined}
           aria-required={required || undefined}
+          aria-describedby={[description !== undefined ? fieldDescriptionId(selectId) : undefined, fieldState.error ? fieldErrorId(selectId) : undefined].filter(Boolean).join(' ') || undefined}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

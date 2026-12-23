@@ -74,7 +74,7 @@ export default function DirectoryContactFormDialog({
     register,
     handleSubmit,
     reset,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<DirectoryContactFormValues>({
     resolver: zodResolver(directoryContactSchema),
     mode: 'onChange',
@@ -104,11 +104,10 @@ export default function DirectoryContactFormDialog({
         </DialogHeader>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <FieldGroup className="[&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:text-base">
+          <FieldGroup>
             <TextField
               id="directory-contact-first-name"
               label={t('firstName')}
-              placeholder="Ana"
               autoComplete="off"
               error={errors.firstName}
               {...register('firstName')}
@@ -116,7 +115,6 @@ export default function DirectoryContactFormDialog({
             <TextField
               id="directory-contact-last-name"
               label={t('lastName')}
-              placeholder="García"
               autoComplete="off"
               error={errors.lastName}
               {...register('lastName')}
@@ -125,7 +123,6 @@ export default function DirectoryContactFormDialog({
               id="directory-contact-email"
               label={t('email')}
               type="email"
-              placeholder="ana@example.com"
               autoComplete="off"
               error={errors.email}
               {...register('email')}
@@ -141,12 +138,8 @@ export default function DirectoryContactFormDialog({
             >
               {tc('cancel')}
             </Button>
-            <Button type="submit" disabled={!isValid || submitting}>
-              {submitting
-                ? tc('saving')
-                : isEditing
-                  ? tc('save')
-                  : t('createTitle')}
+            <Button type="submit" disabled={submitting}>
+              {submitting ? tc('saving') : tc('save')}
             </Button>
           </DialogFooter>
         </Form>

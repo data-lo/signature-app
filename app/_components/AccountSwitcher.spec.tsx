@@ -164,7 +164,7 @@ describe('AccountSwitcher', () => {
     setActiveAccount(ORG);
     renderSwitcher();
 
-    expect(screen.getByText('Acme')).toBeInTheDocument();
+    expect(screen.getByText('ACME')).toBeInTheDocument();
     expect(
       screen.queryByText('Acme Corp S.A. de C.V.'),
     ).not.toBeInTheDocument();
@@ -181,7 +181,7 @@ describe('AccountSwitcher', () => {
     setActiveAccount(sinNombreCorto);
     renderSwitcher();
 
-    expect(screen.getByText('Acme Corp S.A. de C.V.')).toBeInTheDocument();
+    expect(screen.getByText('ACME CORP S.A. DE C.V.')).toBeInTheDocument();
   });
 
   it('lista todas las cuentas del catálogo y marca la activa como "Actual"', async () => {
@@ -196,7 +196,7 @@ describe('AccountSwitcher', () => {
     expect(labels.some((label) => label?.includes('Mi cuenta personal'))).toBe(
       true,
     );
-    expect(labels.some((label) => label?.includes('Acme'))).toBe(true);
+    expect(labels.some((label) => label?.includes('ACME'))).toBe(true);
 
     const activePersonalItem = items.find((item) =>
       item.textContent?.includes('Mi cuenta personal'),

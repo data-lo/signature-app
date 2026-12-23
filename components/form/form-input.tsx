@@ -8,6 +8,7 @@ import {
   type FieldValues,
 } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import {
   FormFieldShell,
   fieldDescriptionId,
@@ -77,6 +78,7 @@ export function FormInput<TFieldValues extends FieldValues>({
       {/* Las props nativas van primero: el cableado con react-hook-form no es sobrescribible. */}
       <Input
         {...inputProps}
+        className={cn('h-11 rounded-lg bg-card px-4 text-base md:text-base', inputProps.className)}
         id={inputId}
         name={field.name}
         // `null`/`undefined` se normalizan a cadena vacía: un campo opcional del esquema (p. ej.

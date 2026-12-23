@@ -195,32 +195,19 @@ export default function DirectoryView() {
         className="mb-5"
         title={DASHBOARD_PAGES.directory.title}
         description={DASHBOARD_PAGES.directory.description}
-        actions={
-          canCreate && (
-            <Button
-              onClick={() => setFormDialog({ open: true, contact: null })}
-            >
-              <Plus />
-              {t('create')}
-            </Button>
-          )
-        }
       />
 
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          className="h-12 rounded-lg bg-card pl-11 text-base"
-          type="search"
-          aria-label={t('searchLabel')}
-          placeholder={t('searchPlaceholder')}
-          maxLength={MAX_DIRECTORY_SEARCH_LENGTH}
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-        />
-      </div>
-
       <DirectoryContactsTable
+        toolbar={<>
+          <div className="relative min-w-0 flex-1 basis-full sm:max-w-[34rem] sm:basis-0 sm:mr-auto">
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-gray-400" />
+            <Input className="h-11 rounded-[14px] bg-card pl-11 text-base" type="search"
+              aria-label={t('searchLabel')} placeholder={t('searchPlaceholder')}
+              maxLength={MAX_DIRECTORY_SEARCH_LENGTH} value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)} />
+          </div>
+          {canCreate && <Button onClick={() => setFormDialog({ open: true, contact: null })}><Plus />{t('create')}</Button>}
+        </>}
         contacts={
           isShowingPreviousPage || isPageOutOfRange
             ? []

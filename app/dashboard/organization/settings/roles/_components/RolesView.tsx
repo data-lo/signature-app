@@ -97,18 +97,10 @@ export default function RolesView() {
       <PageHeader
         title={DASHBOARD_PAGES.roles.title}
         description={DASHBOARD_PAGES.roles.description}
-        actions={
-          organizationId &&
-          canManageRoles && (
-            <CreateOrganizationRoleModal
-              organizationId={organizationId}
-              availablePermissions={availablePermissions}
-            />
-          )
-        }
       />
 
       <RolesTable
+        toolbar={organizationId && canManageRoles && <CreateOrganizationRoleModal organizationId={organizationId} availablePermissions={availablePermissions} />}
         roles={roles ?? []}
         canManage={canManageRoles}
         onEdit={setEditingRole}

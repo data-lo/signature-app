@@ -50,7 +50,7 @@ export default function LoginForm() {
           </div>
         )}
         <Form onSubmit={handleSubmit((values) => loginMutation.mutate(values))}>
-          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_[data-password-toggle]]:text-[#68717c]">
+          <FieldGroup>
             <TextField
               id="email"
               label={t('emailLabel')}

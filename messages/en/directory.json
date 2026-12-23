@@ -21,7 +21,7 @@
     "description": "{name} ({email}) will no longer appear in your directory. You can add them again later."
   },
   "formDialog": {
-    "createTitle": "Create contact",
+    "createTitle": "Add contact",
     "editTitle": "Update contact",
     "editDescription": "Change {name}'s details.",
     "createDescription": "Save a contact to reuse as a signer or witness.",
@@ -48,7 +48,7 @@
   "view": {
     "loadError": "We couldn't load the directory. Try again in a moment.",
     "forbidden": "You don't have permission to view this account's directory.",
-    "create": "Create contact",
+    "create": "Add",
     "searchLabel": "Search contacts by name or email",
     "searchPlaceholder": "Search by name or email"
   }

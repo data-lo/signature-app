@@ -7,7 +7,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/form/text-field';
 import { getErrorMessage } from '@/lib/error-handler';
 import {
   requestInvitationCodeRequest,
@@ -107,7 +107,9 @@ export default function InvitationCodeStep({
             ) : (
               <ErrorAlert message={t('code.undelivered')} />
             )}
-            <Input
+            <TextField
+              id="invitation-code"
+              label={t('code.label')}
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}

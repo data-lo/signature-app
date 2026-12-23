@@ -158,7 +158,7 @@ describe('RolesTable — estructura de Documentos', () => {
 
     expect(
       container.querySelector('[data-slot="roles-table-card"]'),
-    ).toHaveClass('bg-card', 'border', 'rounded-xl');
+    ).toHaveClass('bg-card', 'border', 'rounded-[20px]');
     expect(container.querySelector('thead')).toHaveClass('bg-[#fafafa]', 'dark:bg-muted');
   });
 

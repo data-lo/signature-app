@@ -376,10 +376,11 @@ describe('OrganizationInformationView — edición', () => {
 
     await waitFor(() =>
       expect(useAuthStore.getState().accountsList[0]).toMatchObject({
-        organizationDisplayName: 'Acme MX',
+        organizationDisplayName: 'ACME MX',
         organizationName: 'Acme Corp S.A. de C.V.',
       }),
     );
+    expect(mockedUpdateOrganization).toHaveBeenCalledWith('org-1', { displayName: 'ACME MX' });
   });
 
   it('si el backend rechaza el guardado, lo avisa y conserva lo capturado', async () => {

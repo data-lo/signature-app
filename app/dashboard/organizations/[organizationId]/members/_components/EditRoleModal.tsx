@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { FormFieldShell } from '@/components/form/form-field';
 import { FormSelectSkeleton } from '@/components/ui/form-select-skeleton';
 import {
   Select,
@@ -142,14 +142,13 @@ export default function EditRoleModal({
           <MemberRolesLoadError />
         ) : (
           <>
-            <Field>
-              <FieldLabel htmlFor="edit-role-select">{t('role')}</FieldLabel>
+            <FormFieldShell id="edit-role-select" label={t('role')}>
               <Select
                 items={roleItems}
                 value={roleId}
                 onValueChange={(value) => setRoleId(value)}
               >
-                <SelectTrigger id="edit-role-select" className="w-full">
+                <SelectTrigger id="edit-role-select" className="w-full data-[size=default]:h-11 rounded-lg bg-card px-4 text-base">
                   <SelectValue placeholder={t('rolePlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -160,7 +159,7 @@ export default function EditRoleModal({
                   ))}
                 </SelectContent>
               </Select>
-            </Field>
+            </FormFieldShell>
 
             <RolePermissionsPreview
               roleName={selectedRole?.name}

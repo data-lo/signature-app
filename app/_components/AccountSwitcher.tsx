@@ -48,11 +48,8 @@ export function labelFor(
   t: ReturnType<typeof useTranslations<'navigation.accountSwitcher'>>,
 ): string {
   if (account.accountType !== 'ORGANIZATION') return t('personalAccount');
-  return (
-    account.organizationDisplayName ??
-    account.organizationName ??
-    t('organization')
-  );
+  const name = account.organizationDisplayName ?? account.organizationName;
+  return name ? name.toUpperCase() : t('organization');
 }
 
 /**

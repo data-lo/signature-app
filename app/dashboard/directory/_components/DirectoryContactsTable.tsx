@@ -30,6 +30,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableCard } from '@/components/data-table/data-table-card';
+import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+import type { ReactNode } from 'react';
 import {
   DataTableActionsHead,
   DataTableHeader,
@@ -49,6 +51,7 @@ import {
 } from '../_hooks/useDirectoryContacts';
 
 interface DirectoryContactsTableProps {
+  toolbar?: ReactNode;
   contacts: DirectoryContact[];
   /** Página actual (base 1); con `pageSize` numera las filas de forma continua entre páginas. */
   page: number;
@@ -153,6 +156,7 @@ export function directoryRowNumber(
  * ```
  */
 export default function DirectoryContactsTable({
+  toolbar,
   contacts,
   page,
   pageSize,
@@ -194,7 +198,8 @@ export default function DirectoryContactsTable({
   }
 
   return (
-    <DataTableCard data-slot="directory-table-card">
+    <DataTableCard data-slot="directory-table-card" className="rounded-[20px] shadow-none">
+      {toolbar && <DataTableToolbar>{toolbar}</DataTableToolbar>}
       <Table aria-busy={bodyState === 'loading' || undefined}>
         <DataTableHeader>
           <TableHead className="w-12">#</TableHead>

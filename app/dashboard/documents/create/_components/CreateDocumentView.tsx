@@ -4,7 +4,7 @@ import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
@@ -223,7 +223,6 @@ export default function CreateDocumentView({
                   </Button>
                 ) : (
                   <Button key="submit" type="submit" className="ml-auto" disabled={!sections.submission.isEnabled}>
-                    {!sections.submission.isLoading && <Send aria-hidden="true" />}
                     {sections.submission.isLoading
                       ? createDocumentForm.uploadProgress === null ? t('sending') : uploadStatusLabel(createDocumentForm.uploadProgress, tr)
                       : t('submit')}

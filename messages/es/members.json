@@ -55,7 +55,7 @@
     "email": "Correo electrónico",
     "emailPlaceholder": "nuevo.miembro@empresa.com",
     "sending": "Enviando...",
-    "send": "Enviar invitación"
+    "send": "Invitar"
   },
   "table": {
     "empty": "No hay miembros para mostrar.",

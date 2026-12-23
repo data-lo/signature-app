@@ -152,7 +152,7 @@ describe('DirectoryView', () => {
     await screen.findByText('Ana García');
 
     expect(
-      screen.queryByRole('button', { name: /crear contacto/i }),
+      screen.queryByRole('button', { name: /^agregar$/i }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /acciones de/i }),
@@ -179,7 +179,7 @@ describe('DirectoryView', () => {
     renderView(ALL_DIRECTORY_PERMISSIONS);
 
     await user.click(
-      await screen.findByRole('button', { name: /crear contacto/i }),
+      await screen.findByRole('button', { name: /^agregar$/i }),
     );
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText('Nombre'), ' Marta ');
@@ -189,7 +189,7 @@ describe('DirectoryView', () => {
       'marta@example.com',
     );
     await user.click(
-      within(dialog).getByRole('button', { name: 'Crear contacto' }),
+      within(dialog).getByRole('button', { name: 'Guardar' }),
     );
 
     await waitFor(() =>
@@ -205,12 +205,24 @@ describe('DirectoryView', () => {
     );
   });
 
+  it('muestra los errores al intentar guardar un contacto vacío', async () => {
+    const user = userEvent.setup();
+    renderView(ALL_DIRECTORY_PERMISSIONS);
+    await user.click(await screen.findByRole('button', { name: /^agregar$/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    expect(await within(dialog).findByText('Ingresa el nombre del contacto.')).toBeVisible();
+    expect(within(dialog).getByText('Ingresa el apellido del contacto.')).toBeVisible();
+    expect(within(dialog).getByText('Ingresa el correo electrónico del contacto.')).toBeVisible();
+    expect(mockedCreate).not.toHaveBeenCalled();
+  });
+
   it('no envía el alta con un correo inválido', async () => {
     const user = userEvent.setup();
     renderView(ALL_DIRECTORY_PERMISSIONS);
 
     await user.click(
-      await screen.findByRole('button', { name: /crear contacto/i }),
+      await screen.findByRole('button', { name: /^agregar$/i }),
     );
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText('Nombre'), 'Marta');
@@ -223,9 +235,7 @@ describe('DirectoryView', () => {
     expect(
       await within(dialog).findByText('Ingresa un correo electrónico válido.'),
     ).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole('button', { name: 'Crear contacto' }),
-    ).toBeDisabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 

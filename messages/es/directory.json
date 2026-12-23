@@ -21,7 +21,7 @@
     "description": "{name} ({email}) dejará de aparecer en tu directorio. Podrás volver a agregarlo más adelante."
   },
   "formDialog": {
-    "createTitle": "Crear contacto",
+    "createTitle": "Agregar contacto",
     "editTitle": "Actualizar contacto",
     "editDescription": "Cambia los datos de {name}.",
     "createDescription": "Guarda un contacto para reutilizarlo como firmante o testigo.",
@@ -48,7 +48,7 @@
   "view": {
     "loadError": "No pudimos cargar el directorio. Vuelve a intentarlo en un momento.",
     "forbidden": "No tienes permisos para ver el directorio de esta cuenta.",
-    "create": "Crear contacto",
+    "create": "Agregar",
     "searchLabel": "Buscar contactos por nombre o correo",
     "searchPlaceholder": "Buscar por nombre o correo"
   }

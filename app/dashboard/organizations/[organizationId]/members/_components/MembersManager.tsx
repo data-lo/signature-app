@@ -157,12 +157,10 @@ export default function MembersManager({
       <PageHeader
         title={DASHBOARD_PAGES.members.title}
         description={DASHBOARD_PAGES.members.description}
-        actions={
-          canManage && <InviteMemberModal organizationId={organizationId} />
-        }
       />
 
       <MembersTable
+        toolbar={canManage && <InviteMemberModal organizationId={organizationId} />}
         members={members}
         canManage={canManage}
         onEditRole={requestEditRole}

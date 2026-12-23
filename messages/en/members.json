@@ -55,7 +55,7 @@
     "email": "Email",
     "emailPlaceholder": "new.member@company.com",
     "sending": "Sending...",
-    "send": "Send invitation"
+    "send": "Invite"
   },
   "table": {
     "empty": "There are no members to show.",

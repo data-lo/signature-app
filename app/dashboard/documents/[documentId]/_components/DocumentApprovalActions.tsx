@@ -1,5 +1,7 @@
 'use client';
 
+import { FormFieldShell } from '@/components/form/form-field';
+
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -77,18 +79,15 @@ export default function DocumentApprovalActions({
             pero se pide antes de confirmar porque es lo único que el creador va a recibir para
             entender qué corregir.
           */}
-          <label
-            htmlFor="resolutionNote"
-            className="text-sm font-medium text-foreground"
-          >
-            {t('approval.reasonOptional')}
-          </label>
+          <FormFieldShell id="resolutionNote" label={t('approval.reasonOptional')}>
           <Textarea
             id="resolutionNote"
+            className="rounded-lg bg-card px-4 text-base md:text-base"
             placeholder={t('approval.reasonPlaceholder')}
             value={resolutionNote}
             onChange={(event) => setResolutionNote(event.target.value)}
           />
+          </FormFieldShell>
           <div className="flex gap-2">
             <Button
               type="button"

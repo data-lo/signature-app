@@ -20,6 +20,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableCard } from '@/components/data-table/data-table-card';
+import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+import type { ReactNode } from 'react';
 import {
   DataTableActionsHead,
   DataTableHeader,
@@ -45,6 +47,7 @@ import {
 } from '@/lib/assignable-member-roles';
 
 interface MembersTableProps {
+  toolbar?: ReactNode;
   members: OrganizationMember[];
   canManage: boolean;
   onEditRole?: (member: OrganizationMember) => void;
@@ -160,6 +163,7 @@ function MemberIdentityCell({ member }: { member: OrganizationMember }) {
  * ```
  */
 export default function MembersTable({
+  toolbar,
   members,
   canManage,
   onEditRole,
@@ -171,7 +175,8 @@ export default function MembersTable({
   const columnCount = canManage ? 7 : 6;
 
   return (
-    <DataTableCard data-slot="members-table-card">
+    <DataTableCard data-slot="members-table-card" className="rounded-[20px] shadow-none">
+      {toolbar && <DataTableToolbar>{toolbar}</DataTableToolbar>}
       <Table>
         <DataTableHeader>
           <TableHead>{t('email')}</TableHead>
