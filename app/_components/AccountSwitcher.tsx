@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Building2, ChevronDown, Loader2, Plus } from 'lucide-react';
+import { Building2, ChevronDown, Plus } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -83,19 +83,11 @@ export default function AccountSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={isSwitching}
-        render={<Button variant="ghost" />}
+        render={<Button variant="ghost" isLoading={isSwitching} loadingText={t('switching')} />}
       >
-        {isSwitching ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <Building2 className="size-3.5" />
-        )}
-        {isSwitching
-          ? t('switching')
-          : activeEntry
-            ? labelFor(activeEntry, t)
-            : t('account')}
-        <ChevronDown className="size-3.5" />
+        <Building2 aria-hidden />
+        {activeEntry ? labelFor(activeEntry, t) : t('account')}
+        <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>

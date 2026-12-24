@@ -2,7 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { DOCUMENTS_SECTIONS } from '../../_config/sections';
+import { ArrowLeft, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
 import { useDownloadDocument } from '../../_hooks/useDownloadDocument';
@@ -35,20 +37,48 @@ interface Props {
  */
 export default function DocumentDetailHeader({ documentId, fileName, creator, shareAction }: Props) {
   const t = useTranslations('documentDetail');
-  const download = useDownloadDocument();
   return (
     <PageHeader
       title={fileName}
       description={t('header.requestedBy', { creator })}
       actions={
         <>
-          <Button type="button" disabled={download.isPending} onClick={() => download.mutate(documentId)}>
-            {download.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
-            {download.isPending ? t('header.preparingDownload') : t('header.download')}
-          </Button>
+          <DocumentHeaderActions documentId={documentId} />
           {shareAction}
         </>
       }
     />
+  );
+}
+
+export function DocumentHeaderActions({
+  documentId,
+  canDownload = true,
+}: {
+  documentId: string;
+  canDownload?: boolean;
+}) {
+  const t = useTranslations('documentDetail');
+  const tc = useTranslations('common.actions');
+  const download = useDownloadDocument();
+  return (
+    <>
+      <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={DOCUMENTS_SECTIONS.list.href} />}>
+        <ArrowLeft aria-hidden />
+        {tc('back')}
+      </Button>
+      {canDownload && (
+        <Button
+          variant="secondary"
+          size="sm"
+          isLoading={download.isPending}
+          loadingText={t('header.preparingDownload')}
+          onClick={() => download.mutate(documentId)}
+        >
+          <Download aria-hidden />
+          {t('header.download')}
+        </Button>
+      )}
+    </>
   );
 }

@@ -263,13 +263,13 @@ export default function SignupForm({
             )}
 
             <Button
+              size="lg"
+              isLoading={registerMutation.isPending}
+              loadingText={t('submitting')}
               type="submit"
-              disabled={registerMutation.isPending}
               className="mt-2 w-full"
             >
-              {registerMutation.isPending
-                ? t('submitting')
-                : t('submit')}
+              {t('submit')}
             </Button>
 
             <p className="text-center text-base text-[#68717c] sm:text-lg">

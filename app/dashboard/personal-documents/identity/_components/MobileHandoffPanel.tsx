@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { BadgeCheck, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   SignatureCaptureSessionStatus,
@@ -76,7 +76,7 @@ export default function MobileHandoffPanel({
             ? t('expired')
             : t('cancelled')}
         </p>
-        <Button type="button" variant="outline" className="self-end" onClick={onDone}>
+        <Button type="button" variant="secondary" className="self-end" onClick={onDone}>
           {t('tryAgain')}
         </Button>
       </Panel>
@@ -90,7 +90,8 @@ export default function MobileHandoffPanel({
         <p className="text-sm">
           {t('qrError')}
         </p>
-        <Button type="button" variant="outline" className="self-end" onClick={onDone}>
+        <Button type="button" variant="ghost" className="self-end" onClick={onDone}>
+          <ArrowLeft aria-hidden />
           {tc('back')}
         </Button>
       </Panel>
@@ -124,7 +125,8 @@ export default function MobileHandoffPanel({
       <div className="flex justify-end">
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
+          isLoading={cancelSession.isPending}
           onClick={() => {
             // Invalidar el QR al salir evita dejar activa una sesión sin usar.
             cancelSession.mutate(session.id);

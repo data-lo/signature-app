@@ -165,17 +165,18 @@ export default function InviteMemberModal({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => handleOpenChange(false)}
               disabled={isPending}
             >
               {tc('cancel')}
             </Button>
             <Button
+              isLoading={isPending}
+              loadingText={t('sending')}
               type="submit"
-              disabled={isPending}
             >
-              {isPending ? t('sending') : t('send')}
+              {t('send')}
             </Button>
           </DialogFooter>
         </Form>

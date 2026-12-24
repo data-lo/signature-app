@@ -560,7 +560,7 @@ export default function AppSidebar() {
               tooltip={t('navigation.supportTooltip')}
               render={
                 <a
-                  href={buildWhatsAppUrl(SUPPORT_WHATSAPP_CONTACT.baseUrl, SUPPORT_WHATSAPP_CONTACT.phoneNumber, SUPPORT_WHATSAPP_CONTACT.message)}
+                  href={buildWhatsAppUrl(SUPPORT_WHATSAPP_CONTACT.baseUrl, SUPPORT_WHATSAPP_CONTACT.phoneNumber, SUPPORT_WHATSAPP_CONTACT.message) ?? undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   title={t('navigation.supportTooltip')}

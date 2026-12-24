@@ -2,7 +2,7 @@
 
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { useId, useState } from 'react';
-import { Loader2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -57,14 +57,12 @@ export default function CreditPurchaseDialog({
   offer,
   status,
   compact = false,
-  emphasis = false,
   available,
 }: {
   creditType: CreditType;
   offer: CreditOffer | null;
   status: CreditOffersStatus;
   compact?: boolean;
-  emphasis?: boolean;
   available?: number;
 }) {
   const [open, setOpen] = useState(false);
@@ -85,8 +83,7 @@ export default function CreditPurchaseDialog({
 
   if (status === 'loading') {
     return (
-      <Button type="button" aria-label={tr(textKeys.buyLabel)} variant={compact && !emphasis ? 'secondary' : 'default'} disabled>
-        <Loader2 className="animate-spin" aria-hidden />
+      <Button isLoading loadingText={tr('common.loading.generic')} type="button" aria-label={tr(textKeys.buyLabel)} variant="soft">
         {texts.buyLabel}
       </Button>
     );
@@ -97,9 +94,8 @@ export default function CreditPurchaseDialog({
     const disabledButton = (
       <Button
         type="button"
-       
         aria-label={tr(textKeys.buyLabel)}
-        variant={compact && !emphasis ? 'secondary' : 'default'}
+        variant="soft"
         disabled
         aria-describedby={showWarning ? warningId : undefined}
       >
@@ -143,7 +139,7 @@ export default function CreditPurchaseDialog({
         }
       }}
     >
-      <DialogTrigger render={<Button variant={compact && !emphasis ? 'secondary' : 'default'} aria-label={tr(textKeys.buyLabel)} />}>
+      <DialogTrigger render={<Button variant="soft" aria-label={tr(textKeys.buyLabel)} />}>
         <Plus className="size-4" aria-hidden />
         {texts.buyLabel}
       </DialogTrigger>

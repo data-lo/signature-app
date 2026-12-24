@@ -69,9 +69,11 @@ function SheetContent({
             data-slot="sheet-close"
             render={
               <Button
+                iconOnly
+                aria-label={t('close')}
                 variant="ghost"
                 className="absolute top-3 right-3"
-                size="icon"
+                size="sm"
               />
             }
           >

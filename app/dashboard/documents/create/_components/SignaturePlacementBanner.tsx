@@ -42,7 +42,7 @@ export default function SignaturePlacementBanner({ placement, onFinish }: { plac
             }) : t('singleBannerHelp')}
           </p>
         </div>
-        <Button type="button" variant={multiple ? 'default' : 'ghost'} className="col-start-2 self-center justify-self-end @min-[400px]/placement-banner:col-start-3 @min-[400px]/placement-banner:row-start-1" onClick={onFinish}>
+        <Button type="button" variant={multiple ? 'soft' : 'ghost'} className="col-start-2 self-center justify-self-end @min-[400px]/placement-banner:col-start-3 @min-[400px]/placement-banner:row-start-1" onClick={onFinish}>
           {t(multiple ? 'done' : 'cancel')}
         </Button>
       </div>

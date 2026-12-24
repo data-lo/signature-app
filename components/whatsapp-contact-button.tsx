@@ -107,7 +107,9 @@ export function WhatsAppContactButton({
 
   return (
     <ButtonLink
-      variant="whatsapp"
+      size="lg"
+      title={ariaLabel}
+      variant="secondary"
       href={href}
       target="_blank"
       rel="noopener noreferrer"

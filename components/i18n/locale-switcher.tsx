@@ -93,7 +93,7 @@ export function LocaleSwitcher({
               aria-label={t('label')}
               disabled={isPending}
               data-testid="locale-switcher"
-              render={<Button variant="ghost" size={showLabel ? 'default' : 'icon'} className={className} />}
+              render={<Button isLoading={isPending} iconOnly={!showLabel} aria-label={t('label')} variant="ghost" className={className} />}
             />
           }
         >

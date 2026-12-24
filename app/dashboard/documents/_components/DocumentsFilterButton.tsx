@@ -41,7 +41,7 @@ export default function DocumentsFilterButton({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button variant="outline">
+          <Button variant="secondary">
             <ListFilter />
             {t('button')}
             {activeCount > 0 && (

@@ -127,14 +127,16 @@ export default function PersonalDocumentsPartial({
       </div>
 
       <Button
+        isLoading={updateMutation.isPending}
+        loadingText={tc('saving')}
         type="button"
         className="w-full sm:w-auto sm:self-start"
         disabled={
-          !pendingFile || Boolean(fileError) || updateMutation.isPending
+          !pendingFile || Boolean(fileError)
         }
         onClick={handleSave}
       >
-        {tc(updateMutation.isPending ? 'saving' : 'save')}
+        {tc('save')}
       </Button>
 
       <DeleteConfirmDialog

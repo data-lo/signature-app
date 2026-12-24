@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { Loader2, LogIn, LogOut } from 'lucide-react';
+import { Loader2, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorAlert } from '@/components/ui/error-alert';
@@ -275,8 +275,9 @@ export default function PublicInvitationEntry({
       <EntryCard>
         <ErrorAlert message={t('entry.connectionError')} />
         <Button
+          isLoading={invitationQuery.isFetching}
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={() => void invitationQuery.refetch()}
         >
           {t('retry')}
@@ -329,7 +330,7 @@ export default function PublicInvitationEntry({
     return (
       <EntryCard>
         <ErrorAlert message={t('entry.linkError')} />
-        <Button type="button" variant="outline" onClick={() => void link()}>
+        <Button type="button" variant="secondary" onClick={() => void link()}>
           {t('retry')}
         </Button>
         {guestButton}
@@ -348,8 +349,9 @@ export default function PublicInvitationEntry({
           })}
         </p>
         <Button
+          variant="secondary"
+          isLoading={logout.isPending}
           type="button"
-          disabled={logout.isPending}
           onClick={switchAccount}
         >
           <LogOut aria-hidden />
@@ -376,8 +378,7 @@ export default function PublicInvitationEntry({
         {t('entry.haveAccount')}
       </div>
       <div className="flex flex-col gap-1">
-        <Button type="button" variant="outline" onClick={goToLogin}>
-          <LogIn aria-hidden />
+        <Button size="lg" type="button" variant="secondary" onClick={goToLogin}>
           {t('account.signIn')}
         </Button>
         <p className="text-xs text-muted-foreground">

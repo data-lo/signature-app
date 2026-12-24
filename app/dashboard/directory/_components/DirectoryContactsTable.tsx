@@ -275,6 +275,7 @@ export default function DirectoryContactsTable({
                         {canUpdate && canDelete && <DropdownMenuSeparator />}
                         {canDelete && (
                           <DropdownMenuItem
+                            variant="destructive"
                             onClick={() => onDelete(contact)}
                           >
                             <Trash2 className="size-4" />
@@ -329,8 +330,9 @@ export default function DirectoryContactsTable({
 
           <div className="flex items-center gap-1 text-muted-foreground">
             <Button
+              iconOnly
               variant="ghost"
-              size="icon"
+              size="sm"
               aria-label={t('firstPage')}
               disabled={!hasPrevPage}
               onClick={() => requestPage(1)}
@@ -338,8 +340,9 @@ export default function DirectoryContactsTable({
               <ChevronsLeft />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon"
+              size="sm"
               aria-label={t('previousPage')}
               disabled={!hasPrevPage}
               onClick={() => requestPage(page - 1)}
@@ -358,8 +361,9 @@ export default function DirectoryContactsTable({
               </span>
             </span>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon"
+              size="sm"
               aria-label={t('nextPage')}
               disabled={!hasNextPage}
               onClick={() => requestPage(page + 1)}
@@ -367,8 +371,9 @@ export default function DirectoryContactsTable({
               <ChevronRight />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon"
+              size="sm"
               aria-label={t('lastPage')}
               disabled={!hasNextPage}
               onClick={() => requestPage(lastPage)}

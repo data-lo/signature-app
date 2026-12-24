@@ -23,6 +23,7 @@ import DocumentParticipantsCard from './DocumentParticipantsCard';
 import GuidedFielSigning from './GuidedFielSigning';
 import GuidedSimpleSigning from './GuidedSimpleSigning';
 import GuidedBiometricSigning from './GuidedBiometricSigning';
+import { DocumentHeaderActions } from './DocumentDetailHeader';
 import CompletedDocumentView from './CompletedDocumentView';
 import PendingParticipantDocumentView from './PendingParticipantDocumentView';
 import { DocumentStatus, isFullySignedDocumentStatus, ParticipantRole, ParticipantStatus, SignatureType } from '@/lib/enums/document';
@@ -225,7 +226,7 @@ export default function DocumentView({
     <PageContainer className={guidedSigning
       ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]'
       : 'grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-start'}>
-      <PageHeader className="lg:col-span-2" title={document.fileName} description={<>{t('header.requestedBy', { creator: document.creator })}{guidedSigning && !guidedLegacy && ` · ${t('header.signingMethod', { method: guidedFiel ? 'FIEL' : guidedBiometric ? 'BIOMETRIC' : 'SIMPLE' })}`}</>} />
+      <PageHeader className="lg:col-span-2" actions={<DocumentHeaderActions documentId={document.id} canDownload={Boolean(file.url) && !needsSimpleSignatureSetup} />} title={document.fileName} description={<>{t('header.requestedBy', { creator: document.creator })}{guidedSigning && !guidedLegacy && ` · ${t('header.signingMethod', { method: guidedFiel ? 'FIEL' : guidedBiometric ? 'BIOMETRIC' : 'SIMPLE' })}`}</>} />
       {!guidedSigning && <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>}
       {/**
        * En escritorio este panel se mantiene visible al revisar el PDF. Así la acción de firma no
@@ -282,7 +283,7 @@ export default function DocumentView({
         {IS_CANCELLATION_REQUEST_ENABLED && document.canRequestCancellation && (
           <Button
             type="button"
-            variant="destructive-outline"
+            variant="danger-ghost"
             onClick={() => cancellation.onOpenRequestDialog(true)}
           >
             {t('cancellation.request')}
@@ -292,7 +293,7 @@ export default function DocumentView({
         {document.canConfirmCancellation && (
           <Button
             type="button"
-            variant="destructive-outline"
+            variant="danger-ghost"
             onClick={() => cancellation.onOpenConfirmDialog(true)}
           >
             {t('cancellation.confirm')}

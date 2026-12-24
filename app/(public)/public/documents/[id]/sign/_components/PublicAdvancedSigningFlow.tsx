@@ -242,8 +242,9 @@ export default function PublicAdvancedSigningFlow({
             {t('guest.documentError')}
           </>} />
           <Button
+            isLoading={documentQuery.isFetching}
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={() => void documentQuery.refetch()}
           >
             {t('retry')}
@@ -275,16 +276,13 @@ export default function PublicAdvancedSigningFlow({
               </p>
               <AdvancedSignaturePreparation />
               <Button
+                isLoading={signing}
+                loadingText={t('signing')}
                 type="button"
-                disabled={signing}
                 onClick={() => setDialogOpen(true)}
               >
-                {signing ? (
-                  <Loader2 className="animate-spin" aria-hidden />
-                ) : (
-                  <Signature aria-hidden />
-                )}
-                {signing ? t('signing') : t('sign')}
+                <Signature aria-hidden />
+                {t('sign')}
               </Button>
             </>
           ) : (

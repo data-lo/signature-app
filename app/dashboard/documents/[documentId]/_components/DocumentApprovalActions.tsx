@@ -1,11 +1,13 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import { FormFieldShell } from '@/components/form/form-field';
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import {
   DocumentStatus,
@@ -72,60 +74,49 @@ export default function DocumentApprovalActions({
         </p>
       </div>
 
-      {isRejecting ? (
-        <div className="flex flex-col gap-2">
-          {/*
-            El comentario es opcional —negar la autorización es una decisión válida por sí sola—
-            pero se pide antes de confirmar porque es lo único que el creador va a recibir para
-            entender qué corregir.
-          */}
+      <ActionFooter>
+        <Button variant="danger-ghost" disabled={isDeciding} onClick={() => setIsRejecting(true)}>
+          {t('rejectAction')}
+        </Button>
+        <Button
+          isLoading={approveMutation.isPending}
+          loadingText={t('approval.approving')}
+          disabled={isDeciding}
+          onClick={() => approveMutation.mutate()}
+        >
+          {t('approval.approve')}
+        </Button>
+      </ActionFooter>
+      <Dialog open={isRejecting} onOpenChange={(open) => { if (!isDeciding) setIsRejecting(open); }}>
+        <DialogContent showCloseButton={false}>
+          <DialogTitle>{t('rejectDocument')}</DialogTitle>
+          <DialogDescription>{t('approval.rejectDescription')}</DialogDescription>
           <FormFieldShell id="resolutionNote" label={t('approval.reasonOptional')}>
-          <Textarea
-            id="resolutionNote"
-            className="rounded-lg bg-card px-4 text-base md:text-base"
-            placeholder={t('approval.reasonPlaceholder')}
-            value={resolutionNote}
-            onChange={(event) => setResolutionNote(event.target.value)}
-          />
+            <Textarea
+              id="resolutionNote"
+              className="rounded-lg bg-card px-4 text-base md:text-base"
+              placeholder={t('approval.reasonPlaceholder')}
+              value={resolutionNote}
+              disabled={isDeciding}
+              onChange={(event) => setResolutionNote(event.target.value)}
+            />
           </FormFieldShell>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={isDeciding}
-              onClick={() => rejectMutation.mutate(resolutionNote)}
-            >
-              {rejectMutation.isPending ? t('rejecting') : t('approval.confirmReject')}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isDeciding}
-              onClick={() => setIsRejecting(false)}
-            >
+          <DialogFooter>
+            <Button variant="ghost" disabled={isDeciding} onClick={() => setIsRejecting(false)}>
               {t('cancel')}
             </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            disabled={isDeciding}
-            onClick={() => approveMutation.mutate()}
-          >
-            {approveMutation.isPending ? t('approval.approving') : t('approval.approve')}
-          </Button>
-          <Button
-            type="button"
-            variant="destructive-outline"
-            disabled={isDeciding}
-            onClick={() => setIsRejecting(true)}
-          >
-            {t('rejectAction')}
-          </Button>
-        </div>
-      )}
+            <Button
+              isLoading={rejectMutation.isPending}
+              loadingText={t('rejecting')}
+              variant="danger"
+              disabled={isDeciding}
+              onClick={() => rejectMutation.mutate(resolutionNote, { onSuccess: () => setIsRejecting(false) })}
+            >
+              {t('approval.confirmReject')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

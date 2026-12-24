@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import * as React from 'react';
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
 
@@ -87,10 +88,10 @@ function AlertDialogFooter({
   ...props
 }: React.ComponentProps<'div'>) {
   return (
-    <div
+    <ActionFooter
       data-slot="alert-dialog-footer"
       className={cn(
-        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end',
+        '-mx-4 -mb-4 rounded-b-xl p-4',
         className,
       )}
       {...props}
@@ -148,7 +149,7 @@ function AlertDialogCancel({ ...props }: AlertDialogPrimitive.Close.Props) {
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-cancel"
-      render={<Button variant="outline" />}
+      render={<Button variant="ghost" />}
       {...props}
     />
   );

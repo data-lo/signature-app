@@ -6,7 +6,7 @@ import { useBillingAccess } from '@/lib/hooks/useBillingAccess';
 import { usePaymentServices } from '../_hooks/usePaymentServices';
 import { useCreateCheckoutSession } from '../_hooks/useCreateCheckoutSession';
 import { isCurrentPlan, isSubscriptionPlan } from '../_utils/current-plan';
-import PaymentServiceCard from './PaymentServiceCard';
+import PaymentServiceCard, { isEmpresaPlan } from './PaymentServiceCard';
 import PaymentServicesSkeleton from './PaymentServicesSkeleton';
 
 /**
@@ -72,6 +72,8 @@ export default function PaymentServicesView() {
    * que no corresponde— que impedirle comprar a quien no tiene ningún plan.
    */
   const hasActiveSubscription = billing?.hasActiveSubscription === true;
+  // Si el catálogo ofrece varias periodicidades, solo se destaca la primera.
+  const recommended = services.find(isEmpresaPlan);
 
   return (
     /**
@@ -83,6 +85,7 @@ export default function PaymentServicesView() {
         <PaymentServiceCard
           key={service.priceId}
           service={service}
+          featured={service === recommended}
           isSubmitting={
             checkoutMutation.isPending &&
             checkoutMutation.variables === service.priceId

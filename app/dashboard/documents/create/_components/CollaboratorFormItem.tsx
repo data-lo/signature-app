@@ -1,7 +1,9 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { FormInput } from '@/components/form/form-input';
@@ -119,9 +121,10 @@ export default function CollaboratorFormItem({
           <div role="group" aria-label={t('participants.role')} className="inline-flex rounded-lg bg-primary/10 p-0.5">
             {(['SIGNER', 'WITNESS'] as const).map((value) => (
               <Button
+                size="sm"
                 key={value}
                 type="button"
-                variant="segment"
+                variant={role === value ? 'soft' : 'ghost'}
                 aria-pressed={role === value}
                 onClick={() => changeRole(value)}
               >
@@ -194,16 +197,16 @@ export default function CollaboratorFormItem({
           )}
         </div>
       )}
-      <div className="flex items-center justify-end gap-2 border-t border-primary/10 pt-4">
+      <ActionFooter>
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           onClick={onCancel}
         >
           {t('participants.cancel')}
         </Button>
-        <Button type="button" disabled={form.formState.isSubmitting} onClick={() => void submit()}>{isNew ? t('participants.add') : tc('save')}</Button>
-      </div>
+        <Button variant="soft" type="button" leftIcon={isNew && <Plus aria-hidden />} isLoading={form.formState.isSubmitting} onClick={() => void submit()}>{isNew ? t('participants.add') : tc('save')}</Button>
+      </ActionFooter>
     </section>
   );
 }

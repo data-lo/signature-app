@@ -72,6 +72,7 @@
     "description": "Hasta que lo apruebes, los firmantes no reciben la solicitud ni pueden firmarlo.",
     "reasonOptional": "Motivo del rechazo (opcional)",
     "reasonPlaceholder": "Explica qué hay que corregir antes de volver a enviarlo.",
+    "rejectDescription": "El documento se devolverá al solicitante y los participantes no recibirán la solicitud de firma.",
     "confirmReject": "Confirmar rechazo",
     "approving": "Aprobando...",
     "approve": "Aprobar"

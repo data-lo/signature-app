@@ -182,7 +182,7 @@ export default function SessionSimpleSignatureFlow({
     return <SigningPending text={t('loadingDocument')} />;
   if (!documentQuery.data) {
     return (
-      <SigningDocumentError onRetry={() => void documentQuery.refetch()} />
+      <SigningDocumentError retrying={documentQuery.isFetching} onRetry={() => void documentQuery.refetch()} />
     );
   }
 
@@ -223,16 +223,14 @@ export default function SessionSimpleSignatureFlow({
             </div>
           )}
           <Button
+            isLoading={signing}
+            loadingText={t('signing')}
             type="button"
-            disabled={signing || (needsSignatureImage && !hasStroke)}
+            disabled={(needsSignatureImage && !hasStroke)}
             onClick={() => void handleSign()}
           >
-            {signing ? (
-              <Loader2 className="animate-spin" aria-hidden />
-            ) : (
-              <Signature aria-hidden />
-            )}
-            {signing ? t('signing') : t('signDocument')}
+            <Signature aria-hidden />
+            {t('signDocument')}
           </Button>
         </CardContent>
       </Card>
@@ -311,7 +309,7 @@ function IdentityVerificationStep({
         {identity?.resumeUrl && (
           <ButtonLink
             href={identity.resumeUrl}
-            variant="outline"
+            variant="secondary"
           >
             <ExternalLink className="size-4" aria-hidden />
             {t('identity.resume')}
@@ -327,13 +325,8 @@ function IdentityVerificationStep({
             ? t('identity.expiredIntro')
             : t('identity.intro')}
         </p>
-        <Button type="button" disabled={starting} onClick={onStart}>
-          {starting ? (
-            <Loader2 className="animate-spin" aria-hidden />
-          ) : (
-            <ShieldCheck aria-hidden />
-          )}
-          {t('identity.verify')}
+        <Button isLoading={starting} type="button" onClick={onStart}>
+          <ShieldCheck aria-hidden />{t('identity.verify')}
         </Button>
       </>
     );

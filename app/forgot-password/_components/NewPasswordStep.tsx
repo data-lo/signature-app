@@ -80,8 +80,8 @@ export default function NewPasswordStep({
 
             {resetError && <ErrorAlert message={resetError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="w-full">
-              {isSubmitting ? t('submitting') : t('submit')}
+            <Button size="lg" fullWidth isLoading={isSubmitting} loadingText={t('submitting')} type="submit">
+              {t('submit')}
             </Button>
           </FieldGroup>
         </Form>

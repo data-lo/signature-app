@@ -101,11 +101,11 @@ export default function CollaboratorsFieldArray({ control, showParticipantOption
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="secondary" disabled={!!editor} onClick={() => openEditor(emptySigner())}>
-            <Plus aria-hidden="true" />{t('participants.add')}
-          </Button>
-          <Button type="button" variant="outline" disabled={!!editor} onClick={() => setIsDirectoryOpen(true)}>
+          <Button type="button" variant="secondary" disabled={!!editor} onClick={() => setIsDirectoryOpen(true)}>
             <BookUser aria-hidden />{t('participants.directory')}
+          </Button>
+          <Button type="button" variant="soft" disabled={!!editor} onClick={() => openEditor(emptySigner())}>
+            <Plus aria-hidden="true" />{t('participants.add')}
           </Button>
         </div>
         {showParticipantOptions && <IncludeMeAsSignerField control={control} compact disabled={!!editor} />}

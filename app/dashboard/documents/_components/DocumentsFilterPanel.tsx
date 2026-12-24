@@ -46,7 +46,8 @@ function ToggleChip({
 }) {
   return (
     <Button
-      variant={active ? 'default' : 'outline'}
+      size="sm"
+      variant={active ? 'soft' : 'secondary'}
       type="button"
       aria-pressed={active}
       onClick={onClick}

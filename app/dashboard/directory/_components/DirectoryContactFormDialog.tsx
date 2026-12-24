@@ -132,14 +132,14 @@ export default function DirectoryContactFormDialog({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
             >
               {tc('cancel')}
             </Button>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? tc('saving') : tc('save')}
+            <Button isLoading={submitting} loadingText={tc('saving')} type="submit">
+              {tc('save')}
             </Button>
           </DialogFooter>
         </Form>

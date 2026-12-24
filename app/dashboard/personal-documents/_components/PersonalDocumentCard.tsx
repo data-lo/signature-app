@@ -30,8 +30,6 @@ interface PersonalDocumentCardProps {
   deleting?: boolean;
   /** Ícono que acompaña el título una vez que el documento está guardado. */
   storedTitleIcon?: React.ReactNode;
-  /** Variante visual del botón para eliminar un documento guardado. */
-  deleteVariant?: 'ghost' | 'destructive';
   /** Permite ocultar la acción para abrir el archivo guardado. */
   showOpen?: boolean;
   /** Marca el documento como no obligatorio en su título. */
@@ -54,7 +52,6 @@ export default function PersonalDocumentCard({
   onDelete,
   deleting,
   storedTitleIcon,
-  deleteVariant = 'ghost',
   showOpen = true,
   optional,
 }: PersonalDocumentCardProps) {
@@ -89,7 +86,7 @@ export default function PersonalDocumentCard({
                 href={storedUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="ghost"
+                variant="secondary"
               >
                 <ExternalLink className="size-4" />
                 {t('open')}
@@ -98,7 +95,7 @@ export default function PersonalDocumentCard({
             {onDelete && (
               <Button
                 type="button"
-                variant={deleteVariant === 'ghost' ? 'destructive-ghost' : 'destructive-outline'}
+                variant="danger-ghost"
                 aria-description={tr(config.label)}
                 disabled={deleting}
                 onClick={onDelete}

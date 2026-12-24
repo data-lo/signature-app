@@ -47,6 +47,7 @@
     "taxId": "Tax ID: {taxId}",
     "pages": "{count, plural, one {Page} other {Pages}} {pages}"
   },
+  "exit": "Exit",
   "back": "Back",
   "sent": {
     "title": "Signature request sent",

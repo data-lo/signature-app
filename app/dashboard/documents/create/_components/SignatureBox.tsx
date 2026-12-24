@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
@@ -96,15 +97,18 @@ export default function SignatureBox({
       )}
     >
       <SignatureBoxLabel signerNumber={signerNumber} label={label} detail={t('placement.placedBox', { number: signatureNumber })} hasRemoveButton={editable} />
-      {editable && <button
+      {editable && <Button
+        iconOnly
+        variant="danger-ghost"
+        size="sm"
         type="button"
         aria-label={t('placement.removeSignature')}
-        className="absolute top-[clamp(2px,5cqw,10px)] right-[clamp(2px,5cqw,10px)] flex size-[clamp(10px,11cqw,24px)] items-center justify-center rounded-full bg-white/90 text-current transition-colors hover:bg-destructive/10 hover:text-destructive dark:bg-card/90"
+        className="absolute top-1/2 right-0 -translate-y-1/2"
         onPointerDown={(event) => event.stopPropagation()}
         onClick={onDelete}
       >
-        <X aria-hidden className="size-2/3" />
-      </button>}
+        <X aria-hidden />
+      </Button>}
     </div>
   );
 }

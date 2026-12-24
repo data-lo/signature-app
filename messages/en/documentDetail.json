@@ -72,6 +72,7 @@
     "description": "Until you approve it, signers won't receive the request and can't sign it.",
     "reasonOptional": "Reason for rejection (optional)",
     "reasonPlaceholder": "Explain what needs to be fixed before sending it again.",
+    "rejectDescription": "The document will be returned to the requester. Participants will not receive a signing request.",
     "confirmReject": "Confirm rejection",
     "approving": "Approving...",
     "approve": "Approve"

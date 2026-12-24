@@ -817,7 +817,7 @@ describe('DocumentsView', () => {
       screen.getByRole('button', { name: 'Filtros' }),
       screen.getByRole('button', { name: 'Personalizar columnas' }),
     ]) {
-      expect(action).toHaveClass('min-h-11', 'text-sm', 'font-semibold', '[&>svg]:size-4');
+      expect(action).toHaveClass('h-10', 'text-[13.5px]', 'font-semibold', 'rounded-md', '[&>svg]:size-4');
       expect(action.querySelector('svg')).toBeInTheDocument();
     }
     expect(

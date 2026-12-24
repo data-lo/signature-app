@@ -35,7 +35,7 @@
     "activeUntilPeriodEnd": "Your plan will stay active until the end of the period you already paid for. It won't renew automatically and you won't be charged again.",
     "keepBenefits": "You keep everything your plan includes —and the documents you already have available— until that date. You can resume it while the period is still active.",
     "keep": "Keep my plan",
-    "confirm": "Yes, cancel"
+    "confirm": "Confirm cancellation"
   },
   "returnNotice": {
     "activeTitle": "Subscription active",
@@ -95,6 +95,7 @@
     "offersError": "The purchase offers couldn't be loaded. Try again later.",
     "purchaseNote": "Purchasing additional packages does not change your current subscription.",
     "currentPlan": "Current plan",
+    "changePlan": "Change plan",
     "seePlans": "See plans",
     "loading": "Loading your subscription...",
     "loadError": "Your subscription status couldn't be loaded. Try again later.",
@@ -107,6 +108,7 @@
     "activeUntil": "Your subscription will stay active until {date}. It won't renew automatically.",
     "activeUntilPeriodEnd": "Your subscription will stay active until the end of the current period. It won't renew automatically.",
     "periodUntil": "Current period until {date}.",
+    "resumeProgress": "Resuming...",
     "resume": "Resume subscription",
     "planName": "{name} plan",
     "yourPlan": "Your plan",

@@ -47,6 +47,7 @@
     "taxId": "RFC: {taxId}",
     "pages": "{count, plural, one {Pág.} other {Págs.}} {pages}"
   },
+  "exit": "Salir",
   "back": "Volver",
   "sent": {
     "title": "Solicitud de firma enviada",

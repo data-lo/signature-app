@@ -96,11 +96,13 @@ export default function PersonalDocumentsForm() {
       </div>
 
       <Button
+        isLoading={uploadMutation.isPending}
+        loadingText={tc('saving')}
         type="submit"
         className="w-full sm:w-auto sm:self-start"
-        disabled={!isValid || uploadMutation.isPending}
+        disabled={!isValid}
       >
-        {tc(uploadMutation.isPending ? 'saving' : 'save')}
+        {tc('save')}
       </Button>
     </Form>
   );

@@ -5,6 +5,7 @@ import {
   Archive,
   ArchiveRestore,
   Download,
+  Loader2,
   Share2,
   Users,
 } from 'lucide-react';
@@ -84,8 +85,8 @@ export default function DocumentRowActions({
     <DataTableRowActions
       label={t('label', { fileName })}
     >
-      <DropdownMenuItem disabled={isDownloading} onClick={onDownload}>
-        <Download className="size-4" />
+      <DropdownMenuItem disabled={isDownloading} aria-busy={isDownloading} onClick={onDownload}>
+        {isDownloading ? <Loader2 aria-hidden className="animate-spin" /> : <Download aria-hidden />}
         {isDownloading ? t('downloading') : t('download')}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onViewParticipants}>
@@ -101,14 +102,14 @@ export default function DocumentRowActions({
           con "Recuperar", desde el filtro "Archivados". */}
       {(onArchive || onRestore) && <DropdownMenuSeparator />}
       {onArchive && (
-        <DropdownMenuItem disabled={isArchiving} onClick={onArchive}>
-          <Archive className="size-4" />
+        <DropdownMenuItem disabled={isArchiving} aria-busy={isArchiving} onClick={onArchive}>
+          {isArchiving ? <Loader2 aria-hidden className="animate-spin" /> : <Archive aria-hidden />}
           {isArchiving ? t('archiving') : t('archive')}
         </DropdownMenuItem>
       )}
       {onRestore && (
-        <DropdownMenuItem disabled={isRestoring} onClick={onRestore}>
-          <ArchiveRestore className="size-4" />
+        <DropdownMenuItem disabled={isRestoring} aria-busy={isRestoring} onClick={onRestore}>
+          {isRestoring ? <Loader2 aria-hidden className="animate-spin" /> : <ArchiveRestore aria-hidden />}
           {isRestoring ? t('restoring') : t('restore')}
         </DropdownMenuItem>
       )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
@@ -67,9 +68,11 @@ function DialogContent({
             data-slot="dialog-close"
             render={
               <Button
+                iconOnly
+                aria-label={t('close')}
                 variant="ghost"
                 className="absolute top-1 right-1"
-                size="icon"
+                size="sm"
               />
             }
           >
@@ -100,22 +103,23 @@ function DialogFooter({
 }: React.ComponentProps<'div'> & {
   showCloseButton?: boolean;
 }) {
+  const t = useTranslations('common.ui');
   return (
-    <div
+    <ActionFooter
       data-slot="dialog-footer"
       className={cn(
-        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end',
+        '-mx-4 -mb-4 rounded-b-xl p-4',
         className,
       )}
       {...props}
     >
-      {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+        <DialogPrimitive.Close render={<Button variant="ghost" />}>
+          {t('close')}
         </DialogPrimitive.Close>
       )}
-    </div>
+      {children}
+    </ActionFooter>
   );
 }
 

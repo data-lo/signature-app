@@ -5,7 +5,7 @@ import { translate, type Translate } from '@/lib/i18n/global-translator';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Signature, Loader2 } from 'lucide-react';
+import { Signature } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -128,7 +128,7 @@ export default function SessionAdvancedSignatureFlow({
     return <SigningPending text={t('loadingDocument')} />;
   if (!documentQuery.data) {
     return (
-      <SigningDocumentError onRetry={() => void documentQuery.refetch()} />
+      <SigningDocumentError retrying={documentQuery.isFetching} onRetry={() => void documentQuery.refetch()} />
     );
   }
 
@@ -155,16 +155,13 @@ export default function SessionAdvancedSignatureFlow({
           </p>
           <AdvancedSignaturePreparation certificateChecks={certificateChecks} />
           <Button
+            isLoading={signing}
+            loadingText={t('signing')}
             type="button"
-            disabled={signing}
             onClick={() => setDialogOpen(true)}
           >
-            {signing ? (
-              <Loader2 className="animate-spin" aria-hidden />
-            ) : (
-              <Signature aria-hidden />
-            )}
-            {signing ? t('signing') : t('sign')}
+            <Signature aria-hidden />
+            {t('sign')}
           </Button>
         </CardContent>
       </Card>

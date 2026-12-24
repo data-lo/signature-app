@@ -65,6 +65,7 @@ export const SIGNING_STATUS_COPY: Record<
 interface SigningSessionStatusViewProps {
   kind: SigningStatusViewKind;
   /** Reintento; sólo se ofrece en `ERROR`. */
+  retrying?: boolean;
   onRetry?: () => void;
 }
 
@@ -84,6 +85,7 @@ interface SigningSessionStatusViewProps {
  */
 export default function SigningSessionStatusView({
   kind,
+  retrying,
   onRetry,
 }: SigningSessionStatusViewProps) {
   const t = useTranslations();
@@ -114,7 +116,7 @@ export default function SigningSessionStatusView({
           {t(message)}
         </p>
         {kind === 'ERROR' && onRetry && (
-          <Button type="button" variant="outline" onClick={onRetry}>
+          <Button type="button" variant="secondary" isLoading={retrying} onClick={onRetry}>
             {t('common.actions.retry')}
           </Button>
         )}

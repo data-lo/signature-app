@@ -104,12 +104,9 @@ describe('CreditPurchaseDialog', () => {
     expect(summary().getByText('42')).toBeInTheDocument();
   });
 
-  it.each([
-    [false, 'secondary'],
-    [true, 'default'],
-  ])('usa el color correspondiente al saldo agotado: %s', (emphasis, variant) => {
-    renderWithProviders(<CreditPurchaseDialog creditType="document" offer={SINGLE_DOCUMENT_OFFER} status="ready" compact emphasis={emphasis} />);
-    expect(screen.getByRole('button', { name: /comprar documentos/i })).toHaveAttribute('data-variant', variant);
+  it.each([0, 5])('mantiene la compra secundaria con saldo %i', (available) => {
+    renderWithProviders(<CreditPurchaseDialog creditType="document" offer={SINGLE_DOCUMENT_OFFER} status="ready" compact available={available} />);
+    expect(screen.getByRole('button', { name: /comprar documentos/i })).toHaveAttribute('data-variant', 'soft');
   });
 
   beforeEach(() => {

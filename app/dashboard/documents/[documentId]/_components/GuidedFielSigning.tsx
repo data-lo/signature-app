@@ -1,8 +1,9 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { MapPinned, Signature } from 'lucide-react';
+import { ArrowLeft, MapPinned, Signature } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Button } from '@/components/ui/button';
@@ -54,10 +55,10 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
         <h2 className="text-lg font-semibold">{t('guided.reviewTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('guided.reviewFiel')}</p>
         <p className="border-t pt-4 text-sm text-muted-foreground">{t('guided.fielValid')}</p>
-        <div className="flex flex-col gap-3">
-          <Button type="button" className="w-full" onClick={() => setStep(2)}>{t('continue')}</Button>
-          {canReject && <Button type="button" variant="destructive-outline" className="w-full" onClick={onReject}>{t('rejectDocument')}</Button>}
-        </div>
+        <ActionFooter className={canReject ? "[&>button]:flex-1" : undefined}>
+          {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectDocument')}</Button>}
+          <Button type="button" onClick={() => setStep(2)}>{t('continue')}</Button>
+        </ActionFooter>
       </>}
       {step >= 2 && <div hidden={step !== 2} className={step === 2 ? 'flex flex-col gap-4' : ''}>
         <h2 className="text-lg font-semibold">{t('guided.prepareFiel')}</h2>
@@ -66,16 +67,17 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
         <div><p className="mb-1 text-sm font-medium">{t('fiel.privateKey')}</p><EfirmaFilePicker extension="key" fileLabel={t('fiel.privateKeyLower')} onFileSelected={(file) => { setKeyFile(file); clearErrorIfComplete(cerFile, file, password); }} /></div>
         <TextField id="guided-fiel-password" label={t('guided.privateKeyPassword')} type="password" autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.target.value); clearErrorIfComplete(cerFile, keyFile, e.target.value); }} className="h-11 rounded-lg border-[#d1d1d1] bg-white px-4 pr-12 text-base text-[#202733] placeholder:text-[#777] md:text-base dark:bg-white" />
         <ErrorAlert message={error} className="has-[>svg]:gap-x-2" />
-        <div className="flex flex-col gap-3">
-          <Button type="button" className="w-full" onClick={prepare}>{t('continue')}</Button>
-          <Button type="button" variant="outline" className="w-full" onClick={() => { setCerFile(null); setKeyFile(null); setPassword(''); setError(''); setStep(1); }}>{t('guided.backToReview')}</Button>
-        </div>
+        <ActionFooter className="[&>button]:flex-1">
+          <Button type="button" variant="ghost" onClick={() => { setCerFile(null); setKeyFile(null); setPassword(''); setError(''); setStep(1); }}><ArrowLeft aria-hidden />{t('guided.backToReview')}</Button>
+          <Button type="button" onClick={prepare}>{t('continue')}</Button>
+        </ActionFooter>
       </div>}
       {step === 3 && <>
         {requiresVerification && !verificationConfirmed ? <>
           <h2 className="text-lg font-semibold">{t('guided.verifyCode')}</h2>
-          {verification && <SignatureVerificationCard {...verification} inline verificationOnly />}
-          <Button type="button" variant="outline" className="w-full" disabled={verification?.isVerifyingCode || verification?.isRequestingCode} onClick={() => setStep(2)}>{t('guided.backToFiel')}</Button>
+          {verification && <SignatureVerificationCard {...verification} inline verificationOnly backAction={
+            <Button variant="ghost" disabled={verification.isVerifyingCode || verification.isRequestingCode} onClick={() => setStep(2)}><ArrowLeft aria-hidden />{t('guided.backToFiel')}</Button>
+          } />}
         </> : <>
         <h2 className="text-lg font-semibold">{t('guided.confirmTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t.rich('guided.aboutToSignFiel', { fileName, strong: (chunks) => <strong className="text-foreground">{chunks}</strong> })}</p>
@@ -84,10 +86,10 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
           <AlertDescription className="text-amber-900 dark:text-amber-200">{t('guided.locationNotice')}</AlertDescription>
         </Alert>
         {locationError && <p role="alert" className="text-sm text-destructive">{t('guided.locationBlocked', { reason: locationError })}</p>}
-        <div className="flex flex-col gap-3">
-          <Button type="button" className="w-full" disabled={busy} onClick={() => { if (cerFile && keyFile) onSubmit({ cerFile, keyFile, password }); }}><Signature aria-hidden="true" />{busy ? t('processing') : t('sign.sign')}</Button>
-          <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => setStep(2)}>{t('guided.backToFiel')}</Button>
-        </div>
+        <ActionFooter className="[&>button]:flex-1">
+          <Button type="button" variant="ghost" disabled={busy} onClick={() => setStep(2)}><ArrowLeft aria-hidden />{t('guided.backToFiel')}</Button>
+          <Button isLoading={busy} loadingText={t('processing')} type="button" onClick={() => { if (cerFile && keyFile) onSubmit({ cerFile, keyFile, password }); }}><Signature aria-hidden="true" />{t('sign.sign')}</Button>
+        </ActionFooter>
         </>}
       </>}
     </section>

@@ -69,7 +69,7 @@ export default function DocumentsColumnsMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" aria-label={t('documents.columns.customize')}>
+          <Button variant="secondary" aria-label={t('documents.columns.customize')}>
             <Columns3 aria-hidden="true" />
             {t('documents.columns.button')}
           </Button>

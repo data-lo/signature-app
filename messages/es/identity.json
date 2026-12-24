@@ -43,6 +43,7 @@
       "pending": "Pendiente",
       "registered": "Registrada"
     },
+    "delete": "Eliminar firma",
     "drawOnPhone": "Dibujar en mi celular",
     "draw": "Dibujar mi firma",
     "registeredTitle": "Tu firma ha sido agregada",

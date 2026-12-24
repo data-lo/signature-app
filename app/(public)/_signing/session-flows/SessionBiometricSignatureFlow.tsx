@@ -97,7 +97,7 @@ export default function SessionBiometricSignatureFlow({
     return <SigningPending text={t('loadingDocument')} />;
   if (!documentQuery.data) {
     return (
-      <SigningDocumentError onRetry={() => void documentQuery.refetch()} />
+      <SigningDocumentError retrying={documentQuery.isFetching} onRetry={() => void documentQuery.refetch()} />
     );
   }
 

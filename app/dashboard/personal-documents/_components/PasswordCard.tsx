@@ -99,11 +99,13 @@ export default function PasswordCard() {
 
             <div>
               <Button
+                isLoading={changeMutation.isPending}
+                loadingText={tc('saving')}
                 type="submit"
                 aria-description={t('title')}
-                disabled={!isDirty || !isValid || changeMutation.isPending}
+                disabled={!isDirty || !isValid}
               >
-                {tc(changeMutation.isPending ? 'saving' : 'save')}
+                {tc('save')}
               </Button>
             </div>
           </FieldGroup>

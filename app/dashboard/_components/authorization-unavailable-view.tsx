@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { PlugZap } from 'lucide-react';
 
@@ -16,6 +17,7 @@ import { Button } from '@/components/ui/button';
 export default function AuthorizationUnavailableView() {
   const t = useTranslations('navigation.authorizationUnavailable');
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
       <div className="flex size-14 items-center justify-center rounded-full bg-muted">
@@ -31,7 +33,7 @@ export default function AuthorizationUnavailableView() {
         </p>
       </div>
 
-      <Button onClick={() => router.refresh()}>{t('retry')}</Button>
+      <Button isLoading={pending} onClick={() => startTransition(() => router.refresh())}>{t('retry')}</Button>
     </div>
   );
 }

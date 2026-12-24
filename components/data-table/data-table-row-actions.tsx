@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { MoreHorizontal, MoreVertical } from 'lucide-react';
+import { MoreVertical } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -9,7 +9,6 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
 
 /**
  * Menú contextual de una fila: el botón de tres puntos y la lista de acciones alineada a la
@@ -22,9 +21,6 @@ import { cn } from '@/lib/utils';
  *
  * @param props.label - Nombre accesible del disparador (p. ej. "Acciones de ana@acme.com").
  * @param props.children - Las opciones del menú.
- * @param props.contentClassName - Clases extra del contenedor de opciones (p. ej. su ancho).
- * @param props.appearance - `compact` (por omisión): tres puntos verticales sin borde, como en
- *   Miembros y Roles. `outlined`: `⋯` horizontal en un botón con borde.
  * @returns El menú de la fila.
  *
  * @example
@@ -37,32 +33,16 @@ import { cn } from '@/lib/utils';
 export function DataTableRowActions({
   label,
   children,
-  contentClassName,
-  appearance = 'compact',
 }: {
   label: string;
   children: ReactNode;
-  contentClassName?: string;
-  appearance?: 'compact' | 'outlined';
 }) {
-  const isOutlined = appearance === 'outlined';
-  const Icon = isOutlined ? MoreHorizontal : MoreVertical;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant={isOutlined ? 'outline' : 'ghost'}
-            size="icon"
-            aria-label={label}
-          />
-        }
-      >
-        <Icon className="size-4" />
+      <DropdownMenuTrigger render={<Button iconOnly size="sm" aria-label={label} />}>
+        <MoreVertical aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={cn('w-56 max-w-[calc(100vw-2rem)] rounded-2xl p-1.5 text-gray-700 shadow-lg dark:text-foreground [&_[role=menuitem]]:min-h-10 [&_[role=menuitem]]:gap-3 [&_[role=menuitem]]:rounded-lg [&_[role=menuitem]]:px-3 [&_svg]:stroke-[1.6] [&_[data-variant=default]_svg]:text-muted-foreground', contentClassName)}>
-        {children}
-      </DropdownMenuContent>
+      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
     </DropdownMenu>
   );
 }

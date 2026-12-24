@@ -44,7 +44,7 @@ export default function SignaturePlacementToolbar({ fileName, currentPage, pageC
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 @min-[720px]/pdf-toolbar:grid @min-[720px]/pdf-toolbar:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:px-5">
         <p className="w-full min-w-0 truncate text-sm font-medium text-foreground @min-[720px]/pdf-toolbar:w-auto sm:text-base" title={fileName}>{fileName}</p>
         <div className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
-          <Button type="button" variant="ghost" size="icon" aria-label={t('previousPage')} disabled={!loaded || currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}><ChevronLeft aria-hidden /></Button>
+          <Button iconOnly type="button" variant="ghost" size="sm" aria-label={t('previousPage')} disabled={!loaded || currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}><ChevronLeft aria-hidden /></Button>
           <input
             aria-label={t('currentPage')}
             inputMode="numeric"
@@ -58,14 +58,14 @@ export default function SignaturePlacementToolbar({ fileName, currentPage, pageC
             onKeyDown={handleKeyDown}
           />
           <span className="whitespace-nowrap text-sm tabular-nums sm:text-base"><span className="mr-1 text-muted-foreground/60" aria-hidden>/</span> {pageCount ?? '–'}</span>
-          <Button type="button" variant="ghost" size="icon" aria-label={t('nextPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)}><ChevronRight aria-hidden /></Button>
+          <Button iconOnly type="button" variant="ghost" size="sm" aria-label={t('nextPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)}><ChevronRight aria-hidden /></Button>
           <span aria-hidden className="mx-1 h-5 w-px bg-border" />
-          <Button type="button" variant="ghost" size="icon" aria-label={t('lastPage')} title={t('lastPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => { if (loaded) onPageChange(pageCount); }}><ArrowRightToLine aria-hidden /></Button>
+          <Button iconOnly type="button" variant="ghost" size="sm" aria-label={t('lastPage')} title={t('lastPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => { if (loaded) onPageChange(pageCount); }}><ArrowRightToLine aria-hidden /></Button>
         </div>
         <div className="ml-auto flex shrink-0 items-center justify-end gap-2 text-muted-foreground">
-          <Button type="button" variant="ghost" size="icon" aria-label={t('zoomOut')} disabled={!loaded || !canZoomOut} onClick={onZoomOut}><Minus aria-hidden /></Button>
-          <Button variant="ghost" type="button" aria-label={t('fitWidth')} title={t('fitWidth')} disabled={!loaded || isFitWidth} className="min-w-12 tabular-nums" onClick={onFitWidth}>{Math.round(zoom * 100)}%</Button>
-          <Button type="button" variant="ghost" size="icon" aria-label={t('zoomIn')} disabled={!loaded || !canZoomIn} onClick={onZoomIn}><Plus aria-hidden /></Button>
+          <Button iconOnly type="button" variant="ghost" size="sm" aria-label={t('zoomOut')} disabled={!loaded || !canZoomOut} onClick={onZoomOut}><Minus aria-hidden /></Button>
+          <Button size="sm" variant="ghost" type="button" aria-label={t('fitWidth')} title={t('fitWidth')} disabled={!loaded || isFitWidth} className="min-w-12 tabular-nums" onClick={onFitWidth}>{Math.round(zoom * 100)}%</Button>
+          <Button iconOnly type="button" variant="ghost" size="sm" aria-label={t('zoomIn')} disabled={!loaded || !canZoomIn} onClick={onZoomIn}><Plus aria-hidden /></Button>
         </div>
       </div>
     </div>

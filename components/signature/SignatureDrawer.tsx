@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef, useState } from 'react';
-import { Eraser, Loader2 } from 'lucide-react';
+import { Eraser } from 'lucide-react';
+import { ActionFooter } from '@/components/ui/action-footer';
 import { Button } from '@/components/ui/button';
 import SignaturePad, { type SignaturePadHandle } from './SignaturePad';
 
@@ -73,11 +74,11 @@ export default function SignatureDrawer({
 
       {error && <ErrorAlert message={<>{error}</>} />}
 
-      <div className={alignActions === 'end' ? 'flex flex-wrap justify-end gap-2' : 'flex flex-wrap gap-2'}>
+      <ActionFooter className="flex-wrap">
         {onCancel && (
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={onCancel}
             disabled={saving}
           >
@@ -87,7 +88,7 @@ export default function SignatureDrawer({
 
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           onClick={handleClear}
           disabled={!hasStroke || saving}
         >
@@ -96,21 +97,16 @@ export default function SignatureDrawer({
         </Button>
 
         <Button
+          isLoading={saving}
+          loadingText={tc('saving')}
           type="button"
-          className={alignActions === 'end' ? undefined : 'flex-1'}
+          className={alignActions === 'end' ? 'ml-auto' : 'flex-1'}
           onClick={handleSave}
-          disabled={!hasStroke || saving}
+          disabled={!hasStroke}
         >
-          {saving ? (
-            <>
-              <Loader2 className="animate-spin" aria-hidden />
-              {tc('saving')}
-            </>
-          ) : (
-            (saveLabel ?? tc('save'))
-          )}
+          {saveLabel ?? tc('save')}
         </Button>
-      </div>
+      </ActionFooter>
     </div>
   );
 }

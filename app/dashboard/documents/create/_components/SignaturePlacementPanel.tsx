@@ -25,15 +25,15 @@ function SignerRow({ signer }: { signer: PlacementSigner }) {
       <div className="min-w-0 flex-1">
         <Button
           variant="ghost"
-          size="inline"
+          size="sm"
           type="button"
           aria-label={t('selectSigner', { name: signer.label })}
           aria-pressed={active}
-          className="items-baseline text-left"
+          className="text-left"
           onClick={() => startPlacement(signer.collaboratorIndex)}
         >
           <span className="shrink-0 text-xs font-medium text-muted-foreground">{signer.number}.</span>
-          <span className="break-words">{signer.label}</span>
+          <span className="truncate">{signer.label}</span>
         </Button>
         {active ? (
           <p className="mt-1 text-sm leading-snug text-primary">{t(multiple ? 'multipleRowHint' : 'singleRowHint')}</p>
@@ -43,7 +43,7 @@ function SignerRow({ signer }: { signer: PlacementSigner }) {
             {pages.map((page, index) => (
               <span key={page}>
                 {index > 0 && ', '}
-                <Button variant="link" size="inline" type="button" onClick={() => requestPage(page)}>{t('pageShort', { page })}</Button>
+                <Button variant="ghost" size="sm" type="button" onClick={() => requestPage(page)}>{t('pageShort', { page })}</Button>
               </span>
             ))}
           </p>
@@ -52,8 +52,9 @@ function SignerRow({ signer }: { signer: PlacementSigner }) {
         )}
       </div>
       <Button
+        size="sm"
         type="button"
-        variant={active ? 'default' : count ? 'ghost' : 'secondary'}
+        variant="soft"
         onClick={() => multiple ? finishPlacement() : startPlacement(signer.collaboratorIndex)}
         aria-label={t(active ? multiple ? 'finishSigner' : 'placingSigner' : count ? 'addSignerSignature' : 'locateSigner', { name: signer.label })}
       >

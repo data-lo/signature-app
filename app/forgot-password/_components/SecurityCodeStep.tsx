@@ -107,22 +107,21 @@ export default function SecurityCodeStep({
 
             {verifyError && <ErrorAlert message={verifyError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="w-full">
-              {isSubmitting ? t('submitting') : t('submit')}
+            <Button size="lg" fullWidth disabled={resendState === 'sending'} isLoading={isSubmitting} loadingText={t('submitting')} type="submit">
+              {t('submit')}
             </Button>
 
             <Button
+              size="lg"
+              fullWidth
+              isLoading={resendState === 'sending'}
+              loadingText={t('resending')}
               type="button"
-              variant="outline"
-              disabled={resendState === 'sending' || cooldown > 0}
+              variant="secondary"
+              disabled={isSubmitting || cooldown > 0}
               onClick={handleResend}
-              className="w-full"
             >
-              {cooldown > 0
-                ? t('resendCooldown', { seconds: cooldown })
-                : resendState === 'sending'
-                  ? t('resending')
-                  : t('resend')}
+              {cooldown > 0 ? t('resendCooldown', { seconds: cooldown }) : t('resend')}
             </Button>
 
             {resendState === 'error' && (

@@ -183,8 +183,9 @@ function DirectoryContactRow({
       </div>
       <div className="flex flex-wrap gap-2 sm:shrink-0">
         <Button
+          size="sm"
           type="button"
-          variant="outline"
+          variant="secondary"
           aria-label={t('directory.addAsWitness', { name: fullName })}
           onClick={onSelectWitness}
         >
@@ -192,8 +193,9 @@ function DirectoryContactRow({
           {t('participants.witness')}
         </Button>
         <Button
+          size="sm"
           type="button"
-          variant="outline"
+          variant="soft"
           aria-label={t('directory.addAsSigner', { name: fullName })}
           onClick={onSelectSigner}
         >

@@ -46,12 +46,13 @@ export default function DocumentPreviewPanel({
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
               <ErrorAlert message={t('preview.fileError')} />
               <Button
+                isLoading={isRetrying}
+                loadingText={t('preview.retrying')}
                 type="button"
-                variant="outline"
-                disabled={isRetrying}
+                variant="secondary"
                 onClick={onRetry}
               >
-                {isRetrying ? t('preview.retrying') : t('retry')}
+                {t('retry')}
               </Button>
             </div>
           ) : (

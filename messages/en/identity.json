@@ -43,6 +43,7 @@
       "pending": "Pending",
       "registered": "Registered"
     },
+    "delete": "Delete signature",
     "drawOnPhone": "Draw on my phone",
     "draw": "Draw my signature",
     "registeredTitle": "Your signature has been added",

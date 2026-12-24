@@ -1,9 +1,11 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
+import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
@@ -156,7 +158,15 @@ export default function CreateDocumentView({
 
   return (
     <PageContainer className="@container/document-create">
-      <PageHeader {...DASHBOARD_PAGES.documentCreate} />
+      <PageHeader
+        {...DASHBOARD_PAGES.documentCreate}
+        actions={
+          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={DASHBOARD_PAGES.documents.href} />}>
+            <ArrowLeft aria-hidden />
+            {t('exit')}
+          </Button>
+        }
+      />
 
       <SignaturePlacementProvider
         control={createDocumentForm.form.control}
@@ -210,25 +220,23 @@ export default function CreateDocumentView({
                 <p className="mt-4 text-sm text-muted-foreground">{t('submitHint')}</p>
               )}
 
-              <div className="mt-6 flex items-center justify-between gap-3 border-t border-border/70 pt-5">
+              <ActionFooter className="mt-6">
                 {step > 0 && (
-                  <Button type="button" variant="ghost" onClick={() => changeStep(step - 1)}>
+                  <Button type="button" variant="ghost" disabled={sections.submission.isLoading} onClick={() => changeStep(step - 1)}>
                     <ArrowLeft aria-hidden="true" />
                     {t('back')}
                   </Button>
                 )}
                 {step < REVIEW_STEP ? (
-                  <Button key="continue" type="button" className="ml-auto" disabled={(step === PLACEMENT_STEP && !canContinue) || (step === PARTICIPANTS_STEP && isParticipantEditorOpen)} onClick={(event) => { event.preventDefault(); handleContinue(); }}>
+                  <Button key="continue" type="button" className="ml-auto sm:min-w-[164px]" disabled={(step === PLACEMENT_STEP && !canContinue) || (step === PARTICIPANTS_STEP && isParticipantEditorOpen)} onClick={(event) => { event.preventDefault(); handleContinue(); }}>
                     {t('continue')}
                   </Button>
                 ) : (
-                  <Button key="submit" type="submit" className="ml-auto" disabled={!sections.submission.isEnabled}>
-                    {sections.submission.isLoading
-                      ? createDocumentForm.uploadProgress === null ? t('sending') : uploadStatusLabel(createDocumentForm.uploadProgress, tr)
-                      : t('submit')}
+                  <Button isLoading={sections.submission.isLoading} loadingText={createDocumentForm.uploadProgress === null ? t('sending') : uploadStatusLabel(createDocumentForm.uploadProgress, tr)} key="submit" type="submit" className="ml-auto sm:min-w-[164px]" disabled={!sections.submission.isEnabled}>
+                    {t('submit')}
                   </Button>
                 )}
-              </div>
+              </ActionFooter>
               {step === REVIEW_STEP && sections.submission.isLoading && createDocumentForm.uploadProgress !== null && (
                 <DocumentUploadProgress percent={createDocumentForm.uploadProgress} />
               )}

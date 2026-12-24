@@ -171,7 +171,7 @@ export default function EditRoleModal({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
@@ -182,11 +182,13 @@ export default function EditRoleModal({
             roles cargan y si la consulta falla, igual que en "Invitar miembro".
           */}
           <Button
+            isLoading={confirming}
+            loadingText={tc('saving')}
             type="button"
             onClick={handleConfirm}
-            disabled={!roleId || !rolesQuery.isSuccess || confirming}
+            disabled={!roleId || !rolesQuery.isSuccess}
           >
-            {tc(confirming ? 'saving' : 'save')}
+            {tc('save')}
           </Button>
         </DialogFooter>
       </DialogContent>

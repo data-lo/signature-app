@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 
@@ -50,19 +51,18 @@ export default function JoinNewUser({
         </p>
       </div>
 
-      <div className="flex gap-2">
+      <ActionFooter>
         <Button
           type="button"
-          variant="outline"
-          className="flex-1"
+          variant="secondary"
           onClick={onUseAnotherRfc}
         >
           {t('useAnotherTaxId')}
         </Button>
-        <Button type="button" className="flex-1" onClick={onCreateAccount}>
+        <Button type="button" onClick={onCreateAccount}>
           {t('createAccount')}
         </Button>
-      </div>
+      </ActionFooter>
     </div>
   );
 }

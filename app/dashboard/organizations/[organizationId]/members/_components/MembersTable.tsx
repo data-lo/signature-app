@@ -232,7 +232,7 @@ export default function MembersTable({
                     */
                     <Popover>
                       <PopoverTrigger
-                        render={<Button variant="ghost" />}
+                        render={<Button size="sm" variant="ghost" />}
                       >
                         {t('permissionCount', { count: permissions.length })}
                       </PopoverTrigger>
@@ -281,6 +281,7 @@ export default function MembersTable({
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
+                          variant="destructive"
                           onClick={() => onRemove?.(member)}
                           disabled={!member.isActive || isOwner}
                         >

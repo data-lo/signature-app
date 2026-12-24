@@ -91,13 +91,13 @@ export default function LoginForm() {
             )}
 
             <Button
+              size="lg"
+              isLoading={loginMutation.isPending}
+              loadingText={t('submitting')}
               type="submit"
-              disabled={loginMutation.isPending}
               className="mt-5 w-full"
             >
-              {loginMutation.isPending
-                ? t('submitting')
-                : t('submit')}
+              {t('submit')}
             </Button>
 
             <p className="text-center text-base text-[#68717c] sm:text-lg">

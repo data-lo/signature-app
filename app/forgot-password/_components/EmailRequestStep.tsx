@@ -69,8 +69,8 @@ export default function EmailRequestStep({ onSuccess }: EmailRequestStepProps) {
 
             {requestError && <ErrorAlert message={requestError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="w-full">
-              {isSubmitting ? t('emailStep.submitting') : t('emailStep.submit')}
+            <Button size="lg" fullWidth isLoading={isSubmitting} loadingText={t('emailStep.submitting')} type="submit">
+              {t('emailStep.submit')}
             </Button>
           </FieldGroup>
         </Form>

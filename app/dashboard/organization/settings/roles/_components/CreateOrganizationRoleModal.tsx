@@ -109,14 +109,14 @@ export default function CreateOrganizationRoleModal({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => handleOpenChange(false)}
               disabled={createRoleMutation.isPending}
             >
               {tc('cancel')}
             </Button>
-            <Button type="submit" disabled={!isValid || createRoleMutation.isPending}>
-              {createRoleMutation.isPending ? t('creating') : t('createAction')}
+            <Button isLoading={createRoleMutation.isPending} loadingText={t('creating')} type="submit" disabled={!isValid}>
+              {t('createAction')}
             </Button>
           </DialogFooter>
         </Form>

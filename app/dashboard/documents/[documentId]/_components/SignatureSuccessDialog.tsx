@@ -80,7 +80,7 @@ export default function SignatureSuccessDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t('close')}
           </Button>
           {/* Lleva al listado unificado con el recorte de completados ya puesto. Antes apuntaba

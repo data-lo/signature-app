@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, LogIn } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { buildLoginPath } from '@/lib/auth-redirect';
@@ -77,15 +77,11 @@ export default function AccountSigningLogin({
           {t('account.loginDescription')}
         </p>
         <Button
+          size="lg"
+          isLoading={redirecting}
           type="button"
-          disabled={redirecting}
           onClick={continueToDocument}
         >
-          {redirecting ? (
-            <Loader2 className="animate-spin" aria-hidden />
-          ) : (
-            <LogIn aria-hidden />
-          )}
           {hasSession ? t('account.goToDocument') : t('account.signIn')}
         </Button>
       </CardContent>

@@ -85,10 +85,10 @@ export default function ApproverUserField({
       <div className="flex flex-col items-start gap-2">
         <FieldError>{tr(APPROVERS_ERROR_MESSAGE)}</FieldError>
         <Button
+          isLoading={approversQuery.isFetching}
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={() => void approversQuery.refetch()}
-          disabled={approversQuery.isFetching}
         >
           {t('approvers.retry')}
         </Button>

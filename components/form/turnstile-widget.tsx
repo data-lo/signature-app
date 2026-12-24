@@ -257,7 +257,7 @@ export function TurnstileWidget({
           />
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="self-start"
             onClick={retry}
           >

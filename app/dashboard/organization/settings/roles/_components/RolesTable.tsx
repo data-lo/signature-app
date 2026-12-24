@@ -170,7 +170,7 @@ export default function RolesTable({
                     ) : (
                       <Popover>
                         <PopoverTrigger
-                          render={<Button variant="ghost" />}
+                          render={<Button size="sm" variant="ghost" />}
                         >
                           {t('permissionCount', { count: permissions.length })}
                         </PopoverTrigger>

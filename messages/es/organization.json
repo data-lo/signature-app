@@ -112,7 +112,7 @@
       "updated": "Rol actualizado correctamente",
       "updateError": "Ocurrió un error al actualizar el rol. Intenta de nuevo."
     },
-    "create": "Crear rol",
+    "create": "Crear",
     "createTitle": "Crear rol personalizado",
     "createDescription": "Nombra el rol y elige los permisos que otorga dentro de tu organización.",
     "name": "Nombre",

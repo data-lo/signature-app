@@ -4,7 +4,7 @@ import { useTranslate } from '@/lib/i18n/use-translate';
 import type { MessageKey } from '@/lib/i18n/global-translator';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { Check, Loader2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Card, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ export const ACTIVE_SUBSCRIPTION_TOOLTIP: MessageKey = 'plans.card.activePlanToo
 
 interface PaymentServiceCardProps {
   service: PaymentService;
+  featured?: boolean;
   /** `true` sólo en la tarjeta cuya compra se está abriendo. */
   isSubmitting: boolean;
   /** `true` mientras cualquier compra está en curso: evita abrir dos sesiones a la vez. */
@@ -102,8 +103,16 @@ export function PlanDescriptions({
   );
 }
 
+export function isEmpresaPlan(service: PaymentService) {
+  return Boolean(service.interval) && (
+    service.planType?.trim().toLowerCase() === 'empresa' ||
+    /^plan\s+empresa\b/i.test(service.name.trim())
+  );
+}
+
 export default function PaymentServiceCard({
   service,
+  featured = isEmpresaPlan(service),
   isSubmitting,
   isAnySubmitting,
   isCurrentPlan = false,
@@ -116,13 +125,14 @@ export default function PaymentServiceCard({
   const interval = formatInterval(service.interval, service.intervalCount, tr);
   const { can } = usePermissions();
   const headingId = useId();
-  const featured = service.planType?.trim().toLowerCase() === 'empresa' || service.name.trim().toLowerCase() === 'plan empresa';
 
   const boton = (
     <Button
+      fullWidth
+      isLoading={isSubmitting}
+      loadingText={t('redirecting')}
       type="button"
-      className="w-full"
-      variant={featured ? 'default' : 'secondary'}
+      variant={featured ? 'primary' : 'soft'}
       /**
        * Se deshabilitan todas las tarjetas mientras una compra está en curso: el navegador
        * ya está por irse a Stripe, y un segundo clic abriría otra sesión que nadie va a
@@ -144,16 +154,7 @@ export default function PaymentServiceCard({
         onBuy(service.priceId);
       }}
     >
-      {isSubmitting ? (
-        <>
-          <Loader2 className="animate-spin" />
-          {t('redirecting')}
-        </>
-      ) : service.interval ? (
-        t('subscribePlan')
-      ) : (
-        t('buy')
-      )}
+      {service.interval ? t('subscribePlan') : t('buy')}
     </Button>
   );
 

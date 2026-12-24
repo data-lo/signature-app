@@ -119,9 +119,10 @@ export default function PdfViewerToolbar({
     >
       <div className="flex items-center gap-1">
         <Button
+          iconOnly
           type="button"
           variant="ghost"
-          size="icon"
+          size="sm"
           focusableWhenDisabled
           aria-label={t('previousPage')}
           disabled={!isLoaded || currentPage <= 1}
@@ -153,9 +154,10 @@ export default function PdfViewerToolbar({
           {t('ofPages', { pageCount: pageCount ?? '–' })}
         </span>
         <Button
+          iconOnly
           type="button"
           variant="ghost"
-          size="icon"
+          size="sm"
           focusableWhenDisabled
           aria-label={t('nextPage')}
           disabled={!isLoaded || currentPage >= pageCount}
@@ -167,9 +169,10 @@ export default function PdfViewerToolbar({
 
       <div className="flex items-center gap-1">
         <Button
+          iconOnly
           type="button"
           variant="ghost"
-          size="icon"
+          size="sm"
           focusableWhenDisabled
           aria-label={t('zoomOut')}
           disabled={!isLoaded || !canZoomOut}
@@ -185,9 +188,10 @@ export default function PdfViewerToolbar({
           {Math.round(zoom * 100)}%
         </output>
         <Button
+          iconOnly
           type="button"
           variant="ghost"
-          size="icon"
+          size="sm"
           focusableWhenDisabled
           aria-label={t('zoomIn')}
           disabled={!isLoaded || !canZoomIn}
@@ -196,9 +200,10 @@ export default function PdfViewerToolbar({
           <ZoomIn aria-hidden />
         </Button>
         <Button
+          iconOnly
           type="button"
           variant="ghost"
-          size="icon"
+          size="sm"
           focusableWhenDisabled
           aria-label={t('fitWidth')}
           title={t('fitWidth')}

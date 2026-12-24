@@ -141,7 +141,7 @@ function DocumentBalance({ billing, canManage, offers, status }: {
     { type: 'biometric' as const, icon: ScanFace, count: billing.credits.biometric.available },
   ];
   return (
-    <Card className="rounded-2xl p-6 sm:p-8">
+    <Card role="region" aria-label={t('title')} className="rounded-2xl p-6 sm:p-8">
       <Eyebrow>{t('title')}</Eyebrow>
       <div className="grid gap-5 md:grid-cols-2">
         {items.map(({ type, icon: Icon, count }) => (
@@ -152,7 +152,7 @@ function DocumentBalance({ billing, canManage, offers, status }: {
             </div>
             <p className="mt-5 flex items-baseline gap-3"><span className={`text-5xl font-semibold tabular-nums ${count === 0 ? 'text-muted-foreground' : ''}`}>{count}</span><span className="text-muted-foreground">{t('available')}</span></p>
             <p className="mt-3 flex-1 text-sm text-muted-foreground">{t(count === 0 ? 'emptyDescription' : type === 'document' ? 'documentDescription' : 'biometricDescription')}</p>
-            {canManage && <div className="mt-6 flex justify-end border-t pt-4"><CreditPurchaseDialog creditType={type} offer={offers?.[type] ?? null} status={status} compact emphasis={count === 0} available={count} /></div>}
+            {canManage && <div className="mt-6 flex justify-end border-t pt-4"><CreditPurchaseDialog creditType={type} offer={offers?.[type] ?? null} status={status} compact available={count} /></div>}
           </section>
         ))}
       </div>
@@ -181,7 +181,7 @@ function PlanCard({ title, description, badge, balance, aside, actions, feedback
 }
 
 /**
- * "Ver planes" como acción secundaria del pie.
+ * El plan gratuito destaca la navegación al catálogo.
  *
  * @returns Enlace con aspecto de botón contorneado a `/dashboard/plans`.
  * @throws Nunca lanza.
@@ -194,8 +194,8 @@ function PlanCard({ title, description, badge, balance, aside, actions, feedback
 function SeePlansButton({ primary = false }: { primary?: boolean }) {
   const t = useTranslations('subscriptions.card');
   return (
-    <Link href={PLANS_ROUTE} className={buttonVariants({ variant: primary ? 'default' : 'secondary' })}>
-      {t('seePlans')}
+    <Link href={PLANS_ROUTE} className={buttonVariants({ variant: primary ? 'primary' : 'soft' })}>
+      {t(primary ? 'seePlans' : 'changePlan')}
     </Link>
   );
 }
@@ -208,9 +208,7 @@ function SeePlansButton({ primary = false }: { primary?: boolean }) {
  * de arriba explica esa espera. Cambiar de cuenta redibuja la tarjeta sola porque la cuenta va en
  * la `queryKey`.
  *
- * **Jerarquía de acciones:** las compras de documentos y firmas biométricas son primarias.
- * "Ver planes" y "Reanudar suscripción" son secundarias y "Cancelar suscripción" conserva su variante
- * destructiva atenuada, que no compite con la primaria.
+ * Las compras de créditos tienen el mismo peso visual en ambas tarjetas de saldo.
  *
  * **Permisos:** comprar, cancelar y reanudar exigen `BILLING.MANAGE`; "Ver planes" es navegación y
  * le basta `BILLING.READ`, que ya exige la página. Esconder los botones no protege nada —cada
@@ -368,18 +366,20 @@ export default function SubscriptionStateCard() {
       {/**
        * El camino de vuelta: sin él, quien programa la baja no podría cancelar (ya está
        * programada) ni contratar (el checkout lo rechaza), y deshacerlo exigiría el Dashboard de
-       * Stripe. Secundaria: la primaria del grupo es "Comprar documentos".
+       * Stripe.
        */}
       {canManage && subscription.cancelAtPeriodEnd ? (
         <Button
-          variant="outline"
+          isLoading={resumeMutation.isPending}
+          loadingText={t('resumeProgress')}
+          variant="secondary"
           onClick={() => resumeMutation.mutate()}
           disabled={operationInProgress}
         >
           {t('resume')}
         </Button>
       ) : null}
-      <SeePlansButton />
+      <SeePlansButton primary={!subscription.hasActiveSubscription} />
       {/**
        * No depende de la baja programada: los paquetes siguen disponibles porque el plan sigue
        * activo hasta el fin del periodo.

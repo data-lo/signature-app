@@ -43,7 +43,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             <DropdownMenuTrigger
               type="button"
               aria-label={t('label')}
-              render={<Button variant="ghost" size="icon" className={className} />}
+              render={<Button iconOnly aria-label={t('label')} variant="ghost" className={className} />}
             />
           }
         >

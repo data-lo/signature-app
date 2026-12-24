@@ -79,18 +79,20 @@ export default function EditPermissionModal({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
             {tc('cancel')}
           </Button>
           <Button
+            isLoading={confirming}
+            loadingText={tc('saving')}
             type="button"
             onClick={handleConfirm}
-            disabled={!name.trim() || confirming}
+            disabled={!name.trim()}
           >
-            {tc(confirming ? 'saving' : 'save')}
+            {tc('save')}
           </Button>
         </DialogFooter>
       </DialogContent>

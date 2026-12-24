@@ -109,14 +109,14 @@ export default function EditOrganizationRoleModal({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => onOpenChange(false)}
               disabled={confirming}
             >
               {tc('cancel')}
             </Button>
-            <Button type="submit" disabled={!isValid || confirming}>
-              {tc(confirming ? 'saving' : 'save')}
+            <Button isLoading={confirming} loadingText={tc('saving')} type="submit" disabled={!isValid}>
+              {tc('save')}
             </Button>
           </DialogFooter>
         </Form>

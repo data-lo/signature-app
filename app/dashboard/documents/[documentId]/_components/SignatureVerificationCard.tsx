@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { ActionFooter } from '@/components/ui/action-footer';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Mail, Signature } from 'lucide-react';
@@ -23,6 +24,7 @@ export interface SignatureVerificationProps {
   onVerifyCode: () => void;
   /** Integra los controles en el panel existente, sin una tarjeta adicional. */
   inline?: boolean;
+  backAction?: React.ReactNode;
   /** En FIEL el código se verifica antes de confirmar; no firma el documento. */
   verificationOnly?: boolean;
 }
@@ -38,6 +40,7 @@ export default function SignatureVerificationCard({
   onRequestCode,
   onVerifyCode,
   inline = false,
+  backAction,
   verificationOnly = false,
 }: SignatureVerificationProps) {
   const t = useTranslations('documentDetail');
@@ -55,16 +58,7 @@ export default function SignatureVerificationCard({
           {t('verification.undelivered')}
         </p>
       )}
-      {!codeRequested ? (
-        <Button
-          type="button"
-          className="w-full"
-          disabled={isRequestingCode}
-          onClick={onRequestCode}
-        >
-          {isRequestingCode ? t('verification.sending') : inline ? t('verification.send') : t('verification.validate')}
-        </Button>
-      ) : (
+      {codeRequested && (
         <>
           <Input
             inputMode="numeric"
@@ -75,25 +69,39 @@ export default function SignatureVerificationCard({
             onChange={(e) => onCodeInputChange(e.target.value)}
           />
           <Button
-            type="button"
-            className="w-full"
-            disabled={isVerifyingCode || !codeInput}
-            onClick={onVerifyCode}
-          >
-            {inline && !verificationOnly && <Signature aria-hidden="true" />}
-            {isVerifyingCode ? t('verification.verifying') : inline && !verificationOnly ? t('sign.sign') : t('verification.verify')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            disabled={isRequestingCode}
+            variant="secondary"
+            className="self-start"
+            isLoading={isRequestingCode}
+            loadingText={t('verification.sending')}
+            disabled={isVerifyingCode}
             onClick={onRequestCode}
           >
             {t('verification.resend')}
           </Button>
         </>
       )}
+      <ActionFooter className={backAction ? '[&>button]:flex-1' : undefined}>
+        {backAction}
+        {codeRequested ? (
+          <Button
+            isLoading={isVerifyingCode}
+            loadingText={t('verification.verifying')}
+            disabled={!codeInput || isRequestingCode}
+            onClick={onVerifyCode}
+          >
+            {inline && !verificationOnly && <Signature aria-hidden="true" />}
+            {inline && !verificationOnly ? t('sign.sign') : t('verification.verify')}
+          </Button>
+        ) : (
+          <Button
+            isLoading={isRequestingCode}
+            loadingText={t('verification.sending')}
+            onClick={onRequestCode}
+          >
+            {inline ? t('verification.send') : t('verification.validate')}
+          </Button>
+        )}
+      </ActionFooter>
     </div>
   );
 }

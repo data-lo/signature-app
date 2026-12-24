@@ -106,7 +106,7 @@ function SignatureCapture() {
     createSession.mutate(SignatureCaptureChannel.MobileQr);
   }
 
-  const session = createSession.data;
+  const session = createSession.isPending ? undefined : createSession.data;
 
   return (
     <Card className="rounded-xl ring-border [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
@@ -121,11 +121,12 @@ function SignatureCapture() {
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4 sm:pl-[5.75rem]">
-        {mode === 'idle' && (
+        {(mode === 'idle' || !session) && (
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
+              isLoading={createSession.isPending && mode === 'mobile'}
               onClick={handleMobile}
               disabled={createSession.isPending}
             >
@@ -134,6 +135,7 @@ function SignatureCapture() {
             </Button>
             <Button
               type="button"
+              isLoading={createSession.isPending && mode === 'draw'}
               onClick={handleDraw}
               disabled={createSession.isPending}
             >
@@ -181,7 +183,6 @@ function SignatureCapture() {
  */
 function RegisteredSignature() {
   const t = useTranslations('identity.signature');
-  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const { data: user } = useCurrentUser();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -204,8 +205,8 @@ function RegisteredSignature() {
         <CardContent className="flex flex-col items-start gap-4 sm:pl-[5.75rem]">
           <DocumentFilePreview source={signature?.secureUrl ?? null} label={t('registeredTitle')} emptyMessage={t('noImage')} />
           {signature && (
-            <Button type="button" variant="destructive-outline" className="self-end" disabled={deleteMutation.isPending} onClick={() => setConfirmingDelete(true)}>
-              {tc('delete')}
+            <Button type="button" variant="danger-ghost" className="self-end" disabled={deleteMutation.isPending} onClick={() => setConfirmingDelete(true)}>
+              {t('delete')}
             </Button>
           )}
         </CardContent>

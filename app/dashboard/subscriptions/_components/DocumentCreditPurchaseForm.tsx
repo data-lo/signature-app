@@ -8,9 +8,9 @@ import { FieldError } from '@/components/ui/field';
 import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, Minus, Plus, ArrowRight } from 'lucide-react';
+import { Minus, Plus, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DialogFooter } from '@/components/ui/dialog';
+import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/form/form';
 import { FormInput } from '@/components/form/form-input';
 import { formatAmount } from '@/lib/format-currency';
@@ -188,12 +188,12 @@ export default function DocumentCreditPurchaseForm({
         </div>
         {offer.quantity > 1 && <p className="text-sm text-muted-foreground">{offer.name} · {documentsLabel(offer.quantity, creditType === 'biometric', tr)}</p>}
         <div className="flex flex-wrap items-start gap-3">
-          <div className="flex items-start rounded-md border bg-muted/30">
-            <Button type="button" variant="ghost" size="icon" aria-label={t('decrease')} disabled={isBusy || quantity === null || quantity <= 1} onClick={() => setValue('quantity', Math.max(1, (quantity ?? 1) - 1), { shouldValidate: true })}><Minus /></Button>
+          <div className="flex items-center rounded-md border bg-muted/30">
+            <Button iconOnly type="button" variant="ghost" aria-label={t('decrease')} disabled={isBusy || quantity === null || quantity <= 1} onClick={() => setValue('quantity', Math.max(1, (quantity ?? 1) - 1), { shouldValidate: true })}><Minus /></Button>
             <FormInput control={control} name="quantity" id="document-credit-quantity" aria-label={t('quantity')} type="number" inputMode="numeric" min={1} max={MAX_DOCUMENT_CREDITS_PER_PURCHASE} step={1} required showRequiredIndicator={false} disabled={isBusy} containerClassName="w-20" className="rounded-none border-y-0 text-center font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
-            <Button type="button" variant="ghost" size="icon" aria-label={t('increase')} disabled={isBusy || quantity === null || quantity >= MAX_DOCUMENT_CREDITS_PER_PURCHASE} onClick={() => setValue('quantity', Math.min(MAX_DOCUMENT_CREDITS_PER_PURCHASE, (quantity ?? 1) + 1), { shouldValidate: true })}><Plus /></Button>
+            <Button iconOnly type="button" variant="ghost" aria-label={t('increase')} disabled={isBusy || quantity === null || quantity >= MAX_DOCUMENT_CREDITS_PER_PURCHASE} onClick={() => setValue('quantity', Math.min(MAX_DOCUMENT_CREDITS_PER_PURCHASE, (quantity ?? 1) + 1), { shouldValidate: true })}><Plus /></Button>
           </div>
-          <div className="flex flex-wrap gap-2">{[5, 10, 25, 50].map((value) => <Button key={value} type="button" variant="outline" disabled={isBusy} aria-pressed={quantity === value} onClick={() => setValue('quantity', value, { shouldValidate: true })}>{value}</Button>)}</div>
+          <div className="flex flex-wrap gap-2">{[5, 10, 25, 50].map((value) => <Button key={value} type="button" variant={quantity === value ? 'soft' : 'secondary'} disabled={isBusy} aria-pressed={quantity === value} onClick={() => setValue('quantity', value, { shouldValidate: true })}>{value}</Button>)}</div>
         </div>
         <p className="text-sm text-muted-foreground">{t('quantityDescription', { max: MAX_DOCUMENT_CREDITS_PER_PURCHASE })}</p>
       </div>
@@ -215,15 +215,11 @@ export default function DocumentCreditPurchaseForm({
       ) : null}
 
       <DialogFooter>
-        <Button type="submit" disabled={!canSubmit}>
-          {isBusy ? (
-            <>
-              <Loader2 className="animate-spin" />
-              {t('redirecting')}
-            </>
-          ) : (
-            t('continueToPayment')
-          )}
+        <DialogClose disabled={isBusy} render={<Button variant="ghost" />}>
+          {tr('common.actions.cancel')}
+        </DialogClose>
+        <Button isLoading={isBusy} loadingText={t('redirecting')} type="submit" disabled={!canSubmit}>
+          {t('continueToPayment')}
         </Button>
       </DialogFooter>
     </Form>

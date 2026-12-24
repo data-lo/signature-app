@@ -41,7 +41,8 @@ export default function DocumentsFilterChips({
         >
           {chip.label}
           <Button
-            size="icon-inline"
+            iconOnly
+            size="sm"
             variant="ghost"
             type="button"
             aria-label={t('removeChip', { label: chip.label })}

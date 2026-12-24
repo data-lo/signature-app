@@ -62,10 +62,10 @@ function TextField({
       {isPassword ? <div className="relative">
         {input}
         <Button
+          iconOnly
           type="button"
           variant="ghost"
-          size="icon-input"
-          className="absolute inset-y-0 right-0"
+          className="absolute top-1/2 right-0.5 -translate-y-1/2"
           data-password-toggle=""
           onClick={() => setShowPassword((prev) => !prev)}
           aria-label={showPassword ? t('hide') : t('show')}

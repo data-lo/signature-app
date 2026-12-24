@@ -29,7 +29,7 @@ import SignatureCard from './SignatureCard';
  */
 export default function IdentitySignatureView() {
   const t = useTranslations('identity.view');
-  const { data, isLoading, isError, refetch } = useIdentityVerification();
+  const { data, isLoading, isError, isFetching, refetch } = useIdentityVerification();
   const startMutation = useStartDiditVerification();
 
   if (isLoading) {
@@ -46,8 +46,9 @@ export default function IdentitySignatureView() {
       <div className="flex flex-col items-start gap-3">
         <ErrorAlert message={t('loadError')} />
         <Button
-          variant="outline"
+          variant="secondary"
           type="button"
+          isLoading={isFetching}
           onClick={() => refetch()}
         >
           {t('retry')}

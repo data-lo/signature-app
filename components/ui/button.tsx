@@ -1,65 +1,87 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-// Todos los botones de acción comparten tipografía y altura mínima, incluso en tablas.
 const buttonStyles = cva(
   [
-    'group/button inline-flex max-w-full cursor-pointer items-center justify-center rounded-md border border-transparent bg-clip-padding text-center text-sm font-semibold whitespace-normal select-none',
-    'transition-colors duration-150 motion-reduce:transition-none outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:focus-visible:ring-blue-300',
-    'disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/40',
-    '[&>svg]:pointer-events-none [&>svg]:shrink-0 [&>svg]:size-4',
+    'group/button inline-flex max-w-full cursor-pointer items-center justify-center rounded-md text-center font-button font-semibold normal-case tracking-normal select-none',
+    'transition-all duration-150 motion-reduce:transition-none active:scale-[0.99] motion-reduce:active:scale-100',
+    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E4D8D]/35 focus-visible:ring-offset-1 focus-visible:ring-offset-background dark:focus-visible:ring-blue-300/70',
+    'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45 data-disabled:cursor-not-allowed data-disabled:opacity-45 aria-invalid:border-destructive aria-invalid:ring-destructive/40',
+    '[&>svg]:pointer-events-none [&>svg]:shrink-0',
   ],
   {
     variants: {
       variant: {
-        default:
-          'bg-primary text-primary-foreground not-aria-disabled:hover:bg-primary-hover not-aria-disabled:active:bg-primary-hover',
+        primary:
+          'bg-[#2E4D8D] text-white hover:bg-[#243E73] active:bg-[#1D3360] shadow-[0_1px_2px_rgba(17,24,39,0.08)]',
+        soft:
+          'border border-[#C7D6EE] bg-[#F4F7FC] text-[#2E4D8D] hover:border-[#AEC4E8] hover:bg-[#E8EFFA] active:bg-[#dce7f8] dark:border-blue-300/30 dark:bg-blue-300/10 dark:text-blue-200 dark:hover:bg-blue-300/20',
         secondary:
-          'border-primary/25 bg-primary/5 text-primary hover:bg-primary/10 aria-expanded:bg-primary/10 dark:border-blue-300/30 dark:bg-blue-300/10 dark:text-blue-200 dark:hover:bg-blue-300/20 dark:aria-expanded:bg-blue-300/20',
-        outline:
-          'border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
+          'border border-[#D1D5DB] bg-white text-[#374151] hover:border-[#9CA3AF] hover:bg-[#F9FAFB] hover:text-[#111827] active:bg-[#F3F4F6] dark:border-input dark:bg-card dark:text-foreground dark:hover:bg-muted dark:hover:text-foreground',
         ghost:
-          'text-foreground/75 not-aria-disabled:hover:bg-foreground/5 aria-expanded:bg-foreground/5',
-        destructive:
-          'bg-red-700 text-white hover:bg-red-800 focus-visible:ring-red-700 dark:focus-visible:ring-red-300',
-        'destructive-outline':
-          'border-red-700/30 text-red-700 hover:bg-red-50 dark:border-red-300/40 dark:text-red-300 dark:hover:bg-red-400/10',
-        'destructive-ghost':
-          'text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-400/10',
-        segment:
-          'text-foreground/75 hover:bg-foreground/5 aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm dark:aria-pressed:text-blue-200',
-        whatsapp: 'bg-[#25D366] text-[#0b2e22] hover:bg-[#20bd5a]',
-        link: 'text-primary underline-offset-4 hover:underline dark:text-blue-300',
+          'bg-transparent font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111827] active:bg-[#E5E7EB] aria-expanded:bg-[#F3F4F6] dark:text-gray-300 dark:hover:bg-muted dark:hover:text-white dark:aria-expanded:bg-muted',
+        'danger-ghost':
+          'bg-transparent font-medium text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#DC2626] active:bg-[#fee2e2] focus-visible:ring-[#DC2626]/30 dark:text-gray-300 dark:hover:bg-red-400/10 dark:hover:text-red-300',
+        danger:
+          'bg-[#DC2626] text-white hover:bg-[#B91C1C] active:bg-[#991B1B] shadow-[0_1px_2px_rgba(17,24,39,0.08)] focus-visible:ring-[#DC2626]/35 dark:focus-visible:ring-red-300/70',
       },
       size: {
-        default: 'min-h-11 gap-2 px-4 py-2',
-        icon: 'size-11 shrink-0',
-        // Los controles dentro de un campo, chip o texto respetan la altura del contenedor.
-        'icon-input': 'h-full w-11 shrink-0 rounded-l-none',
-        'icon-inline': 'size-6 shrink-0',
-        inline: 'gap-1 border-0',
+        sm: 'h-8 px-3 text-[12.5px] gap-1.5 leading-tight [&>svg]:size-3.5',
+        md: 'h-10 px-4 text-[13.5px] gap-2 leading-tight [&>svg]:size-4',
+        lg: 'h-11 px-5 text-[14px] gap-2 leading-tight [&>svg]:size-4',
       },
+      iconOnly: { true: 'aspect-square shrink-0 px-0' },
+      fullWidth: { true: 'w-full' },
     },
-    defaultVariants: {
-      variant: 'default',
-      size: 'default',
-    },
+    compoundVariants: [
+      { iconOnly: true, variant: 'ghost', className: 'text-[#6B7280]' },
+      { iconOnly: true, size: 'sm', className: 'w-8' },
+      { iconOnly: true, size: 'md', className: 'w-10' },
+      { iconOnly: true, size: 'lg', className: 'w-11' },
+    ],
+    defaultVariants: { variant: 'primary', size: 'md' },
   },
 );
 
-// Los enlaces de navegación usan las mismas reglas sin perder su semántica.
+type StyleProps = VariantProps<typeof buttonStyles>;
+export type ButtonVariant = NonNullable<StyleProps['variant']>;
+export type ButtonSize = NonNullable<StyleProps['size']>;
+
 function buttonVariants(options?: Parameters<typeof buttonStyles>[0]) {
-  return cn(buttonStyles(options));
+  const { iconOnly, variant = iconOnly ? 'ghost' : 'primary', ...rest } = options ?? {};
+  return cn(buttonStyles({ ...rest, variant, iconOnly }));
 }
 
-type ButtonProps = ButtonPrimitive.Props & VariantProps<typeof buttonStyles>;
+type ButtonProps = ButtonPrimitive.Props & StyleProps & {
+  isLoading?: boolean;
+  loadingText?: ReactNode;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
+};
+
+function ProcessingLabel() {
+  const t = useTranslations('common.actions');
+  return t('processing');
+}
 
 function Button({
   className,
-  variant = 'default',
-  size = 'default',
+  iconOnly,
+  fullWidth,
+  variant = iconOnly ? 'ghost' : 'primary',
+  size = 'md',
+  isLoading,
+  loadingText,
+  leftIcon,
+  rightIcon,
+  children,
+  disabled,
+  title,
   ...props
 }: ButtonProps) {
   return (
@@ -67,24 +89,42 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={buttonVariants({ variant, size, className })}
+      className={buttonVariants({ variant, size, iconOnly, fullWidth, className })}
+      title={title ?? (iconOnly ? props['aria-label'] : undefined)}
       {...props}
-    />
+      disabled={isLoading || disabled}
+      aria-busy={isLoading || props['aria-busy']}
+    >
+      {isLoading ? (
+        <>
+          <Loader2 className="animate-spin" aria-hidden />
+          {!iconOnly && (loadingText ?? <ProcessingLabel />)}
+        </>
+      ) : iconOnly ? (
+        children ?? leftIcon
+      ) : (
+        <>{leftIcon}{children}{rightIcon}</>
+      )}
+    </ButtonPrimitive>
   );
 }
 
 function ButtonLink({
-  variant = 'default',
-  size = 'default',
+  iconOnly,
+  fullWidth,
+  variant = iconOnly ? 'ghost' : 'primary',
+  size = 'md',
   className,
+  title,
   ...props
-}: React.ComponentProps<'a'> & VariantProps<typeof buttonStyles>) {
+}: React.ComponentProps<'a'> & StyleProps) {
   return (
     <a
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={buttonVariants({ variant, size, className })}
+      className={buttonVariants({ variant, size, iconOnly, fullWidth, className })}
+      title={title ?? (iconOnly ? props['aria-label'] : undefined)}
       {...props}
     />
   );

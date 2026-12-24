@@ -27,9 +27,9 @@ export default function CollaboratorRow({ participant, orderIndex, signerIndex, 
   return (
     <div className="flex flex-wrap items-center gap-3 px-4 py-4">
       {dragHandleProps && (
-        <button type="button" className="cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing" aria-label={t('dragToReorder')} {...dragHandleProps.attributes} {...dragHandleProps.listeners}>
+        <Button iconOnly variant="ghost" size="sm" type="button" className="cursor-grab touch-none active:cursor-grabbing" aria-label={t('dragToReorder')} {...dragHandleProps.attributes} {...dragHandleProps.listeners}>
           <GripVertical aria-hidden="true" className="size-4" />
-        </button>
+        </Button>
       )}
       {orderIndex !== undefined && <span aria-hidden className="text-sm font-medium text-muted-foreground">{orderIndex}.</span>}
       <CollaboratorAvatar participant={participant} orderIndex={orderIndex} signerIndex={signerIndex} />
@@ -44,6 +44,7 @@ export default function CollaboratorRow({ participant, orderIndex, signerIndex, 
       <div className="ml-auto flex shrink-0 items-center gap-1">
         {canEdit && (
           <Button
+            size="sm"
             type="button"
             variant="ghost"
             disabled={actionsDisabled}
@@ -53,8 +54,9 @@ export default function CollaboratorRow({ participant, orderIndex, signerIndex, 
           </Button>
         )}
         <Button
+          size="sm"
           type="button"
-          variant="destructive-ghost"
+          variant="danger-ghost"
           disabled={actionsDisabled}
           onClick={onRemove}
           aria-label={isSelf ? t('removeSelf') : undefined}

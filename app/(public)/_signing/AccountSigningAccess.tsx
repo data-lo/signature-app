@@ -4,7 +4,7 @@ import type { MessageKey } from '@/lib/i18n/global-translator';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, LogIn } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getAuthToken } from '@/lib/cookies';
@@ -88,15 +88,12 @@ export default function AccountSigningAccess({
       <CardContent className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{description}</p>
         <Button
+          size="lg"
+          isLoading={redirecting}
           type="button"
-          disabled={!collaboratorId || !documentId || redirecting}
+          disabled={!collaboratorId || !documentId}
           onClick={continueWithAccount}
         >
-          {redirecting ? (
-            <Loader2 className="animate-spin" aria-hidden />
-          ) : (
-            <LogIn aria-hidden />
-          )}
           {hasSession ? t('publicSigning.account.continue') : t('publicSigning.account.signIn')}
         </Button>
       </CardContent>

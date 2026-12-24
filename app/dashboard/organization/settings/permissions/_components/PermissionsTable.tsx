@@ -61,6 +61,7 @@ export default function PermissionsTable({
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
+                    variant="destructive"
                     onClick={() => onDelete?.(permission)}
                   >
                     <Trash2 className="size-4" />

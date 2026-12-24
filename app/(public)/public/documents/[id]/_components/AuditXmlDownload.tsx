@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import { Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { auditXmlDownloadUrl } from '../_requests';
@@ -51,17 +51,12 @@ export function AuditXmlDownload({ documentId }: { documentId: string }) {
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap gap-2">
         <Button
+          isLoading={downloading}
           type="button"
-          variant="outline"
-          disabled={downloading}
+          variant="secondary"
           onClick={handleDownload}
         >
-          {downloading ? (
-            <Loader2 className="animate-spin" aria-hidden />
-          ) : (
-            <Download aria-hidden />
-          )}
-          {t('downloads.audit')}
+          <Download aria-hidden />{t('downloads.audit')}
         </Button>
       </div>
 

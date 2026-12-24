@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
-import { Info, Loader2, Plus } from 'lucide-react';
+import { Info, Plus } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -92,18 +92,14 @@ export default function CreateOrganizationForm() {
 
             <div className="flex sm:justify-end">
               <Button
+                isLoading={createOrganizationMutation.isPending}
+                loadingText={t('creating')}
                 type="submit"
                 className="w-full sm:w-auto"
-                disabled={!isValid || createOrganizationMutation.isPending}
+                disabled={!isValid}
               >
-                {createOrganizationMutation.isPending ? (
-                  <Loader2 className="animate-spin" aria-hidden />
-                ) : (
-                  <Plus aria-hidden />
-                )}
-                {createOrganizationMutation.isPending
-                  ? t('creating')
-                  : t('create')}
+                <Plus aria-hidden />
+                {t('create')}
               </Button>
             </div>
           </FieldGroup>

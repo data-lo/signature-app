@@ -98,9 +98,9 @@ export default function GuestAccessCodeStep({
       </p>
 
       {!sent ? (
-        <Button type="button" disabled={request.isPending} onClick={sendCode}>
+        <Button isLoading={request.isPending} loadingText={t('code.sending')} type="button" onClick={sendCode}>
           <Mail aria-hidden />
-          {request.isPending ? t('code.sending') : t('code.send')}
+          {t('code.send')}
         </Button>
       ) : (
         <form
@@ -130,15 +130,19 @@ export default function GuestAccessCodeStep({
             </>} />
           )}
           <Button
+            isLoading={verify.isPending}
+            loadingText={t('code.verifying')}
             type="submit"
-            disabled={verify.isPending || code.trim().length !== 6}
+            disabled={request.isPending || code.trim().length !== 6}
           >
-            {verify.isPending ? t('code.verifying') : t('code.verify')}
+            {t('code.verify')}
           </Button>
           <Button
+            isLoading={request.isPending}
+            loadingText={t('code.sending')}
             type="button"
-            variant="outline"
-            disabled={request.isPending}
+            variant="secondary"
+            disabled={verify.isPending}
             onClick={sendCode}
           >
             {t('code.resend')}

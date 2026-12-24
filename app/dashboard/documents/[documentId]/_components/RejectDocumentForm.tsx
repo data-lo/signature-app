@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import { useTranslations } from 'next-intl';
 import type { FormEventHandler } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
@@ -42,14 +43,14 @@ export default function RejectDocumentForm({
         {...reasonField}
         />
       </FormFieldShell>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onCancel} disabled={isRejecting}>
+      <ActionFooter>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={isRejecting}>
           {t('cancel')}
         </Button>
-        <Button type="submit" variant="destructive" disabled={isRejecting}>
-          {isRejecting ? t('rejecting') : t('rejectAction')}
+        <Button isLoading={isRejecting} loadingText={t('rejecting')} type="submit" variant="danger">
+          {t('approval.confirmReject')}
         </Button>
-      </div>
+      </ActionFooter>
     </Form>
   );
 }

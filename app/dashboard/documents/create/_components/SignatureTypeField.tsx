@@ -94,7 +94,7 @@ export default function SignatureTypeField({
                             type="button"
                             openOnHover
                             aria-label={t('signatureTypes.biometricInfo')}
-                            render={<Button variant="ghost" size="icon-inline" className="relative z-10" />}
+                            render={<Button iconOnly aria-label={t('signatureTypes.biometricInfo')} variant="ghost" size="sm" className="relative z-10" />}
                           >
                             <Info aria-hidden="true" className="size-4" />
                           </PopoverTrigger>

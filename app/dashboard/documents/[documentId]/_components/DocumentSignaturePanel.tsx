@@ -114,6 +114,7 @@ export default function DocumentSignaturePanel({
             {t('sign.simpleSetupRequired')}
           </p>
           <Button
+            variant="soft"
             nativeButton={false}
             render={<Link href="/dashboard/personal-documents/identity" />}
           >
@@ -180,13 +181,13 @@ export default function DocumentSignaturePanel({
               </div>
             )}
             <Button
+              fullWidth
+              isLoading={signing.isRequestingLocation || signing.isSigning}
+              loadingText={signButtonLabel(signing, tr)}
               type="button"
-              className="w-full"
-              disabled={signing.isRequestingLocation || signing.isSigning}
               onClick={signing.onSign}
             >
-              <Signature aria-hidden />
-              {signButtonLabel(signing, tr)}
+              <Signature aria-hidden />{signButtonLabel(signing, tr)}
             </Button>
           </div>
         )}
@@ -208,8 +209,7 @@ export default function DocumentSignaturePanel({
         <div className="border-t border-border pt-3">
           <Button
             type="button"
-            variant="destructive-outline"
-            className="w-full"
+            variant="danger-ghost"
             onClick={onRejectClick}
           >
             {t('rejectDocument')}

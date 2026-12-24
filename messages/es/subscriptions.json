@@ -35,7 +35,7 @@
     "activeUntilPeriodEnd": "Tu plan seguirá activo hasta el final del periodo que ya pagaste. No se renovará automáticamente y no se te volverá a cobrar.",
     "keepBenefits": "Conservas todo lo que incluye tu plan —y los documentos que ya tienes disponibles— hasta esa fecha. Puedes reanudarla mientras el periodo siga vigente.",
     "keep": "Conservar mi plan",
-    "confirm": "Sí, cancelar"
+    "confirm": "Confirmar cancelación"
   },
   "returnNotice": {
     "activeTitle": "Suscripción activa",
@@ -95,6 +95,7 @@
     "offersError": "No se pudieron cargar las ofertas de compra. Intenta de nuevo más tarde.",
     "purchaseNote": "La compra de paquetes adicionales no modifica tu suscripción actual.",
     "currentPlan": "Plan actual",
+    "changePlan": "Cambiar plan",
     "seePlans": "Ver planes",
     "loading": "Cargando tu suscripción...",
     "loadError": "No se pudo cargar el estado de tu suscripción. Intenta de nuevo más tarde.",
@@ -107,6 +108,7 @@
     "activeUntil": "Tu suscripción seguirá activa hasta el {date}. No se renovará automáticamente.",
     "activeUntilPeriodEnd": "Tu suscripción seguirá activa hasta el final del periodo vigente. No se renovará automáticamente.",
     "periodUntil": "Periodo vigente hasta {date}.",
+    "resumeProgress": "Reanudando...",
     "resume": "Reanudar suscripción",
     "planName": "Plan {name}",
     "yourPlan": "Tu plan",

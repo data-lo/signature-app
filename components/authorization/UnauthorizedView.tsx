@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { ShieldOff } from 'lucide-react';
+import { ArrowLeft, ShieldOff } from 'lucide-react';
 
 import { buttonVariants } from '@/components/ui/button';
 
@@ -48,7 +48,8 @@ export function UnauthorizedView({
         </p>
       </div>
 
-      <Link href={backHref} className={buttonVariants({ variant: 'outline' })}>
+      <Link href={backHref} className={buttonVariants({ variant: 'ghost' })}>
+        <ArrowLeft aria-hidden />
         {t('back')}
       </Link>
     </div>

@@ -122,6 +122,12 @@
   --sidebar-ring: #a8bde8;
 }
 
+@layer components {
+  .font-button {
+    font-family: var(--font-inter, Inter), system-ui, -apple-system, sans-serif;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

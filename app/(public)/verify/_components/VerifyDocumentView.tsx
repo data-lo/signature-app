@@ -4,7 +4,7 @@ import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import { Loader2, SearchCheck } from 'lucide-react';
+import { SearchCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -136,17 +136,13 @@ export function VerifyDocumentView() {
             />
 
             <Button
+              size="lg"
+              isLoading={isPending}
+              loadingText={t('page.verifying')}
               type="submit"
               disabled={!canVerify}
             >
-              {isPending ? (
-                <>
-                  <Loader2 className="animate-spin" aria-hidden />
-                  {t('page.verifying')}
-                </>
-              ) : (
-                <><SearchCheck aria-hidden />{t('page.verify')}</>
-              )}
+              <SearchCheck aria-hidden />{t('page.verify')}
             </Button>
 
 </form>

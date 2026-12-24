@@ -37,8 +37,8 @@ export default function RfcForm({ onSubmit, submitting }: RfcFormProps) {
         />
       </FieldGroup>
 
-      <Button type="submit" disabled={submitting} className="w-full">
-        {submitting ? t('submitting') : t('submit')}
+      <Button size="lg" fullWidth isLoading={submitting} loadingText={t('submitting')} type="submit">
+        {t('submit')}
       </Button>
     </Form>
   );

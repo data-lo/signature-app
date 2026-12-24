@@ -131,10 +131,12 @@ function OrganizationInfoForm({
 
         <div>
           <Button
+            isLoading={updateMutation.isPending}
+            loadingText={tc('saving')}
             type="submit"
-            disabled={!isDirty || updateMutation.isPending}
+            disabled={!isDirty}
           >
-            {tc(updateMutation.isPending ? 'saving' : 'save')}
+            {tc('save')}
           </Button>
         </div>
       </FieldGroup>

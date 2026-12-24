@@ -299,10 +299,9 @@ function SortableHeader({
   return (
     <Button
       variant="ghost"
-      size="inline"
+      size="sm"
       type="button"
       onClick={onToggle}
-      className="-mx-1 px-1 uppercase not-aria-disabled:hover:bg-transparent"
     >
       {children}
       <Icon aria-hidden="true" className={ariaSort === 'none' ? 'size-3.5 opacity-40' : 'size-3.5 text-primary dark:text-blue-300'} />
@@ -602,22 +601,24 @@ export default function DocumentsTable({
                     </TableCell>
                   )}
                   <TableCell className="px-2!">
-                    <div className="flex items-center justify-end gap-1 text-muted-foreground">
+                    <div className="flex items-center justify-end gap-1.5 text-muted-foreground">
                       {canSign || needsReview ? (
                         <Button
+                          size="sm"
                           nativeButton={false}
                           render={<Link href={documentDetailHref(doc.id)} />}
-                          variant="secondary"
+                          variant="soft"
                         >
                           {needsReview ? t('documents.rowActions.review') : t('documents.rowActions.sign')}
                         </Button>
                       ) : isFullySignedDocumentStatus(doc.status) && (
                         <Button
+                          iconOnly
+                          isLoading={isDownloading}
                           variant="ghost"
-                          size="icon"
+                          size="sm"
                           aria-label={`${t('documents.rowActions.download')}: ${doc.fileName}`}
                           title={t('documents.rowActions.download')}
-                          disabled={isDownloading}
                           onClick={() => downloadMutation.mutate(doc.id)}
                         >
                           <Download aria-hidden="true" />
@@ -689,8 +690,9 @@ export default function DocumentsTable({
 
           <div className="flex items-center gap-1 text-muted-foreground">
             <Button
+              iconOnly
               variant="ghost"
-              size="icon"
+              size="sm"
               aria-label={t('documents.table.firstPage')}
               disabled={!canNavigate || !hasPrevPage}
               onClick={() => requestPage(1)}
@@ -698,8 +700,9 @@ export default function DocumentsTable({
               <ChevronsLeft />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon"
+              size="sm"
               aria-label={t('documents.table.previousPage')}
               disabled={!canNavigate || !hasPrevPage}
               onClick={() => requestPage(page - 1)}
@@ -715,8 +718,9 @@ export default function DocumentsTable({
               <span className="text-muted-foreground"> {t('documents.table.ofPages', { lastPage })}</span>
             </span>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon"
+              size="sm"
               aria-label={t('documents.table.nextPage')}
               disabled={!canNavigate || !hasNextPage}
               onClick={() => requestPage(page + 1)}
@@ -724,8 +728,9 @@ export default function DocumentsTable({
               <ChevronRight />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon"
+              size="sm"
               aria-label={t('documents.table.lastPage')}
               disabled={!canNavigate || !hasNextPage}
               onClick={() => requestPage(lastPage)}

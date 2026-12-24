@@ -608,7 +608,7 @@ describe('DocumentViewSection', () => {
       screen.getByPlaceholderText(/explica detalladamente/i),
       'El documento tiene un error',
     );
-    await user.click(screen.getByRole('button', { name: /^rechazar$/i }));
+    await user.click(screen.getByRole('button', { name: /^confirmar rechazo$/i }));
 
     expect(rejectMutate).toHaveBeenCalledWith('El documento tiene un error');
   });

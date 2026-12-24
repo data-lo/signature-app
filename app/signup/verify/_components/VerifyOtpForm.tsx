@@ -185,27 +185,30 @@ export default function VerifyOtpForm() {
 
             {verifyError && <ErrorAlert message={verifyError} />}
 
-            <Button type="submit" disabled={isVerifying} className="w-full">
-              {isVerifying ? t('submitting') : t('submit')}
+            <Button size="lg" fullWidth disabled={resendState === 'sending'} isLoading={isVerifying} loadingText={t('submitting')} type="submit">
+              {t('submit')}
             </Button>
 
             <Button
+              size="lg"
+              fullWidth
+              isLoading={resendState === 'sending'}
+              loadingText={t('resending')}
               type="button"
-              variant="outline"
-              disabled={resendState === 'sending'}
+              variant="secondary"
+              disabled={isVerifying}
               onClick={handleResend}
-              className="w-full"
             >
-              {resendState === 'sending' ? t('resending') : t('resend')}
+              {t('resend')}
             </Button>
 
             {/* Salida para el correo con un error de dedo: reenviar el código no sirve de nada
                 si la dirección no existe, y volver a registrarse tampoco (el CURP ya está
                 tomado por este mismo pre-registro). */}
             <Button
+              fullWidth
               type="button"
               variant="ghost"
-              className="w-full"
               onClick={() => {
                 setUpdatedNotice(null);
                 setIsEditing(true);

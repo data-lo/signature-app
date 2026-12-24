@@ -95,11 +95,13 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
 
             <div>
               <Button
+                isLoading={updateMutation.isPending}
+                loadingText={tc('saving')}
                 type="submit"
                 aria-description={t('title')}
-                disabled={!isDirty || !isValid || updateMutation.isPending}
+                disabled={!isDirty || !isValid}
               >
-                {tc(updateMutation.isPending ? 'saving' : 'save')}
+                {tc('save')}
               </Button>
             </div>
           </FieldGroup>

@@ -19,7 +19,7 @@ import DocumentsColumnsMenu from './DocumentsColumnsMenu';
 import { useDocuments } from '../_hooks/useDocuments';
 import { useDocumentColumnsPreference } from '../_hooks/useDocumentColumnsPreference';
 import { useDocumentsListState } from '../_hooks/useDocumentsListState';
-import { activeFilterChips, type DocumentsFilters } from '../_config/filters';
+import { activeFilterChips, DEFAULT_DOCUMENTS_FILTERS, type DocumentsFilters } from '../_config/filters';
 import { DOCUMENTS_SECTIONS } from '../_config/sections';
 
 /** Lo que dice la tabla si la consulta del listado falla. */
@@ -107,7 +107,7 @@ function ArchivedEmptyState({
             : t('emptyDescription')}
         </p>
       </div>
-      <Button type="button" variant="outline" onClick={onShowActive}>
+      <Button type="button" variant="soft" onClick={onShowActive}>
         {t('showActive')}
       </Button>
     </div>
@@ -138,6 +138,7 @@ function ArchivedEmptyState({
 export default function DocumentsView() {
   const t = useTranslations();
   const eyebrow = useActiveAccountEyebrow();
+  const translateKey = useTranslate();
   const {
     page,
     pageSize,
@@ -297,6 +298,16 @@ export default function DocumentsView() {
                 handleFiltersChange({ ...filters, archived: false })
               }
             />
+          ) : documentsQuery.isSuccess && (filters.search || activeFilterChips(filters, translateKey).length > 0) ? (
+            <div className="flex flex-col items-center gap-3">
+              {t('documents.table.empty')}
+              <Button variant="soft" onClick={() => {
+                setSearchInput('');
+                handleFiltersChange({ ...DEFAULT_DOCUMENTS_FILTERS, view: filters.view });
+              }}>
+                {t('documents.filters.clear')}
+              </Button>
+            </div>
           ) : undefined
         }
       />

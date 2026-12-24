@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import { Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import {
@@ -78,7 +78,7 @@ export function SealDownloads({
     <div className="flex flex-wrap gap-2">
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         disabled={!sealEvidence.integrityFileBase64}
         onClick={() => {
           if (!sealEvidence.integrityFileBase64) return;
@@ -94,7 +94,7 @@ export function SealDownloads({
 
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         disabled={!sealEvidence.timestampFileBase64}
         onClick={() => {
           if (!sealEvidence.timestampFileBase64) return;
@@ -109,17 +109,13 @@ export function SealDownloads({
       </Button>
 
       <Button
+        isLoading={downloadingCanonical}
         type="button"
-        variant="outline"
-        disabled={!downloads.canonical || downloadingCanonical}
+        variant="secondary"
+        disabled={!downloads.canonical}
         onClick={handleCanonicalDownload}
       >
-        {downloadingCanonical ? (
-          <Loader2 className="animate-spin" aria-hidden />
-        ) : (
-          <Download aria-hidden />
-        )}
-        {t('downloads.canonical')}
+        <Download aria-hidden />{t('downloads.canonical')}
       </Button>
     </div>
   );

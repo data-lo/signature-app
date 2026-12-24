@@ -1,15 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import {
-  AlertTriangle,
-  ArrowRight,
-  BadgeCheck,
-  Clock,
-  Loader2,
-  LockKeyhole,
-  ScanFace,
-} from 'lucide-react';
+import { AlertTriangle, ArrowRight, BadgeCheck, Clock, LockKeyhole, ScanFace } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -237,18 +229,8 @@ function StartButton({
 }) {
   const t = useTranslations('identity.didit');
   return (
-    <Button type="button" onClick={onStart} disabled={starting}>
-      {starting ? (
-        <>
-          <Loader2 className="animate-spin" />
-          {t('opening')}
-        </>
-      ) : (
-        <>
-          {icon}
-          {label}
-        </>
-      )}
+    <Button isLoading={starting} loadingText={t('opening')} type="button" onClick={onStart}>
+      {icon}{label}
     </Button>
   );
 }

@@ -1,9 +1,10 @@
 'use client';
 
 import { useTranslate } from '@/lib/i18n/use-translate';
+import { ActionFooter } from '@/components/ui/action-footer';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { MapPinned, Signature } from 'lucide-react';
+import { ArrowLeft, MapPinned, Signature } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -28,6 +29,11 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, need
   const t = useTranslations('documentDetail');
   const tr = useTranslate();
   const busy = signing.isSigning || signing.isRequestingLocation;
+  const backAction = (
+    <Button variant="ghost" disabled={busy || (requiresVerification && (verification.isRequestingCode || verification.isVerifyingCode))} onClick={() => onStepChange(1)}>
+      <ArrowLeft aria-hidden />{t('guided.backToReview')}
+    </Button>
+  );
   return (
     <section aria-label={t('guided.label')} className="flex flex-col gap-4 rounded-xl border bg-card p-5">
       <StepProgress step={step} total={2} label={t('guided.progress')} />
@@ -37,11 +43,11 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, need
         {needsSetup && <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <AlertDescription className="text-amber-900 dark:text-amber-200">{t('guided.setUpSimple')}</AlertDescription>
         </Alert>}
-        {needsSetup && <Link href="/dashboard/personal-documents/identity" className={buttonVariants({ variant: 'outline', className: 'w-full' })}>{t('sign.setUpMySignature')}</Link>}
-        <div className="flex flex-col gap-3">
-          <Button type="button" className="w-full" disabled={needsSetup} onClick={() => onStepChange(2)}>{t('continue')}</Button>
-          {canReject && <Button type="button" variant="destructive-outline" className="w-full" onClick={onReject}>{t('rejectDocument')}</Button>}
-        </div>
+        {needsSetup && <Link href="/dashboard/personal-documents/identity" className={buttonVariants({ variant: 'soft', className: 'w-full' })}>{t('sign.setUpMySignature')}</Link>}
+        <ActionFooter className={canReject ? "[&>button]:flex-1" : undefined}>
+          {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectDocument')}</Button>}
+          <Button type="button" disabled={needsSetup} onClick={() => onStepChange(2)}>{t('continue')}</Button>
+        </ActionFooter>
       </> : <>
         <h2 className="text-lg font-semibold">{t('guided.confirmTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t.rich('guided.aboutToSignSimple', { fileName, strong: (chunks) => <strong className="text-foreground">{chunks}</strong> })}</p>
@@ -50,12 +56,12 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, need
             <AlertDescription className="text-amber-900 dark:text-amber-200">{t('guided.locationNotice')}</AlertDescription>
         </Alert>
         {signing.geoBlockedReason && <ErrorAlert message={signing.geoBlockedReason === tr(GEOLOCATION_ERROR_MESSAGES['permission-denied']) ? tr(GEOLOCATION_PERMISSION_INSTRUCTION) : tr('common.geolocation.cannotSign', { reason: signing.geoBlockedReason })} />}
-        {requiresVerification ? <SignatureVerificationCard {...verification} inline /> : <>
-          <Button type="button" className="w-full" disabled={busy || needsSetup} onClick={signing.onSign}>
-            <Signature aria-hidden="true" />{signing.isRequestingLocation ? t('sign.gettingLocation') : signing.isSigning ? t('sign.signing') : t('sign.sign')}
+        {requiresVerification ? <SignatureVerificationCard {...verification} inline backAction={backAction} /> : <ActionFooter className="[&>button]:flex-1">
+          {backAction}
+          <Button isLoading={busy} loadingText={signing.isRequestingLocation ? t('sign.gettingLocation') : t('sign.signing')} type="button" disabled={needsSetup} onClick={signing.onSign}>
+            <Signature aria-hidden />{t('sign.sign')}
           </Button>
-        </>}
-        <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => onStepChange(1)}>{t('guided.backToReview')}</Button>
+        </ActionFooter>}
       </>}
     </section>
   );

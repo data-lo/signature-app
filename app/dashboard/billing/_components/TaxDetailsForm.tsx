@@ -264,10 +264,12 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
 
         <div>
           <Button
+            isLoading={saving}
+            loadingText={tc('saving')}
             type="submit"
-            disabled={saving || (exists && !isDirty)}
+            disabled={(exists && !isDirty)}
           >
-            {tc(saving ? 'saving' : 'save')}
+            {tc('save')}
           </Button>
         </div>
       </FieldGroup>

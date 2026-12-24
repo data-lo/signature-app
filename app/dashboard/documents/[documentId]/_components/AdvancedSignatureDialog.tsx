@@ -134,15 +134,15 @@ export default function AdvancedSignatureDialog({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => onOpenChange(false)}
               disabled={confirming}
             >
               {t('cancel')}
             </Button>
-            <Button type="submit" disabled={confirming}>
+            <Button isLoading={confirming} loadingText={t('fiel.validatingAndSigning')} type="submit">
               <Signature aria-hidden />
-              {confirming ? t('fiel.validatingAndSigning') : t('fiel.signDocument')}
+              {t('fiel.signDocument')}
             </Button>
           </DialogFooter>
         </Form>

@@ -1491,7 +1491,7 @@ describe('DocumentsTable', () => {
       for (const name of ['Documento', 'Última actividad']) {
         expect(
           within(header(name)).getByRole('button', { name }),
-        ).toHaveClass('uppercase');
+        ).toHaveClass('normal-case', 'h-8');
         expect(header(name)).toHaveAttribute('aria-sort', 'none');
       }
     });
