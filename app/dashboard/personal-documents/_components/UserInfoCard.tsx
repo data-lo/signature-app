@@ -45,7 +45,7 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
   }
 
   return (
-    <Card id="personal-info" className="w-full max-w-3xl scroll-mt-6">
+    <Card id="personal-info" className="w-full scroll-mt-6">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
       </CardHeader>

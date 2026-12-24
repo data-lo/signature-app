@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useBillingAccess } from '@/lib/hooks/useBillingAccess';
 import { usePaymentServices } from '../_hooks/usePaymentServices';
 import { useCreateCheckoutSession } from '../_hooks/useCreateCheckoutSession';
@@ -77,7 +78,7 @@ export default function PaymentServicesView() {
      * Cada tarjeta ocupa 4 filas de este grid como `subgrid` (encabezado, precio, "Incluye" y
      * compra): así esos bloques se alinean entre las tarjetas de una misma fila.
      */
-    <div className="grid gap-x-4 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="flex flex-col gap-7"><div className="grid gap-6 md:grid-cols-2">
       {services.map((service) => (
         <PaymentServiceCard
           key={service.priceId}
@@ -99,6 +100,6 @@ export default function PaymentServicesView() {
           onBuy={(priceId) => checkoutMutation.mutate(priceId)}
         />
       ))}
-    </div>
+    </div><div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"><span>{t('pricingNote')}</span><Link href="/dashboard/subscriptions" className="font-medium text-primary hover:underline">{t('packagesLink')} →</Link></div></div>
   );
 }

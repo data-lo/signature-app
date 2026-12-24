@@ -46,7 +46,9 @@
   },
   "catalog": {
     "empty": "There are no services available to purchase yet.",
-    "loading": "Loading services"
+    "loading": "Loading services",
+    "pricingNote": "Prices are shown in the indicated currency.",
+    "packagesLink": "Only need occasional documents? Buy packages in Subscriptions"
   },
   "card": {
     "activePlanTooltip": "You have an active plan",
@@ -54,6 +56,7 @@
     "redirecting": "Redirecting to Stripe...",
     "subscribePlan": "Subscribe",
     "buy": "Buy",
-    "currentPlan": "Current plan"
+    "currentPlan": "Current plan",
+    "recommended": "Recommended"
   }
 }

@@ -56,10 +56,16 @@ export default function CreditPurchaseDialog({
   creditType,
   offer,
   status,
+  compact = false,
+  emphasis = false,
+  available,
 }: {
   creditType: CreditType;
   offer: CreditOffer | null;
   status: CreditOffersStatus;
+  compact?: boolean;
+  emphasis?: boolean;
+  available?: number;
 }) {
   const [open, setOpen] = useState(false);
   /**
@@ -72,14 +78,14 @@ export default function CreditPurchaseDialog({
   const tr = useTranslate();
   const textKeys = CREDIT_PURCHASE_TEXTS[creditType];
   const texts = {
-    buyLabel: tr(textKeys.buyLabel),
+    buyLabel: compact ? tr('subscriptions.balance.buy') : tr(textKeys.buyLabel),
     unavailableMessage: tr(textKeys.unavailableMessage),
     dialogDescription: tr(textKeys.dialogDescription),
   };
 
   if (status === 'loading') {
     return (
-      <Button type="button" disabled>
+      <Button type="button" aria-label={tr(textKeys.buyLabel)} variant={compact && !emphasis ? 'secondary' : 'default'} disabled>
         <Loader2 className="animate-spin" aria-hidden />
         {texts.buyLabel}
       </Button>
@@ -91,6 +97,9 @@ export default function CreditPurchaseDialog({
     const disabledButton = (
       <Button
         type="button"
+       
+        aria-label={tr(textKeys.buyLabel)}
+        variant={compact && !emphasis ? 'secondary' : 'default'}
         disabled
         aria-describedby={showWarning ? warningId : undefined}
       >
@@ -134,14 +143,14 @@ export default function CreditPurchaseDialog({
         }
       }}
     >
-      <DialogTrigger render={<Button />}>
+      <DialogTrigger render={<Button variant={compact && !emphasis ? 'secondary' : 'default'} aria-label={tr(textKeys.buyLabel)} />}>
         <Plus className="size-4" aria-hidden />
         {texts.buyLabel}
       </DialogTrigger>
 
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{texts.buyLabel}</DialogTitle>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
+        <DialogHeader className="border-b pb-5">
+          <DialogTitle className="text-xl font-semibold">{tr(textKeys.buyLabel)}</DialogTitle>
           <DialogDescription>{texts.dialogDescription}</DialogDescription>
         </DialogHeader>
 
@@ -149,6 +158,7 @@ export default function CreditPurchaseDialog({
           key={formKey}
           offer={offer}
           creditType={creditType}
+          available={available}
         />
       </DialogContent>
     </Dialog>

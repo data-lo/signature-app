@@ -146,7 +146,7 @@ function OrganizationInfoForm({
  * Tarjeta con el perfil de la organización, con la misma estructura que "Mi información" en
  * Información personal (`UserInfoCard`).
  *
- * Toma de aquella el contenedor (`max-w-3xl`, centrado por la vista), el encabezado con
+ * Toma de aquella el contenedor de ancho completo, el encabezado con
  * `CardTitle` y la rejilla de dos columnas que en móvil se apila en una.
  *
  * **Con `ORGANIZATION.UPDATE` el contenido es el formulario** (`OrganizationInfoForm`). **Sin él
@@ -174,7 +174,7 @@ function OrganizationInfoCard({
   const t = useTranslations('organization.information');
   const tr = useTranslate();
   return (
-    <Card id="organization-info" className="w-full max-w-3xl scroll-mt-6">
+    <Card id="organization-info" className="w-full scroll-mt-6">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>

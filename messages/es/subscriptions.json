@@ -59,7 +59,12 @@
     "youReceive": "Recibirás",
     "total": "Total",
     "redirecting": "Redirigiendo a Stripe...",
-    "continueToPayment": "Continuar al pago"
+    "continueToPayment": "Pagar",
+    "perPackage": "por paquete",
+    "decrease": "Reducir cantidad",
+    "increase": "Aumentar cantidad",
+    "calculation": "{count} × {price}",
+    "balanceAfter": "Tu saldo después de pagar"
   },
   "status": {
     "ACTIVE": "Activo",
@@ -73,13 +78,22 @@
     "documentsAvailable": "{count, plural, one {Documento disponible} other {Documentos disponibles}}",
     "includedPerPeriod": "De {count} incluidos por periodo.",
     "readyToSend": "Listos para enviar a firma.",
-    "biometricAvailable": "Firmas biométricas disponibles: <strong>{count}</strong>."
+    "biometricAvailable": "Firmas biométricas disponibles: <strong>{count}</strong>.",
+    "documents": "Documentos",
+    "biometric": "Firmas biométricas",
+    "available": "disponibles",
+    "low": "Saldo bajo",
+    "empty": "Sin saldo",
+    "emptyDescription": "Recarga un paquete para volver a usar este tipo de envío.",
+    "documentDescription": "Listos para enviar a firmar con Firma Grafo o e.firma.",
+    "biometricDescription": "Verificación con prueba de vida y reconocimiento facial.",
+    "buy": "Comprar"
   },
   "card": {
     "freePlanTitle": "Plan gratuito",
-    "freePlanDescription": "Ideal para comenzar a firmar documentos. Compra documentos adicionales o explora otros planes cuando lo necesites.",
+    "freePlanDescription": "Ideal para comenzar a firmar documentos sin costo mensual fijo.",
     "offersError": "No se pudieron cargar las ofertas de compra. Intenta de nuevo más tarde.",
-    "purchaseNote": "La compra de documentos no modifica tu suscripción.",
+    "purchaseNote": "La compra de paquetes adicionales no modifica tu suscripción actual.",
     "currentPlan": "Plan actual",
     "seePlans": "Ver planes",
     "loading": "Cargando tu suscripción...",
@@ -101,6 +115,12 @@
     "period": "Periodo",
     "cancelling": "Cancelando tu suscripción...",
     "resuming": "Reanudando tu suscripción...",
-    "updateError": "No pudimos actualizar tu suscripción. Intenta de nuevo en unos minutos."
+    "updateError": "No pudimos actualizar tu suscripción. Intenta de nuevo en unos minutos.",
+    "freeBenefitSign": "Firma Grafo y e.firma",
+    "freeBenefitRecords": "Constancias NOM-151",
+    "freeBenefitPackages": "Compra de paquetes bajo demanda",
+    "includedDocuments": "{count} documentos incluidos por periodo",
+    "benefitApproval": "Aprobación previa (VoBo)",
+    "benefitSupport": "Soporte preferente"
   }
 }

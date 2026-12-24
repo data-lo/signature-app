@@ -39,7 +39,7 @@ import type {
 } from '@/lib/api/organization-members';
 import type { RolePermission } from '@/lib/api/roles';
 import { formatRoleName } from '@/lib/format-role-name';
-import { formatShortDate } from '@/lib/format-datetime';
+import { formatActivityDate } from '@/lib/format-datetime';
 import {
   isOwnerMember,
   OWNER_CANNOT_BE_DEACTIVATED_MESSAGE,
@@ -129,7 +129,7 @@ function MemberIdentityCell({ member }: { member: OrganizationMember }) {
         {member.joinedAt && (
           <span>
             {t('joinedOn', {
-              date: formatShortDate(member.joinedAt, undefined, locale),
+              date: formatActivityDate(member.joinedAt, undefined, undefined, locale),
             })}
           </span>
         )}

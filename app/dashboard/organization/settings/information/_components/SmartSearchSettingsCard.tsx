@@ -88,7 +88,7 @@ export default function SmartSearchSettingsCard({
   return (
     <Card
       id="organization-smart-search"
-      className="w-full max-w-3xl scroll-mt-6"
+      className="w-full scroll-mt-6"
     >
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>

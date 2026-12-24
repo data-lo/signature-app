@@ -8,10 +8,9 @@ import { FieldError } from '@/components/ui/field';
 import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Minus, Plus, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
-import { FieldGroup } from '@/components/ui/field';
 import { Form } from '@/components/form/form';
 import { FormInput } from '@/components/form/form-input';
 import { formatAmount } from '@/lib/format-currency';
@@ -57,48 +56,6 @@ function documentsLabel(
 }
 
 /**
- * Pinta la oferta que se va a comprar: nombre, créditos por unidad y precio unitario.
- *
- * @param props.offer - Oferta del catálogo local.
- * @param props.creditType - Tipo de crédito, para rotular documentos o firmas biométricas.
- * @returns El resumen de la oferta.
- *
- * @example
- * ```tsx
- * <OfferSummary offer={offer} creditType="document" />
- * ```
- */
-function OfferSummary({
-  offer,
-  creditType,
-}: {
-  offer: CreditOffer;
-  creditType: CreditType;
-}) {
-  const t = useTranslations('subscriptions.purchaseForm');
-  const tr = useTranslate();
-  const locale = useLocale();
-  return (
-    <div
-      aria-label={t('offerLabel')}
-      className="flex w-full items-baseline justify-between gap-3 rounded-lg border border-primary bg-primary/5 p-3"
-    >
-      <span className="flex flex-col">
-        <span className="text-sm font-medium text-foreground">
-          {offer.name}
-        </span>
-        <span className="text-sm text-muted-foreground">
-          {documentsLabel(offer.quantity, creditType === 'biometric', tr)}
-        </span>
-      </span>
-      <span className="font-heading text-lg font-medium text-foreground">
-        {formatAmount(offer.amount, offer.currency, locale)}
-      </span>
-    </div>
-  );
-}
-
-/**
  * Formulario de compra de créditos sueltos: la oferta de su tipo, cuántas unidades y el total a
  * pagar. Hay como máximo una oferta por tipo, así que no hay nada que elegir más que la cantidad.
  *
@@ -129,9 +86,11 @@ function OfferSummary({
 export default function DocumentCreditPurchaseForm({
   offer,
   creditType = 'document',
+  available,
 }: {
   offer: CreditOffer;
   creditType?: CreditType;
+  available?: number;
 }) {
   const t = useTranslations('subscriptions.purchaseForm');
   const tr = useTranslate();
@@ -147,6 +106,7 @@ export default function DocumentCreditPurchaseForm({
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<
     DocumentCreditPurchaseFormInput,
@@ -163,7 +123,6 @@ export default function DocumentCreditPurchaseForm({
   });
 
   const values = useWatch({ control });
-  const selectedOffer = offer;
   const parsedQuantity = purchaseSchema.shape.quantity.safeParse(
     values.quantity,
   );
@@ -221,65 +180,30 @@ export default function DocumentCreditPurchaseForm({
       onSubmit={handleSubmit(submitPurchase)}
       className="flex flex-col gap-4"
     >
-      <div className="flex flex-col gap-2">
-        <OfferSummary offer={offer} creditType={creditType} />
-        {errors.catalogPriceId ? (
-          <FieldError>{errors.catalogPriceId.message}</FieldError>
-        ) : null}
+      {errors.catalogPriceId && <FieldError>{errors.catalogPriceId.message}</FieldError>}
+      <div className="space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <label htmlFor="document-credit-quantity" className="font-semibold">{t('quantity')}</label>
+          <span className="font-semibold text-primary">{formatAmount(offer.amount, offer.currency, locale)} {t('perPackage')}</span>
+        </div>
+        {offer.quantity > 1 && <p className="text-sm text-muted-foreground">{offer.name} · {documentsLabel(offer.quantity, creditType === 'biometric', tr)}</p>}
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="flex items-start rounded-md border bg-muted/30">
+            <Button type="button" variant="ghost" size="icon" aria-label={t('decrease')} disabled={isBusy || quantity === null || quantity <= 1} onClick={() => setValue('quantity', Math.max(1, (quantity ?? 1) - 1), { shouldValidate: true })}><Minus /></Button>
+            <FormInput control={control} name="quantity" id="document-credit-quantity" aria-label={t('quantity')} type="number" inputMode="numeric" min={1} max={MAX_DOCUMENT_CREDITS_PER_PURCHASE} step={1} required showRequiredIndicator={false} disabled={isBusy} containerClassName="w-20" className="rounded-none border-y-0 text-center font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
+            <Button type="button" variant="ghost" size="icon" aria-label={t('increase')} disabled={isBusy || quantity === null || quantity >= MAX_DOCUMENT_CREDITS_PER_PURCHASE} onClick={() => setValue('quantity', Math.min(MAX_DOCUMENT_CREDITS_PER_PURCHASE, (quantity ?? 1) + 1), { shouldValidate: true })}><Plus /></Button>
+          </div>
+          <div className="flex flex-wrap gap-2">{[5, 10, 25, 50].map((value) => <Button key={value} type="button" variant="outline" disabled={isBusy} aria-pressed={quantity === value} onClick={() => setValue('quantity', value, { shouldValidate: true })}>{value}</Button>)}</div>
+        </div>
+        <p className="text-sm text-muted-foreground">{t('quantityDescription', { max: MAX_DOCUMENT_CREDITS_PER_PURCHASE })}</p>
       </div>
-
-      <FieldGroup>
-        <FormInput
-          control={control}
-          name="quantity"
-          id="document-credit-quantity"
-          label={t('quantity')}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={MAX_DOCUMENT_CREDITS_PER_PURCHASE}
-          step={1}
-          required
-          disabled={isBusy}
-          description={t('quantityDescription', {
-            max: MAX_DOCUMENT_CREDITS_PER_PURCHASE,
-          })}
-        />
-      </FieldGroup>
-
-      {selectedOffer ? (
-        <dl
-          aria-label={t('summaryLabel')}
-          className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 rounded-lg bg-muted/50 p-3 text-sm"
-        >
-          <dt className="text-muted-foreground">{t('unitPrice')}</dt>
-          <dd className="text-right text-foreground">
-            {formatAmount(selectedOffer.amount, selectedOffer.currency, locale)}
-          </dd>
-          <dt className="text-muted-foreground">{t('quantity')}</dt>
-          <dd className="text-right text-foreground">{quantity ?? '—'}</dd>
-          <dt className="text-muted-foreground">{t('youReceive')}</dt>
-          <dd className="text-right text-foreground">
-            {quantity === null
-              ? '—'
-              : documentsLabel(
-                  selectedOffer.quantity * quantity,
-                  creditType === 'biometric',
-                  tr,
-                )}
-          </dd>
-          <dt className="font-medium text-foreground">{t('total')}</dt>
-          <dd className="text-right font-heading text-lg font-medium text-foreground">
-            {quantity === null
-              ? '—'
-              : formatAmount(
-                  selectedOffer.amount * quantity,
-                  selectedOffer.currency,
-                  locale,
-                )}
-          </dd>
-        </dl>
-      ) : null}
+      <dl aria-label={t('summaryLabel')} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-4 rounded-lg border bg-muted/40 p-5 text-sm">
+        <dt className="text-muted-foreground">{quantity === null ? '—' : t('calculation', { count: offer.quantity === 1 ? documentsLabel(quantity, creditType === 'biometric', tr) : String(quantity), price: formatAmount(offer.amount, offer.currency, locale) })}</dt>
+        <dd className="text-right font-medium">{quantity === null ? '—' : formatAmount(offer.amount * quantity, offer.currency, locale)}</dd>
+        {offer.quantity > 1 && <><dt className="text-muted-foreground">{t('youReceive')}</dt><dd className="text-right">{quantity === null ? '—' : documentsLabel(offer.quantity * quantity, creditType === 'biometric', tr)}</dd></>}
+        {available !== undefined && <><dt className="text-muted-foreground">{t('balanceAfter')}</dt><dd className="flex items-center justify-end gap-2 text-muted-foreground">{available}<ArrowRight className="size-4" /><strong className="text-primary">{quantity === null ? '—' : available + offer.quantity * quantity}</strong></dd></>}
+        <dt className="border-t pt-4 font-semibold">{t('total')}</dt><dd className="border-t pt-4 text-right text-xl font-semibold">{quantity === null ? '—' : formatAmount(offer.amount * quantity, offer.currency, locale)}</dd>
+      </dl>
 
       {/**
        * El error de la compra se dibuja AQUÍ y no en un error boundary: quien está comprando tiene

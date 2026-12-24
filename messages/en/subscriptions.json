@@ -59,7 +59,12 @@
     "youReceive": "You'll receive",
     "total": "Total",
     "redirecting": "Redirecting to Stripe...",
-    "continueToPayment": "Continue to payment"
+    "continueToPayment": "Pay",
+    "perPackage": "per package",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "calculation": "{count} × {price}",
+    "balanceAfter": "Your balance after payment"
   },
   "status": {
     "ACTIVE": "Active",
@@ -73,13 +78,22 @@
     "documentsAvailable": "{count, plural, one {Document available} other {Documents available}}",
     "includedPerPeriod": "Out of {count} included per period.",
     "readyToSend": "Ready to send for signing.",
-    "biometricAvailable": "Biometric signatures available: <strong>{count}</strong>."
+    "biometricAvailable": "Biometric signatures available: <strong>{count}</strong>.",
+    "documents": "Documents",
+    "biometric": "Biometric signatures",
+    "available": "available",
+    "low": "Low balance",
+    "empty": "No balance",
+    "emptyDescription": "Purchase a package to use this type again.",
+    "documentDescription": "Ready to send for graph or electronic signature.",
+    "biometricDescription": "Verification with liveness detection and facial recognition.",
+    "buy": "Buy"
   },
   "card": {
     "freePlanTitle": "Free plan",
-    "freePlanDescription": "Ideal for getting started signing documents. Buy additional documents or explore other plans when you need them.",
+    "freePlanDescription": "Ideal for getting started with signing documents without a fixed monthly cost.",
     "offersError": "The purchase offers couldn't be loaded. Try again later.",
-    "purchaseNote": "Buying documents doesn't change your subscription.",
+    "purchaseNote": "Purchasing additional packages does not change your current subscription.",
     "currentPlan": "Current plan",
     "seePlans": "See plans",
     "loading": "Loading your subscription...",
@@ -101,6 +115,12 @@
     "period": "Period",
     "cancelling": "Cancelling your subscription...",
     "resuming": "Resuming your subscription...",
-    "updateError": "We couldn't update your subscription. Try again in a few minutes."
+    "updateError": "We couldn't update your subscription. Try again in a few minutes.",
+    "freeBenefitSign": "Graph and electronic signatures",
+    "freeBenefitRecords": "NOM-151 certificates",
+    "freeBenefitPackages": "Packages on demand",
+    "includedDocuments": "{count} documents included per period",
+    "benefitApproval": "Prior approval",
+    "benefitSupport": "Priority support"
   }
 }

@@ -64,7 +64,7 @@ export default function IdentitySignatureView() {
       className="flex w-full flex-col items-center gap-6"
     >
       {/* La explicación de la pantalla vive en su encabezado (ver la página). */}
-      <div className="flex w-full max-w-5xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <IdentityStepper
           identity={status === SigningCredentialStatus.SignaturePending || status === SigningCredentialStatus.Configured ? 'done' : 'active'}
           signature={status === SigningCredentialStatus.Configured ? 'done' : status === SigningCredentialStatus.SignaturePending ? 'active' : 'blocked'}

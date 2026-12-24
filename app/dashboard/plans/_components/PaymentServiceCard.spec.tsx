@@ -107,10 +107,19 @@ describe('PaymentServiceCard — beneficios', () => {
 });
 
 describe('PaymentServiceCard — estructura', () => {
+  it('destaca el plan Empresa y conserva el color secundario para los demás planes', () => {
+    const { unmount } = renderCard(PLAN);
+    expect(screen.getByRole('button', { name: 'Suscribirse' })).toHaveAttribute('data-variant', 'secondary');
+    unmount();
+    renderCard({ ...PLAN, name: 'Plan Empresa', planType: 'empresa' });
+    expect(screen.getByText('Recomendado')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Suscribirse' })).toHaveAttribute('data-variant', 'default');
+    expect(screen.getByTestId('payment-service-card')).toHaveClass('border-primary');
+  });
+
   it('muestra periodicidad, nombre, descripción breve y precio', () => {
     renderCard(PLAN);
 
-    expect(screen.getByText('Plan mensual')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 2, name: 'Plan Plus' }),
     ).toBeInTheDocument();

@@ -15,7 +15,8 @@ import OrganizationInformationView, {
   ORGANIZATION_LOAD_ERROR_MESSAGE as ORGANIZATION_LOAD_ERROR_MESSAGE_KEY,
 } from './OrganizationInformationView';
 
-import { ORGANIZATION_UPDATED_MESSAGE as ORGANIZATION_UPDATED_MESSAGE_KEY } from '../_hooks/useUpdateOrganization';
+import { ORGANIZATION_UPDATED_MESSAGE as ORGANIZATION_UPDATED_MESSAGE_KEY } from '../_hooks/useUpdateOrganization';
+
 
 const EMPTY_FIELD_LABEL = translate(EMPTY_FIELD_LABEL_KEY);
 const ORGANIZATION_LOAD_ERROR_MESSAGE = translate(ORGANIZATION_LOAD_ERROR_MESSAGE_KEY);
@@ -113,7 +114,7 @@ describe('OrganizationInformationView', () => {
   });
 
   /**
-   * Misma estructura que `UserInfoCard`: tarjeta de ancho `max-w-3xl` con encabezado y una
+   * Misma estructura que `UserInfoCard`: tarjeta de ancho completo con encabezado y una
    * rejilla que en escritorio va a dos columnas y en móvil se apila en una.
    */
   it('usa la estructura de tarjeta de Información personal', async () => {
@@ -122,7 +123,7 @@ describe('OrganizationInformationView', () => {
     await screen.findByLabelText('Nombre de visualización');
 
     const card = container.querySelector('#organization-info');
-    expect(card).toHaveClass('w-full', 'max-w-3xl');
+    expect(card).toHaveClass('w-full');
     expect(card).toHaveTextContent('Datos generales');
     expect(card?.querySelector('[data-slot="card-content"] > div')).toHaveClass(
       'grid',

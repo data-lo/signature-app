@@ -37,7 +37,7 @@ import { DataTableRowActions } from '@/components/data-table/data-table-row-acti
 import { StatusIndicator } from '@/components/data-table/status-indicator';
 import type { OrganizationRole } from '@/lib/api/organization-roles';
 import { formatRoleName } from '@/lib/format-role-name';
-import { formatShortDate } from '@/lib/format-datetime';
+import { formatActivityDate } from '@/lib/format-datetime';
 
 interface RolesTableProps {
   toolbar?: ReactNode;
@@ -151,7 +151,7 @@ export default function RolesTable({
                         className="text-xs text-muted-foreground md:hidden"
                       >
                         {t('createdOn', {
-                          date: formatShortDate(role.createdAt, undefined, locale),
+                          date: formatActivityDate(role.createdAt, undefined, undefined, locale),
                         })}
                       </span>
                     </div>

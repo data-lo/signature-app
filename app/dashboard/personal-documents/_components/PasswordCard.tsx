@@ -63,7 +63,7 @@ export default function PasswordCard() {
   }
 
   return (
-    <Card id="password" className="w-full max-w-3xl scroll-mt-6">
+    <Card id="password" className="w-full scroll-mt-6">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>

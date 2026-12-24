@@ -6,7 +6,8 @@ import MembersTable, {
   MEMBER_SECONDARY_COLUMN_CLASS,
 } from './MembersTable';
 import type { OrganizationMember } from '@/lib/api/organization-members';
-import type { RolePermission } from '@/lib/api/roles';
+import type { RolePermission } from '@/lib/api/roles';
+
 
 const EMPTY_MEMBERS_MESSAGE = translate(EMPTY_MEMBERS_MESSAGE_KEY);
 
@@ -77,7 +78,7 @@ describe('MembersTable', () => {
     // El rol viaja como ADMIN y se muestra traducido (ver `formatRoleName`).
     expect(screen.getByText('ADMINISTRADOR')).toBeInTheDocument();
     expect(screen.queryByText('ADMIN')).not.toBeInTheDocument();
-    expect(screen.getByText('25/10/2023')).toBeInTheDocument();
+    expect(screen.getByText('25 oct 2023')).toBeInTheDocument();
   });
 
   it('muestra el estado de cada membresía', () => {
@@ -375,7 +376,7 @@ describe('MembersTable — estructura de Documentos', () => {
       );
       expect(details).toHaveClass('md:hidden');
       expect(details).toHaveTextContent('RFC: XAXX010101000');
-      expect(details).toHaveTextContent('Ingreso: 25/10/2023');
+      expect(details).toHaveTextContent('Ingreso: 25 oct 2023');
     });
 
     it('la columna de acciones sigue visible en móvil', () => {
