@@ -46,12 +46,15 @@ import ShareDocumentDialog from './ShareDocumentDialog';
 import { useDownloadDocument } from '../_hooks/useDownloadDocument';
 import { useArchiveCompletedDocument } from '../_hooks/useArchiveCompletedDocument';
 import { useRestoreArchivedDocument } from '../_hooks/useRestoreArchivedDocument';
+import { useDocumentDetail } from '../[documentId]/_hooks/useDocumentDetail';
 import DocumentFileName from './DocumentFileName';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import type { PermissionKey } from '@/lib/authorization/authorization.types';
 import {
   DocumentParticipation,
   DocumentStatus,
+  ParticipantRole,
+  ParticipantStatus,
   isFullySignedDocumentStatus,
   SignatureType,
 } from '@/lib/enums/document';
@@ -114,6 +117,23 @@ export interface DocumentListItem {
    * datos de una respuesta anterior; la tabla lo trata entonces como "participante".
    */
   participation?: DocumentParticipation;
+}
+
+function ApprovalRowAction({ documentId }: { documentId: string }) {
+  const t = useTranslations('documents.rowActions');
+  const { data } = useDocumentDetail(documentId);
+  const canApprove = data?.status === DocumentStatus.PendingApproval &&
+    data.myRole === ParticipantRole.Reviewer && data.myStatus === ParticipantStatus.Pending;
+
+  if (!canApprove) return null;
+
+  return (
+    <Button size="sm" variant="secondary" nativeButton={false}
+      className="border-[#b9c9e1] bg-[#f1f5fb] text-[#304f8c] hover:bg-[#e6eef9] hover:text-[#243f75] dark:bg-primary/15 dark:text-blue-200"
+      render={<Link href={documentDetailHref(documentId)} />}>
+      {t('approve')}
+    </Button>
+  );
 }
 
 /**
@@ -607,11 +627,14 @@ export default function DocumentsTable({
                           size="sm"
                           nativeButton={false}
                           render={<Link href={documentDetailHref(doc.id)} />}
-                          variant="soft"
+                          variant="secondary"
+                          className={needsReview
+                            ? 'border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 hover:text-red-700 focus-visible:ring-red-300 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300 dark:hover:border-red-700'
+                            : 'border-[#b9c9e1] bg-[#f1f5fb] text-[#304f8c] hover:bg-[#e6eef9] hover:text-[#243f75] dark:bg-primary/15 dark:text-blue-200'}
                         >
                           {needsReview ? t('documents.rowActions.review') : t('documents.rowActions.sign')}
                         </Button>
-                      ) : isFullySignedDocumentStatus(doc.status) && (
+                      ) : isFullySignedDocumentStatus(doc.status) ? (
                         <Button
                           iconOnly
                           isLoading={isDownloading}
@@ -623,7 +646,9 @@ export default function DocumentsTable({
                         >
                           <Download aria-hidden="true" />
                         </Button>
-                      )}
+                      ) : doc.status === DocumentStatus.PendingApproval && !canRestoreRows ? (
+                        <ApprovalRowAction documentId={doc.id} />
+                      ) : null}
                       <DocumentRowActions
                         fileName={doc.fileName}
                         isDownloading={isDownloading}
@@ -750,6 +775,7 @@ export default function DocumentsTable({
       <DocumentParticipantsDialog
         documentId={participantsDoc?.id ?? null}
         fileName={participantsDoc?.fileName}
+        signatureType={participantsDoc?.signatureType}
         onOpenChange={(open) => !open && setParticipantsDoc(null)}
       />
     </div>

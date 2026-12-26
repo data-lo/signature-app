@@ -26,8 +26,11 @@
     "editDescription": "Change {name}'s details.",
     "createDescription": "Save a contact to reuse as a signer or witness.",
     "firstName": "First name",
+    "firstNamePlaceholder": "E.g. John",
     "lastName": "Last name",
-    "email": "Email"
+    "lastNamePlaceholder": "E.g. Smith",
+    "email": "Email",
+    "emailPlaceholder": "name@company.com"
   },
   "table": {
     "empty": "There are no contacts in the directory yet.",

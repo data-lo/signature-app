@@ -43,7 +43,7 @@ function renderWithParticipants(participants: DocumentParticipant[]) {
 /** Los participantes de una sección, por el encabezado que la rotula. */
 function sectionItems(title: string): string[] {
   const section = screen
-    .getByRole('heading', { name: title })
+    .getByRole('heading', { name: new RegExp(`^${title}`) })
     .closest('section');
   expect(section).not.toBeNull();
 
@@ -76,6 +76,17 @@ describe('DocumentParticipantsDialog', () => {
   });
 
   describe('firmantes', () => {
+    it('muestra el progreso y el estado real de cada firmante', () => {
+      renderWithParticipants([
+        buildParticipant({ id: 'p-1', status: ParticipantStatus.Signed }),
+        buildParticipant({ id: 'p-2', name: 'Ana Gómez', status: ParticipantStatus.Pending }),
+      ]);
+      expect(screen.getByRole('heading', { name: 'Firmantes · 1 de 2' })).toBeInTheDocument();
+      expect(screen.getByText('Firmó')).toBeInTheDocument();
+      expect(screen.getByText('Pendiente')).toBeInTheDocument();
+      expect(screen.getByText('2 participantes')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Recordar' })).not.toBeInTheDocument();
+    });
     it('muestra la sección con el nombre completo y el correo de cada firmante', () => {
       renderWithParticipants([
         buildParticipant({
@@ -91,8 +102,8 @@ describe('DocumentParticipantsDialog', () => {
       ]);
 
       expect(sectionItems('Firmantes')).toEqual([
-        'Juan Pérezjuan.perez@empresa.com',
-        'Ana Gómezana.gomez@empresa.com',
+        'JPJuan Pérezjuan.perez@empresa.comPendiente',
+        'AGAna Gómezana.gomez@empresa.comPendiente',
       ]);
     });
 
@@ -103,7 +114,7 @@ describe('DocumentParticipantsDialog', () => {
       ]);
 
       expect(
-        screen.getByRole('heading', { name: 'Firmantes' }),
+        screen.getByRole('heading', { name: /^Firmantes/ }),
       ).toBeInTheDocument();
     });
   });
@@ -121,7 +132,7 @@ describe('DocumentParticipantsDialog', () => {
       ]);
 
       expect(sectionItems('Testigos')).toEqual([
-        'Luis Ramosluis.ramos@empresa.com',
+        'LRLuis Ramosluis.ramos@empresa.comCon copia',
       ]);
     });
 
@@ -148,7 +159,7 @@ describe('DocumentParticipantsDialog', () => {
       renderWithParticipants([buildParticipant()]);
 
       expect(
-        screen.queryByRole('heading', { name: 'Testigos' }),
+        screen.queryByRole('heading', { name: /^Testigos/ }),
       ).not.toBeInTheDocument();
       expect(screen.queryByText(/no hay testigos/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/sin testigos/i)).not.toBeInTheDocument();
@@ -192,7 +203,7 @@ describe('DocumentParticipantsDialog', () => {
       screen.getByRole('status', { name: /cargando participantes/i }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: 'Firmantes' }),
+      screen.queryByRole('heading', { name: /^Firmantes/ }),
     ).not.toBeInTheDocument();
   });
 });

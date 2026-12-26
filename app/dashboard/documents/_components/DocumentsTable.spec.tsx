@@ -789,6 +789,22 @@ describe('DocumentsTable', () => {
 
       expect(screen.queryByRole('button', { name: 'Descargar: contrato.pdf' })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Acciones de contrato.pdf' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Ver' })).not.toBeInTheDocument();
+    });
+
+    it('ofrece aprobar solamente al revisor con decisión pendiente', () => {
+      mockedUseDocumentDetail.mockReturnValue({ data: {
+        status: DocumentStatus.PendingApproval,
+        myRole: ParticipantRole.Reviewer,
+        myStatus: ParticipantStatus.Pending,
+      } });
+      renderWithProviders(<DocumentsTable documents={[buildDoc({ status: DocumentStatus.PendingApproval })]} />);
+      expect(screen.getByRole('button', { name: 'Aprobar' })).toHaveAttribute('href', '/dashboard/documents/doc-1');
+    });
+
+    it('no ofrece ver cuando el documento espera a otras personas', () => {
+      renderWithProviders(<DocumentsTable documents={[buildDoc({ status: DocumentStatus.PendingSignature, participation: DocumentParticipation.CreatedByMe })]} />);
+      expect(screen.queryByRole('button', { name: 'Ver' })).not.toBeInTheDocument();
     });
 
     it('concentra Descargar, Ver participantes, Compartir y Archivar en el menú de tres puntos', async () => {
@@ -1331,6 +1347,8 @@ describe('DocumentsTable', () => {
         /enlace público del documento/i,
       );
       expect(link).toHaveValue(expectedUrl);
+      expect(screen.getByRole('link', { name: 'Abrir vista pública' })).toHaveAttribute('href', expectedUrl);
+      expect(screen.getByText('Solo lectura')).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: /copiar enlace/i }));
 

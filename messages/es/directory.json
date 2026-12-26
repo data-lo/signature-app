@@ -26,8 +26,11 @@
     "editDescription": "Cambia los datos de {name}.",
     "createDescription": "Guarda un contacto para reutilizarlo como firmante o testigo.",
     "firstName": "Nombre",
+    "firstNamePlaceholder": "Ej. Juan",
     "lastName": "Apellido",
-    "email": "Correo electrónico"
+    "lastNamePlaceholder": "Ej. Cepeda",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "nombre@empresa.com"
   },
   "table": {
     "empty": "Todavía no hay contactos en el directorio.",

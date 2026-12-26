@@ -45,15 +45,15 @@ export default function DocumentsFilterButton({
             <ListFilter />
             {t('button')}
             {activeCount > 0 && (
-              <span className="flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+              <span className="grid size-4 shrink-0 place-items-center rounded-full bg-primary text-center text-[10px] leading-none font-semibold tabular-nums text-primary-foreground">
                 {activeCount}
               </span>
             )}
           </Button>
         }
       />
-      <PopoverContent className="w-96" align="end">
-        <DocumentsFilterPanel filters={filters} onChange={onChange} />
+      <PopoverContent className="w-[min(29rem,calc(100vw-2rem))] overflow-hidden rounded-lg p-0" align="end">
+        <DocumentsFilterPanel filters={filters} onChange={onChange} onClose={() => setOpen(false)} />
       </PopoverContent>
     </Popover>
   );

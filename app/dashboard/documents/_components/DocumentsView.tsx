@@ -19,7 +19,7 @@ import DocumentsColumnsMenu from './DocumentsColumnsMenu';
 import { useDocuments } from '../_hooks/useDocuments';
 import { useDocumentColumnsPreference } from '../_hooks/useDocumentColumnsPreference';
 import { useDocumentsListState } from '../_hooks/useDocumentsListState';
-import { activeFilterChips, DEFAULT_DOCUMENTS_FILTERS, type DocumentsFilters } from '../_config/filters';
+import { activeFilterChips, type DocumentsFilters } from '../_config/filters';
 import { DOCUMENTS_SECTIONS } from '../_config/sections';
 
 /** Lo que dice la tabla si la consulta del listado falla. */
@@ -258,9 +258,7 @@ export default function DocumentsView() {
               />
             </div>
 
-            <div className="px-4 sm:px-5">
-              <DocumentsFilterChips filters={filters} onChange={handleFiltersChange} />
-            </div>
+            <DocumentsFilterChips filters={filters} onChange={handleFiltersChange} />
           </>
         }
         documents={
@@ -299,15 +297,7 @@ export default function DocumentsView() {
               }
             />
           ) : documentsQuery.isSuccess && (filters.search || activeFilterChips(filters, translateKey).length > 0) ? (
-            <div className="flex flex-col items-center gap-3">
-              {t('documents.table.empty')}
-              <Button variant="soft" onClick={() => {
-                setSearchInput('');
-                handleFiltersChange({ ...DEFAULT_DOCUMENTS_FILTERS, view: filters.view });
-              }}>
-                {t('documents.filters.clear')}
-              </Button>
-            </div>
+            <div>{t('documents.table.empty')}</div>
           ) : undefined
         }
       />

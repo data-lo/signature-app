@@ -1,5 +1,6 @@
 import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
 import { DocumentStatus, DocumentView } from '@/lib/enums/document';
+import { DOCUMENT_PERIOD_LABELS, findDocumentPeriod, type DocumentPeriod } from './periods';
 
 /**
  * Estado de los filtros del listado unificado, y su traducción a los parámetros del endpoint.
@@ -40,6 +41,7 @@ export interface DocumentsFilters {
   participant: string;
   createdFrom: string;
   createdTo: string;
+  createdPeriod?: DocumentPeriod;
   signedFrom: string;
   signedTo: string;
 }
@@ -133,9 +135,6 @@ export const DOCUMENT_STATUS_OPTIONS: DocumentStatus[] = [
   DocumentStatus.CertificationFailed,
   DocumentStatus.Completed,
   DocumentStatus.Rejected,
-  DocumentStatus.Expired,
-  DocumentStatus.CancellationPending,
-  DocumentStatus.Cancelled,
 ];
 
 /** Un filtro activo tal como se muestra —y se quita— en la fila de chips. */
@@ -212,12 +211,13 @@ export function activeFilterChips(
   }
 
   if (filters.createdFrom || filters.createdTo) {
+    const period = filters.createdPeriod ?? findDocumentPeriod(filters.createdFrom, filters.createdTo);
     chips.push({
       id: 'created',
-      label: t('documents.filters.createdChip', {
+      label: period ? t('documents.filters.createdPeriodChip', { period: t(DOCUMENT_PERIOD_LABELS[period]) }) : t('documents.filters.createdChip', {
         range: formatDateRange(filters.createdFrom, filters.createdTo, t),
       }),
-      remove: (current) => ({ ...current, createdFrom: '', createdTo: '' }),
+      remove: (current) => ({ ...current, createdFrom: '', createdTo: '', createdPeriod: undefined }),
     });
   }
 
