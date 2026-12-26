@@ -1,9 +1,6 @@
-import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { renderWithProviders, screen } from '@/test-utils';
 import DashboardBreadcrumbs from './DashboardBreadcrumbs';
 import { useDocumentDetail } from '../documents/[documentId]/_hooks/useDocumentDetail';
-import { NAV_GROUP_LABELS } from '../_config/nav-groups';
-import { DASHBOARD_PAGES } from '../_config/page-headings';
 
 const mockUsePathname = jest.fn();
 
@@ -27,6 +24,9 @@ describe('DashboardBreadcrumbs', () => {
       '/dashboard/subscriptions',
       '/dashboard/billing',
       '/dashboard/personal-documents',
+      '/dashboard/personal-documents/identity',
+      '/dashboard/organizations/org-1/members',
+      '/dashboard/organizations/org-2/members',
       '/dashboard/organization/settings/information',
       '/dashboard/organization/settings/roles',
       '/dashboard/organization/settings/permissions',
@@ -128,50 +128,6 @@ describe('DashboardBreadcrumbs', () => {
       );
     });
 
-    /** Tres niveles: el módulo, la pantalla padre —que sí es una página real— y la actual. */
-    it('en Identidad y firma muestra "Configuración / Información personal / Identidad y firma"', () => {
-      mockUsePathname.mockReturnValue('/dashboard/personal-documents/identity');
-
-      renderWithProviders(<DashboardBreadcrumbs />);
-
-      // El módulo no es clickeable: no tiene pantalla propia a la que llevar.
-      expect(screen.getByText('Configuración')).toHaveAttribute(
-        'aria-disabled',
-        'true',
-      );
-      expect(
-        screen.queryByRole('link', { name: 'Configuración' }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.getByRole('link', { name: 'Información personal' }),
-      ).toHaveAttribute('href', '/dashboard/personal-documents');
-      expect(screen.getByText('Identidad y firma')).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
-    });
-
-    /**
-     * La ruta de Administrar miembros lleva el id de la organización, así que no puede entrar en
-     * el mapa estático y se resuelve por patrón.
-     */
-    it('resuelve por patrón Administrar miembros, con el id en la ruta', () => {
-      mockUsePathname.mockReturnValue('/dashboard/organizations/org-1/members');
-
-      renderWithProviders(<DashboardBreadcrumbs />);
-
-      expect(screen.getByText('Organización')).toHaveAttribute(
-        'aria-disabled',
-        'true',
-      );
-      expect(screen.getByText('Administrar miembros')).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
-      // El id de la organización es plomería de la ruta, no un nivel que el usuario reconozca.
-      expect(screen.queryByText('org-1')).not.toBeInTheDocument();
-    });
-
     it('muestra el breadcrumb sin el acceso de compra', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents/create');
 
@@ -186,19 +142,4 @@ describe('DashboardBreadcrumbs', () => {
     });
   });
 
-  /**
-   * Los nombres salen de la misma configuración que rotula el menú lateral y los títulos de cada
-   * pantalla, así que renombrar una en un sitio no deja las otras con el nombre viejo.
-   */
-  it('usa los mismos nombres que el menú lateral y los encabezados', () => {
-    mockUsePathname.mockReturnValue('/dashboard/personal-documents/identity');
-
-    renderWithProviders(<DashboardBreadcrumbs />);
-
-    expect(screen.getByText(translate(NAV_GROUP_LABELS.settings as MessageKey))).toBeInTheDocument();
-    expect(
-      screen.getByText(translate(DASHBOARD_PAGES.personalInformation.title as MessageKey)),
-    ).toBeInTheDocument();
-    expect(screen.getByText(translate(DASHBOARD_PAGES.identity.title as MessageKey))).toBeInTheDocument();
-  });
 });

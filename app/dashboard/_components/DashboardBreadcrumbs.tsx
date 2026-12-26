@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/breadcrumb';
 import { cn } from '@/lib/utils';
 import { useDocumentDetail } from '../documents/[documentId]/_hooks/useDocumentDetail';
-import { NAV_GROUP_LABELS } from '../_config/nav-groups';
 import { DASHBOARD_PAGES } from '../_config/page-headings';
 
 interface Crumb {
@@ -37,25 +36,10 @@ const SUBPAGE_CRUMBS: Record<string, Crumb[]> = {
     DOCUMENTS_PARENT_CRUMB,
     { label: DASHBOARD_PAGES.documentCreate.title },
   ],
-  [DASHBOARD_PAGES.identity.href]: [
-    { label: NAV_GROUP_LABELS.settings },
-    {
-      label: DASHBOARD_PAGES.personalInformation.title,
-      href: DASHBOARD_PAGES.personalInformation.href,
-    },
-    { label: DASHBOARD_PAGES.identity.title },
-  ],
+
 };
 
 const DOCUMENT_DETAIL_PATTERN = /^\/dashboard\/documents\/([^/]+)$/;
-
-/**
- * Administrar miembros, cuya ruta lleva el `organizationId`. No puede entrar en el mapa estático
- * por eso mismo, y no hace falta resolver el nombre de la organización: el nivel que se muestra
- * es la sección, no la organización.
- */
-const ORGANIZATION_MEMBERS_PATTERN =
-  /^\/dashboard\/organizations\/[^/]+\/members$/;
 
 const ROOT_PATHS = new Set([
   ...Object.values(DASHBOARD_PAGES)
@@ -93,13 +77,6 @@ function useCrumbs(pathname: string): Crumb[] {
     return [
       DOCUMENTS_PARENT_CRUMB,
       { label: document?.fileName ?? 'navigation.documentDetail' },
-    ];
-  }
-
-  if (ORGANIZATION_MEMBERS_PATTERN.test(pathname)) {
-    return [
-      { label: NAV_GROUP_LABELS.organization },
-      { label: DASHBOARD_PAGES.members.title },
     ];
   }
 
