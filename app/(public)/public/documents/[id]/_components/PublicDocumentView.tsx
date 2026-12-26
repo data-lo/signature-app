@@ -344,7 +344,7 @@ function CompletedVerification({
       {data.secureUrl && (
         <VerificationSection title={t('publicDocument.completed.signedDocument')}>
           <div className="h-[70vh] min-h-96 overflow-hidden rounded-lg border border-border">
-            <PublicPdfViewer file={data.secureUrl} />
+            <PublicPdfViewer file={data.secureUrl} fileName={data.fileName} />
           </div>
         </VerificationSection>
       )}

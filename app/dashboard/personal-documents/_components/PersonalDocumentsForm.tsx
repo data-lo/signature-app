@@ -99,7 +99,7 @@ export default function PersonalDocumentsForm() {
         isLoading={uploadMutation.isPending}
         loadingText={tc('saving')}
         type="submit"
-        className="w-full sm:w-auto sm:self-start"
+        className="w-auto self-end"
         disabled={!isValid}
       >
         {tc('save')}

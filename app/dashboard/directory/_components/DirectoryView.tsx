@@ -195,6 +195,7 @@ export default function DirectoryView() {
         className="mb-5"
         title={DASHBOARD_PAGES.directory.title}
         description={DASHBOARD_PAGES.directory.description}
+        actions={canCreate && <Button onClick={() => setFormDialog({ open: true, contact: null })}><Plus />{t('create')}</Button>}
       />
 
       <DirectoryContactsTable
@@ -206,7 +207,6 @@ export default function DirectoryView() {
               maxLength={MAX_DIRECTORY_SEARCH_LENGTH} value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)} />
           </div>
-          {canCreate && <Button onClick={() => setFormDialog({ open: true, contact: null })}><Plus />{t('create')}</Button>}
         </>}
         contacts={
           isShowingPreviousPage || isPageOutOfRange

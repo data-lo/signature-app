@@ -32,7 +32,7 @@ export default function PendingParticipantDocumentView({ document, file, shareAc
     <DocumentStatusSummary document={document} />
     <PendingDocumentNotice status={document.status} />
     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]">
-      <section aria-label={t('documentLabel')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
+      <section aria-label={t('documentLabel')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} fileName={document.fileName} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
       <aside aria-label={t('info.title')} className="flex min-w-0 flex-col gap-4">
         <DocumentApprovalActions documentId={document.id} documentStatus={document.status} myRole={document.myRole} myStatus={document.myStatus} />
         {!terminal && document.status !== DocumentStatus.CancellationPending && (document.myRole === ParticipantRole.Signer || document.myStatus !== ParticipantStatus.Pending) && <DocumentStatusNotices documentStatus={document.status} myStatus={document.myStatus} canSign={document.canSign} canConfirmCancellation={document.canConfirmCancellation} />}

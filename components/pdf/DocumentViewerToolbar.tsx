@@ -6,12 +6,12 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { parsePageInput, type PdfViewerToolbarProps } from '@/components/pdf/PdfViewerToolbar';
 
-interface SignaturePlacementToolbarProps extends PdfViewerToolbarProps {
-  fileName: string;
+interface DocumentViewerToolbarProps extends PdfViewerToolbarProps {
+  fileName?: string;
 }
 
-/** Encabezado del visor durante todos los pasos de la solicitud. */
-export default function SignaturePlacementToolbar({ fileName, currentPage, pageCount, onPageChange, zoom, canZoomIn, canZoomOut, isFitWidth, onZoomIn, onZoomOut, onFitWidth }: SignaturePlacementToolbarProps) {
+/** Barra compartida de navegación y zoom para los visores de documentos. */
+export default function DocumentViewerToolbar({ fileName, currentPage, pageCount, onPageChange, zoom, canZoomIn, canZoomOut, isFitWidth, onZoomIn, onZoomOut, onFitWidth }: DocumentViewerToolbarProps) {
   const t = useTranslations('common.pdf');
   const loaded = pageCount !== null;
   const [draft, setDraft] = useState(String(currentPage));
@@ -42,9 +42,9 @@ export default function SignaturePlacementToolbar({ fileName, currentPage, pageC
   return (
     <div role="toolbar" aria-label={t('controls')} className="@container/pdf-toolbar shrink-0 border-b border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 @min-[720px]/pdf-toolbar:grid @min-[720px]/pdf-toolbar:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:px-5">
-        <p className="w-full min-w-0 truncate text-sm font-medium text-foreground @min-[720px]/pdf-toolbar:w-auto sm:text-base" title={fileName}>{fileName}</p>
+        <p className="w-full min-w-0 truncate text-sm font-medium text-foreground @min-[720px]/pdf-toolbar:w-auto sm:text-base" title={fileName}>{fileName || t('region')}</p>
         <div className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
-          <Button iconOnly type="button" variant="ghost" size="sm" aria-label={t('previousPage')} disabled={!loaded || currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}><ChevronLeft aria-hidden /></Button>
+          <Button iconOnly type="button" variant="ghost" size="sm" focusableWhenDisabled aria-label={t('previousPage')} disabled={!loaded || currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}><ChevronLeft aria-hidden /></Button>
           <input
             aria-label={t('currentPage')}
             inputMode="numeric"
@@ -58,7 +58,7 @@ export default function SignaturePlacementToolbar({ fileName, currentPage, pageC
             onKeyDown={handleKeyDown}
           />
           <span className="whitespace-nowrap text-sm tabular-nums sm:text-base"><span className="mr-1 text-muted-foreground/60" aria-hidden>/</span> {pageCount ?? '–'}</span>
-          <Button iconOnly type="button" variant="ghost" size="sm" aria-label={t('nextPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)}><ChevronRight aria-hidden /></Button>
+          <Button iconOnly type="button" variant="ghost" size="sm" focusableWhenDisabled aria-label={t('nextPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)}><ChevronRight aria-hidden /></Button>
           <span aria-hidden className="mx-1 h-5 w-px bg-border" />
           <Button iconOnly type="button" variant="ghost" size="sm" aria-label={t('lastPage')} title={t('lastPage')} disabled={!loaded || currentPage >= pageCount} onClick={() => { if (loaded) onPageChange(pageCount); }}><ArrowRightToLine aria-hidden /></Button>
         </div>

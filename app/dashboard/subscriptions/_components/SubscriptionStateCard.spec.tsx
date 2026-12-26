@@ -569,6 +569,21 @@ describe('SubscriptionStateCard', () => {
   });
 
   describe('saldo de documentos', () => {
+    it.each(['FREE', 'ACTIVE'] as const)('no muestra etiquetas de beneficios en la tarjeta del plan %s', async (status) => {
+      givenSubscription({
+        status,
+        hasActiveSubscription: status === 'ACTIVE',
+        currentPlanType: status === 'FREE' ? 'free' : 'premium',
+        limits: { documentsIncludedPerPeriod: 60, maxOrganizationMembers: null },
+        actions: { ...buildBillingAccess().actions, preApproval: true, prioritySupport: true },
+      });
+      render(<SubscriptionStateCard />, { wrapper });
+      await screen.findByText('Plan actual');
+      expect(screen.queryByText('60 documentos incluidos por periodo')).not.toBeInTheDocument();
+      expect(screen.queryByText(/soporte preferente/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/aprobación previa/i)).not.toBeInTheDocument();
+      expect(screen.queryByText('Firma Grafo y e.firma')).not.toBeInTheDocument();
+    });
     it('muestra el saldo disponible y el tope incluido por periodo', async () => {
       givenSubscription({
         hasActiveSubscription: true,

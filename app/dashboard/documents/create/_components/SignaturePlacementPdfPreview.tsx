@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import PdfDocumentViewer from '@/components/pdf/PdfDocumentViewer';
 import SignaturePageDropZone from './SignaturePageDropZone';
-import SignaturePlacementToolbar from './SignaturePlacementToolbar';
 import SignaturePlacementBanner from './SignaturePlacementBanner';
 import type { useSignaturePlacement } from './SignaturePlacementProvider';
 
@@ -28,7 +27,6 @@ export default function SignaturePlacementPdfPreview({ file, placement, onPageCo
         pageSizes.forEach((size, index) => recordPageSize(index + 1, size));
       }}
       requestedPage={requestedPage}
-      renderToolbar={(controls) => <SignaturePlacementToolbar {...controls} fileName={file.name} />}
       abovePages={editable && (activePlacement || allPlaced) ? <SignaturePlacementBanner placement={activePlacement} onFinish={finishPlacement} /> : undefined}
       renderPage={({ pageNumber, pageCount, size, pageWidth, scrollRootRef }) => {
         const boxes = boxesByPage.get(pageNumber) ?? [];

@@ -90,7 +90,7 @@ describe('PdfDocumentViewer', () => {
   it('muestra el total de hojas en la barra una vez cargado', async () => {
     await renderViewer();
 
-    expect(screen.getByText('de 3')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /página actual/i })).toHaveValue(
       '1',
     );
@@ -144,7 +144,7 @@ describe('PdfDocumentViewer', () => {
     mockPageCount = 1;
     await renderViewer();
 
-    expect(screen.getByText('de 1')).toBeInTheDocument();
+    expect(screen.getByText('1')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /página anterior/i }),
     ).toHaveAttribute('aria-disabled', 'true');

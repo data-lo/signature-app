@@ -97,7 +97,7 @@ export default function PasswordCard() {
               {...register('confirmPassword')}
             />
 
-            <div>
+            <div className="flex w-full justify-end">
               <Button
                 isLoading={changeMutation.isPending}
                 loadingText={tc('saving')}

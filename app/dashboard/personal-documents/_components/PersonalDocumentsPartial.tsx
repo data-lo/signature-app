@@ -130,7 +130,7 @@ export default function PersonalDocumentsPartial({
         isLoading={updateMutation.isPending}
         loadingText={tc('saving')}
         type="button"
-        className="w-full sm:w-auto sm:self-start"
+        className="w-auto self-end"
         disabled={
           !pendingFile || Boolean(fileError)
         }

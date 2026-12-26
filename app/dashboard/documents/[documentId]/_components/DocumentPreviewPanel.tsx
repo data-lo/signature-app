@@ -14,6 +14,7 @@ const PdfPreview = dynamic(() => import('../../_components/PdfPreview'), {
 interface DocumentPreviewPanelProps {
   /** URL prefirmada del archivo; null mientras no se haya resuelto. */
   fileUrl: string | null;
+  fileName?: string;
   isLoading: boolean;
   isError: boolean;
   isRetrying: boolean;
@@ -26,6 +27,7 @@ interface DocumentPreviewPanelProps {
 /** Columna derecha: el PDF, con sus tres estados (cargando, error con reintento, y el visor). */
 export default function DocumentPreviewPanel({
   fileUrl,
+  fileName,
   isLoading,
   isError,
   isRetrying,
@@ -56,7 +58,7 @@ export default function DocumentPreviewPanel({
               </Button>
             </div>
           ) : (
-            <PdfPreview file={fileUrl} onRefreshFile={onRetry} />
+            <PdfPreview file={fileUrl} fileName={fileName} onRefreshFile={onRetry} />
           )}
         </CardContent>
       </Card>

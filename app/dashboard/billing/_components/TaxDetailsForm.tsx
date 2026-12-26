@@ -262,7 +262,7 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
 
         {generalError && <ErrorAlert message={generalError} />}
 
-        <div>
+        <div className="flex w-full justify-end">
           <Button
             isLoading={saving}
             loadingText={tc('saving')}

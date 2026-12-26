@@ -313,6 +313,7 @@ export default function DocumentView({
       <div aria-label={t('preview.label')} className={`min-w-0 overflow-hidden ${guidedSigning ? `lg:col-start-1 lg:row-start-2` : ''}`}>
         <DocumentPreviewPanel
           fileUrl={file.url}
+          fileName={document.fileName}
           isLoading={file.isLoading}
           isError={file.isError}
           isRetrying={file.isRetrying}

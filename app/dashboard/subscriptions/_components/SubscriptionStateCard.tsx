@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Check, File, ScanFace, Loader2 } from 'lucide-react';
+import { File, ScanFace, Loader2 } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -161,9 +161,9 @@ function DocumentBalance({ billing, canManage, offers, status }: {
   );
 }
 
-function PlanCard({ title, description, badge, balance, aside, actions, feedback, benefits }: {
+function PlanCard({ title, description, badge, balance, aside, actions, feedback }: {
   title: string; description: string; badge: { label: MessageKey; variant: BadgeVariant };
-  balance: ReactNode; aside?: ReactNode; note?: string; actions?: ReactNode; feedback?: ReactNode; benefits: string[];
+  balance: ReactNode; aside?: ReactNode; note?: string; actions?: ReactNode; feedback?: ReactNode;
 }) {
   const t = useTranslations('subscriptions.card');
   const tr = useTranslate();
@@ -173,7 +173,6 @@ function PlanCard({ title, description, badge, balance, aside, actions, feedback
         <div className="space-y-3"><Eyebrow>{t('currentPlan')}</Eyebrow><div className="flex flex-wrap items-center gap-3"><h2 className="text-2xl font-semibold">{title}</h2><Badge variant={badge.variant} className="rounded-full px-3 py-1"><span aria-hidden className="size-1.5 rounded-full bg-current" />{tr(badge.label)}</Badge></div><p className="text-muted-foreground">{description}</p>{aside}</div>
         <div className="flex flex-wrap items-start gap-2">{actions}</div>
       </div>
-      {benefits.length > 0 && <ul className="flex flex-wrap gap-x-8 gap-y-3 border-t pt-5">{benefits.map((benefit) => <li key={benefit} className="flex items-center gap-2 text-sm"><Check className="size-5 text-emerald-600" />{benefit}</li>)}</ul>}
       {feedback}
     </Card>
     {balance}
@@ -290,12 +289,6 @@ export default function SubscriptionStateCard() {
   }
 
   const balance = <DocumentBalance billing={subscription} canManage={canManage} offers={offersQuery.data} status={offersStatus} />;
-  const benefits = [
-    ...(subscription.status === 'FREE' ? [t('freeBenefitSign'), t('freeBenefitRecords'), t('freeBenefitPackages')] : []),
-    ...(subscription.status !== 'FREE' && subscription.limits.documentsIncludedPerPeriod ? [t('includedDocuments', { count: subscription.limits.documentsIncludedPerPeriod })] : []),
-    ...(subscription.status !== 'FREE' && subscription.actions.preApproval ? [t('benefitApproval')] : []),
-    ...(subscription.status !== 'FREE' && subscription.actions.prioritySupport ? [t('benefitSupport')] : []),
-  ];
 
   /**
    * El plan gratuito va antes del bloque general y no puede caer en él: comparte
@@ -312,7 +305,6 @@ export default function SubscriptionStateCard() {
         description={tr(FREE_PLAN_DESCRIPTION)}
         badge={STATUS_BADGES.FREE}
         balance={balance}
-        benefits={benefits}
         note={canManage ? tr(PURCHASE_NOTE) : undefined}
         feedback={canManage && offersQuery.isError ? <ErrorAlert message={tr(CREDIT_OFFERS_ERROR_MESSAGE)} /> : undefined}
         actions={
@@ -403,15 +395,9 @@ export default function SubscriptionStateCard() {
       }
       badge={badge}
       balance={balance}
-      benefits={benefits}
       aside={
         periodNote ? (
-          <section aria-labelledby="period" className="flex flex-col gap-3">
-            <Eyebrow>
-              <span id="period">{t('period')}</span>
-            </Eyebrow>
-            <p className="text-sm text-muted-foreground">{periodNote}</p>
-          </section>
+          <p className="text-sm text-muted-foreground">{periodNote}</p>
         ) : undefined
       }
       note={canManage ? tr(PURCHASE_NOTE) : undefined}

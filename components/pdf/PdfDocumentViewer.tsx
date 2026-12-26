@@ -10,7 +10,8 @@ import '@/lib/pdf-worker';
 import type { PageSizePt } from '@/lib/signature-geometry';
 import LazyPdfPage from './LazyPdfPage';
 import { PdfLoadErrorMessage, PdfLoadingMessage } from './PdfDocumentStatus';
-import PdfViewerToolbar, { type PdfViewerToolbarProps } from './PdfViewerToolbar';
+import type { PdfViewerToolbarProps } from './PdfViewerToolbar';
+import DocumentViewerToolbar from './DocumentViewerToolbar';
 import {
   usePdfDocumentLoader,
   type PdfDocumentLoaded,
@@ -30,6 +31,7 @@ export interface PdfViewerPageRenderArgs {
 interface PdfDocumentViewerProps {
   /** URL (prefirmada o pública) o archivo local recién elegido. */
   file: string | File;
+  fileName?: string;
   /**
    * Qué hace "Reintentar" tras un error. Por omisión vuelve a pedir el mismo archivo; el detalle
    * del documento pasa una función que pide una URL prefirmada nueva (la anterior pudo vencer).
@@ -97,6 +99,7 @@ function renderPlainPage({
  */
 export default function PdfDocumentViewer({
   file,
+  fileName,
   onRetry,
   onLoaded,
   renderPage = renderPlainPage,
@@ -129,7 +132,7 @@ export default function PdfDocumentViewer({
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col bg-muted">
-      {!loader.hasError && (renderToolbar ? renderToolbar(toolbarProps) : <PdfViewerToolbar {...toolbarProps} />)}
+      {!loader.hasError && (renderToolbar ? renderToolbar(toolbarProps) : <DocumentViewerToolbar {...toolbarProps} fileName={fileName ?? (typeof file === 'string' ? undefined : file.name)} />)}
       {!loader.hasError && abovePages}
       <div
         ref={scrollRef}

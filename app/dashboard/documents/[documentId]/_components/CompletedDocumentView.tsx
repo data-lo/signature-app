@@ -44,7 +44,7 @@ export default function CompletedDocumentView({ document, file, shareAction }: P
         participación de quien mira, por separado. Los tres estados dicen que firmaron todos. */}
       <DocumentStatusSummary document={document} />
       <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]">
-        <section aria-label={t('completed.signedDocument')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
+        <section aria-label={t('completed.signedDocument')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} fileName={document.fileName} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
         <aside aria-label={t('completed.record')} className="flex min-w-0 flex-col gap-4">
           {evidence.isLoading && <p role="status" className="text-sm text-muted-foreground">{t('completed.loadingRecord')}</p>}
           {evidence.isError && <div className="flex flex-col gap-3"><ErrorAlert message={t('completed.recordError')} /><Button isLoading={evidence.isFetching} loadingText={t('completed.refreshing')} type="button" variant="secondary" onClick={() => void evidence.refetch()}>{t('retry')}</Button></div>}

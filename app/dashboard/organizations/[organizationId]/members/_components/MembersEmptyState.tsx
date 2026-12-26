@@ -7,7 +7,6 @@ import { PageHeader } from '@/components/page-header';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import InviteMemberModal from './InviteMemberModal';
 import { DataTableCard } from '@/components/data-table/data-table-card';
-import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
 
 interface MembersEmptyStateProps {
   organizationId: string;
@@ -47,10 +46,10 @@ export default function MembersEmptyState({
       <PageHeader
         title={DASHBOARD_PAGES.members.title}
         description={DASHBOARD_PAGES.members.description}
+        actions={canManage && <InviteMemberModal organizationId={organizationId} />}
       />
 
       <DataTableCard className="rounded-[20px] shadow-none">
-        {canManage && <DataTableToolbar><InviteMemberModal organizationId={organizationId} /></DataTableToolbar>}
       <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
         <Users className="size-10 text-muted-foreground" aria-hidden />
 

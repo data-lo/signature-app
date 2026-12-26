@@ -5,7 +5,6 @@ import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
@@ -158,15 +157,7 @@ export default function CreateDocumentView({
 
   return (
     <PageContainer className="@container/document-create">
-      <PageHeader
-        {...DASHBOARD_PAGES.documentCreate}
-        actions={
-          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={DASHBOARD_PAGES.documents.href} />}>
-            <ArrowLeft aria-hidden />
-            {t('exit')}
-          </Button>
-        }
-      />
+      <PageHeader {...DASHBOARD_PAGES.documentCreate} />
 
       <SignaturePlacementProvider
         control={createDocumentForm.form.control}

@@ -129,7 +129,7 @@ function OrganizationInfoForm({
           ))}
         </div>
 
-        <div>
+        <div className="flex w-full justify-end">
           <Button
             isLoading={updateMutation.isPending}
             loadingText={tc('saving')}
