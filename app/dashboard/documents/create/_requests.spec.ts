@@ -217,4 +217,18 @@ describe('searchDirectoryContactsRequest', () => {
       params: { search: 'Ana García' },
     });
   });
+
+  it.each(['', '   '])(
+    'sin texto (%p) no manda `search`: el backend responde los recientes',
+    async (search) => {
+      mockedGet.mockResolvedValue({
+        data: { success: true, message: 'ok', data: [] },
+      });
+
+      await expect(searchDirectoryContactsRequest(search)).resolves.toEqual([]);
+      expect(mockedGet).toHaveBeenCalledWith('/api/v1/directory-contacts', {
+        params: {},
+      });
+    },
+  );
 });
