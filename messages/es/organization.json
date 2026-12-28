@@ -16,7 +16,7 @@
     "create": "Crear organización",
     "switchHint": "Después podrás alternar entre tu cuenta personal y la organización desde el selector de cuentas.",
     "toasts": {
-      "created": "Organización creada. Elige un plan para empezar a usarla.",
+      "created": "Se ha creado la organización. Elige un plan para empezar a usarla",
       "notActivated": "La organización se creó, pero no se pudo activar. Elígela en el selector de cuentas para continuar.",
       "createError": "Ocurrió un error al crear la organización. Intenta de nuevo."
     },
@@ -38,7 +38,7 @@
       "domain": "El dominio no tiene un formato válido (por ejemplo, empresa.com)"
     },
     "toasts": {
-      "updated": "Información de la organización actualizada correctamente",
+      "updated": "Se ha actualizado la información de la organización",
       "updateError": "No pudimos guardar la información de la organización. Intenta de nuevo."
     },
     "empty": "Sin capturar",
@@ -59,8 +59,8 @@
   },
   "smartSearch": {
     "toasts": {
-      "enabled": "Indexación de documentos activada",
-      "disabled": "Indexación de documentos desactivada",
+      "enabled": "Se ha activado la indexación de documentos",
+      "disabled": "Se ha desactivado la indexación de documentos",
       "error": "No pudimos guardar la configuración de búsqueda inteligente. Intenta de nuevo."
     },
     "label": "Habilitar indexación de documentos",
@@ -75,11 +75,11 @@
       "nameRequired": "El nombre es obligatorio"
     },
     "toasts": {
-      "created": "Permiso creado correctamente",
+      "created": "Se ha creado el permiso",
       "createError": "Ocurrió un error al crear el permiso. Intenta de nuevo.",
-      "deleted": "Permiso eliminado correctamente",
+      "deleted": "Se ha eliminado el permiso",
       "deleteError": "Ocurrió un error al eliminar el permiso. Intenta de nuevo.",
-      "updated": "Permiso actualizado correctamente",
+      "updated": "Se ha actualizado el permiso",
       "updateError": "Ocurrió un error al actualizar el permiso. Intenta de nuevo."
     },
     "create": "Crear permiso",
@@ -107,9 +107,9 @@
       "nameRequired": "El nombre es obligatorio"
     },
     "toasts": {
-      "created": "Rol creado correctamente",
+      "created": "Se ha creado el rol",
       "createError": "Ocurrió un error al crear el rol. Intenta de nuevo.",
-      "updated": "Rol actualizado correctamente",
+      "updated": "Se ha actualizado el rol",
       "updateError": "Ocurrió un error al actualizar el rol. Intenta de nuevo."
     },
     "create": "Crear",

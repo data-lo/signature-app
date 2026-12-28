@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import {
   AccordionItem,
-  AccordionPanel,
+  AccordionContent,
   AccordionTrigger,
 } from '@/components/ui/accordion';
 
@@ -62,7 +62,7 @@ export default function DocumentSectionAccordionItem({
         </span>
       </AccordionTrigger>
 
-      <AccordionPanel>{children}</AccordionPanel>
+      <AccordionContent keepMounted>{children}</AccordionContent>
     </AccordionItem>
   );
 }

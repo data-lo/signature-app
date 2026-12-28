@@ -20,12 +20,11 @@ const ROLE_LABELS: Record<ParticipantRole, MessageKey> = {
 };
 
 const STATUS_CLASSES: Record<ParticipantStatus, string> = {
-  [ParticipantStatus.Signed]: 'text-emerald-600',
-  // Aprobado comparte el verde de firmado: los dos significan "este participante ya cumplió".
-  [ParticipantStatus.Approved]: 'text-emerald-600',
-  [ParticipantStatus.Rejected]: 'text-red-600',
-  [ParticipantStatus.Pending]: 'text-amber-600',
-  [ParticipantStatus.Notified]: 'text-sky-600',
+  [ParticipantStatus.Pending]: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200',
+  [ParticipantStatus.Approved]: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+  [ParticipantStatus.Signed]: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+  [ParticipantStatus.Rejected]: 'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200',
+  [ParticipantStatus.Notified]: 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200',
 };
 
 interface DocumentParticipantsCardProps {
@@ -76,11 +75,7 @@ export default function DocumentParticipantsCard({
               )}
             </div>
             {showStatus && <span
-              className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium ${
-                participant.status === ParticipantStatus.Pending
-                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
-                  : `bg-muted ${STATUS_CLASSES[participant.status]}`
-              }`}
+              className={`shrink-0 rounded-sm border px-2 py-0.5 text-xs font-medium ${STATUS_CLASSES[participant.status]}`}
             >
               {t(STATUS_LABELS[participant.status])}
             </span>}

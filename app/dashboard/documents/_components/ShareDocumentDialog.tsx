@@ -74,7 +74,7 @@ export default function ShareDocumentDialog({
   const handleCopy = async () => {
     if (await copyText(shareUrl)) {
       setCopied(true);
-      toast.success(t('copied'));
+      toast.success(t('toastCopied'));
       return;
     }
 

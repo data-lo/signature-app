@@ -78,8 +78,8 @@
     "load": "No pudimos cargar los datos fiscales. Vuelve a intentarlo en un momento."
   },
   "toasts": {
-    "created": "Datos fiscales guardados correctamente",
-    "updated": "Datos fiscales actualizados correctamente"
+    "created": "Se han guardado los datos fiscales",
+    "updated": "Se han actualizado los datos fiscales"
   },
   "form": {
     "personType": "Tipo de persona",

@@ -6,7 +6,8 @@
     "rejected": "Document rejected",
     "rejectedSuccessfully": "Document rejected successfully",
     "cancellationRequested": "Cancellation request sent successfully",
-    "codeVerified": "Code verified successfully"
+    "codeVerified": "Code verified successfully",
+    "linkCopied": "The link has been copied"
   },
   "errors": {
     "requestCode": "An error occurred while requesting the verification code. Try again.",
@@ -65,7 +66,8 @@
   },
   "info": {
     "title": "Document information",
-    "pages": "Number of pages"
+    "pages": "Number of pages",
+    "createdAt": "Created"
   },
   "approval": {
     "title": "This document requires your approval",
@@ -81,7 +83,7 @@
     "technical": "Technical details",
     "expand": "Expand viewer",
     "collapse": "Restore viewer",
-    "by": "By {creator}",
+    "by": "By <strong>{creator}</strong>",
     "pages": "{count, plural, one {# page} other {# pages}}",
     "download": "Download",
     "signatureUnavailable": "Signature type unavailable",

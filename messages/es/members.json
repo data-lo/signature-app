@@ -26,8 +26,8 @@
     "description": "Invita miembros a tu organización para colaborar y administrar sus permisos."
   },
   "toasts": {
-    "roleUpdated": "Rol actualizado correctamente",
-    "removed": "Miembro desactivado correctamente"
+    "roleUpdated": "Se ha actualizado el rol",
+    "removed": "Se ha desactivado el miembro"
   },
   "removeDialog": {
     "title": "¿Desactivar a este miembro?",
@@ -49,7 +49,7 @@
     "rolePlaceholder": "Selecciona un rol"
   },
   "invite": {
-    "sent": "Invitación enviada correctamente",
+    "sent": "Se ha enviado la invitación",
     "title": "Invitar miembro",
     "description": "Ingresa el correo del nuevo miembro y selecciona su rol dentro de la organización.",
     "email": "Correo electrónico",

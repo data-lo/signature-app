@@ -87,10 +87,10 @@
     "defaultHint": "Escanea el código QR para iniciar el proceso de verificación, o ábrela en este dispositivo."
   },
   "toasts": {
-    "signatureDeleted": "Firma eliminada correctamente",
+    "signatureDeleted": "Se ha eliminado tu firma",
     "signatureDeleteError": "Ocurrió un error al eliminar tu firma. Intenta de nuevo.",
     "startError": "No se pudo iniciar la verificación de identidad. Intenta de nuevo.",
-    "signatureSaved": "Tu firma se guardó correctamente",
+    "signatureSaved": "Se ha guardado tu firma",
     "signatureSaveError": "Ocurrió un error al guardar tu firma. Intenta de nuevo."
   }
 }

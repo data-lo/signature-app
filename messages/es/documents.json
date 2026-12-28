@@ -80,10 +80,10 @@
   "archive": {
     "forbidden": "No tienes permiso para archivar este documento. Si lo necesitas, pide a un administrador de la organización que revise tu rol.",
     "error": "Ocurrió un error al archivar el documento. Intenta de nuevo.",
-    "success": "Documento archivado"
+    "success": "Se ha archivado el documento"
   },
   "restore": {
-    "success": "Documento recuperado. Ya aparece de nuevo en tu listado.",
+    "success": "Se ha recuperado el documento. Ya aparece de nuevo en tu listado",
     "forbidden": "No tienes permiso para recuperar este documento. Si lo necesitas, pide a un administrador de la organización que revise tu rol.",
     "error": "Ocurrió un error al recuperar el documento. Intenta de nuevo."
   },
@@ -145,7 +145,8 @@
     "descriptionNamed": "Cualquiera con este enlace puede consultar la vista pública de “{fileName}”.",
     "description": "Cualquiera con este enlace puede consultar la vista pública de este documento.",
     "linkLabel": "Enlace público del documento",
-    "copy": "Copiar enlace"
+    "copy": "Copiar enlace",
+    "toastCopied": "Se ha copiado el enlace"
   },
   "signatureTypes": {
     "SIMPLE": "Simple",

@@ -1,12 +1,13 @@
 {
   "toasts": {
-    "codeSent": "Código de verificación enviado a tu correo",
-    "cancelled": "Documento cancelado correctamente",
-    "approved": "Documento aprobado; ya se puede firmar",
-    "rejected": "Documento rechazado",
-    "rejectedSuccessfully": "Documento rechazado correctamente",
-    "cancellationRequested": "Solicitud de cancelación enviada correctamente",
-    "codeVerified": "Código verificado correctamente"
+    "codeSent": "Se ha enviado el código de verificación a tu correo",
+    "cancelled": "Se ha cancelado el documento",
+    "approved": "Se ha aprobado el documento; ya se puede firmar",
+    "rejected": "Se ha rechazado el documento",
+    "rejectedSuccessfully": "Se ha rechazado el documento",
+    "cancellationRequested": "Se ha enviado la solicitud de cancelación",
+    "codeVerified": "Se ha verificado el código",
+    "linkCopied": "Se ha copiado el enlace"
   },
   "errors": {
     "requestCode": "Ocurrió un error al solicitar el código de verificación. Intenta de nuevo.",
@@ -65,7 +66,8 @@
   },
   "info": {
     "title": "Información del documento",
-    "pages": "Número de páginas"
+    "pages": "Número de páginas",
+    "createdAt": "Creado"
   },
   "approval": {
     "title": "Revisa y aprueba este documento",
@@ -78,10 +80,10 @@
     "approve": "Aprobar",
     "eyebrow": "APROBACIÓN PREVIA",
     "status": "Por aprobar",
-    "technical": "Detalles técnicos",
+    "technical": "Más información",
     "expand": "Ampliar visor",
     "collapse": "Reducir visor",
-    "by": "Por {creator}",
+    "by": "Por <strong>{creator}</strong>",
     "pages": "{count, plural, one {# página} other {# páginas}}",
     "download": "Descargar",
     "signatureUnavailable": "Tipo de firma no disponible",

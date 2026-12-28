@@ -9,11 +9,11 @@
     "emailInvalid": "Ingresa un correo electrónico válido."
   },
   "toasts": {
-    "created": "Contacto creado correctamente",
+    "created": "Se ha creado el contacto",
     "createError": "Ocurrió un error al crear el contacto. Intenta de nuevo.",
-    "updated": "Contacto actualizado correctamente",
+    "updated": "Se ha actualizado el contacto",
     "updateError": "Ocurrió un error al actualizar el contacto. Intenta de nuevo.",
-    "deleted": "Contacto eliminado correctamente",
+    "deleted": "Se ha eliminado el contacto",
     "deleteError": "Ocurrió un error al eliminar el contacto. Intenta de nuevo."
   },
   "deleteDialog": {

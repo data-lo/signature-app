@@ -145,7 +145,8 @@
     "descriptionNamed": "Anyone with this link can view the public page of “{fileName}”.",
     "description": "Anyone with this link can view the public page of this document.",
     "linkLabel": "Public document link",
-    "copy": "Copy link"
+    "copy": "Copy link",
+    "toastCopied": "The link has been copied"
   },
   "signatureTypes": {
     "SIMPLE": "Simple",

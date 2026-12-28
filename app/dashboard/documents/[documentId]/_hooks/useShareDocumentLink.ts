@@ -12,7 +12,7 @@ import { buildPublicDocumentUrl } from '@/lib/document-public-url';
  */
 export type ShareLinkStatus = 'idle' | 'copying' | 'copied' | 'error';
 
-export const LINK_COPIED_MESSAGE: MessageKey = 'documentDetail.share.copied';
+export const LINK_COPIED_MESSAGE: MessageKey = 'documentDetail.toasts.linkCopied';
 export const LINK_COPY_FAILED_MESSAGE: MessageKey =
   'documentDetail.share.copyFailedToast';
 
