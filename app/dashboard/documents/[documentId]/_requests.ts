@@ -25,6 +25,8 @@ export interface DocumentDetail {
   fileName: string;
   fileType: string;
   totalPages: number;
+  /** Hash del documento, si el servicio de detalle lo proporciona. */
+  hash?: string | null;
   status: DocumentStatus;
   creator: string;
   /** Correo del creador, cuando lo incluya el servicio de detalle. */

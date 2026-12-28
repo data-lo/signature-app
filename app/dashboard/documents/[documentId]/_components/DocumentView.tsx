@@ -223,11 +223,7 @@ export default function DocumentView({
           isBlocked={false}
         />
       </div>
-      {/**
-       * En escritorio este panel se mantiene visible al revisar el PDF. Así la acción de firma no
-       * se pierde al navegar un documento largo; en móvil vuelve a ser una columna normal.
-       */}
-      <aside className={`flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1`}>
+      <aside className="flex min-w-0 flex-col gap-4 lg:h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1">
         {!guidedSigning && <DocumentParticipantsCard participants={document.participants} />}
 
         {guidedSigning && <>

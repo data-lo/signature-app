@@ -16,7 +16,7 @@ export default function SignedWaitingDocumentView({ document, file }: {
     <DocumentDetailHeader document={document} canDownload={Boolean(file.url)} />
     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start">
       <section aria-label={t('documentLabel')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} fileName={document.fileName} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
-      <aside className="flex min-w-0 flex-col gap-4"><DocumentParticipantsCard participants={document.participants} /></aside>
+      <aside className="flex min-w-0 flex-col gap-4 lg:h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1"><DocumentParticipantsCard participants={document.participants} /></aside>
     </div>
   </PageContainer>;
 }

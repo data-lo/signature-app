@@ -17,7 +17,7 @@ jest.mock('@/app/(public)/public/documents/[id]/_components/SealDownloads', () =
 const document: DocumentDetail = {
   id: 'doc-1', fileName: 'contrato.pdf', fileType: 'application/pdf', totalPages: 3,
   status: DocumentStatus.Completed, creator: 'Isaay Sosa', secureUrl: '', expiresIn: 0,
-  participants: [], myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Signed,
+  participants: [{ id: 'signer-1', userId: null, name: 'Ana Cepeda', email: 'ana@example.com', role: ParticipantRole.Signer, status: ParticipantStatus.Signed, cancellationReason: null }], myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Signed,
   mySignatureType: SignatureType.Fiel, canSign: false, canReject: false,
   canRequestCancellation: false, canConfirmCancellation: false, requiresVerification: false, verificationConfirmed: false,
 };
@@ -50,7 +50,9 @@ it('presenta la evidencia de cada firmante y permite descargar el documento', as
   expect(screen.getByText('Vista del PDF').compareDocumentPosition(screen.getByRole('complementary', { name: 'Expediente del documento' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.getByText(/Certificado NOM-151 emitido el/)).toBeInTheDocument();
   expect(screen.getByText('hash-del-documento')).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Ver información de Ana Cepeda' }));
+  expect(screen.getAllByText('Ana Cepeda')).toHaveLength(1);
+  expect(screen.queryByText('Firmó')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Detalles de Ana Cepeda' }));
   const dialog = screen.getByRole('dialog', { name: 'Información del firmante' });
   expect(within(dialog).getByText('Ana Cepeda')).toBeVisible();
   expect(within(dialog).getByText('serie-123')).toBeVisible();
@@ -64,12 +66,33 @@ it('muestra la evidencia del firmante seleccionado', async () => {
   const user = userEvent.setup();
   const otherSigner = { ...evidence.signers[0], id: 'signer-2', name: 'Luis Sosa', certificateSerialNumber: 'serie-456' };
   mockEvidence.mockReturnValue({ data: { ...evidence, signers: [...evidence.signers, otherSigner] }, isLoading: false, isError: false });
-  render(<CompletedDocumentView document={document} file={file} />);
-  await user.click(screen.getByRole('button', { name: 'Ver información de Luis Sosa' }));
+  render(<CompletedDocumentView document={{ ...document, participants: [...document.participants, { ...document.participants[0], id: 'signer-2', name: 'Luis Sosa' }] }} file={file} />);
+  await user.click(screen.getByRole('button', { name: 'Detalles de Luis Sosa' }));
   const dialog = screen.getByRole('dialog', { name: 'Información del firmante' });
   expect(within(dialog).getByText('Luis Sosa')).toBeVisible();
   expect(within(dialog).getByText('serie-456')).toBeVisible();
   expect(within(dialog).queryByText('serie-123')).not.toBeInTheDocument();
+});
+
+it('abrevia la firma biométrica sin ofrecer mostrarla completa', async () => {
+  const user = userEvent.setup();
+  const signature = 'a'.repeat(120);
+  mockEvidence.mockReturnValue({ data: { ...evidence, signers: [{ ...evidence.signers[0], signatureType: SignatureType.BIOMETRIC, electronicSignature: signature }] }, isLoading: false, isError: false });
+  render(<CompletedDocumentView document={document} file={file} />);
+  await user.click(screen.getByRole('button', { name: 'Detalles de Ana Cepeda' }));
+  const dialog = screen.getByRole('dialog', { name: 'Información del firmante' });
+  expect(within(dialog).getByText(`${'a'.repeat(80)}…`)).toBeInTheDocument();
+  expect(within(dialog).queryByRole('button', { name: 'Mostrar completa' })).not.toBeInTheDocument();
+  expect(within(dialog).queryByText(signature)).not.toBeInTheDocument();
+});
+
+it('muestra completa la firma electrónica FIEL', async () => {
+  const user = userEvent.setup();
+  const signature = 'b'.repeat(120);
+  mockEvidence.mockReturnValue({ data: { ...evidence, signers: [{ ...evidence.signers[0], electronicSignature: signature }] }, isLoading: false, isError: false });
+  render(<CompletedDocumentView document={document} file={file} />);
+  await user.click(screen.getByRole('button', { name: 'Detalles de Ana Cepeda' }));
+  expect(within(screen.getByRole('dialog', { name: 'Información del firmante' })).getByText(signature)).toBeInTheDocument();
 });
 
 it('distingue la constancia pendiente y permite consultar si ya está disponible', async () => {

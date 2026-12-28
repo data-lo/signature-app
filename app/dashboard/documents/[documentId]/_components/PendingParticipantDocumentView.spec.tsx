@@ -18,18 +18,21 @@ it('muestra estado, creador, tipo de firma, páginas y fecha', async () => {
   renderWithProviders(<PendingParticipantDocumentView document={document} file={{ url: null, isLoading: false, isError: false, isRetrying: false, onRetry: jest.fn() }} />);
   expect(screen.queryByText('Por aprobar')).not.toBeInTheDocument();
   expect(screen.getByText('2 páginas')).toBeInTheDocument();
-  expect(screen.getByText('(ana@example.com)')).toBeInTheDocument();
+  expect(screen.getByText('Hash')).toBeInTheDocument();
+  expect(screen.getByText('Aún no disponible')).toBeInTheDocument();
+  expect(screen.queryByText('(ana@example.com)')).not.toBeInTheDocument();
   expect(await screen.findByText('Firma simple')).toBeInTheDocument();
   expect(screen.getByText(new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date('2026-01-15T12:00:00Z')))).toBeInTheDocument();
   expect(screen.queryByText('Tipo de firma no disponible')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Más información' })).not.toBeInTheDocument();
 });
 
-it('abre el mismo modal de compartir y coloca la información antes del visor', async () => {
+it('muestra el hash disponible y abre el modal de compartir', async () => {
   const user = userEvent.setup();
-  const document = { id: 'doc-1', fileName: 'contrato.pdf', creator: 'Ana', totalPages: 1, status: DocumentStatus.PendingApproval, myRole: ParticipantRole.Reviewer, myStatus: ParticipantStatus.Pending, participants: [] } as unknown as DocumentDetail;
+  const document = { id: 'doc-1', fileName: 'contrato.pdf', creator: 'Ana', hash: 'hash-disponible', totalPages: 1, status: DocumentStatus.PendingApproval, myRole: ParticipantRole.Reviewer, myStatus: ParticipantStatus.Pending, participants: [] } as unknown as DocumentDetail;
   renderWithProviders(<PendingParticipantDocumentView document={document} file={{ url: 'https://example.test/doc.pdf', isLoading: false, isError: false, isRetrying: false, onRetry: jest.fn() }} />);
   expect(screen.getByText('PDF').compareDocumentPosition(screen.getByRole('complementary')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByText('hash-disponible')).toBeInTheDocument();
   expect(screen.queryByText('La evidencia de firma estará disponible al finalizar el proceso.')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Compartir' }));
   const dialog = screen.getByRole('dialog', { name: 'Compartir documento' });

@@ -62,6 +62,8 @@
     "signers": "Signers",
     "signerCount": "{count, plural, one {# signer} other {# signers}}",
     "viewSignerInformation": "View information for {name}",
+    "signerDetails": "Details",
+    "signerDetailsLabel": "Details for {name}",
     "signerEvidence": "See {name}'s signature evidence.",
     "moreFiles": "More files",
     "finished": "Completed on",
@@ -77,7 +79,8 @@
   "info": {
     "title": "Document information",
     "pages": "Number of pages",
-    "createdAt": "Created"
+    "createdAt": "Created",
+    "hashUnavailable": "Not yet available"
   },
   "approval": {
     "title": "This document requires your approval",

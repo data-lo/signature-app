@@ -24,7 +24,7 @@ interface DocumentPreviewPanelProps {
   isBlocked: boolean;
 }
 
-/** Columna derecha: el PDF, con sus tres estados (cargando, error con reintento, y el visor). */
+/** Visor del PDF, con sus estados de carga y error con reintento. */
 export default function DocumentPreviewPanel({
   fileUrl,
   fileName,

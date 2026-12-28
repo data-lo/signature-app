@@ -62,6 +62,8 @@
     "signers": "Firmantes",
     "signerCount": "{count, plural, one {# firmante} other {# firmantes}}",
     "viewSignerInformation": "Ver información de {name}",
+    "signerDetails": "Detalles",
+    "signerDetailsLabel": "Detalles de {name}",
     "signerEvidence": "Consulta la evidencia de firma de {name}.",
     "moreFiles": "Más archivos",
     "finished": "Finalizado",
@@ -77,7 +79,8 @@
   "info": {
     "title": "Información del documento",
     "pages": "Número de páginas",
-    "createdAt": "Creado"
+    "createdAt": "Creado",
+    "hashUnavailable": "Aún no disponible"
   },
   "approval": {
     "title": "Revisa y aprueba este documento",
