@@ -219,11 +219,11 @@ export default function CreateDocumentView({
                   </Button>
                 )}
                 {step < REVIEW_STEP ? (
-                  <Button key="continue" type="button" className="ml-auto sm:min-w-[164px]" disabled={(step === PLACEMENT_STEP && !canContinue) || (step === PARTICIPANTS_STEP && isParticipantEditorOpen)} onClick={(event) => { event.preventDefault(); handleContinue(); }}>
+                  <Button key="continue" type="button" className="ml-auto" disabled={(step === PLACEMENT_STEP && !canContinue) || (step === PARTICIPANTS_STEP && isParticipantEditorOpen)} onClick={(event) => { event.preventDefault(); handleContinue(); }}>
                     {t('continue')}
                   </Button>
                 ) : (
-                  <Button isLoading={sections.submission.isLoading} loadingText={createDocumentForm.uploadProgress === null ? t('sending') : uploadStatusLabel(createDocumentForm.uploadProgress, tr)} key="submit" type="submit" className="ml-auto sm:min-w-[164px]" disabled={!sections.submission.isEnabled}>
+                  <Button isLoading={sections.submission.isLoading} loadingText={createDocumentForm.uploadProgress === null ? t('sending') : uploadStatusLabel(createDocumentForm.uploadProgress, tr)} key="submit" type="submit" className="ml-auto" disabled={!sections.submission.isEnabled}>
                     {t('submit')}
                   </Button>
                 )}

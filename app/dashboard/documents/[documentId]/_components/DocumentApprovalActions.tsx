@@ -8,7 +8,7 @@ import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter, DialogHeader } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
+import RejectionReasonFields from './RejectionReasonFields';
 import {
   DocumentStatus,
   ParticipantRole,
@@ -100,15 +100,7 @@ export default function DocumentApprovalActions({
           </DialogHeader>
           <div className="space-y-5 px-6 py-6">
             <DialogDescription>{t('approval.rejectDescription')}</DialogDescription>
-            <div className="space-y-3">
-              <label htmlFor="resolutionNote" className="block text-sm font-medium">{t('approval.reason')}</label>
-              <div className="flex flex-wrap gap-2">
-                {(['dataError', 'missingInformation', 'incorrectAmount'] as const).map((reason) => <Button key={reason} type="button" variant="secondary" size="sm" disabled={isDeciding} onClick={() => { setResolutionNote(`${t(`approval.reasons.${reason}`)}: `); setReasonError(false); }}>{t(`approval.reasons.${reason}`)}</Button>)}
-              </div>
-              <Textarea id="resolutionNote" className="min-h-28 rounded-md bg-card px-4 text-base md:text-base" placeholder={t('approval.reasonPlaceholder')} value={resolutionNote} maxLength={300} aria-required="true" aria-invalid={reasonError} aria-describedby={reasonError ? 'resolutionNote-error' : undefined} disabled={isDeciding} onChange={(event) => { setResolutionNote(event.target.value); if (event.target.value.trim()) setReasonError(false); }} />
-              {reasonError && <p id="resolutionNote-error" role="alert" className="text-xs text-destructive">{t('approval.reasonRequired')}</p>}
-              <p className="text-right text-xs text-muted-foreground" aria-live="polite">{resolutionNote.length} / 300</p>
-            </div>
+            <RejectionReasonFields value={resolutionNote} onChange={(value) => { setResolutionNote(value); if (value.trim()) setReasonError(false); }} disabled={isDeciding} errorMessage={reasonError ? t('approval.reasonRequired') : undefined} placeholder={t('approval.reasonPlaceholder')} />
           </div>
           <DialogFooter className="mx-0 mb-0 rounded-b-xl bg-muted/30 px-6 py-4">
             <Button variant="ghost" disabled={isDeciding} onClick={() => setIsRejecting(false)}>{t('cancel')}</Button>

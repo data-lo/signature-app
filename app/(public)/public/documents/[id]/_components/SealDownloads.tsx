@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import {
   sealArtifactDownloadUrl,
   type PublicSealDownloads,
@@ -34,10 +35,12 @@ export function SealDownloads({
   documentId,
   downloads,
   sealEvidence,
+  menu = false,
 }: {
   documentId: string;
   downloads: PublicSealDownloads;
   sealEvidence: PublicSealEvidence;
+  menu?: boolean;
 }) {
   const t = useTranslations('publicDocument');
   const [downloadingCanonical, setDownloadingCanonical] = useState(false);
@@ -66,6 +69,8 @@ export function SealDownloads({
     Boolean(sealEvidence.timestampFileBase64) ||
     downloads.canonical;
 
+  if (!hasAnyDownload && menu) return null;
+
   if (!hasAnyDownload) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -73,6 +78,12 @@ export function SealDownloads({
       </p>
     );
   }
+
+  if (menu) return <>
+    <DropdownMenuItem disabled={!sealEvidence.integrityFileBase64} onClick={() => { if (sealEvidence.integrityFileBase64) downloadBase64Evidence(sealEvidence.integrityFileBase64, `nom151-${documentId}.der`); }}>{t('downloads.nom151')}</DropdownMenuItem>
+    <DropdownMenuItem disabled={!sealEvidence.timestampFileBase64} onClick={() => { if (sealEvidence.timestampFileBase64) downloadBase64Evidence(sealEvidence.timestampFileBase64, `sello-de-tiempo-${documentId}.tsr`); }}>{t('downloads.timestamp')}</DropdownMenuItem>
+    <DropdownMenuItem disabled={!downloads.canonical || downloadingCanonical} onClick={() => void handleCanonicalDownload()}>{t('downloads.canonical')}</DropdownMenuItem>
+  </>;
 
   return (
     <div className="flex flex-wrap gap-2">

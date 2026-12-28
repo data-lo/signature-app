@@ -62,7 +62,17 @@
     "signers": "Signers",
     "signerCount": "{count, plural, one {# signer} other {# signers}}",
     "viewSignerInformation": "View information for {name}",
-    "signerEvidence": "See {name}'s signature evidence."
+    "signerEvidence": "See {name}'s signature evidence.",
+    "moreFiles": "More files",
+    "finished": "Completed on",
+    "hash": "Hash SHA-256",
+    "certificateHeading": "NOM-151 certificate (TSA)",
+    "copyId": "Copy ID",
+    "copyHash": "Copy hash",
+    "copy": "Copy",
+    "copySuccess": "Copied successfully",
+    "copyError": "Could not copy",
+    "certificateIssued": "NOM-151 certificate issued on"
   },
   "info": {
     "title": "Document information",
@@ -101,7 +111,12 @@
     "preparingDownload": "Preparing download...",
     "download": "Download document",
     "requestedBy": "Requested by {creator}",
-    "signingMethod": "Signing method: {method, select, FIEL {FIEL} BIOMETRIC {biometric} other {simple}}"
+    "signingMethod": "Signing method: {method, select, FIEL {FIEL} BIOMETRIC {biometric} other {simple}}",
+    "signatureTypes": {
+      "SIMPLE": "Simple signature",
+      "FIEL": "FIEL",
+      "BIOMETRIC": "Biometric signature"
+    }
   },
   "loading": "Loading document...",
   "preview": {
@@ -155,22 +170,22 @@
     "NOTIFIED": "We notified you about this document."
   },
   "reject": {
-    "dialogDescription": "Explain why you're rejecting this document.",
+    "dialogDescription": "If you reject this document, the signing process will stop.",
     "reason": "Reason for rejection",
-    "placeholder": "Explain in detail why you're rejecting this document."
+    "placeholder": "Explain why you are rejecting this document."
   },
   "guided": {
     "label": "Guided signing",
     "progress": "Signing progress",
     "reviewTitle": "Review the document",
-    "reviewFiel": "Read the content and check that it's correct. When you're done, continue to prepare your signature.",
+    "reviewFiel": "Check that the content is correct and continue to prepare your e-signature. Make sure your certificate is valid before proceeding.",
     "fielValid": "Make sure you have a valid e.firma before continuing.",
     "prepareFiel": "Prepare your FIEL",
     "prepareFielDescription": "Select your files and enter your private key password.",
     "privateKeyPassword": "Private key password",
-    "backToReview": "Back to review",
+    "backToReview": "Back",
     "verifyCode": "Verify the security code",
-    "backToFiel": "Back to my FIEL",
+    "backToFiel": "Back",
     "confirmTitle": "Confirm your signature",
     "locationNotice": "When you confirm, we'll ask for your location as evidence to complete the signature.",
     "reviewConfirm": "Read the content and check that it's correct. When you're done, continue to confirm your signature.",
@@ -178,7 +193,8 @@
     "locationBlocked": "You can't sign without your location: {reason}. Enable the permission and try again.",
     "aboutToSignFiel": "You're about to sign <strong>{fileName}</strong> with your FIEL.",
     "aboutToSignSimple": "You're about to sign <strong>{fileName}</strong> with your simple signature.",
-    "aboutToSignBiometric": "You're about to sign <strong>{fileName}</strong> with your biometric signature."
+    "aboutToSignBiometric": "You're about to sign <strong>{fileName}</strong> with your biometric signature.",
+    "reviewConfirmSimple": "Check that everything is correct before signing; when you are ready, continue."
   },
   "pendingNotice": {
     "rejected": "This document has not been completed.",
@@ -210,7 +226,7 @@
     "authorizeTitle": "Authorize your signature with a validation code",
     "authorizeDescription": "We'll send you a code to validate your signature",
     "sending": "Sending code...",
-    "send": "Send code",
+    "send": "Send",
     "validate": "Validate my signature",
     "codeLabel": "Verification code",
     "verifying": "Verifying...",
@@ -274,6 +290,17 @@
   "setupRequired": {
     "eyebrow": "Before you begin",
     "title": "Set up your signature",
-    "description": "Save your handwritten signature once to sign documents. When you finish, you will return here."
+    "description": "Save your handwritten signature once to sign documents. When you finish, you will return here.",
+    "configure": "Set up"
+  },
+  "waiting": {
+    "progress": "In progress · {signed} of {total}",
+    "title": "You have signed this document",
+    "remaining": "{count, plural, one {# participant still needs to sign to complete the process.} other {# participants still need to sign to complete the process.}}",
+    "updating": "The process continues while participant statuses are updated."
+  },
+  "participantGroups": {
+    "reviewers": "Approvers ({count})",
+    "creators": "Creators ({count})"
   }
 }

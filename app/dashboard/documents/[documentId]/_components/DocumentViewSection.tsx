@@ -28,7 +28,6 @@ import { useRequestCancellation } from '../_hooks/useRequestCancellation';
 import { useConfirmCancellation } from '../_hooks/useConfirmCancellation';
 import { useRequestVerificationCode } from '../_hooks/useRequestVerificationCode';
 import { useVerifyCode } from '../_hooks/useVerifyCode';
-import { useShareDocumentLink } from '../_hooks/useShareDocumentLink';
 import {
   useBiometricSignature,
   useStartBiometricSignature,
@@ -122,7 +121,6 @@ export default function DocumentViewSection({
   const requestVerificationCodeMutation =
     useRequestVerificationCode(documentId);
   const verifyCodeMutation = useVerifyCode(documentId);
-  const shareLink = useShareDocumentLink(documentId);
   const queryClient = useQueryClient();
 
   /**
@@ -152,9 +150,12 @@ export default function DocumentViewSection({
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<RejectDocumentFormValues>({
     resolver: zodResolver(rejectDocumentSchema),
+    defaultValues: { reason: '' },
   });
 
   function onReject(values: RejectDocumentFormValues) {
@@ -382,17 +383,13 @@ export default function DocumentViewSection({
       reject={{
         isFormOpen: showRejectForm,
         reasonField: register('reason'),
+        reasonValue: watch('reason'),
+        onReasonChange: (value) => setValue('reason', value, { shouldDirty: true, shouldValidate: Boolean(errors.reason) }),
         errorMessage: errors.reason?.message,
         isRejecting: rejectMutation.isPending,
         onOpenForm: () => setShowRejectForm(true),
         onCancelForm: () => setShowRejectForm(false),
         onSubmit: handleSubmit(onReject),
-      }}
-      share={{
-        status: shareLink.status,
-        publicUrl: shareLink.publicUrl,
-        onShare: () => void shareLink.share(),
-        onDismissFallback: shareLink.dismissFallback,
       }}
       cancellation={{
         isRequestDialogOpen: showCancellationDialog,

@@ -32,8 +32,10 @@ function participantRow(name: string): HTMLElement {
 describe('DocumentParticipantsCard', () => {
   it('muestra el conteo, el rol y el estado en la tarjeta', () => {
     renderWithProviders(<DocumentParticipantsCard participants={[buildParticipant()]} />);
-    expect(screen.getByRole('heading', { name: /participantes/i })).toHaveTextContent('1');
-    expect(participantRow('Persona Uno')).toHaveTextContent('Firmante');
+    expect(screen.queryByRole('heading', { name: /participantes/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Firmantes (1)' })).toBeInTheDocument();
+    expect(participantRow('Persona Uno')).toHaveTextContent('persona@correo.com');
+    expect(participantRow('Persona Uno').querySelector('[aria-hidden="true"]')).toHaveTextContent('PU');
     expect(within(participantRow('Persona Uno')).getByText('Pendiente')).toBeInTheDocument();
   });
   it('muestra el RFC registrado del firmante cuando el backend lo manda', () => {
@@ -75,7 +77,7 @@ describe('DocumentParticipantsCard', () => {
 
     const row = participantRow('Testigo Uno');
     expect(within(row).getByText('Pendiente')).toBeInTheDocument();
-    expect(row).toHaveTextContent('Testigo');
+    expect(screen.getByRole('heading', { name: 'Testigos (1)' })).toBeInTheDocument();
   });
 
   it('muestra "Notificado" para un testigo al que ya se le envió el aviso', () => {
@@ -94,6 +96,19 @@ describe('DocumentParticipantsCard', () => {
     const row = participantRow('Testigo Uno');
     expect(within(row).getByText('Notificado')).toBeInTheDocument();
     expect(within(row).queryByText('Pendiente')).not.toBeInTheDocument();
+  });
+
+  it('agrupa primero firmantes, luego testigos y conserva revisores', () => {
+    renderWithProviders(<DocumentParticipantsCard participants={[
+      buildParticipant({ id: 'w', name: 'Ana María López', email: 'ana@example.com', role: ParticipantRole.Witness }),
+      buildParticipant({ id: 'r', name: 'Revisor Uno', role: ParticipantRole.Reviewer }),
+      buildParticipant({ id: 's', name: 'Isaay Sosa', email: 'isaay@example.com', role: ParticipantRole.Signer }),
+    ]} />);
+    const groups = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
+    expect(groups).toEqual(['Firmantes (1)', 'Testigos (1)', 'Aprobadores (1)']);
+    expect(participantRow('Ana María López')).toHaveTextContent('ana@example.com');
+    expect(participantRow('Ana María López').querySelector('[aria-hidden="true"]')).toHaveTextContent('AL');
+    expect(participantRow('Isaay Sosa').querySelector('[aria-hidden="true"]')).toHaveTextContent('IS');
   });
 
   it('no cambia el estatus de firmantes ni aprobadores junto al testigo notificado', () => {

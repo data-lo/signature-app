@@ -24,7 +24,7 @@ import {
  * y sin eso el usuario, al no ver respuesta inmediata, vuelve a hacer clic y dispara otra
  * generación completa en el backend.
  */
-export function AuditXmlDownload({ documentId }: { documentId: string }) {
+export function AuditXmlDownload({ documentId, compact = false }: { documentId: string; compact?: boolean }) {
   const t = useTranslations('publicDocument');
   const [downloading, setDownloading] = useState(false);
 
@@ -54,17 +54,16 @@ export function AuditXmlDownload({ documentId }: { documentId: string }) {
           isLoading={downloading}
           type="button"
           variant="secondary"
+          size={compact ? "sm" : "md"}
           onClick={handleDownload}
         >
-          <Download aria-hidden />{t('downloads.audit')}
+          <Download aria-hidden />{compact ? t('downloads.auditShort') : t('downloads.audit')}
         </Button>
       </div>
 
       {/* Decirlo por adelantado evita el clic repetido: el archivo lleva los PDFs adentro, así que
           tarda más que las otras descargas de esta pantalla. */}
-      <p className="text-xs text-muted-foreground">
-        {t('downloads.auditDescription')}
-      </p>
+      {!compact && <p className="text-xs text-muted-foreground">{t('downloads.auditDescription')}</p>}
     </div>
   );
 }

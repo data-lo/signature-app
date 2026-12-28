@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, MapPinned, RotateCcw, ScanFace, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Loader2, MapPinned, RotateCcw, ScanFace, Signature, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ActionFooter } from '@/components/ui/action-footer';
@@ -145,7 +145,8 @@ export default function BiometricSignaturePanel({
   onStart,
   verificationScope,
   backAction,
-}: BiometricSigningProps & { backAction?: React.ReactNode }) {
+  signatureButton = false,
+}: BiometricSigningProps & { backAction?: React.ReactNode; signatureButton?: boolean }) {
   const t = useTranslations();
   const consentId = useId();
   const [consented, setConsented] = useState(false);
@@ -230,14 +231,14 @@ export default function BiometricSignaturePanel({
           disabled={!consented}
           onClick={handleStart}
         >
-          {retry ? <RotateCcw aria-hidden /> : <ScanFace aria-hidden />}{label}
+          {retry ? <RotateCcw aria-hidden /> : signatureButton ? <Signature aria-hidden /> : <ScanFace aria-hidden />}{label}
         </Button>
       </ActionFooter>
     </div>
   );
 
   if (kind === 'idle') {
-    return startBlock(t('signing.biometric.start'));
+    return startBlock(signatureButton ? t('documentDetail.sign.sign') : t('signing.biometric.start'));
   }
 
   if (kind === 'declined' || kind === 'expired' || kind === 'retry') {

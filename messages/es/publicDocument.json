@@ -22,7 +22,8 @@
     "canonicalUnavailable": "Este documento no tiene XML canónico disponible.",
     "canonicalFailed": "No se pudo obtener el XML canónico. Inténtalo de nuevo más tarde.",
     "canonicalEmpty": "El XML canónico llegó vacío, así que no se descargó nada.",
-    "canonicalInvalid": "El XML canónico del documento no es válido, así que no se descargó."
+    "canonicalInvalid": "El XML canónico del documento no es válido, así que no se descargó.",
+    "auditShort": "XML de auditoría"
   },
   "evidence": {
     "scannedSignature": "Firma del código escaneado",

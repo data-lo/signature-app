@@ -39,16 +39,16 @@ export default function GuidedBiometricSigning({ step, onStepChange, fileName, b
       {step === 1 ? <>
         <h2 className="text-lg font-semibold">{t('guided.reviewTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('guided.reviewConfirm')}</p>
-        <ActionFooter className={canReject ? "[&>button]:flex-1" : undefined}>
-          {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectDocument')}</Button>}
+        <ActionFooter className="flex-wrap">
+          {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectAction')}</Button>}
           <Button type="button" onClick={() => onStepChange(2)}>{t('continue')}</Button>
         </ActionFooter>
       </> : <>
         <h2 className="text-lg font-semibold">{t('guided.confirmTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t.rich('guided.aboutToSignBiometric', { fileName, strong: (chunks) => <strong className="text-foreground">{chunks}</strong> })}</p>
-        {requiresVerification ? <SignatureVerificationCard {...verification} inline backAction={backAction} /> : <>
+        {requiresVerification ? <SignatureVerificationCard {...verification} inline verificationOnly backAction={backAction} /> : <>
           {identityRequired && <ErrorAlert title={tr(BIOMETRIC_IDENTITY_REQUIRED_TITLE)} message={<><p>{tr(BIOMETRIC_IDENTITY_REQUIRED_MESSAGE)}</p><Link href="/dashboard/personal-documents/identity" className="font-medium underline underline-offset-3">{t('biometricIdentity.verify')}</Link></>} />}
-          {biometric ? <BiometricSignaturePanel {...biometric} backAction={backAction} /> : backAction}
+          {biometric ? <BiometricSignaturePanel {...biometric} backAction={backAction} signatureButton /> : backAction}
         </>}
       </>}
     </section>

@@ -22,7 +22,8 @@
     "canonicalUnavailable": "This document doesn't have a canonical XML available.",
     "canonicalFailed": "The canonical XML couldn't be retrieved. Try again later.",
     "canonicalEmpty": "The canonical XML arrived empty, so nothing was downloaded.",
-    "canonicalInvalid": "The document's canonical XML isn't valid, so it wasn't downloaded."
+    "canonicalInvalid": "The document's canonical XML isn't valid, so it wasn't downloaded.",
+    "auditShort": "Audit XML"
   },
   "evidence": {
     "scannedSignature": "Signature of the scanned code",

@@ -32,12 +32,15 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, docu
   const busy = signing.isSigning || signing.isRequestingLocation;
   if (needsSetup) {
     const returnTo = `/dashboard/documents/${encodeURIComponent(documentId)}`;
-    return <><section className="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:p-6">
+    return <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:p-6">
       <p className="text-xs font-semibold uppercase tracking-wider text-primary">{t('setupRequired.eyebrow')}</p>
       <h2 className="text-lg font-semibold">{t('setupRequired.title')}</h2>
       <p className="text-sm text-muted-foreground">{t('setupRequired.description')}</p>
-      <Link href={`/dashboard/personal-documents/identity?returnTo=${encodeURIComponent(returnTo)}`} className={buttonVariants({ variant: 'primary', className: 'mt-2 w-full' })}>{t('sign.setUpMySignature')}</Link>
-    </section>{canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectDocument')}</Button>}</>;
+      <ActionFooter className="mt-2 flex-wrap">
+        {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectAction')}</Button>}
+        <Link href={`/dashboard/personal-documents/identity?returnTo=${encodeURIComponent(returnTo)}`} className={buttonVariants({ variant: 'primary' })}>{t('setupRequired.configure')}</Link>
+      </ActionFooter>
+    </section>;
   }
   const backAction = (
     <Button variant="ghost" disabled={busy || (requiresVerification && (verification.isRequestingCode || verification.isVerifyingCode))} onClick={() => onStepChange(1)}>
@@ -49,9 +52,9 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, docu
       <StepProgress step={step} total={2} label={t('guided.progress')} />
       {step === 1 ? <>
         <h2 className="text-lg font-semibold">{t('guided.reviewTitle')}</h2>
-        <p className="text-sm text-muted-foreground">{t('guided.reviewConfirm')}</p>
-        <ActionFooter className={canReject ? "[&>button]:flex-1" : undefined}>
-          {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectDocument')}</Button>}
+        <p className="text-sm text-muted-foreground">{t('guided.reviewConfirmSimple')}</p>
+        <ActionFooter className="flex-wrap">
+          {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectAction')}</Button>}
           <Button type="button" disabled={needsSetup} onClick={() => onStepChange(2)}>{t('continue')}</Button>
         </ActionFooter>
       </> : <>
@@ -62,7 +65,7 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, docu
             <AlertDescription className="text-amber-900 dark:text-amber-200">{t('guided.locationNotice')}</AlertDescription>
         </Alert>
         {signing.geoBlockedReason && <ErrorAlert message={signing.geoBlockedReason === tr(GEOLOCATION_ERROR_MESSAGES['permission-denied']) ? tr(GEOLOCATION_PERMISSION_INSTRUCTION) : tr('common.geolocation.cannotSign', { reason: signing.geoBlockedReason })} />}
-        {requiresVerification ? <SignatureVerificationCard {...verification} inline backAction={backAction} /> : <ActionFooter className="[&>button]:flex-1">
+        {requiresVerification ? <SignatureVerificationCard {...verification} inline backAction={backAction} /> : <ActionFooter className="flex-wrap">
           {backAction}
           <Button isLoading={busy} loadingText={signing.isRequestingLocation ? t('sign.gettingLocation') : t('sign.signing')} type="button" disabled={needsSetup} onClick={signing.onSign}>
             <Signature aria-hidden />{t('sign.sign')}

@@ -71,7 +71,13 @@ export default function DocumentReviewSummary({ control, file, pageCount }: {
       {witnesses.length > 0 && <section aria-labelledby="review-witnesses-heading">
         <h3 id="review-witnesses-heading" className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('participants.witnessesHeading', { count: witnesses.length })}</h3>
         <div className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border">
-          {witnesses.map((witness, index) => witness && <div key={`${witness.email}-${index}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-4 sm:px-5"><span className="font-medium">{`${witness.firstName} ${witness.lastName}`.trim()}</span><span className="break-all text-sm text-muted-foreground">{witness.email}</span></div>)}
+          {witnesses.map((witness, index) => witness && <div key={`${witness.email}-${index}`} className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
+            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground">{[witness.firstName, witness.lastName].map((name) => Array.from(name?.trim() ?? '')[0] ?? '').join('').toLocaleUpperCase('es-MX')}</span>
+            <div className="min-w-0 flex-1 basis-40">
+              <p className="break-words font-semibold">{`${witness.firstName ?? ''} ${witness.lastName ?? ''}`.trim()}</p>
+              <p className="mt-1 break-all text-sm text-muted-foreground">{witness.email}</p>
+            </div>
+          </div>)}
         </div>
       </section>}
     </div>

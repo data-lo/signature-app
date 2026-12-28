@@ -202,7 +202,7 @@ export default function DocumentSignaturePanel({
             variant="danger-ghost"
             onClick={onRejectClick}
           >
-            {t('rejectDocument')}
+            {t('rejectAction')}
           </Button>
         </div>
       )}

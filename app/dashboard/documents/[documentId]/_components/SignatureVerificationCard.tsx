@@ -59,18 +59,18 @@ export default function SignatureVerificationCard({
         </p>
       )}
       {codeRequested && (
-        <>
+        <div className="flex flex-wrap items-center gap-2">
           <Input
             inputMode="numeric"
             aria-label={t('verification.codeLabel')}
-            className={inline ? 'h-11 text-base' : undefined}
+            className="h-10 min-w-32 flex-1 text-base"
             placeholder={t('verification.codeLabel')}
             value={codeInput}
             onChange={(e) => onCodeInputChange(e.target.value)}
           />
           <Button
             variant="secondary"
-            className="self-start"
+            className="shrink-0"
             isLoading={isRequestingCode}
             loadingText={t('verification.sending')}
             disabled={isVerifyingCode}
@@ -78,9 +78,9 @@ export default function SignatureVerificationCard({
           >
             {t('verification.resend')}
           </Button>
-        </>
+        </div>
       )}
-      <ActionFooter className={backAction ? '[&>button]:flex-1' : undefined}>
+      <ActionFooter className="flex-wrap">
         {backAction}
         {codeRequested ? (
           <Button
@@ -98,7 +98,7 @@ export default function SignatureVerificationCard({
             loadingText={t('verification.sending')}
             onClick={onRequestCode}
           >
-            {inline ? t('verification.send') : t('verification.validate')}
+            {t('verification.send')}
           </Button>
         )}
       </ActionFooter>

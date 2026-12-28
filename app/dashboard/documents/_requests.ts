@@ -111,7 +111,6 @@ export async function restoreArchivedDocumentRequest(
 }
 
 export interface GetDocumentsParams {
-  /** Filtra por el identificador exacto cuando se necesita un documento concreto. */
   id?: string;
   filters?: DocumentsFilters;
   /** Orden elegido en la tabla; `null` o ausente deja el orden por omisión del backend. */

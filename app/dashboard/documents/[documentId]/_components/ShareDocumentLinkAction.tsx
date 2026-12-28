@@ -48,7 +48,7 @@ export default function ShareDocumentLinkAction({
   return (
     <div className="flex min-w-0 max-w-full flex-col gap-2">
       <Button
-        size="sm"
+        size={publicLink ? 'md' : 'sm'}
         isLoading={status === 'copying'}
         loadingText={label}
         type="button"

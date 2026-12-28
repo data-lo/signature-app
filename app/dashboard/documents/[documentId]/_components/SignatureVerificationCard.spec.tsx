@@ -10,7 +10,7 @@ it('guía el envío y la verificación del código sin afirmar la entrega si fal
   };
   const { rerender } = render(<SignatureVerificationCard {...props} inline />);
   expect(screen.getByText('Para autorizar tu firma, enviaremos un código de seguridad a tu correo electrónico.')).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+  await user.click(screen.getByRole('button', { name: 'Enviar' }));
   expect(props.onRequestCode).toHaveBeenCalledTimes(1);
   rerender(<SignatureVerificationCard {...props} codeRequested codeEmailDelivered={false} inline />);
   expect(screen.queryByText(/código de seguridad enviado/i)).not.toBeInTheDocument();
@@ -19,5 +19,8 @@ it('guía el envío y la verificación del código sin afirmar la entrega si fal
   expect(screen.getByText(/código de seguridad enviado/i)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Firmar' }));
   expect(props.onVerifyCode).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole('button', { name: 'Reenviar código' })).toHaveClass('border');
+  const resend = screen.getByRole('button', { name: 'Reenviar' });
+  expect(resend).toHaveClass('border');
+  expect(resend.parentElement).toBe(screen.getByRole('textbox', { name: 'Código de verificación' }).parentElement);
+  expect(resend.parentElement).toHaveClass('flex');
 });

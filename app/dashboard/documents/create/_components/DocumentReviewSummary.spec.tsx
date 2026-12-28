@@ -35,7 +35,12 @@ it('resume el documento, la e.firma, las ubicaciones y los testigos', () => {
   expect(screen.getByText('Código de seguridad por correo · Recordatorios diarios')).toBeVisible();
   expect(screen.getByText('2 firmas · Págs. 1, 100')).toBeVisible();
   expect(screen.getByText(/RFC: LOMA900412AB1/)).toBeVisible();
+  const witnessName = screen.getByText('Juan Pérez');
   expect(screen.getByText('juan@example.com')).toBeVisible();
+  const witnessRow = witnessName.parentElement?.parentElement;
+  expect(witnessRow).toHaveTextContent('JP');
+  expect(witnessRow?.querySelector('[aria-hidden="true"]')).toHaveTextContent('JP');
+  expect(witnessName.parentElement).toContainElement(screen.getByText('juan@example.com'));
 });
 
 it('muestra aprobación y créditos biométricos sin incluir el RFC', () => {

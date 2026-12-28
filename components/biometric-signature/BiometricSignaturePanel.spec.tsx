@@ -10,7 +10,8 @@ import BiometricSignaturePanel, {
   isLinkExpiredByTime,
   toBiometricSignatureViewKind,
   type BiometricSigningProps,
-} from './BiometricSignaturePanel';
+} from './BiometricSignaturePanel';
+
 
 const BIOMETRIC_LINK_EXPIRED_MESSAGE = translate(BIOMETRIC_LINK_EXPIRED_MESSAGE_KEY);
 const BIOMETRIC_LINK_RENEWED_MESSAGE = translate(BIOMETRIC_LINK_RENEWED_MESSAGE_KEY);
@@ -85,6 +86,17 @@ describe('BiometricSignaturePanel', () => {
     await userEvent.click(button);
 
     expect(props.onStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('en el flujo guiado muestra Firmar con el icono de firma', async () => {
+    const user = userEvent.setup();
+    const onStart = jest.fn();
+    render(<BiometricSignaturePanel session={null} isLoading={false} geoBlockedReason={null} isRequestingLocation={false} isStarting={false} onStart={onStart} verificationScope="identity" signatureButton />);
+    const button = screen.getByRole('button', { name: 'Firmar' });
+    expect(button.querySelector('.lucide-signature')).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: /acepto/i }));
+    await user.click(button);
+    expect(onStart).toHaveBeenCalledTimes(1);
   });
 
   it('explica qué se compara según el tipo de firmante', () => {

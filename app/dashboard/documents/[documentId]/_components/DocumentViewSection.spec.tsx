@@ -21,7 +21,6 @@ import {
 } from '../_hooks/useBiometricSignature';
 import { useBiometricIdentityCheck } from '../_hooks/useBiometricIdentityCheck';
 import { useAuthStore } from '@/lib/store/useAuthStore';
-import { copyTextToClipboard } from '@/lib/clipboard';
 import type { AuthUser } from '@/lib/store/types/auth-store.types';
 import type { BiometricSignatureSession, DocumentDetail } from '../_requests';
 import {
@@ -112,9 +111,7 @@ jest.mock('react-hot-toast', () => ({
 }));
 // El copiado real (Clipboard API y su respaldo con execCommand) se prueba en lib/clipboard.spec.ts;
 // aquí solo interesa cómo reacciona la sección según haya copiado o no.
-jest.mock('@/lib/clipboard');
 
-const mockedCopyTextToClipboard = copyTextToClipboard as jest.Mock;
 const mockedUseDocumentDetail = useDocumentDetail as jest.Mock;
 const mockedUseDocumentFileUrl = useDocumentFileUrl as jest.Mock;
 const mockedUseSignDocument = useSignDocument as jest.Mock;
@@ -234,7 +231,6 @@ describe('DocumentViewSection', () => {
     mockedToast.mockClear();
     mockedToast.error.mockClear();
     mockedToast.success.mockClear();
-    mockedCopyTextToClipboard.mockReset().mockResolvedValue(true);
     mockGeolocationSuccess();
     useAuthStore.setState({
       user: buildUser({
@@ -547,11 +543,11 @@ describe('DocumentViewSection', () => {
 
     // ...pero rechazar está disponible y abre el formulario de motivo.
     await user.click(
-      screen.getByRole('button', { name: /rechazar documento/i }),
+      screen.getByRole('button', { name: /^rechazar$/i }),
     );
 
     expect(
-      screen.getByPlaceholderText(/explica detalladamente por qué rechazas/i),
+      screen.getByPlaceholderText(/explica el motivo por el que rechazas este documento/i),
     ).toBeInTheDocument();
   });
 
@@ -570,7 +566,7 @@ describe('DocumentViewSection', () => {
     renderWithProviders(<DocumentViewSection documentId="doc-1" />);
 
     expect(
-      screen.queryByRole('button', { name: /rechazar documento/i }),
+      screen.queryByRole('button', { name: /^rechazar$/i }),
     ).not.toBeInTheDocument();
   });
 
@@ -602,15 +598,32 @@ describe('DocumentViewSection', () => {
     renderWithProviders(<DocumentViewSection documentId="doc-1" />);
 
     await user.click(
-      screen.getByRole('button', { name: /rechazar documento/i }),
+      screen.getByRole('button', { name: /^rechazar$/i }),
     );
     await user.type(
-      screen.getByPlaceholderText(/explica detalladamente/i),
+      screen.getByPlaceholderText(/explica el motivo por el que rechazas este documento/i),
       'El documento tiene un error',
     );
     await user.click(screen.getByRole('button', { name: /^confirmar rechazo$/i }));
 
     expect(rejectMutate).toHaveBeenCalledWith('El documento tiene un error');
+  });
+
+  it('rechazo de firma usa el motivo sugerido, valida y permite cerrar con X', async () => {
+    mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: true, canReject: true }), isLoading: false, isError: false });
+    const user = userEvent.setup();
+    renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+    await user.click(screen.getByRole('button', { name: /^rechazar$/i }));
+    const dialog = screen.getByRole('dialog', { name: '¿Rechazar este documento?' });
+    expect(within(dialog).getByText('Si rechazas el documento, el flujo de firma se detendrá.')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar rechazo' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Describe con más detalle');
+    await user.click(within(dialog).getByRole('button', { name: 'Falta información' }));
+    expect(within(dialog).getByLabelText('Motivo del rechazo')).toHaveValue('Falta información: ');
+    expect(within(dialog).getByText('19 / 300')).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(rejectMutate).not.toHaveBeenCalled();
   });
 
   it('mantiene abierto el modal de rechazo hasta pulsar Cancelar', async () => {
@@ -622,10 +635,10 @@ describe('DocumentViewSection', () => {
     const user = userEvent.setup();
     renderWithProviders(<DocumentViewSection documentId="doc-1" />);
 
-    await user.click(screen.getByRole('button', { name: /rechazar documento/i }));
-    const dialog = screen.getByRole('dialog', { name: 'Rechazar documento' });
+    await user.click(screen.getByRole('button', { name: /^rechazar$/i }));
+    const dialog = screen.getByRole('dialog', { name: '¿Rechazar este documento?' });
     expect(within(dialog).getByLabelText('Motivo del rechazo')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: /close|cerrar/i })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Cerrar' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(dialog).toBeVisible();
     const backdrop = document.querySelector('[data-slot="dialog-overlay"]');
@@ -633,7 +646,7 @@ describe('DocumentViewSection', () => {
     await user.click(backdrop as Element);
     expect(dialog).toBeVisible();
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Rechazar documento' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '¿Rechazar este documento?' })).not.toBeInTheDocument());
     expect(rejectMutate).not.toHaveBeenCalled();
   });
 
@@ -688,7 +701,7 @@ describe('DocumentViewSection', () => {
     await user.keyboard('{Escape}');
 
     const reject = screen.getByRole('button', {
-      name: /rechazar documento/i,
+      name: /^rechazar$/i,
     });
 
     expect(reject.closest('[inert]')).toBeNull();
@@ -696,7 +709,7 @@ describe('DocumentViewSection', () => {
     await user.click(reject);
 
     expect(
-      screen.getByPlaceholderText(/explica detalladamente por qué rechazas/i),
+      screen.getByPlaceholderText(/explica el motivo por el que rechazas este documento/i),
     ).toBeInTheDocument();
   });
 
@@ -723,7 +736,7 @@ describe('DocumentViewSection', () => {
     await user.keyboard('{Escape}');
 
     const configure = screen.getByRole('link', {
-      name: /configurar mi firma/i,
+      name: /^configurar$/i,
     });
     expect(configure).toHaveAttribute(
       'href',
@@ -1057,16 +1070,25 @@ describe('DocumentViewSection', () => {
   });
 
   describe('documento en curso para participantes', () => {
-    it('muestra el expediente pendiente para quien participa como testigo, sin inventar evidencia final', () => {
+    it.each([SignatureType.Simple, SignatureType.Fiel, SignatureType.BIOMETRIC])('coloca las acciones antes del visor para firma %s', (mySignatureType) => {
+      useAuthStore.setState({ user: buildUser({ signingCredentialStatus: SigningCredentialStatus.Configured }) });
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: true, myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Pending, mySignatureType }), isLoading: false, isError: false });
+      renderWithProviders(<DocumentViewSection documentId="doc-1" />);
+      const aside = screen.getByRole('complementary');
+      const preview = screen.getByLabelText('Vista previa del documento');
+      expect(preview.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(aside.parentElement).toHaveClass('lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]');
+      expect(screen.queryByText('El proceso de firma aún sigue en curso.')).not.toBeInTheDocument();
+    });
+
+    it('muestra el documento para un testigo sin avisos de estado', async () => {
       mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.PendingSignature, canSign: false, myRole: ParticipantRole.Witness, myStatus: ParticipantStatus.Notified, participants: [{ id: 's1', userId: 'u1', email: 'ana@example.test', name: 'Ana', role: ParticipantRole.Signer, status: ParticipantStatus.Signed, cancellationReason: null }] }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-      expect(screen.getByText('El proceso de firma aún sigue en curso.')).toBeInTheDocument();
-      expect(screen.getByText('Te notificamos sobre este documento.')).toBeInTheDocument();
+      expect(screen.queryByText('El proceso de firma aún sigue en curso.')).not.toBeInTheDocument();
+      expect(screen.queryByText('La evidencia de firma estará disponible al finalizar el proceso.')).not.toBeInTheDocument();
       expect(screen.getByText('Ana')).toBeVisible();
-      expect(screen.getByText('PDF preview: https://minio/file')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Descargar documento' })).toBeInTheDocument();
-      expect(screen.queryByText('Todas las partes han firmado. El proceso ha finalizado.')).not.toBeInTheDocument();
-      expect(screen.queryByRole('heading', { name: 'Expediente de auditoría' })).not.toBeInTheDocument();
+      expect(await screen.findByText('PDF preview: https://minio/file')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Descargar' })).toBeInTheDocument();
       expect(mockedUsePublicDocument).not.toHaveBeenCalled();
     });
 
@@ -1074,43 +1096,39 @@ describe('DocumentViewSection', () => {
       mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: true, myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Pending, mySignatureType: SignatureType.Simple }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
       expect(screen.queryByText('El proceso de firma aún sigue en curso.')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Firmar' })).toBeEnabled();
       expect(mockedUsePublicDocument).not.toHaveBeenCalled();
     });
 
-    it.each([SignatureType.Fiel, SignatureType.Simple])('bloquea la vista de firma %s cuando el participante ya firmó', (mySignatureType) => {
+    it.each([SignatureType.Fiel, SignatureType.Simple])('muestra la vista de espera %s cuando el participante ya firmó', async (mySignatureType) => {
       mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.PendingSignature, canSign: false, myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Signed, mySignatureType }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-      expect(screen.getByText('Tu firma ya quedó registrada. El proceso continúa a la espera de los demás participantes.')).toBeInTheDocument();
-      expect(screen.queryByRole('list', { name: 'Progreso de firma' })).not.toBeInTheDocument();
-      expect(screen.getByLabelText('Vista previa del documento')).toHaveClass('lg:row-start-2');
-      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
-      expect(screen.getByText('PDF preview: https://minio/file')).toBeInTheDocument();
-      expect(screen.queryByText('El proceso de firma aún sigue en curso.')).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Ya firmaste este documento' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Firmar' })).not.toBeInTheDocument();
+      expect(await screen.findByText('PDF preview: https://minio/file')).toBeInTheDocument();
     });
 
-    it.each([SignatureType.Fiel, SignatureType.Simple])('bloquea la firma %s cuando aún no es el turno del participante', (mySignatureType) => {
+    it.each([SignatureType.Fiel, SignatureType.Simple])('no permite firmar %s cuando aún no es el turno', (mySignatureType) => {
       mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: false, myRole: ParticipantRole.Signer, myStatus: ParticipantStatus.Pending, mySignatureType }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-      expect(screen.getByText('Aún no es tu turno para firmar este documento.')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+      expect(screen.queryByText('Aún no es tu turno para firmar este documento.')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Firmar' })).toBeDisabled();
       expect(signMutate).not.toHaveBeenCalled();
     });
 
-    it('muestra la vista final con el aviso correspondiente para documentos rechazados', () => {
+    it('muestra el documento rechazado sin aviso de estado', async () => {
       mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.Rejected, canSign: false, mySignatureType: SignatureType.Fiel }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-      expect(screen.getByText('Este documento no ha sido completado.')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Descargar documento' })).toBeInTheDocument();
-      expect(screen.getByText('PDF preview: https://minio/file')).toBeInTheDocument();
-      expect(screen.queryByText('Todas las partes han firmado. El proceso ha finalizado.')).not.toBeInTheDocument();
+      expect(screen.queryByText('Este documento no ha sido completado.')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Descargar' })).toBeInTheDocument();
+      expect(await screen.findByText('PDF preview: https://minio/file')).toBeInTheDocument();
       expect(mockedUsePublicDocument).not.toHaveBeenCalled();
     });
 
     it('conserva la acción de aprobación para el revisor', () => {
       mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.PendingApproval, canSign: false, myRole: ParticipantRole.Reviewer, myStatus: ParticipantStatus.Pending }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-      expect(screen.getByText('Por aprobar')).toBeInTheDocument();
+      expect(screen.queryByText('Por aprobar')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Aprobar' })).toBeEnabled();
       expect(screen.queryByText('Aún no es tu turno para firmar este documento.')).not.toBeInTheDocument();
     });
@@ -1118,7 +1136,7 @@ describe('DocumentViewSection', () => {
     it('no muestra el aviso de proceso pendiente en un documento cancelado', () => {
       mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.Cancelled, canSign: false }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-      expect(screen.getByText('Este documento fue cancelado.')).toBeInTheDocument();
+      expect(screen.queryByText('Este documento fue cancelado.')).not.toBeInTheDocument();
       expect(screen.queryByText('El proceso de firma aún sigue en curso.')).not.toBeInTheDocument();
     });
   });
@@ -1140,17 +1158,17 @@ describe('DocumentViewSection', () => {
       renderWithProviders(<Harness />);
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
       expect(screen.getByRole('heading', { name: 'Prepara tu FIEL' })).toBeVisible();
-      expect(screen.queryByRole('button', { name: 'Enviar código' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Enviar' })).not.toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Seleccionar archivo .cer de prueba' }));
       await user.click(screen.getByRole('button', { name: 'Seleccionar archivo .key de prueba' }));
       await user.type(screen.getByLabelText('Contraseña de la llave privada'), 'secreto');
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
       expect(screen.getByRole('heading', { name: 'Verifica el código de seguridad' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Firmar' })).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Volver a mi FIEL' }));
+      await user.click(screen.getByRole('button', { name: 'Volver' }));
       expect(screen.getByLabelText('Contraseña de la llave privada')).toHaveValue('secreto');
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
-      await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+      await user.click(screen.getByRole('button', { name: 'Enviar' }));
       await user.type(screen.getByLabelText('Código de verificación'), '123456');
       await user.click(screen.getByRole('button', { name: 'Verificar código' }));
       expect(verify).toHaveBeenCalledWith('123456', expect.objectContaining({ onSuccess: expect.any(Function) }));
@@ -1203,7 +1221,7 @@ describe('DocumentViewSection', () => {
       const user = userEvent.setup();
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
-      await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+      await user.click(screen.getByRole('button', { name: 'Enviar' }));
       await user.type(screen.getByLabelText('Código de verificación'), '123456');
       expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
       await user.click(screen.getByRole('button', { name: 'Firmar' }));
@@ -1219,7 +1237,7 @@ describe('DocumentViewSection', () => {
       const user = userEvent.setup();
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
-      await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+      await user.click(screen.getByRole('button', { name: 'Enviar' }));
       await user.type(screen.getByLabelText('Código de verificación'), '123456');
       await user.click(screen.getByRole('button', { name: 'Firmar' }));
       expect(verify).toHaveBeenCalled();
@@ -1243,7 +1261,7 @@ describe('DocumentViewSection', () => {
       const user = userEvent.setup();
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
-      expect(screen.getByRole('button', { name: 'Enviar código' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Enviar' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Firmar' })).not.toBeInTheDocument();
       expect(signMutate).not.toHaveBeenCalled();
     });
@@ -1287,7 +1305,7 @@ describe('DocumentViewSection', () => {
       expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
       expect(screen.getByRole('complementary')).toHaveClass('lg:col-start-2');
       expect(screen.getByRole('group', { name: 'Progreso de firma' })).toHaveTextContent('PASO 2 DE 3');
-      await user.click(screen.getByRole('button', { name: 'Volver a revisar' }));
+      await user.click(screen.getByRole('button', { name: 'Volver' }));
       expect(screen.getByLabelText('Vista previa del documento')).toBeVisible();
       expect(screen.getByRole('group', { name: 'Progreso de firma' })).toHaveTextContent('PASO 1 DE 3');
     });
@@ -1305,9 +1323,9 @@ describe('DocumentViewSection', () => {
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
       expect(screen.getByText('Confirma tu firma')).toBeVisible();
       expect(preview).toBeVisible();
-      await user.click(screen.getByRole('button', { name: 'Volver a mi FIEL' }));
+      await user.click(screen.getByRole('button', { name: 'Volver' }));
       expect(preview).toBeVisible();
-      await user.click(screen.getByRole('button', { name: 'Volver a revisar' }));
+      await user.click(screen.getByRole('button', { name: 'Volver' }));
       expect(preview).toBeVisible();
     });
 
@@ -1364,148 +1382,23 @@ describe('DocumentViewSection', () => {
       const user = userEvent.setup();
       renderFielDocument();
       await prepareFiel(user);
-      await user.click(screen.getByRole('button', { name: 'Volver a mi FIEL' }));
-      await user.click(screen.getByRole('button', { name: 'Volver a revisar' }));
+      await user.click(screen.getByRole('button', { name: 'Volver' }));
+      await user.click(screen.getByRole('button', { name: 'Volver' }));
       expect(screen.getByRole('heading', { name: 'Revisa el documento' })).toBeInTheDocument();
       expect(signMutate).not.toHaveBeenCalled();
     });
   });
 
   describe('compartir el enlace público', () => {
-    const PUBLIC_URL = `${window.location.origin}/public/documents/doc-1`;
-
-    function renderSignedDocument(status = DocumentStatus.Completed) {
-      mockedUseDocumentDetail.mockReturnValue({
-        data: baseDocument({ status }),
-        isLoading: false,
-        isError: false,
-      });
-      return renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-    }
-
-    it('muestra el expediente para un documento firmado por todos', () => {
-      renderSignedDocument();
-      expect(screen.getByText('Todas las partes han firmado. El proceso ha finalizado.')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Descargar documento' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Descargar documento' }).parentElement).toContainElement(screen.getByRole('button', { name: 'Copiar enlace público' }));
-      expect(screen.getByText('PDF preview: https://minio/file')).toBeInTheDocument();
-      expect(mockedUsePublicDocument).toHaveBeenCalledWith('doc-1', { staleTime: 0 });
-    });
-
-    /**
-     * Con todas las firmas el expediente es el mismo; lo que cambia es el aviso de la
-     * certificación, y en los tres casos dice que todas las partes firmaron.
-     */
-    it.each([
-      [DocumentStatus.CertificationPending, /El documento se encuentra en proceso de certificación/],
-      [DocumentStatus.CertificationFailed, /hubo una pausa en la certificación/],
-    ])('con %s muestra el expediente y el aviso de la certificación', (status, notice) => {
-      renderSignedDocument(status);
-
-      expect(screen.getByText(notice)).toHaveTextContent(/Todas las partes han (firmado|completado su firma)/);
-      expect(screen.getByRole('button', { name: 'Descargar documento' })).toBeInTheDocument();
-    });
-
-    it('genera la URL de la vista pública del documento y la copia al portapapeles', async () => {
+    it.each([DocumentStatus.Completed, DocumentStatus.CertificationPending, DocumentStatus.CertificationFailed, DocumentStatus.PendingSignature])('abre el modal de la lista para %s', async (status) => {
       const user = userEvent.setup();
-      renderSignedDocument();
-
-      await user.click(
-        screen.getByRole('button', { name: /copiar enlace público/i }),
-      );
-
-      await waitFor(() =>
-        expect(mockedCopyTextToClipboard).toHaveBeenCalledWith(PUBLIC_URL),
-      );
-    });
-
-    it('la URL apunta al visor público y no a la ruta autenticada del documento', async () => {
-      const user = userEvent.setup();
-      renderSignedDocument();
-
-      await user.click(
-        screen.getByRole('button', { name: /copiar enlace público/i }),
-      );
-
-      await waitFor(() => expect(mockedCopyTextToClipboard).toHaveBeenCalled());
-      const [copiedUrl] = mockedCopyTextToClipboard.mock.calls[0];
-      expect(copiedUrl).toContain('/public/documents/doc-1');
-      expect(copiedUrl).not.toContain('/dashboard');
-    });
-
-    it('avisa al usuario que el enlace se copió correctamente', async () => {
-      const user = userEvent.setup();
-      renderSignedDocument();
-
-      await user.click(
-        screen.getByRole('button', { name: /copiar enlace público/i }),
-      );
-
-      await waitFor(() =>
-        expect(mockedToast.success).toHaveBeenCalledWith('Enlace copiado'),
-      );
-      expect(
-        await screen.findByRole('button', { name: /copiar enlace público/i }),
-      ).toBeInTheDocument();
-    });
-
-    it('si la copia automática falla, ofrece el enlace para copiarlo manualmente', async () => {
-      mockedCopyTextToClipboard.mockResolvedValue(false);
-      const user = userEvent.setup();
-      renderSignedDocument();
-
-      await user.click(
-        screen.getByRole('button', { name: /copiar enlace público/i }),
-      );
-
-      const field = await screen.findByLabelText(
-        /enlace público del documento/i,
-      );
-      expect(field).toHaveValue(PUBLIC_URL);
-      expect(mockedToast.error).toHaveBeenCalledWith(
-        expect.stringMatching(/cópialo manualmente/i),
-      );
-    });
-
-    it('tras un fallo, reintentar la copia vuelve a intentarlo y confirma si esta vez sí copió', async () => {
-      mockedCopyTextToClipboard.mockResolvedValueOnce(false);
-      const user = userEvent.setup();
-      renderSignedDocument();
-
-      await user.click(
-        screen.getByRole('button', { name: /copiar enlace público/i }),
-      );
-      await screen.findByRole('button', { name: /reintentar copia/i });
-
-      mockedCopyTextToClipboard.mockResolvedValue(true);
-      await user.click(
-        screen.getByRole('button', { name: /reintentar copia/i }),
-      );
-
-      expect(
-        await screen.findByRole('button', { name: /copiar enlace público/i }),
-      ).toBeInTheDocument();
-      // El respaldo manual desaparece al lograrse la copia: ya no hay nada que copiar a mano.
-      expect(
-        screen.queryByLabelText(/enlace público del documento/i),
-      ).not.toBeInTheDocument();
-    });
-
-    it('la acción está disponible aunque el documento siga pendiente de firma', () => {
-      mockedUseDocumentDetail.mockReturnValue({
-        data: baseDocument({
-          status: DocumentStatus.PendingSignature,
-          canSign: true,
-        }),
-        isLoading: false,
-        isError: false,
-      });
+      mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-
-      // En el panel de firma la acción va compacta y se rotula distinto.
-      expect(
-        screen.getByRole('button', { name: /copiar enlace/i }),
-      ).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Compartir' }));
+      const dialog = screen.getByRole('dialog', { name: 'Compartir documento' });
+      expect(within(dialog).getByLabelText('Enlace público del documento')).toHaveValue(`${window.location.origin}/public/documents/doc-1`);
+      expect(within(dialog).getByRole('button', { name: 'Copiar enlace' })).toBeVisible();
+      expect(screen.queryByText(/hubo una pausa en la certificación/)).not.toBeInTheDocument();
     });
   });
 

@@ -27,6 +27,8 @@ export interface DocumentDetail {
   totalPages: number;
   status: DocumentStatus;
   creator: string;
+  /** Correo del creador, cuando lo incluya el servicio de detalle. */
+  creatorEmail?: string | null;
   secureUrl: string;
   expiresIn: number;
   participants: DocumentParticipant[];

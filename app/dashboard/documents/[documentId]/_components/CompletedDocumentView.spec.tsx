@@ -44,10 +44,11 @@ it('presenta la evidencia de cada firmante y permite descargar el documento', as
   const download = jest.fn();
   mockDownload.mockReturnValue({ isPending: false, mutate: download });
   mockEvidence.mockReturnValue({ data: evidence, isLoading: false, isError: false });
-  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
-  expect(screen.getByText('Todas las partes han firmado. El proceso ha finalizado.')).toBeInTheDocument();
+  render(<CompletedDocumentView document={document} file={file} />);
+  expect(screen.queryByText('Todas las partes han firmado. El proceso ha finalizado.')).not.toBeInTheDocument();
   expect(screen.getByText('Vista del PDF')).toBeInTheDocument();
-  expect(screen.getByText('Constancia NOM-151 disponible.')).toBeInTheDocument();
+  expect(screen.getByText('Vista del PDF').compareDocumentPosition(screen.getByRole('complementary', { name: 'Expediente del documento' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByText(/Certificado NOM-151 emitido el/)).toBeInTheDocument();
   expect(screen.getByText('hash-del-documento')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Ver información de Ana Cepeda' }));
   const dialog = screen.getByRole('dialog', { name: 'Información del firmante' });
@@ -63,7 +64,7 @@ it('muestra la evidencia del firmante seleccionado', async () => {
   const user = userEvent.setup();
   const otherSigner = { ...evidence.signers[0], id: 'signer-2', name: 'Luis Sosa', certificateSerialNumber: 'serie-456' };
   mockEvidence.mockReturnValue({ data: { ...evidence, signers: [...evidence.signers, otherSigner] }, isLoading: false, isError: false });
-  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
+  render(<CompletedDocumentView document={document} file={file} />);
   await user.click(screen.getByRole('button', { name: 'Ver información de Luis Sosa' }));
   const dialog = screen.getByRole('dialog', { name: 'Información del firmante' });
   expect(within(dialog).getByText('Luis Sosa')).toBeVisible();
@@ -75,8 +76,8 @@ it('distingue la constancia pendiente y permite consultar si ya está disponible
   const user = userEvent.setup();
   const refetch = jest.fn();
   mockEvidence.mockReturnValue({ data: { ...evidence, sealingPending: true, conservationRecord: null, sealEvidence: { integrityFileBase64: null, timestampFileBase64: null } }, isLoading: false, isError: false, refetch });
-  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
-  expect(screen.getByText('La constancia de conservación está pendiente de emitirse.')).toBeInTheDocument();
+  render(<CompletedDocumentView document={document} file={file} />);
+  expect(screen.queryByText('La constancia de conservación está pendiente de emitirse.')).not.toBeInTheDocument();
   expect(screen.queryByText('Constancia NOM-151 disponible.')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Actualizar constancia' }));
   expect(refetch).toHaveBeenCalledTimes(1);
@@ -84,8 +85,8 @@ it('distingue la constancia pendiente y permite consultar si ya está disponible
 
 it('no muestra evidencia como disponible si la respuesta pública aún no está completada', () => {
   mockEvidence.mockReturnValue({ data: { ...evidence, isCompleted: false }, isLoading: false, isError: false, refetch: jest.fn() });
-  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
-  expect(screen.getByText('La información de verificación aún no está disponible.')).toBeInTheDocument();
+  render(<CompletedDocumentView document={document} file={file} />);
+  expect(screen.getByRole('button', { name: 'Actualizar información' })).toBeInTheDocument();
   expect(screen.queryByText('Constancia NOM-151 disponible.')).not.toBeInTheDocument();
   expect(screen.getByText('Vista del PDF')).toBeInTheDocument();
 });
@@ -94,7 +95,7 @@ it('conserva el documento y permite reintentar si falla la consulta del expedien
   const user = userEvent.setup();
   const refetch = jest.fn();
   mockEvidence.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch });
-  render(<CompletedDocumentView document={document} file={file} shareAction={null} />);
+  render(<CompletedDocumentView document={document} file={file} />);
   expect(screen.getByText('Vista del PDF')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Reintentar' }));
   expect(refetch).toHaveBeenCalledTimes(1);

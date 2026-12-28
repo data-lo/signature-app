@@ -2,6 +2,7 @@ import type { MessageKey } from '@/lib/i18n/global-translator';
 import { useTranslations } from 'next-intl';
 import { ParticipantRole, ParticipantStatus } from '@/lib/enums/document';
 import type { DocumentParticipant } from '../_requests';
+import { signerColors } from '../../create/_components/signer-colors';
 
 const STATUS_LABELS: Record<ParticipantStatus, MessageKey> = {
   [ParticipantStatus.Pending]: 'documentDetail.participantStatus.PENDING',
@@ -9,13 +10,6 @@ const STATUS_LABELS: Record<ParticipantStatus, MessageKey> = {
   [ParticipantStatus.Signed]: 'documentDetail.participantStatus.SIGNED',
   [ParticipantStatus.Rejected]: 'documentDetail.participantStatus.REJECTED',
   [ParticipantStatus.Notified]: 'documentDetail.participantStatus.NOTIFIED',
-};
-
-const ROLE_LABELS: Record<ParticipantRole, MessageKey> = {
-  [ParticipantRole.Signer]: 'documentDetail.participantRole.SIGNER',
-  [ParticipantRole.Reviewer]: 'documentDetail.participantRole.REVIEWER',
-  [ParticipantRole.Witness]: 'documentDetail.participantRole.WITNESS',
-  [ParticipantRole.Creator]: 'documentDetail.participantRole.CREATOR',
 };
 
 const STATUS_CLASSES: Record<ParticipantStatus, string> = {
@@ -35,41 +29,38 @@ export default function DocumentParticipantsCard({
   participants,
 }: DocumentParticipantsCardProps) {
   const t = useTranslations();
+  const groups = [
+    { role: ParticipantRole.Signer, label: 'documentCreate.participants.signersHeading' },
+    { role: ParticipantRole.Witness, label: 'documentCreate.participants.witnessesHeading' },
+    { role: ParticipantRole.Reviewer, label: 'documentDetail.participantGroups.reviewers' },
+    { role: ParticipantRole.Creator, label: 'documentDetail.participantGroups.creators' },
+  ] as const;
   return (
     <section aria-label={t('documentDetail.participants')} className="rounded-xl border bg-card p-5">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('documentDetail.participantsCount', { count: participants.length })}</h2>
-      <div className="mt-1 divide-y divide-border">
-        {participants.map((participant) => (
-          <div
-            key={participant.id}
-            data-slot="participant"
-            className="flex items-center gap-3 py-3"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-foreground">
-                {participant.name}
-                <span className="block text-xs font-normal text-muted-foreground">
-                  {t(ROLE_LABELS[participant.role])}
-                </span>
-              </p>
-              {participant.taxId && (
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  RFC: {participant.taxId}
-                </p>
-              )}
-              {participant.cancellationReason && (
-                <p className="mt-1 text-xs text-destructive">
-                  {participant.cancellationReason}
-                </p>
-              )}
+      <div className="space-y-5">
+        {groups.map(({ role, label }) => {
+          const members = participants.filter((participant) => participant.role === role);
+          if (!members.length) return null;
+          return <section key={role} aria-label={t(label, { count: members.length })}>
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(label, { count: members.length })}</h2>
+            <div className="divide-y divide-border/70">
+              {members.map((participant, index) => {
+                const names = participant.name.trim().split(/\s+/).filter(Boolean);
+                const initials = [names[0], names.length > 1 ? names[names.length - 1] : ''].map((part) => Array.from(part ?? '')[0] ?? '').join('').toLocaleUpperCase('es-MX');
+                return <div key={participant.id} data-slot="participant" className="flex flex-wrap items-center gap-3 py-4">
+                  <span aria-hidden="true" style={role === ParticipantRole.Signer ? signerColors(index).surface : undefined} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground">{initials}</span>
+                  <div className="min-w-0 flex-1 basis-32">
+                    <p className="break-words text-sm font-semibold text-foreground">{participant.name}</p>
+                    {participant.email && <p className="mt-1 break-all text-sm text-muted-foreground">{participant.email}</p>}
+                    {participant.taxId && <p className="mt-0.5 text-xs text-muted-foreground">RFC: {participant.taxId}</p>}
+                    {participant.cancellationReason && <p className="mt-1 text-xs text-destructive">{participant.cancellationReason}</p>}
+                  </div>
+                  <span className={`shrink-0 rounded-sm border px-2 py-0.5 text-xs font-medium ${STATUS_CLASSES[participant.status]}`}>{t(STATUS_LABELS[participant.status])}</span>
+                </div>;
+              })}
             </div>
-            <span
-              className={`shrink-0 rounded-sm border px-2 py-0.5 text-xs font-medium ${STATUS_CLASSES[participant.status]}`}
-            >
-              {t(STATUS_LABELS[participant.status])}
-            </span>
-          </div>
-        ))}
+          </section>;
+        })}
       </div>
     </section>
   );

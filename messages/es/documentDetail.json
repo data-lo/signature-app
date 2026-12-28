@@ -62,7 +62,17 @@
     "signers": "Firmantes",
     "signerCount": "{count, plural, one {# firmante} other {# firmantes}}",
     "viewSignerInformation": "Ver información de {name}",
-    "signerEvidence": "Consulta la evidencia de firma de {name}."
+    "signerEvidence": "Consulta la evidencia de firma de {name}.",
+    "moreFiles": "Más archivos",
+    "finished": "Finalizado",
+    "hash": "Hash SHA-256",
+    "certificateHeading": "Certificado NOM-151 (TSA)",
+    "copyId": "Copiar ID",
+    "copyHash": "Copiar hash",
+    "copy": "Copiar",
+    "copySuccess": "Se ha copiado el dato",
+    "copyError": "No se ha podido copiar el dato",
+    "certificateIssued": "Certificado NOM-151 emitido el"
   },
   "info": {
     "title": "Información del documento",
@@ -101,7 +111,12 @@
     "preparingDownload": "Preparando descarga...",
     "download": "Descargar documento",
     "requestedBy": "Solicitado por {creator}",
-    "signingMethod": "Método de firma: {method, select, FIEL {FIEL} BIOMETRIC {biométrica} other {simple}}"
+    "signingMethod": "Método de firma: {method, select, FIEL {FIEL} BIOMETRIC {biométrica} other {simple}}",
+    "signatureTypes": {
+      "SIMPLE": "Firma simple",
+      "FIEL": "FIEL",
+      "BIOMETRIC": "Firma biométrica"
+    }
   },
   "loading": "Cargando documento...",
   "preview": {
@@ -155,22 +170,22 @@
     "NOTIFIED": "Te notificamos sobre este documento."
   },
   "reject": {
-    "dialogDescription": "Explica el motivo por el que rechazas este documento.",
+    "dialogDescription": "Si rechazas el documento, el flujo de firma se detendrá.",
     "reason": "Motivo del rechazo",
-    "placeholder": "Explica detalladamente por qué rechazas este documento."
+    "placeholder": "Explica el motivo por el que rechazas este documento."
   },
   "guided": {
     "label": "Firma guiada",
     "progress": "Progreso de firma",
     "reviewTitle": "Revisa el documento",
-    "reviewFiel": "Lee el contenido y verifica que sea correcto. Cuando termines, continúa para preparar tu firma.",
+    "reviewFiel": "Revisa que el contenido sea correcto y continúa para preparar tu e.firma. Asegúrate de tener tu certificado vigente antes de avanzar.",
     "fielValid": "Asegúrate de contar con tu e.firma vigente antes de continuar.",
     "prepareFiel": "Prepara tu FIEL",
     "prepareFielDescription": "Selecciona tus archivos e ingresa la contraseña de tu llave privada.",
     "privateKeyPassword": "Contraseña de la llave privada",
-    "backToReview": "Volver a revisar",
+    "backToReview": "Volver",
     "verifyCode": "Verifica el código de seguridad",
-    "backToFiel": "Volver a mi FIEL",
+    "backToFiel": "Volver",
     "confirmTitle": "Confirma tu firma",
     "locationNotice": "Al confirmar, pediremos tu ubicación como evidencia para completar la firma.",
     "reviewConfirm": "Lee el contenido y verifica que sea correcto. Cuando termines, continúa para confirmar tu firma.",
@@ -178,7 +193,8 @@
     "locationBlocked": "No se puede firmar sin tu ubicación: {reason}. Habilita el permiso y vuelve a intentarlo.",
     "aboutToSignFiel": "Estás por firmar <strong>{fileName}</strong> con tu FIEL.",
     "aboutToSignSimple": "Estás por firmar <strong>{fileName}</strong> con tu firma simple.",
-    "aboutToSignBiometric": "Estás por firmar <strong>{fileName}</strong> con tu firma biométrica."
+    "aboutToSignBiometric": "Estás por firmar <strong>{fileName}</strong> con tu firma biométrica.",
+    "reviewConfirmSimple": "Verifica que todo esté bien antes de firmar; cuando estés listo, continúa."
   },
   "pendingNotice": {
     "rejected": "Este documento no ha sido completado.",
@@ -210,12 +226,12 @@
     "authorizeTitle": "Autoriza tu firma con código de validación",
     "authorizeDescription": "Te enviaremos un código para validar tu firma",
     "sending": "Enviando código...",
-    "send": "Enviar código",
+    "send": "Enviar",
     "validate": "Validar mi firma",
     "codeLabel": "Código de verificación",
     "verifying": "Verificando...",
     "verify": "Verificar código",
-    "resend": "Reenviar código",
+    "resend": "Reenviar",
     "undelivered": "El código quedó generado, pero no pudimos enviarte el correo. Intenta reenviarlo o pide apoyo a quien te compartió el documento."
   },
   "cancel": "Cancelar",
@@ -231,7 +247,7 @@
   "participantStatus": {
     "PENDING": "Pendiente",
     "APPROVED": "Aprobado",
-    "SIGNED": "Firmado",
+    "SIGNED": "Firmó",
     "REJECTED": "Rechazado",
     "NOTIFIED": "Notificado"
   },
@@ -274,6 +290,17 @@
   "setupRequired": {
     "eyebrow": "Requisito previo",
     "title": "Configura tu firma",
-    "description": "Para firmar con Firma Grafo guarda tu firma una sola vez. Al terminar volverás aquí."
+    "description": "Registra tu Firma Grafo una sola vez para poder firmar. Al terminar, volverás automáticamente aquí.",
+    "configure": "Configurar"
+  },
+  "waiting": {
+    "progress": "En proceso · {signed} de {total}",
+    "title": "Ya firmaste este documento",
+    "remaining": "{count, plural, one {Falta la firma de # participante para finalizar el proceso.} other {Faltan las firmas de # participantes para finalizar el proceso.}}",
+    "updating": "El proceso continúa mientras se actualiza el estado de los participantes."
+  },
+  "participantGroups": {
+    "reviewers": "Aprobadores ({count})",
+    "creators": "Creadores ({count})"
   }
 }
