@@ -31,12 +31,14 @@ const STATUS_CLASSES: Record<ParticipantStatus, string> = {
 interface DocumentParticipantsCardProps {
   participants: DocumentParticipant[];
   showStatus?: boolean;
+  compact?: boolean;
 }
 
 /** Quién participa en el documento, con su rol y en qué estatus va cada uno. */
 export default function DocumentParticipantsCard({
   participants,
   showStatus = true,
+  compact = false,
 }: DocumentParticipantsCardProps) {
   const t = useTranslations();
   return (
@@ -46,19 +48,19 @@ export default function DocumentParticipantsCard({
           <div
             key={participant.id}
             data-slot="participant"
-            className="flex items-center gap-3 px-4 py-3"
+            className={`flex items-center gap-3 py-3 ${compact ? "px-0" : "px-4"}`}
           >
-            <div
+            {!compact && <div
               aria-hidden
               className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary"
             >
               {nameInitials(participant.name)}
-            </div>
+            </div>}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-foreground">
                 {participant.name}
-                <span className="font-normal text-muted-foreground">
-                  {' · '}
+                <span className={compact ? "block text-xs font-normal text-muted-foreground" : "font-normal text-muted-foreground"}>
+                  {!compact && ' · '}
                   {t(ROLE_LABELS[participant.role])}
                 </span>
               </p>
@@ -74,7 +76,7 @@ export default function DocumentParticipantsCard({
               )}
             </div>
             {showStatus && <span
-              className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+              className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium ${
                 participant.status === ParticipantStatus.Pending
                   ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
                   : `bg-muted ${STATUS_CLASSES[participant.status]}`

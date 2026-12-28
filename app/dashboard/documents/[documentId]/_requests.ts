@@ -32,6 +32,8 @@ export interface DocumentDetail {
   participants: DocumentParticipant[];
   myRole: ParticipantRole | null;
   myStatus: ParticipantStatus | null;
+  /** Tipo de firma del documento, cuando el servicio lo incluye en el detalle. */
+  signatureType?: SignatureType | null;
   mySignatureType: SignatureType | null;
   canSign: boolean;
   canReject: boolean;

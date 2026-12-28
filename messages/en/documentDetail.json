@@ -75,7 +75,16 @@
     "rejectDescription": "The document will be returned to the requester. Participants will not receive a signing request.",
     "confirmReject": "Confirm rejection",
     "approving": "Approving...",
-    "approve": "Approve"
+    "approve": "Approve",
+    "eyebrow": "PRIOR APPROVAL",
+    "status": "Awaiting approval",
+    "technical": "Technical details",
+    "expand": "Expand viewer",
+    "collapse": "Restore viewer",
+    "by": "By {creator}",
+    "pages": "{count, plural, one {# page} other {# pages}}",
+    "download": "Download",
+    "signatureUnavailable": "Signature type unavailable"
   },
   "rejecting": "Rejecting...",
   "header": {
@@ -237,7 +246,7 @@
     "copying": "Copying link...",
     "copied": "Link copied",
     "retry": "Retry copy",
-    "copyPublic": "Copy public link",
+    "copyPublic": "Share",
     "copy": "Copy link",
     "copyFailed": "We couldn't copy the link automatically. Select it and copy it manually:",
     "copyFailedToast": "We couldn't copy the link automatically. Copy it manually.",
@@ -246,5 +255,10 @@
   "validation": {
     "rejectionReasonTooShort": "Describe the reason for rejection in more detail",
     "fielPasswordRequired": "The FIEL password is required"
+  },
+  "breadcrumb": {
+    "approve": "Approve document",
+    "sign": "Sign document",
+    "view": "View document"
   }
 }

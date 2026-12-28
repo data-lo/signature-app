@@ -60,12 +60,13 @@ export default function DocumentApprovalActions({
   return (
     <section
       aria-labelledby="document-approval-title"
-      className="flex flex-col gap-3 rounded-lg border border-border p-4"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
     >
       <div className="flex flex-col gap-1">
+        <p className="text-xs font-semibold tracking-wider text-primary">{t('approval.eyebrow')}</p>
         <h2
           id="document-approval-title"
-          className="text-sm font-medium text-foreground"
+          className="text-base font-semibold text-foreground"
         >
           {t('approval.title')}
         </h2>

@@ -68,14 +68,23 @@
     "pages": "Número de páginas"
   },
   "approval": {
-    "title": "Este documento requiere tu aprobación",
-    "description": "Hasta que lo apruebes, los firmantes no reciben la solicitud ni pueden firmarlo.",
+    "title": "Revisa y aprueba este documento",
+    "description": "¿Nos ayudas a revisarlo y aprobarlo? En cuanto lo hagas, los firmantes recibirán la invitación para firmar.",
     "reasonOptional": "Motivo del rechazo (opcional)",
     "reasonPlaceholder": "Explica qué hay que corregir antes de volver a enviarlo.",
     "rejectDescription": "El documento se devolverá al solicitante y los participantes no recibirán la solicitud de firma.",
     "confirmReject": "Confirmar rechazo",
     "approving": "Aprobando...",
-    "approve": "Aprobar"
+    "approve": "Aprobar",
+    "eyebrow": "APROBACIÓN PREVIA",
+    "status": "Por aprobar",
+    "technical": "Detalles técnicos",
+    "expand": "Ampliar visor",
+    "collapse": "Reducir visor",
+    "by": "Por {creator}",
+    "pages": "{count, plural, one {# página} other {# páginas}}",
+    "download": "Descargar",
+    "signatureUnavailable": "Tipo de firma no disponible"
   },
   "rejecting": "Rechazando...",
   "header": {
@@ -237,7 +246,7 @@
     "copying": "Copiando enlace...",
     "copied": "Enlace copiado",
     "retry": "Reintentar copia",
-    "copyPublic": "Copiar enlace público",
+    "copyPublic": "Compartir",
     "copy": "Copiar enlace",
     "copyFailed": "No pudimos copiar el enlace automáticamente. Selecciónalo y cópialo manualmente:",
     "copyFailedToast": "No pudimos copiar el enlace automáticamente. Cópialo manualmente.",
@@ -246,5 +255,10 @@
   "validation": {
     "rejectionReasonTooShort": "Describe con más detalle el motivo del rechazo",
     "fielPasswordRequired": "La contraseña de FIEL es requerida"
+  },
+  "breadcrumb": {
+    "approve": "Aprobar documento",
+    "sign": "Firmar documento",
+    "view": "Ver documento"
   }
 }

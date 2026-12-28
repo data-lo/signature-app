@@ -43,7 +43,7 @@ export default function CompletedDocumentView({ document, file, shareAction }: P
       {/* Estado general (Completado, o la certificación en proceso / que requiere atención) y la
         participación de quien mira, por separado. Los tres estados dicen que firmaron todos. */}
       <DocumentStatusSummary document={document} />
-      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start">
         <section aria-label={t('completed.signedDocument')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} fileName={document.fileName} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
         <aside aria-label={t('completed.record')} className="flex min-w-0 flex-col gap-4">
           {evidence.isLoading && <p role="status" className="text-sm text-muted-foreground">{t('completed.loadingRecord')}</p>}

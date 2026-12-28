@@ -12,7 +12,8 @@ import { getDocumentApproversRequest } from '../_requests';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { MISSING_FILE_MESSAGE as MISSING_FILE_MESSAGE_KEY } from '../_section-rules';
 import { NO_APPROVERS_MESSAGE as NO_APPROVERS_MESSAGE_KEY } from './ApproverUserField';
-import { SMART_SEARCH_UNAVAILABLE_MESSAGE as SMART_SEARCH_UNAVAILABLE_MESSAGE_KEY } from './SmartSearchCard';
+import { SMART_SEARCH_UNAVAILABLE_MESSAGE as SMART_SEARCH_UNAVAILABLE_MESSAGE_KEY } from './SmartSearchCard';
+
 
 const MISSING_FILE_MESSAGE = translate(MISSING_FILE_MESSAGE_KEY);
 const NO_APPROVERS_MESSAGE = translate(NO_APPROVERS_MESSAGE_KEY);
@@ -298,7 +299,7 @@ describe('CreateDocumentView', () => {
       const form = preview.closest('form');
       const layout = form?.className;
       const stepSection = screen.getByRole('region', { name: 'Carga el documento' });
-      expect(form).toHaveClass('grid-cols-1', '@min-[960px]/document-create:grid-cols-2');
+      expect(form).toHaveClass('grid-cols-1', '@min-[960px]/document-create:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]');
       expect(stepSection.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(preview).toBeVisible();
 

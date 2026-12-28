@@ -38,7 +38,7 @@ export default function SidebarProfile() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={name} title={name} render={<Button isLoading={isSwitching || logout.isPending} loadingText={isSwitching ? accountT('switching') : t('navigation.loggingOut')} variant="ghost" size="lg" fullWidth className="px-2 text-left group-data-[collapsible=icon]:p-0" />}>
+      <DropdownMenuTrigger aria-label={name} title={name} render={<Button isLoading={isSwitching || logout.isPending} loadingText={isSwitching ? accountT('switching') : t('navigation.loggingOut')} variant="ghost" size="lg" fullWidth className="px-2 text-left group-data-[collapsible=icon]:px-2" />}>
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#304f8d] text-sm font-semibold text-white group-data-[collapsible=icon]:size-8">{initials}</span>
         <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
           <span className="block truncate text-sm font-semibold">{name}</span>

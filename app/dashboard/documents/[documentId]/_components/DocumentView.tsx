@@ -224,8 +224,8 @@ export default function DocumentView({
 
   return (
     <PageContainer className={guidedSigning
-      ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start xl:grid-cols-[minmax(0,1fr)_520px]'
-      : 'grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-start'}>
+      ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start'
+      : 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] lg:items-start'}>
       <PageHeader className="lg:col-span-2" actions={<DocumentHeaderActions documentId={document.id} canDownload={Boolean(file.url) && !needsSimpleSignatureSetup} />} title={document.fileName} description={<>{t('header.requestedBy', { creator: document.creator })}{guidedSigning && !guidedLegacy && ` · ${t('header.signingMethod', { method: guidedFiel ? 'FIEL' : guidedBiometric ? 'BIOMETRIC' : 'SIMPLE' })}`}</>} />
       {!guidedSigning && <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>}
       {/**

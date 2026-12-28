@@ -1,13 +1,15 @@
-import { renderWithProviders, screen } from '@/test-utils';
+import { fireEvent, renderWithProviders, screen } from '@/test-utils';
 import DashboardBreadcrumbs from './DashboardBreadcrumbs';
 import { useDocumentDetail } from '../documents/[documentId]/_hooks/useDocumentDetail';
 
 const mockUsePathname = jest.fn();
+const mockToggleSidebar = jest.fn();
 
 jest.mock('next/navigation', () => ({
   usePathname: () => mockUsePathname(),
 }));
 jest.mock('../documents/[documentId]/_hooks/useDocumentDetail');
+jest.mock('@/components/ui/sidebar', () => ({ useSidebar: () => ({ open: true, toggleSidebar: mockToggleSidebar }) }));
 
 const mockedUseDocumentDetail = useDocumentDetail as jest.Mock;
 
@@ -76,10 +78,10 @@ describe('DashboardBreadcrumbs', () => {
     it('mantiene la barra fija debajo del menú móvil', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents/create');
       const { container } = renderWithProviders(<DashboardBreadcrumbs />);
-      expect(container.firstChild).toHaveClass('sticky', 'top-16', 'md:top-0', 'bg-background', 'border-b');
+      expect(container.firstChild).toHaveClass('sticky', 'top-16', 'md:top-0', 'bg-card', 'border-b');
     });
 
-    it('en el detalle de un documento muestra "Documentos / [nombre]" con el padre enlazado al listado', () => {
+    it('en el detalle de un documento muestra "Documentos / Ver documento" con el padre enlazado al listado', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents/doc-1');
       mockedUseDocumentDetail.mockReturnValue({
         data: { fileName: 'contrato.pdf' },
@@ -91,10 +93,27 @@ describe('DashboardBreadcrumbs', () => {
         'href',
         '/dashboard/documents',
       );
-      expect(screen.getByText('contrato.pdf')).toHaveAttribute(
+      expect(screen.getByText('Ver documento')).toHaveAttribute(
         'aria-current',
         'page',
       );
+    });
+
+    it.each([
+      [{ status: 'PENDING_APPROVAL', myRole: 'REVIEWER', myStatus: 'PENDING' }, 'Aprobar documento'],
+      [{ canSign: true }, 'Firmar documento'],
+    ])('muestra la acción disponible en el detalle', (data, label) => {
+      mockUsePathname.mockReturnValue('/dashboard/documents/doc-1');
+      mockedUseDocumentDetail.mockReturnValue({ data });
+      renderWithProviders(<DashboardBreadcrumbs />);
+      expect(screen.getByText(label)).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('permite ampliar el visor desde el encabezado', () => {
+      mockUsePathname.mockReturnValue('/dashboard/documents/doc-1');
+      renderWithProviders(<DashboardBreadcrumbs />);
+      fireEvent.click(screen.getByRole('button', { name: 'Ampliar visor' }));
+      expect(mockToggleSidebar).toHaveBeenCalled();
     });
 
     it('mientras el documento no cargó, muestra una etiqueta genérica en vez del id crudo', () => {

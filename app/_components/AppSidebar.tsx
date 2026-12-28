@@ -450,7 +450,7 @@ export default function AppSidebar() {
   );
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible={/^\/dashboard\/documents\/(?!create$)[^/]+$/.test(pathname) ? "offcanvas" : "icon"}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -459,7 +459,7 @@ export default function AppSidebar() {
               // Con la barra contraída el texto desaparece: el tooltip y el `aria-label` del
               // enlace siguen diciendo "Firmalo".
               tooltip={BRAND_NAME}
-              className="group-data-[collapsible=icon]:justify-center"
+              className="group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center"
               // La marca lleva al inicio del producto: el listado de documentos. Antes apuntaba
               // al alta, cuando crear era una entrada de menú por derecho propio.
               render={
@@ -511,7 +511,7 @@ export default function AppSidebar() {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
-                      className="h-10 rounded-md px-3 text-sm hover:text-sidebar-accent-foreground data-active:text-sidebar-accent-foreground [&>svg]:size-[18px] group-data-[collapsible=icon]:[&>svg]:size-4"
+                      className="h-10 rounded-md px-3 text-sm hover:text-sidebar-accent-foreground data-active:text-sidebar-accent-foreground [&>svg]:size-[18px] group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:hidden group-data-[collapsible=icon]:[&>svg]:size-5"
                       isActive={item.label === activeItemLabel}
                       tooltip={t(item.label as never)}
                       render={
@@ -556,7 +556,7 @@ export default function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              className="h-10 rounded-md px-3 text-sm text-[#505660] hover:bg-emerald-50 hover:text-emerald-700 dark:text-[#a6afbd] dark:hover:bg-emerald-950 dark:hover:text-emerald-300"
+              className="h-10 rounded-md px-3 text-sm text-[#505660] hover:bg-emerald-50 hover:text-emerald-700 dark:text-[#a6afbd] dark:hover:bg-emerald-950 dark:hover:text-emerald-300 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:hidden group-data-[collapsible=icon]:[&>svg]:size-5"
               tooltip={t('navigation.supportTooltip')}
               render={
                 <a

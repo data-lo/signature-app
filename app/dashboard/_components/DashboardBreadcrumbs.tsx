@@ -1,6 +1,9 @@
 'use client';
 
 import { Fragment } from 'react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useSidebar } from '@/components/ui/sidebar';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -15,6 +18,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import { cn } from '@/lib/utils';
 import { useDocumentDetail } from '../documents/[documentId]/_hooks/useDocumentDetail';
+import { DocumentStatus, ParticipantRole, ParticipantStatus } from '@/lib/enums/document';
 import { DASHBOARD_PAGES } from '../_config/page-headings';
 
 interface Crumb {
@@ -76,11 +80,19 @@ function useCrumbs(pathname: string): Crumb[] {
   if (documentId) {
     return [
       DOCUMENTS_PARENT_CRUMB,
-      { label: document?.fileName ?? 'navigation.documentDetail' },
+      { label: document ? (document.status === DocumentStatus.PendingApproval && document.myRole === ParticipantRole.Reviewer && document.myStatus === ParticipantStatus.Pending ? 'documentDetail.breadcrumb.approve' : document.canSign ? 'documentDetail.breadcrumb.sign' : 'documentDetail.breadcrumb.view') : 'navigation.documentDetail' },
     ];
   }
 
   return subpageCrumbs ?? [];
+}
+
+function DocumentViewerToggle() {
+  const t = useTranslations('documentDetail.approval');
+  const { open, toggleSidebar } = useSidebar();
+  return <Button type="button" variant="ghost" size="sm" className="ml-auto hidden md:inline-flex" onClick={toggleSidebar} aria-expanded={open}>
+    {open ? <PanelLeftClose /> : <PanelLeftOpen />}{t(open ? 'expand' : 'collapse')}
+  </Button>;
 }
 
 /**
@@ -108,7 +120,7 @@ export default function DashboardBreadcrumbs() {
   return (
     <div
       className={cn(
-        'sticky top-16 z-20 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-background px-6 py-3 sm:flex-nowrap md:top-0',
+        'sticky top-16 z-20 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-6 py-3 sm:flex-nowrap md:top-0',
       )}
     >
       {hasCrumbs && (
@@ -142,7 +154,7 @@ export default function DashboardBreadcrumbs() {
           </BreadcrumbList>
         </Breadcrumb>
       )}
-
+      {DOCUMENT_DETAIL_PATTERN.test(pathname) && pathname !== DASHBOARD_PAGES.documentCreate.href && <DocumentViewerToggle />}
     </div>
   );
 }

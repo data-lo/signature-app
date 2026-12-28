@@ -174,7 +174,7 @@ export default function CreateDocumentView({
             }
             createDocumentForm.handleSubmit(event);
           }}
-          className="mt-6 grid min-w-0 grid-cols-1 items-start gap-6 @min-[960px]/document-create:grid-cols-2"
+          className="mt-6 grid min-w-0 grid-cols-1 items-start gap-6 @min-[960px]/document-create:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]"
         >
           <div className="flex min-w-0 flex-col gap-4 @min-[960px]/document-create:col-start-2 @min-[960px]/document-create:row-start-1">
             <section aria-labelledby="create-step-title" className={cn('border border-border bg-card shadow-sm', step > 0 ? 'rounded-2xl p-6 sm:p-8' : 'rounded-xl p-5 sm:p-6')}>
