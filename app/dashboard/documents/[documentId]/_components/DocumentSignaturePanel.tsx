@@ -14,8 +14,6 @@ import BiometricSignaturePanel, {
   type BiometricSigningProps,
 } from '@/components/biometric-signature/BiometricSignaturePanel';
 import AdvancedSignaturePreparation from './AdvancedSignaturePreparation';
-import ShareDocumentLinkAction from './ShareDocumentLinkAction';
-import type { ShareLinkStatus } from '../_hooks/useShareDocumentLink';
 
 export interface DocumentSigningProps {
   /** Motivo por el que la ubicación no pudo obtenerse; bloquea la firma hasta corregirlo. */
@@ -46,13 +44,7 @@ interface DocumentSignaturePanelProps {
    */
   biometricIdentityRequired?: boolean;
   onRejectClick: () => void;
-  /** Acción secundaria: acompaña la firma para mantener el flujo en un único panel. */
-  share: {
-    status: ShareLinkStatus;
-    publicUrl: string | null;
-    onShare: () => void;
-    onDismissFallback: () => void;
-  };
+
 }
 
 /** Título del aviso de firma biométrica sin identidad verificada. */
@@ -99,7 +91,6 @@ export default function DocumentSignaturePanel({
   biometric,
   biometricIdentityRequired = false,
   onRejectClick,
-  share,
 }: DocumentSignaturePanelProps) {
   const t = useTranslations('documentDetail');
   const tr = useTranslate();
@@ -193,7 +184,6 @@ export default function DocumentSignaturePanel({
         )}
       </div>
 
-      <ShareDocumentLinkAction {...share} compact />
 
       {/*
         "Rechazar documento" vive FUERA del bloque inerte, y fuera también del bloque que exige

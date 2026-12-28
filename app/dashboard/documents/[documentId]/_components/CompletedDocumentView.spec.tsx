@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { renderWithProviders as render } from '@/test-utils';
 import userEvent from '@testing-library/user-event';
 import { DocumentStatus, ParticipantRole, ParticipantStatus, SignatureType } from '@/lib/enums/document';
 import type { DocumentDetail } from '../_requests';
@@ -54,7 +55,7 @@ it('presenta la evidencia de cada firmante y permite descargar el documento', as
   expect(within(dialog).getByText('serie-123')).toBeVisible();
   await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
   expect(screen.queryByRole('dialog', { name: 'Información del firmante' })).not.toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Descargar documento' }));
+  await user.click(screen.getByRole('button', { name: 'Descargar' }));
   expect(download).toHaveBeenCalledWith('doc-1');
 });
 

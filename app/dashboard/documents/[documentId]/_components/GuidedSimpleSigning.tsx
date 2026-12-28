@@ -17,6 +17,7 @@ interface Props {
   step: 1 | 2 | 3;
   onStepChange: (step: 1 | 2 | 3) => void;
   fileName: string;
+  documentId: string;
   needsSetup: boolean;
   requiresVerification: boolean;
   verification: SignatureVerificationProps;
@@ -25,10 +26,19 @@ interface Props {
   onReject: () => void;
 }
 
-export default function GuidedSimpleSigning({ step, onStepChange, fileName, needsSetup, requiresVerification, verification, signing, canReject, onReject }: Props) {
+export default function GuidedSimpleSigning({ step, onStepChange, fileName, documentId, needsSetup, requiresVerification, verification, signing, canReject, onReject }: Props) {
   const t = useTranslations('documentDetail');
   const tr = useTranslate();
   const busy = signing.isSigning || signing.isRequestingLocation;
+  if (needsSetup) {
+    const returnTo = `/dashboard/documents/${encodeURIComponent(documentId)}`;
+    return <><section className="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-wider text-primary">{t('setupRequired.eyebrow')}</p>
+      <h2 className="text-lg font-semibold">{t('setupRequired.title')}</h2>
+      <p className="text-sm text-muted-foreground">{t('setupRequired.description')}</p>
+      <Link href={`/dashboard/personal-documents/identity?returnTo=${encodeURIComponent(returnTo)}`} className={buttonVariants({ variant: 'primary', className: 'mt-2 w-full' })}>{t('sign.setUpMySignature')}</Link>
+    </section>{canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectDocument')}</Button>}</>;
+  }
   const backAction = (
     <Button variant="ghost" disabled={busy || (requiresVerification && (verification.isRequestingCode || verification.isVerifyingCode))} onClick={() => onStepChange(1)}>
       <ArrowLeft aria-hidden />{t('guided.backToReview')}
@@ -40,10 +50,6 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, need
       {step === 1 ? <>
         <h2 className="text-lg font-semibold">{t('guided.reviewTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('guided.reviewConfirm')}</p>
-        {needsSetup && <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          <AlertDescription className="text-amber-900 dark:text-amber-200">{t('guided.setUpSimple')}</AlertDescription>
-        </Alert>}
-        {needsSetup && <Link href="/dashboard/personal-documents/identity" className={buttonVariants({ variant: 'soft', className: 'w-full' })}>{t('sign.setUpMySignature')}</Link>}
         <ActionFooter className={canReject ? "[&>button]:flex-1" : undefined}>
           {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectDocument')}</Button>}
           <Button type="button" disabled={needsSetup} onClick={() => onStepChange(2)}>{t('continue')}</Button>

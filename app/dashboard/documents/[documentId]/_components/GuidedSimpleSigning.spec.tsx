@@ -14,7 +14,7 @@ function renderFlow({ needsSetup = false, requiresVerification = false } = {}) {
   const onReject = jest.fn();
   function Harness() {
     const [step, setStep] = useState<1 | 2 | 3>(1);
-    return <GuidedSimpleSigning step={step} onStepChange={setStep} fileName="contrato.pdf" needsSetup={needsSetup} requiresVerification={requiresVerification} verification={verification} signing={{ geoBlockedReason: null, isRequestingLocation: false, isSigning: false, isAdvancedSignature: false, onSign }} canReject onReject={onReject} />;
+    return <GuidedSimpleSigning step={step} onStepChange={setStep} fileName="contrato.pdf" documentId="doc-1" needsSetup={needsSetup} requiresVerification={requiresVerification} verification={verification} signing={{ geoBlockedReason: null, isRequestingLocation: false, isSigning: false, isAdvancedSignature: false, onSign }} canReject onReject={onReject} />;
   }
   render(<Harness />);
   return { onSign, onReject };
@@ -31,13 +31,11 @@ it('solicita confirmación antes de firmar', async () => {
   expect(onSign).toHaveBeenCalledTimes(1);
 });
 
-it('permite configurar o rechazar si la firma no está configurada', async () => {
-  const user = userEvent.setup();
-  const { onReject } = renderFlow({ needsSetup: true });
-  expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
-  expect(screen.getByRole('link', { name: 'Configurar mi firma' })).toHaveAttribute('href', '/dashboard/personal-documents/identity');
-  await user.click(screen.getByRole('button', { name: 'Rechazar documento' }));
-  expect(onReject).toHaveBeenCalled();
+it('muestra el requisito para configurar la firma antes de continuar', () => {
+  renderFlow({ needsSetup: true });
+  expect(screen.getByRole('heading', { name: 'Configura tu firma' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Configurar mi firma' })).toHaveAttribute('href', '/dashboard/personal-documents/identity?returnTo=%2Fdashboard%2Fdocuments%2Fdoc-1');
+  expect(screen.queryByRole('button', { name: 'Continuar' })).not.toBeInTheDocument();
 });
 
 it('exige la verificación antes de mostrar la acción Firmar', async () => {

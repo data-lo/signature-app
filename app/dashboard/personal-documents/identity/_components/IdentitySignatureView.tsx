@@ -2,6 +2,9 @@
 
 import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
+import { useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { getReturnDocumentPath } from '../_return-to-document';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Loader2 } from 'lucide-react';
 import { useIdentityVerification } from '../_hooks/useIdentityVerification';
@@ -31,6 +34,16 @@ export default function IdentitySignatureView() {
   const t = useTranslations('identity.view');
   const { data, isLoading, isError, isFetching, refetch } = useIdentityVerification();
   const startMutation = useStartDiditVerification();
+  const router = useRouter();
+  const returned = useRef(false);
+
+  useEffect(() => {
+    const returnTo = getReturnDocumentPath(window.location.search);
+    if (returnTo && !returned.current && !isFetching && data?.signingCredentialStatus === SigningCredentialStatus.Configured) {
+      returned.current = true;
+      router.push(returnTo);
+    }
+  }, [data?.signingCredentialStatus, isFetching, router]);
 
   if (isLoading) {
     return (

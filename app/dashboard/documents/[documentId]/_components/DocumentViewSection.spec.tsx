@@ -655,15 +655,8 @@ describe('DocumentViewSection', () => {
     });
     renderWithProviders(<DocumentViewSection documentId="doc-1" />);
 
-    expect(
-      screen.getByText('Configura tu firma simple antes de continuar.'),
-    ).toBeInTheDocument();
-
-    const signButton = screen.getByRole('button', {
-      name: /^continuar$/i,
-      hidden: true,
-    });
-    expect(signButton).toBeDisabled();
+    expect(screen.getByRole('heading', { name: 'Configura tu firma' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^continuar$/i })).not.toBeInTheDocument();
   });
 
   /**
@@ -734,40 +727,19 @@ describe('DocumentViewSection', () => {
     });
     expect(configure).toHaveAttribute(
       'href',
-      '/dashboard/personal-documents/identity',
+      '/dashboard/personal-documents/identity?returnTo=%2Fdashboard%2Fdocuments%2Fdoc-1',
     );
     // Fuera del bloque inerte: es la única acción con la que el firmante puede avanzar.
     expect(configure.closest('[inert]')).toBeNull();
   });
 
-  it('bug corregido: al acceder por ruta directa sin firma simple configurada, bloquea el documento con un overlay y despliega un modal de alerta', () => {
-    useAuthStore.setState({
-      user: buildUser({
-        signingCredentialStatus:
-          SigningCredentialStatus.IdentityVerificationRequired,
-      }),
-    });
-    mockedUseDocumentDetail.mockReturnValue({
-      data: baseDocument({
-        canSign: true,
-        canReject: true,
-        mySignatureType: SignatureType.Simple,
-      }),
-      isLoading: false,
-      isError: false,
-    });
+  it('muestra el visor sin aviso ni modal cuando falta configurar la firma', () => {
+    useAuthStore.setState({ user: buildUser({ signingCredentialStatus: SigningCredentialStatus.IdentityVerificationRequired }) });
+    mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ canSign: true, canReject: true, mySignatureType: SignatureType.Simple }), isLoading: false, isError: false });
     renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-
-    expect(
-      screen.getAllByText(
-        /tu firma no ha sido configurada\. por favor confígurala para continuar/i,
-      ).length,
-    ).toBeGreaterThan(0);
-
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /configurar firma/i }),
-    ).toHaveAttribute('href', '/dashboard/personal-documents/identity');
+    expect(screen.queryByText(/tu firma no ha sido configurada/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Configura tu firma' })).toBeVisible();
   });
 
   it('no bloquea el documento ni abre el modal de firma cuando el documento no requiere firma simple', () => {
@@ -1138,7 +1110,7 @@ describe('DocumentViewSection', () => {
     it('conserva la acción de aprobación para el revisor', () => {
       mockedUseDocumentDetail.mockReturnValue({ data: baseDocument({ status: DocumentStatus.PendingApproval, canSign: false, myRole: ParticipantRole.Reviewer, myStatus: ParticipantStatus.Pending }), isLoading: false, isError: false });
       renderWithProviders(<DocumentViewSection documentId="doc-1" />);
-      expect(screen.getByText('El proceso de firma aún sigue en curso.')).toBeInTheDocument();
+      expect(screen.getByText('Por aprobar')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Aprobar' })).toBeEnabled();
       expect(screen.queryByText('Aún no es tu turno para firmar este documento.')).not.toBeInTheDocument();
     });

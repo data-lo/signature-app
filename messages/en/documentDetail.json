@@ -270,5 +270,10 @@
     "approve": "Approve document",
     "sign": "Sign document",
     "view": "View document"
+  },
+  "setupRequired": {
+    "eyebrow": "Before you begin",
+    "title": "Set up your signature",
+    "description": "Save your handwritten signature once to sign documents. When you finish, you will return here."
   }
 }

@@ -270,5 +270,10 @@
     "approve": "Aprobar documento",
     "sign": "Firmar documento",
     "view": "Ver documento"
+  },
+  "setupRequired": {
+    "eyebrow": "Requisito previo",
+    "title": "Configura tu firma",
+    "description": "Para firmar con Firma Grafo guarda tu firma una sola vez. Al terminar volverás aquí."
   }
 }

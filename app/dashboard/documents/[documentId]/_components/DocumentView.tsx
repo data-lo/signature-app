@@ -8,10 +8,8 @@ import type { UseFormRegisterReturn } from 'react-hook-form';
 import { CircleCheck, Loader2, Lock } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
-import { PageHeader } from '@/components/page-header';
 import type { DocumentDetail } from '../_requests';
 import type { DocumentLoadErrorKind } from '../_errors';
 import type { ShareLinkStatus } from '../_hooks/useShareDocumentLink';
@@ -23,7 +21,7 @@ import DocumentParticipantsCard from './DocumentParticipantsCard';
 import GuidedFielSigning from './GuidedFielSigning';
 import GuidedSimpleSigning from './GuidedSimpleSigning';
 import GuidedBiometricSigning from './GuidedBiometricSigning';
-import { DocumentHeaderActions } from './DocumentDetailHeader';
+import DocumentDetailHeader from './DocumentDetailHeader';
 import CompletedDocumentView from './CompletedDocumentView';
 import PendingParticipantDocumentView from './PendingParticipantDocumentView';
 import { DocumentStatus, isFullySignedDocumentStatus, ParticipantRole, ParticipantStatus, SignatureType } from '@/lib/enums/document';
@@ -37,7 +35,6 @@ import type { BiometricSigningProps } from '@/components/biometric-signature/Bio
 import DocumentStatusNotices from './DocumentStatusNotices';
 import RejectDocumentForm from './RejectDocumentForm';
 import ShareDocumentLinkAction from './ShareDocumentLinkAction';
-import SignatureRequiredDialog from './SignatureRequiredDialog';
 import SignatureSuccessDialog from './SignatureSuccessDialog';
 import type { SignatureVerificationProps } from './SignatureVerificationCard';
 
@@ -102,11 +99,6 @@ export interface DocumentViewProps {
     onConfirm: () => void;
   };
 
-  signatureRequiredDialog: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-  };
-
   advancedSignatureDialog: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -142,7 +134,6 @@ export default function DocumentView({
   reject,
   share,
   cancellation,
-  signatureRequiredDialog,
   advancedSignatureDialog,
   signatureSuccessDialog,
 }: DocumentViewProps) {
@@ -226,23 +217,21 @@ export default function DocumentView({
     <PageContainer className={guidedSigning
       ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start'
       : 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] lg:items-start'}>
-      <PageHeader className="lg:col-span-2" actions={<DocumentHeaderActions documentId={document.id} canDownload={Boolean(file.url) && !needsSimpleSignatureSetup} />} title={document.fileName} description={<>{t('header.requestedBy', { creator: document.creator })}{guidedSigning && !guidedLegacy && ` · ${t('header.signingMethod', { method: guidedFiel ? 'FIEL' : guidedBiometric ? 'BIOMETRIC' : 'SIMPLE' })}`}</>} />
+      <div className="lg:col-span-2"><DocumentDetailHeader document={document} canDownload={Boolean(file.url) && !needsSimpleSignatureSetup} shareAction={<ShareDocumentLinkAction status={share.status} publicUrl={share.publicUrl} onShare={share.onShare} onDismissFallback={share.onDismissFallback} publicLink />} /></div>
       {!guidedSigning && <div className="lg:col-span-2"><DocumentStatusSummary document={document} /></div>}
       {/**
        * En escritorio este panel se mantiene visible al revisar el PDF. Así la acción de firma no
        * se pierde al navegar un documento largo; en móvil vuelve a ser una columna normal.
        */}
       <aside className={`flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1 ${guidedSigning ? `lg:order-2 lg:col-start-2 lg:row-start-2` : ''}`}>
-        {!guidedSigning && <Card size="sm" className="gap-0 py-0 ring-0">
-          <DocumentParticipantsCard participants={document.participants} />
-        </Card>}
+        {!guidedSigning && <DocumentParticipantsCard participants={document.participants} />}
 
         {guidedSigning && <>
           {blockedSigning && (document.myStatus === ParticipantStatus.Signed ? <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900 has-[>svg]:gap-x-2 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"><CircleCheck aria-hidden="true" /><AlertDescription className="text-emerald-900 dark:text-emerald-200">{t('sign.alreadySigned')}</AlertDescription></Alert> : <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{document.myStatus === ParticipantStatus.Pending ? t('myStatus.PENDING') : t('sign.unavailable')}</p>)}
           <fieldset disabled={blockedSigning} className={blockedSigning ? 'min-w-0 opacity-60' : 'min-w-0'}>
-            {guidedFiel ? <GuidedFielSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} busy={signing.isRequestingLocation || signing.isSigning} locationError={signing.geoBlockedReason} onSubmit={advancedSignatureDialog.onSubmit} onReject={reject.onOpenForm} canReject={document.canReject} requiresVerification={document.requiresVerification} verificationConfirmed={document.verificationConfirmed} verification={verification} /> : guidedBiometric ? <GuidedBiometricSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} biometric={biometric} identityRequired={biometricIdentityRequired} requiresVerification={document.requiresVerification && !document.verificationConfirmed} verification={verification} canReject={document.canReject} onReject={reject.onOpenForm} /> : guidedSimple ? <GuidedSimpleSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} needsSetup={needsSimpleSignatureSetup} requiresVerification={document.requiresVerification && !document.verificationConfirmed} verification={verification} signing={signing} canReject={document.canReject} onReject={reject.onOpenForm} /> : <DocumentSignaturePanel needsSimpleSignatureSetup={needsSimpleSignatureSetup} requiresVerification={document.requiresVerification && !document.verificationConfirmed} canReject={document.canReject} verification={verification} signing={signing} onRejectClick={reject.onOpenForm} share={share} />}
+            {guidedFiel ? <GuidedFielSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} busy={signing.isRequestingLocation || signing.isSigning} locationError={signing.geoBlockedReason} onSubmit={advancedSignatureDialog.onSubmit} onReject={reject.onOpenForm} canReject={document.canReject} requiresVerification={document.requiresVerification} verificationConfirmed={document.verificationConfirmed} verification={verification} /> : guidedBiometric ? <GuidedBiometricSigning step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} biometric={biometric} identityRequired={biometricIdentityRequired} requiresVerification={document.requiresVerification && !document.verificationConfirmed} verification={verification} canReject={document.canReject} onReject={reject.onOpenForm} /> : guidedSimple ? <GuidedSimpleSigning documentId={document.id} step={signingStep} onStepChange={setSigningStep} fileName={document.fileName} needsSetup={needsSimpleSignatureSetup} requiresVerification={document.requiresVerification && !document.verificationConfirmed} verification={verification} signing={signing} canReject={document.canReject} onReject={reject.onOpenForm} /> : <DocumentSignaturePanel needsSimpleSignatureSetup={needsSimpleSignatureSetup} requiresVerification={document.requiresVerification && !document.verificationConfirmed} canReject={document.canReject} verification={verification} signing={signing} onRejectClick={reject.onOpenForm} />}
           </fieldset>
-          <div className="rounded-xl border bg-card p-4"><h2 className="font-medium">{t('participantsCount', { count: document.participants.length })}</h2><DocumentParticipantsCard participants={document.participants} showStatus={false} /></div>
+          <DocumentParticipantsCard participants={document.participants} />
         </>}
 
         {/*
@@ -270,7 +259,6 @@ export default function DocumentView({
             biometric={biometric}
             biometricIdentityRequired={biometricIdentityRequired}
             onRejectClick={reject.onOpenForm}
-            share={share}
           />
         )}
 
@@ -301,14 +289,7 @@ export default function DocumentView({
           </Button>
         )}
 
-        {!document.canSign && !guidedSigning && (
-          <ShareDocumentLinkAction
-            status={share.status}
-            publicUrl={share.publicUrl}
-            onShare={share.onShare}
-            onDismissFallback={share.onDismissFallback}
-          />
-        )}
+
       </aside>
 
       <div aria-label={t('preview.label')} className={`min-w-0 overflow-hidden ${guidedSigning ? `lg:col-start-1 lg:row-start-2` : ''}`}>
@@ -319,7 +300,7 @@ export default function DocumentView({
           isError={file.isError}
           isRetrying={file.isRetrying}
           onRetry={file.onRetry}
-          isBlocked={needsSimpleSignatureSetup}
+          isBlocked={false}
         />
       </div>
 
@@ -338,11 +319,6 @@ export default function DocumentView({
           />
         </DialogContent>
       </Dialog>
-
-      <SignatureRequiredDialog
-        open={signatureRequiredDialog.open}
-        onOpenChange={signatureRequiredDialog.onOpenChange}
-      />
 
       <SignatureSuccessDialog
         open={signatureSuccessDialog.open}

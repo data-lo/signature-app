@@ -69,8 +69,6 @@ export default function DocumentViewSection({
   const [codeEmailDelivered, setCodeEmailDelivered] = useState<boolean | null>(
     null,
   );
-  const [showSignatureRequiredDialog, setShowSignatureRequiredDialog] =
-    useState(false);
   // Motivo por el que la ubicación no pudo obtenerse. Se muestra de forma persistente (no solo
   // como toast) porque ahora bloquea la firma: el usuario necesita ver qué corregir para poder
   // reintentar.
@@ -329,15 +327,6 @@ export default function DocumentViewSection({
     queryClient.invalidateQueries({ queryKey: ['documents'] });
   }, [biometricSession, documentId, activeAccountId, queryClient]);
 
-  // Alcance: solo firma simple. Bloquea también la lectura del documento (no solo
-  // los botones de firma) porque el usuario puede llegar por URL directa (ej.
-  // /documents/:id) sin haber pasado antes por una pantalla que ya lo avisara.
-  useEffect(() => {
-    if (needsSimpleSignatureSetup) {
-      setShowSignatureRequiredDialog(true);
-    }
-  }, [needsSimpleSignatureSetup]);
-
   return (
     <DocumentView
       isLoading={isDocumentPending}
@@ -420,10 +409,6 @@ export default function DocumentViewSection({
           confirmCancellationMutation.mutate(undefined, {
             onSuccess: () => setShowConfirmCancellationDialog(false),
           }),
-      }}
-      signatureRequiredDialog={{
-        open: showSignatureRequiredDialog,
-        onOpenChange: setShowSignatureRequiredDialog,
       }}
       advancedSignatureDialog={{
         open: showAdvancedSignatureDialog,
