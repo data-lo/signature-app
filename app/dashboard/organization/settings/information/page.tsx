@@ -1,4 +1,4 @@
-import CardPageContainer from '@/app/dashboard/_components/CardPageContainer';
+import SettingsPageContainer from '@/app/dashboard/_components/SettingsPageContainer';
 import { assertPagePermission } from '@/lib/authorization/assert-page-permission.server';
 import { PageHeader } from '@/components/page-header';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
@@ -16,9 +16,9 @@ export default async function OrganizationInformationPage() {
   await assertPagePermission('ORGANIZATION.READ');
 
   return (
-    <CardPageContainer className="flex flex-col gap-6">
+    <SettingsPageContainer>
       <PageHeader {...DASHBOARD_PAGES.organizationInformation} />
       <OrganizationInformationView />
-    </CardPageContainer>
+    </SettingsPageContainer>
   );
 }
