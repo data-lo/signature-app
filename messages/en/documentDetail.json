@@ -111,6 +111,8 @@
   },
   "rejecting": "Rejecting...",
   "header": {
+    "idCopied": "The document ID has been copied",
+    "idCopyError": "The document ID could not be copied",
     "preparingDownload": "Preparing download...",
     "download": "Download document",
     "requestedBy": "Requested by {creator}",

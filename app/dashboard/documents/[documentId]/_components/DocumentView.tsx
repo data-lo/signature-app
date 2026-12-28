@@ -210,12 +210,12 @@ export default function DocumentView({
   }
 
   return (
-    <PageContainer className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start">
+    <PageContainer className="grid grid-cols-1 gap-6 pt-0 md:pt-0 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start">
       <div className="lg:col-span-2"><DocumentDetailHeader document={document} canDownload={Boolean(file.url) && !needsSimpleSignatureSetup} /></div>
       <div aria-label={t('preview.label')} className="min-w-0 overflow-hidden">
         <DocumentPreviewPanel
           fileUrl={file.url}
-          fileName={guidedSigning ? undefined : document.fileName}
+          fileName={document.fileName}
           isLoading={file.isLoading}
           isError={file.isError}
           isRetrying={file.isRetrying}

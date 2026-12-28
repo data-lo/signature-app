@@ -52,16 +52,20 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
     <section aria-label={t('guided.label')} className="flex flex-col gap-4 rounded-xl border bg-card p-5">
       <StepProgress step={step} total={3} label={t('guided.progress')} />
       {step === 1 && <>
-        <h2 className="text-lg font-semibold">{t('guided.reviewTitle')}</h2>
-        <p className="text-sm text-muted-foreground">{t('guided.reviewFiel')}</p>
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold">{t('guided.reviewTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{t('guided.reviewFiel')}</p>
+        </div>
         <ActionFooter className="flex-wrap">
           {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectAction')}</Button>}
           <Button type="button" onClick={() => setStep(2)}><Signature aria-hidden />{t('sign.sign')}</Button>
         </ActionFooter>
       </>}
       {step >= 2 && <div hidden={step !== 2} className={step === 2 ? 'flex flex-col gap-4' : ''}>
-        <h2 className="text-lg font-semibold">{t('guided.prepareFiel')}</h2>
-        <p className="text-sm text-muted-foreground">{t('guided.prepareFielDescription')}</p>
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold">{t('guided.prepareFiel')}</h2>
+          <p className="text-sm text-muted-foreground">{t('guided.prepareFielDescription')}</p>
+        </div>
         <div><p className="mb-1 text-sm font-medium">{t('fiel.certificate')}</p><EfirmaFilePicker extension="cer" fileLabel={t('fiel.certificateLower')} onFileSelected={(file) => { setCerFile(file); clearErrorIfComplete(file, keyFile, password); }} /></div>
         <div><p className="mb-1 text-sm font-medium">{t('fiel.privateKey')}</p><EfirmaFilePicker extension="key" fileLabel={t('fiel.privateKeyLower')} onFileSelected={(file) => { setKeyFile(file); clearErrorIfComplete(cerFile, file, password); }} /></div>
         <TextField id="guided-fiel-password" label={t('guided.privateKeyPassword')} type="password" autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.target.value); clearErrorIfComplete(cerFile, keyFile, e.target.value); }} className="h-11 rounded-lg border-[#d1d1d1] bg-white px-4 pr-12 text-base text-[#202733] placeholder:text-[#777] md:text-base dark:bg-white" />
@@ -78,8 +82,10 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
             <Button variant="ghost" disabled={verification.isVerifyingCode || verification.isRequestingCode} onClick={() => setStep(2)}><ArrowLeft aria-hidden />{t('guided.backToFiel')}</Button>
           } />}
         </> : <>
-        <h2 className="text-lg font-semibold">{t('guided.confirmTitle')}</h2>
-        <p className="text-sm text-muted-foreground">{t.rich('guided.aboutToSignFiel', { fileName, strong: (chunks) => <strong className="text-foreground">{chunks}</strong> })}</p>
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold">{t('guided.confirmTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{t.rich('guided.aboutToSignFiel', { fileName, strong: (chunks) => <strong className="text-foreground">{chunks}</strong> })}</p>
+        </div>
         <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <MapPinned aria-hidden="true" />
           <AlertDescription className="text-amber-900 dark:text-amber-200">{t('guided.locationNotice')}</AlertDescription>

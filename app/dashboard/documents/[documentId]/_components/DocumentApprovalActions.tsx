@@ -69,7 +69,7 @@ export default function DocumentApprovalActions({
         <p className="text-xs font-semibold tracking-wider text-primary">{t('approval.eyebrow')}</p>
         <h2
           id="document-approval-title"
-          className="text-base font-semibold text-foreground"
+          className="text-lg font-semibold text-foreground"
         >
           {t('approval.title')}
         </h2>

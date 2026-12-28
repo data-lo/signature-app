@@ -12,7 +12,7 @@ export default function SignedWaitingDocumentView({ document, file }: {
   file: { url: string | null; isLoading: boolean; isError: boolean; isRetrying: boolean; onRetry: () => void };
 }) {
   const t = useTranslations('documentDetail');
-  return <PageContainer className="flex flex-col gap-6">
+  return <PageContainer className="flex flex-col gap-6 pt-0 md:pt-0">
     <DocumentDetailHeader document={document} canDownload={Boolean(file.url)} />
     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start">
       <section aria-label={t('documentLabel')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} fileName={document.fileName} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>

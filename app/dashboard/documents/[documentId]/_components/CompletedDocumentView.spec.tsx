@@ -49,7 +49,7 @@ it('presenta la evidencia de cada firmante y permite descargar el documento', as
   expect(screen.getByText('Vista del PDF')).toBeInTheDocument();
   expect(screen.getByText('Vista del PDF').compareDocumentPosition(screen.getByRole('complementary', { name: 'Expediente del documento' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.getByText(/Certificado NOM-151 emitido el/)).toBeInTheDocument();
-  expect(screen.getByText('hash-del-documento')).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Información del documento' })).not.toBeInTheDocument();
   expect(screen.getAllByText('Ana Cepeda')).toHaveLength(1);
   expect(screen.queryByText('Firmó')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Detalles de Ana Cepeda' }));

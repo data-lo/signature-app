@@ -61,7 +61,7 @@ export default function DocumentParticipantsCard({
                     {participant.taxId && <p className="mt-0.5 text-xs text-muted-foreground">RFC: {participant.taxId}</p>}
                     {participant.cancellationReason && <p className="mt-1 text-xs text-destructive">{participant.cancellationReason}</p>}
                   </div>
-                  {hasDetails && <Button type="button" variant="secondary" size="sm" aria-label={t('documentDetail.completed.signerDetailsLabel', { name: participant.name })} onClick={() => onSignerDetails(participant.id)}>{t('documentDetail.completed.signerDetails')}</Button>}
+                  {hasDetails && <Button type="button" variant="ghost" size="sm" aria-label={t('documentDetail.completed.signerDetailsLabel', { name: participant.name })} onClick={() => onSignerDetails(participant.id)}>{t('documentDetail.completed.signerDetails')}</Button>}
                   {!(hasDetails && participant.status === ParticipantStatus.Signed) && <span className={`shrink-0 rounded-sm border px-2 py-0.5 text-xs font-medium ${STATUS_CLASSES[participant.status]}`}>{t(STATUS_LABELS[participant.status])}</span>}
                 </div>;
               })}

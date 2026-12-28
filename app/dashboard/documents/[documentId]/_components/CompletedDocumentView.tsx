@@ -38,7 +38,7 @@ export default function CompletedDocumentView({ document, file }: Props) {
   const selectedSigner = data?.signers.find((signer) => signer.id === selectedSignerId);
 
   return (
-    <PageContainer className="flex flex-col gap-6">
+    <PageContainer className="flex flex-col gap-6 pt-0 md:pt-0">
       <DocumentDetailHeader document={document} canDownload={Boolean(file.url)} />
       <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start">
         <section aria-label={t('completed.signedDocument')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} fileName={document.fileName} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
@@ -62,7 +62,6 @@ export default function CompletedDocumentView({ document, file }: Props) {
               </div>
             </section>
           </>}
-          <section className="rounded-xl border bg-card p-5"><h2 className="font-semibold">{t('info.title')}</h2><InfoRow label="ID" value={document.id} mono /><InfoRow label={t('info.pages')} value={data?.totalPages ?? document.totalPages} /><InfoRow label="Hash" value={data?.hash || document.hash || t('info.hashUnavailable')} mono /></section>
         </aside>
       </div>
       <Dialog open={Boolean(selectedSigner)} onOpenChange={(open) => { if (!open) setSelectedSignerId(null); }}>
