@@ -72,7 +72,7 @@
     "description": "Until you approve it, signers won't receive the request and can't sign it.",
     "reasonOptional": "Reason for rejection (optional)",
     "reasonPlaceholder": "Explain what needs to be fixed before sending it again.",
-    "rejectDescription": "The document will be returned to the requester. Participants will not receive a signing request.",
+    "rejectDescription": "The signers will not receive the signature request.",
     "confirmReject": "Confirm rejection",
     "approving": "Approving...",
     "approve": "Approve",
@@ -84,7 +84,15 @@
     "by": "By {creator}",
     "pages": "{count, plural, one {# page} other {# pages}}",
     "download": "Download",
-    "signatureUnavailable": "Signature type unavailable"
+    "signatureUnavailable": "Signature type unavailable",
+    "rejectTitle": "Reject this document?",
+    "reason": "Why are you rejecting this document?",
+    "reasons": {
+      "dataError": "Incorrect details",
+      "missingInformation": "Missing information",
+      "incorrectAmount": "Incorrect amount"
+    },
+    "reasonRequired": "Enter the reason for rejecting the document."
   },
   "rejecting": "Rejecting...",
   "header": {

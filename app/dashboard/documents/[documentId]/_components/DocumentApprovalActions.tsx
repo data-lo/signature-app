@@ -1,13 +1,13 @@
 'use client';
 
 import { ActionFooter } from '@/components/ui/action-footer';
-import { FormFieldShell } from '@/components/form/form-field';
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter, DialogHeader } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import {
   DocumentStatus,
@@ -19,6 +19,7 @@ import { useDocumentApproval } from '../_hooks/useDocumentApproval';
 
 interface DocumentApprovalActionsProps {
   documentId: string;
+  fileName: string;
   documentStatus: DocumentStatus;
   /** Papel de quien mira el documento (`myRole` del detalle). */
   myRole: ParticipantRole | null;
@@ -40,6 +41,7 @@ interface DocumentApprovalActionsProps {
  */
 export default function DocumentApprovalActions({
   documentId,
+  fileName,
   documentStatus,
   myRole,
   myStatus,
@@ -47,6 +49,7 @@ export default function DocumentApprovalActions({
   const t = useTranslations('documentDetail');
   const [isRejecting, setIsRejecting] = useState(false);
   const [resolutionNote, setResolutionNote] = useState('');
+  const [reasonError, setReasonError] = useState(false);
   const { approveMutation, rejectMutation, isDeciding } =
     useDocumentApproval(documentId);
 
@@ -76,7 +79,7 @@ export default function DocumentApprovalActions({
       </div>
 
       <ActionFooter>
-        <Button variant="danger-ghost" disabled={isDeciding} onClick={() => setIsRejecting(true)}>
+        <Button variant="danger-ghost" disabled={isDeciding} onClick={() => { setResolutionNote(''); setReasonError(false); setIsRejecting(true); }}>
           {t('rejectAction')}
         </Button>
         <Button
@@ -88,33 +91,28 @@ export default function DocumentApprovalActions({
           {t('approval.approve')}
         </Button>
       </ActionFooter>
-      <Dialog open={isRejecting} onOpenChange={(open) => { if (!isDeciding) setIsRejecting(open); }}>
-        <DialogContent showCloseButton={false}>
-          <DialogTitle>{t('rejectDocument')}</DialogTitle>
-          <DialogDescription>{t('approval.rejectDescription')}</DialogDescription>
-          <FormFieldShell id="resolutionNote" label={t('approval.reasonOptional')}>
-            <Textarea
-              id="resolutionNote"
-              className="rounded-lg bg-card px-4 text-base md:text-base"
-              placeholder={t('approval.reasonPlaceholder')}
-              value={resolutionNote}
-              disabled={isDeciding}
-              onChange={(event) => setResolutionNote(event.target.value)}
-            />
-          </FormFieldShell>
-          <DialogFooter>
-            <Button variant="ghost" disabled={isDeciding} onClick={() => setIsRejecting(false)}>
-              {t('cancel')}
-            </Button>
-            <Button
-              isLoading={rejectMutation.isPending}
-              loadingText={t('rejecting')}
-              variant="danger"
-              disabled={isDeciding}
-              onClick={() => rejectMutation.mutate(resolutionNote, { onSuccess: () => setIsRejecting(false) })}
-            >
-              {t('approval.confirmReject')}
-            </Button>
+      <Dialog open={isRejecting}>
+        <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-xl">
+          <DialogHeader className="relative border-b px-6 py-5 pr-14">
+            <DialogTitle className="text-xl font-semibold leading-snug">{t('approval.rejectTitle')}</DialogTitle>
+            <p className="break-words text-sm text-muted-foreground">{fileName}</p>
+            <Button type="button" iconOnly variant="ghost" size="sm" className="absolute right-4 top-4" aria-label={t('close')} disabled={isDeciding} onClick={() => setIsRejecting(false)}><X /></Button>
+          </DialogHeader>
+          <div className="space-y-5 px-6 py-6">
+            <DialogDescription>{t('approval.rejectDescription')}</DialogDescription>
+            <div className="space-y-3">
+              <label htmlFor="resolutionNote" className="block text-sm font-medium">{t('approval.reason')}</label>
+              <div className="flex flex-wrap gap-2">
+                {(['dataError', 'missingInformation', 'incorrectAmount'] as const).map((reason) => <Button key={reason} type="button" variant="secondary" size="sm" disabled={isDeciding} onClick={() => { setResolutionNote(`${t(`approval.reasons.${reason}`)}: `); setReasonError(false); }}>{t(`approval.reasons.${reason}`)}</Button>)}
+              </div>
+              <Textarea id="resolutionNote" className="min-h-28 rounded-md bg-card px-4 text-base md:text-base" placeholder={t('approval.reasonPlaceholder')} value={resolutionNote} maxLength={300} aria-required="true" aria-invalid={reasonError} aria-describedby={reasonError ? 'resolutionNote-error' : undefined} disabled={isDeciding} onChange={(event) => { setResolutionNote(event.target.value); if (event.target.value.trim()) setReasonError(false); }} />
+              {reasonError && <p id="resolutionNote-error" role="alert" className="text-xs text-destructive">{t('approval.reasonRequired')}</p>}
+              <p className="text-right text-xs text-muted-foreground" aria-live="polite">{resolutionNote.length} / 300</p>
+            </div>
+          </div>
+          <DialogFooter className="mx-0 mb-0 rounded-b-xl bg-muted/30 px-6 py-4">
+            <Button variant="ghost" disabled={isDeciding} onClick={() => setIsRejecting(false)}>{t('cancel')}</Button>
+            <Button isLoading={rejectMutation.isPending} loadingText={t('rejecting')} variant="danger" disabled={isDeciding} onClick={() => { if (!resolutionNote.trim()) { setReasonError(true); return; } rejectMutation.mutate(resolutionNote, { onSuccess: () => setIsRejecting(false) }); }}>{t('approval.confirmReject')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

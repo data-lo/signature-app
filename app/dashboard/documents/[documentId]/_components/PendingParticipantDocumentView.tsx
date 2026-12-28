@@ -42,7 +42,7 @@ export default function PendingParticipantDocumentView({ document, file, shareAc
     </section>
     <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start">
       <section aria-label={t('documentLabel')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} fileName={document.fileName} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
-      <aside className="flex min-w-0 flex-col gap-4"><DocumentApprovalActions documentId={document.id} documentStatus={document.status} myRole={document.myRole} myStatus={document.myStatus} /><section className="rounded-xl border bg-card p-5"><h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('participantsCount', { count: document.participants.length })}</h2><DocumentParticipantsCard participants={document.participants} compact /></section></aside>
+      <aside className="flex min-w-0 flex-col gap-4"><DocumentApprovalActions fileName={document.fileName} documentId={document.id} documentStatus={document.status} myRole={document.myRole} myStatus={document.myStatus} /><section className="rounded-xl border bg-card p-5"><h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('participantsCount', { count: document.participants.length })}</h2><DocumentParticipantsCard participants={document.participants} compact /></section></aside>
     </div>
   </PageContainer>;
   return <PageContainer className="flex flex-col gap-6">
@@ -52,7 +52,7 @@ export default function PendingParticipantDocumentView({ document, file, shareAc
     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] lg:items-start">
       <section aria-label={t('documentLabel')} className="min-w-0"><DocumentPreviewPanel fileUrl={file.url} fileName={document.fileName} isLoading={file.isLoading} isError={file.isError} isRetrying={file.isRetrying} onRetry={file.onRetry} isBlocked={false} /></section>
       <aside aria-label={t('info.title')} className="flex min-w-0 flex-col gap-4">
-        <DocumentApprovalActions documentId={document.id} documentStatus={document.status} myRole={document.myRole} myStatus={document.myStatus} />
+        <DocumentApprovalActions fileName={document.fileName} documentId={document.id} documentStatus={document.status} myRole={document.myRole} myStatus={document.myStatus} />
         {!terminal && document.status !== DocumentStatus.CancellationPending && (document.myRole === ParticipantRole.Signer || document.myStatus !== ParticipantStatus.Pending) && <DocumentStatusNotices documentStatus={document.status} myStatus={document.myStatus} canSign={document.canSign} canConfirmCancellation={document.canConfirmCancellation} />}
         {document.canConfirmCancellation && <Button type="button" variant="danger-ghost" onClick={onConfirmCancellationClick}>{t('cancellation.confirm')}</Button>}
         <section className="rounded-xl border bg-card p-4"><h2 className="font-semibold">{t('participantsCount', { count: document.participants.length })}</h2><DocumentParticipantsCard participants={document.participants} showStatus={false} /></section>

@@ -251,6 +251,7 @@ export default function DocumentView({
           el backend, así que los dos bloques nunca compiten por la atención.
         */}
         <DocumentApprovalActions
+          fileName={document.fileName}
           documentId={document.id}
           documentStatus={document.status}
           myRole={document.myRole}

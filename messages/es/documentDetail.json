@@ -71,8 +71,8 @@
     "title": "Revisa y aprueba este documento",
     "description": "¿Nos ayudas a revisarlo y aprobarlo? En cuanto lo hagas, los firmantes recibirán la invitación para firmar.",
     "reasonOptional": "Motivo del rechazo (opcional)",
-    "reasonPlaceholder": "Explica qué hay que corregir antes de volver a enviarlo.",
-    "rejectDescription": "El documento se devolverá al solicitante y los participantes no recibirán la solicitud de firma.",
+    "reasonPlaceholder": "Explica el motivo por el que rechazas esta aprobación.",
+    "rejectDescription": "Si lo rechazas, no notificaremos a los colaboradores y el flujo se detendrá.",
     "confirmReject": "Confirmar rechazo",
     "approving": "Aprobando...",
     "approve": "Aprobar",
@@ -84,7 +84,15 @@
     "by": "Por {creator}",
     "pages": "{count, plural, one {# página} other {# páginas}}",
     "download": "Descargar",
-    "signatureUnavailable": "Tipo de firma no disponible"
+    "signatureUnavailable": "Tipo de firma no disponible",
+    "rejectTitle": "¿Rechazar este documento?",
+    "reason": "Motivo del rechazo",
+    "reasons": {
+      "dataError": "Error en los datos",
+      "missingInformation": "Falta información",
+      "incorrectAmount": "Monto incorrecto"
+    },
+    "reasonRequired": "Escribe el motivo por el que rechazas el documento."
   },
   "rejecting": "Rechazando...",
   "header": {
