@@ -3,7 +3,7 @@
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import { CheckCircle2, ExternalLink } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import {
   Card,
   CardAction,
@@ -30,8 +30,6 @@ interface PersonalDocumentCardProps {
   deleting?: boolean;
   /** Ícono que acompaña el título una vez que el documento está guardado. */
   storedTitleIcon?: React.ReactNode;
-  /** Variante visual del botón para eliminar un documento guardado. */
-  deleteVariant?: 'ghost' | 'destructive';
   /** Permite ocultar la acción para abrir el archivo guardado. */
   showOpen?: boolean;
   /** Marca el documento como no obligatorio en su título. */
@@ -54,11 +52,11 @@ export default function PersonalDocumentCard({
   onDelete,
   deleting,
   storedTitleIcon,
-  deleteVariant = 'ghost',
   showOpen = true,
   optional,
 }: PersonalDocumentCardProps) {
   const t = useTranslations('personalDocuments.card');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const isStored = storedUrl !== null;
 
@@ -84,35 +82,25 @@ export default function PersonalDocumentCard({
         {isStored && (
           <CardAction className="flex items-center gap-1">
             {showOpen && (
-              <Button
-                variant="ghost"
-                size="sm"
-                render={
-                  <a
-                    href={storedUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
+              <ButtonLink
+                href={storedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="secondary"
               >
                 <ExternalLink className="size-4" />
                 {t('open')}
-              </Button>
+              </ButtonLink>
             )}
             {onDelete && (
               <Button
                 type="button"
-                variant={deleteVariant}
-                size="sm"
-                className={
-                  deleteVariant === 'ghost'
-                    ? 'text-destructive hover:text-destructive'
-                    : undefined
-                }
+                variant="danger-ghost"
+                aria-description={tr(config.label)}
                 disabled={deleting}
                 onClick={onDelete}
               >
-                {t('delete')}
+                {tc('delete')}
               </Button>
             )}
           </CardAction>

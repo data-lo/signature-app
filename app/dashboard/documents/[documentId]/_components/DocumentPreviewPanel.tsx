@@ -3,17 +3,19 @@
 import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import dynamic from 'next/dynamic';
-import { Loader2 } from 'lucide-react';
+import { PdfLoadingPlaceholder } from '@/components/pdf/PdfDocumentStatus';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 const PdfPreview = dynamic(() => import('../../_components/PdfPreview'), {
   ssr: false,
+  loading: () => <PdfLoadingPlaceholder />,
 });
 
 interface DocumentPreviewPanelProps {
   /** URL prefirmada del archivo; null mientras no se haya resuelto. */
   fileUrl: string | null;
+  fileName?: string;
   isLoading: boolean;
   isError: boolean;
   isRetrying: boolean;
@@ -23,9 +25,10 @@ interface DocumentPreviewPanelProps {
   isBlocked: boolean;
 }
 
-/** Columna derecha: el PDF, con sus tres estados (cargando, error con reintento, y el visor). */
+/** Visor del PDF, con sus estados de carga y error con reintento. */
 export default function DocumentPreviewPanel({
   fileUrl,
+  fileName,
   isLoading,
   isError,
   isRetrying,
@@ -38,25 +41,22 @@ export default function DocumentPreviewPanel({
       <Card className="h-full overflow-hidden p-0">
         <CardContent className="h-full p-0">
           {isLoading ? (
-            <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
-              {t('loading')}
-            </div>
+            <PdfLoadingPlaceholder />
           ) : isError || !fileUrl ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
               <ErrorAlert message={t('preview.fileError')} />
               <Button
+                isLoading={isRetrying}
+                loadingText={t('preview.retrying')}
                 type="button"
-                variant="outline"
-                size="sm"
-                disabled={isRetrying}
+                variant="secondary"
                 onClick={onRetry}
               >
-                {isRetrying ? t('preview.retrying') : t('retry')}
+                {t('retry')}
               </Button>
             </div>
           ) : (
-            <PdfPreview file={fileUrl} onRefreshFile={onRetry} />
+            <PdfPreview file={fileUrl} fileName={fileName} onRefreshFile={onRetry} />
           )}
         </CardContent>
       </Card>

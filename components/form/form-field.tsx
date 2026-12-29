@@ -8,6 +8,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 export interface FormFieldShellProps {
   /** Debe coincidir con el `id` del control que envuelve, para asociar la etiqueta. */
@@ -64,14 +65,15 @@ export function FormFieldShell({
   className,
   children,
 }: FormFieldShellProps) {
+  const t = useTranslations('common.form');
   return (
     <Field data-invalid={errorMessage ? true : undefined} className={className}>
       {label !== undefined && (
         <FieldLabel htmlFor={id}>
           {label}
           {required && (
-            <span aria-hidden="true" className="text-destructive">
-              *
+            <span className="text-xs font-normal text-muted-foreground">
+              {t('required')}
             </span>
           )}
         </FieldLabel>

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { ListFilter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Popover,
@@ -41,19 +41,19 @@ export default function DocumentsFilterButton({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button variant="outline" className="relative h-12 gap-2 rounded-lg border-border bg-card px-4 text-base text-primary">
-            <SlidersHorizontal />
+          <Button variant="secondary">
+            <ListFilter />
             {t('button')}
             {activeCount > 0 && (
-              <span className="flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+              <span className="grid size-4 shrink-0 place-items-center rounded-full bg-primary text-center text-[10px] leading-none font-semibold tabular-nums text-primary-foreground">
                 {activeCount}
               </span>
             )}
           </Button>
         }
       />
-      <PopoverContent className="w-96" align="end">
-        <DocumentsFilterPanel filters={filters} onChange={onChange} />
+      <PopoverContent className="w-[min(29rem,calc(100vw-2rem))] overflow-hidden rounded-lg p-0" align="end">
+        <DocumentsFilterPanel filters={filters} onChange={onChange} onClose={() => setOpen(false)} />
       </PopoverContent>
     </Popover>
   );

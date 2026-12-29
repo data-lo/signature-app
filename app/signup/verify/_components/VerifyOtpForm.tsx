@@ -24,6 +24,7 @@ import { verifyOtpRequest, resendOtpRequest } from '../../_requests';
 import { verifyOtpSchema, type VerifyOtpFormValues } from '../_schemas';
 import { Form } from '@/components/form/form';
 import EditPreRegistrationForm from './EditPreRegistrationForm';
+import { getPendingOrganizationInvitation, invitationPath } from '@/lib/pending-organization-invitation';
 
 type ResendState = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -69,7 +70,9 @@ export default function VerifyOtpForm() {
       setAuthToken(result.token);
       // Si se registró desde una invitación de firma, se vincula y vuelve a ese documento (o a la
       // pantalla pública si el backend no confirma la vinculación).
+      const organizationInvitation = getPendingOrganizationInvitation();
       window.location.href =
+        (organizationInvitation ? invitationPath(organizationInvitation) : null) ??
         (await resolvePublicSigningDestination()) ??
         DEFAULT_AUTHENTICATED_ROUTE;
     } catch (error) {
@@ -185,27 +188,30 @@ export default function VerifyOtpForm() {
 
             {verifyError && <ErrorAlert message={verifyError} />}
 
-            <Button type="submit" disabled={isVerifying} className="w-full">
-              {isVerifying ? t('submitting') : t('submit')}
+            <Button size="lg" fullWidth disabled={resendState === 'sending'} isLoading={isVerifying} loadingText={t('submitting')} type="submit">
+              {t('submit')}
             </Button>
 
             <Button
+              size="lg"
+              fullWidth
+              isLoading={resendState === 'sending'}
+              loadingText={t('resending')}
               type="button"
-              variant="ghost"
-              disabled={resendState === 'sending'}
+              variant="secondary"
+              disabled={isVerifying}
               onClick={handleResend}
-              className="w-full"
             >
-              {resendState === 'sending' ? t('resending') : t('resend')}
+              {t('resend')}
             </Button>
 
             {/* Salida para el correo con un error de dedo: reenviar el código no sirve de nada
                 si la dirección no existe, y volver a registrarse tampoco (el CURP ya está
                 tomado por este mismo pre-registro). */}
             <Button
+              fullWidth
               type="button"
               variant="ghost"
-              className="w-full"
               onClick={() => {
                 setUpdatedNotice(null);
                 setIsEditing(true);

@@ -14,7 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { FormFieldShell } from './form-field';
+import { FormFieldShell, fieldDescriptionId, fieldErrorId } from './form-field';
+import { cn } from '@/lib/utils';
 
 export interface FormSelectOption {
   value: string;
@@ -27,6 +28,7 @@ export interface FormSelectProps<TFieldValues extends FieldValues> {
   name: FieldPath<TFieldValues>;
   label?: ReactNode;
   required?: boolean;
+  showRequiredIndicator?: boolean;
   description?: ReactNode;
   options: FormSelectOption[];
   placeholder?: string;
@@ -47,6 +49,7 @@ export function FormSelect<TFieldValues extends FieldValues>({
   name,
   label,
   required,
+  showRequiredIndicator = true,
   description,
   options,
   placeholder,
@@ -65,7 +68,7 @@ export function FormSelect<TFieldValues extends FieldValues>({
     <FormFieldShell
       id={selectId}
       label={label}
-      required={required}
+      required={required && showRequiredIndicator}
       description={description}
       errorMessage={fieldState.error?.message}
       className={containerClassName}
@@ -86,10 +89,11 @@ export function FormSelect<TFieldValues extends FieldValues>({
       >
         <SelectTrigger
           id={selectId}
-          className={className ?? 'w-full'}
+          className={cn('w-full data-[size=default]:h-11 rounded-lg bg-card px-4 text-base', className)}
           onBlur={field.onBlur}
           aria-invalid={fieldState.error ? true : undefined}
           aria-required={required || undefined}
+          aria-describedby={[description !== undefined ? fieldDescriptionId(selectId) : undefined, fieldState.error ? fieldErrorId(selectId) : undefined].filter(Boolean).join(' ') || undefined}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

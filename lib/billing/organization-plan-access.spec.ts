@@ -11,8 +11,6 @@ import {
 describe('isRouteAvailableWithoutPlan', () => {
   it.each([
     '/dashboard/plans',
-    '/dashboard/subscriptions',
-    '/dashboard/organization/create',
   ])('deja abrir %s a una organización sin plan', (pathname) => {
     expect(isRouteAvailableWithoutPlan(pathname)).toBe(true);
   });
@@ -32,6 +30,7 @@ describe('isRouteAvailableWithoutPlan', () => {
 
   it.each([
     '/dashboard',
+    '/dashboard/subscriptions',
     '/dashboard/documents',
     '/dashboard/documents/create',
     '/dashboard/documents/doc-1',
@@ -43,13 +42,9 @@ describe('isRouteAvailableWithoutPlan', () => {
     expect(isRouteAvailableWithoutPlan(pathname)).toBe(false);
   });
 
-  /**
-   * `/dashboard/organization/create` sí pasa, y sus vecinas de `/dashboard/organization` no: la
-   * comparación es por segmentos, así que permitir el alta no abre la configuración entera.
-   */
-  it('permitir Crear organización no abre el resto de /dashboard/organization', () => {
+  it('no permite rutas de organización mientras no tenga plan', () => {
     expect(isRouteAvailableWithoutPlan('/dashboard/organization/create')).toBe(
-      true,
+      false,
     );
     expect(isRouteAvailableWithoutPlan('/dashboard/organization')).toBe(false);
     expect(

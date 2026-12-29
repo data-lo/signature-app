@@ -36,7 +36,7 @@ describe('PermissionsTable', () => {
     expect(screen.queryAllByRole('menuitem')).toHaveLength(0);
   });
 
-  it('al elegir "Modificar" llama a onEdit con el permiso de esa fila', async () => {
+  it('al elegir "Editar" llama a onEdit con el permiso de esa fila', async () => {
     const user = userEvent.setup();
     const onEdit = jest.fn();
     render(
@@ -45,7 +45,7 @@ describe('PermissionsTable', () => {
 
     const [firstRowTrigger] = screen.getAllByRole('button');
     await user.click(firstRowTrigger);
-    await user.click(await screen.findByRole('menuitem', { name: /modificar/i }));
+    await user.click(await screen.findByRole('menuitem', { name: /editar/i }));
 
     expect(onEdit).toHaveBeenCalledWith(PERMISSIONS[0]);
   });

@@ -138,8 +138,11 @@ describe('ApproverUserField', () => {
 
     renderWithProviders(<Harness />);
     const combobox = await screen.findByRole('combobox', {
-      name: /usuario aprobador/i,
+      name: '¿Quién aprueba este documento?',
     });
+
+    expect(screen.getByText('¿Quién aprueba este documento?')).toHaveTextContent(/^¿Quién aprueba este documento\?$/);
+    expect(combobox).toHaveAttribute('aria-required', 'true');
 
     combobox.focus();
     await user.keyboard('{Enter}');
@@ -168,7 +171,7 @@ describe('ApproverUserField', () => {
 
     renderWithProviders(<Harness />);
     const combobox = await screen.findByRole('combobox', {
-      name: /usuario aprobador/i,
+      name: '¿Quién aprueba este documento?',
     });
 
     expect(screen.getByText('sin aprobador')).toBeInTheDocument();
@@ -210,7 +213,7 @@ describe('ApproverUserField', () => {
     await user.click(screen.getByRole('button', { name: /reintentar/i }));
 
     expect(
-      await screen.findByRole('combobox', { name: /usuario aprobador/i }),
+      await screen.findByRole('combobox', { name: '¿Quién aprueba este documento?' }),
     ).toBeInTheDocument();
   });
 });

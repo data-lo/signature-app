@@ -21,6 +21,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableCard } from '@/components/data-table/data-table-card';
+import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+import type { ReactNode } from 'react';
 import {
   DataTableActionsHead,
   DataTableHeader,
@@ -35,9 +37,10 @@ import { DataTableRowActions } from '@/components/data-table/data-table-row-acti
 import { StatusIndicator } from '@/components/data-table/status-indicator';
 import type { OrganizationRole } from '@/lib/api/organization-roles';
 import { formatRoleName } from '@/lib/format-role-name';
-import { formatShortDate } from '@/lib/format-datetime';
+import { formatActivityDate } from '@/lib/format-datetime';
 
 interface RolesTableProps {
+  toolbar?: ReactNode;
   roles: OrganizationRole[];
   canManage: boolean;
   onEdit: (role: OrganizationRole) => void;
@@ -80,6 +83,7 @@ function catalogPermissionsOf(role: OrganizationRole) {
  * ```
  */
 export default function RolesTable({
+  toolbar,
   roles,
   canManage,
   onEdit,
@@ -100,7 +104,8 @@ export default function RolesTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <DataTableCard data-slot="roles-table-card">
+      <DataTableCard data-slot="roles-table-card" className="rounded-[20px] shadow-none">
+        {toolbar && <DataTableToolbar>{toolbar}</DataTableToolbar>}
         <Table aria-busy={bodyState === 'loading' || undefined}>
           <DataTableHeader>
             <TableHead>{t('name')}</TableHead>
@@ -146,7 +151,7 @@ export default function RolesTable({
                         className="text-xs text-muted-foreground md:hidden"
                       >
                         {t('createdOn', {
-                          date: formatShortDate(role.createdAt, undefined, locale),
+                          date: formatActivityDate(role.createdAt, undefined, undefined, locale),
                         })}
                       </span>
                     </div>
@@ -165,7 +170,7 @@ export default function RolesTable({
                     ) : (
                       <Popover>
                         <PopoverTrigger
-                          render={<Button variant="ghost" size="sm" />}
+                          render={<Button size="sm" variant="ghost" />}
                         >
                           {t('permissionCount', { count: permissions.length })}
                         </PopoverTrigger>

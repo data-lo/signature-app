@@ -15,6 +15,8 @@ import { getErrorMessage } from '@/lib/error-handler';
 import { loginSchema, type LoginFormValues } from '../_schemas';
 import { useLogin } from '../_hooks/useLogin';
 import { Form } from '@/components/form/form';
+import { invitationFromReturnTo, setPendingOrganizationInvitation } from '@/lib/pending-organization-invitation';
+import InvitationAuthNotice from '@/app/join/_components/InvitationAuthNotice';
 
 export default function LoginForm() {
   const t = useTranslations('auth.login');
@@ -24,6 +26,8 @@ export default function LoginForm() {
   // Simple y Vinculación de Cuenta", Caso C) — se lee tras el montaje para no generar un
   // mismatch de hidratación entre servidor y cliente.
   useEffect(() => {
+    const invitation = invitationFromReturnTo(window.location.search);
+    if (invitation) setPendingOrganizationInvitation(invitation);
     setHasPendingSignature(
       Boolean(getPendingSignatureContext() || getPublicSigningContext()),
     );
@@ -44,13 +48,14 @@ export default function LoginForm() {
         {t('subtitle')}
       </p>
       <div className="mt-9">
+        <InvitationAuthNotice className="border-border bg-muted/50" />
         {hasPendingSignature && (
           <div className="mb-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-4 py-2 text-sm dark:bg-amber-950 dark:text-amber-300 dark:border-amber-900">
             {t('pendingSignature')}
           </div>
         )}
         <Form onSubmit={handleSubmit((values) => loginMutation.mutate(values))}>
-          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_[data-password-toggle]]:text-[#68717c]">
+          <FieldGroup>
             <TextField
               id="email"
               label={t('emailLabel')}
@@ -91,13 +96,13 @@ export default function LoginForm() {
             )}
 
             <Button
+              size="lg"
+              isLoading={loginMutation.isPending}
+              loadingText={t('submitting')}
               type="submit"
-              disabled={loginMutation.isPending}
-              className="mt-5 h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]"
+              className="mt-5 w-full"
             >
-              {loginMutation.isPending
-                ? t('submitting')
-                : t('submit')}
+              {t('submit')}
             </Button>
 
             <p className="text-center text-base text-[#68717c] sm:text-lg">

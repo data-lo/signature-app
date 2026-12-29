@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Document } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -10,7 +10,8 @@ import '@/lib/pdf-worker';
 import type { PageSizePt } from '@/lib/signature-geometry';
 import LazyPdfPage from './LazyPdfPage';
 import { PdfLoadErrorMessage, PdfLoadingMessage } from './PdfDocumentStatus';
-import PdfViewerToolbar from './PdfViewerToolbar';
+import type { PdfViewerToolbarProps } from './PdfViewerToolbar';
+import DocumentViewerToolbar from './DocumentViewerToolbar';
 import {
   usePdfDocumentLoader,
   type PdfDocumentLoaded,
@@ -20,6 +21,7 @@ import { usePdfViewerControls } from './use-pdf-viewer-controls';
 /** Lo que cada visor necesita para dibujar una hoja (y lo que le ponga encima). */
 export interface PdfViewerPageRenderArgs {
   pageNumber: number;
+  pageCount: number;
   size: PageSizePt;
   /** Ancho de render con el zoom aplicado. */
   pageWidth: number;
@@ -29,6 +31,7 @@ export interface PdfViewerPageRenderArgs {
 interface PdfDocumentViewerProps {
   /** URL (prefirmada o pública) o archivo local recién elegido. */
   file: string | File;
+  fileName?: string;
   /**
    * Qué hace "Reintentar" tras un error. Por omisión vuelve a pedir el mismo archivo; el detalle
    * del documento pasa una función que pide una URL prefirmada nueva (la anterior pudo vencer).
@@ -42,6 +45,9 @@ interface PdfDocumentViewerProps {
    * alineadas con cualquier zoom). Por omisión, la hoja sola con sombra.
    */
   renderPage?: (args: PdfViewerPageRenderArgs) => ReactNode;
+  renderToolbar?: (props: PdfViewerToolbarProps) => ReactNode;
+  abovePages?: ReactNode;
+  requestedPage?: { pageNumber: number } | null;
 }
 
 function renderPlainPage({
@@ -93,31 +99,45 @@ function renderPlainPage({
  */
 export default function PdfDocumentViewer({
   file,
+  fileName,
   onRetry,
   onLoaded,
   renderPage = renderPlainPage,
+  renderToolbar,
+  abovePages,
+  requestedPage,
 }: PdfDocumentViewerProps) {
   const t = useTranslations('common.pdf');
   const loader = usePdfDocumentLoader(file, onLoaded);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageCount = loader.pageSizes?.length ?? null;
   const controls = usePdfViewerControls(scrollRef, pageCount);
+  const { goToPage } = controls;
+  useEffect(() => {
+    if (requestedPage) goToPage(requestedPage.pageNumber);
+  }, [requestedPage, goToPage]);
+
+  const toolbarProps: PdfViewerToolbarProps = {
+    currentPage: controls.currentPage,
+    pageCount,
+    onPageChange: goToPage,
+    zoom: controls.zoom,
+    canZoomIn: controls.canZoomIn,
+    canZoomOut: controls.canZoomOut,
+    isFitWidth: controls.isFitWidth,
+    onZoomIn: controls.zoomIn,
+    onZoomOut: controls.zoomOut,
+    onFitWidth: controls.fitWidth,
+  };
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-muted">
-      {!loader.hasError && (
-        <PdfViewerToolbar
-          currentPage={controls.currentPage}
-          pageCount={pageCount}
-          onPageChange={controls.goToPage}
-          zoom={controls.zoom}
-          canZoomIn={controls.canZoomIn}
-          canZoomOut={controls.canZoomOut}
-          isFitWidth={controls.isFitWidth}
-          onZoomIn={controls.zoomIn}
-          onZoomOut={controls.zoomOut}
-          onFitWidth={controls.fitWidth}
-        />
+    <div className="relative flex h-full min-h-0 min-w-0 flex-col bg-muted">
+      {!loader.hasError && loader.pageSizes !== null && (renderToolbar ? renderToolbar(toolbarProps) : <DocumentViewerToolbar {...toolbarProps} fileName={fileName ?? (typeof file === 'string' ? undefined : file.name)} />)}
+      {!loader.hasError && loader.pageSizes !== null && abovePages}
+      {!loader.hasError && loader.pageSizes === null && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <PdfLoadingMessage progress={loader.progress} />
+        </div>
       )}
       <div
         ref={scrollRef}
@@ -125,7 +145,7 @@ export default function PdfDocumentViewer({
         aria-label={t('region')}
         // Enfocable para desplazarse con las flechas del teclado sin hacer clic en la hoja.
         tabIndex={0}
-        className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="min-h-0 min-w-0 flex-1 overflow-auto [scrollbar-gutter:stable] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
         {loader.hasError ? (
           <div className="flex justify-center">
@@ -141,16 +161,17 @@ export default function PdfDocumentViewer({
               onLoadProgress={loader.handleLoadProgress}
               onLoadSuccess={loader.handleLoadSuccess}
               onLoadError={loader.handleLoadError}
-              loading={<PdfLoadingMessage progress={loader.progress} />}
+              loading={null}
               // El error se pinta arriba con su botón de reintento: el de react-pdf no lo tiene.
               error={null}
             >
               {loader.pageSizes === null ? (
-                <PdfLoadingMessage progress={loader.progress} />
+                null
               ) : (
-                loader.pageSizes.map((size, i) =>
+                loader.pageSizes.map((size, i, sizes) =>
                   renderPage({
                     pageNumber: i + 1,
+                    pageCount: sizes.length,
                     size,
                     pageWidth: controls.pageWidth,
                     scrollRootRef: scrollRef,

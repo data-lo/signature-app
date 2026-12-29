@@ -2,7 +2,7 @@
 
 import type { MessageKey } from '@/lib/i18n/global-translator';
 import { useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { CardLoadingSkeleton } from '@/components/ui/card-loading-skeleton';
 
 import {
   CONSERVATION_RECORD_TITLE,
@@ -62,21 +62,15 @@ export function VerifiedDocumentDetails({
         document={{ id: document.id, fileName: document.fileName ?? null }}
         unboxed
       />
-      <VerificationSection title={t(CONSERVATION_RECORD_TITLE)}>
-        {isPending && !isError ? (
-          <p
-            role="status"
-            className="flex items-center gap-2 text-sm text-muted-foreground"
-          >
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-            {t('verification.conservation.loading')}
-          </p>
-        ) : (
+      {isPending && !isError ? (
+        <CardLoadingSkeleton label={t('verification.conservation.loading')} rows={2} />
+      ) : (
+        <VerificationSection title={t(CONSERVATION_RECORD_TITLE)}>
           <p className="text-sm text-muted-foreground">
             {t(CONSERVATION_UNAVAILABLE_MESSAGE)}
           </p>
-        )}
-      </VerificationSection>
+        </VerificationSection>
+      )}
     </>
   );
 }

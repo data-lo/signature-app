@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
@@ -7,6 +8,7 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { XIcon } from 'lucide-react';
+import { ModalButtonContext } from '@/components/ui/modal-button-context';
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -56,19 +58,23 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-xl data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+          showCloseButton && '[&_[data-slot=dialog-header]]:pr-9',
           className,
         )}
         {...props}
       >
+        <ModalButtonContext.Provider value>
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
             render={
               <Button
+                iconOnly
+                aria-label={t('close')}
                 variant="ghost"
-                className="absolute top-2 right-2"
-                size="icon-sm"
+                className="absolute top-1 right-1"
+                size="sm"
               />
             }
           >
@@ -76,6 +82,7 @@ function DialogContent({
             <span className="sr-only">{t('close')}</span>
           </DialogPrimitive.Close>
         )}
+        </ModalButtonContext.Provider>
       </DialogPrimitive.Popup>
     </DialogPortal>
   );
@@ -99,22 +106,23 @@ function DialogFooter({
 }: React.ComponentProps<'div'> & {
   showCloseButton?: boolean;
 }) {
+  const t = useTranslations('common.ui');
   return (
-    <div
+    <ActionFooter
       data-slot="dialog-footer"
       className={cn(
-        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end',
+        '-mx-4 -mb-4 rounded-b-xl p-4',
         className,
       )}
       {...props}
     >
-      {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+        <DialogPrimitive.Close render={<Button variant="ghost" />}>
+          {t('close')}
         </DialogPrimitive.Close>
       )}
-    </div>
+      {children}
+    </ActionFooter>
   );
 }
 

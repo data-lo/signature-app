@@ -34,7 +34,7 @@ export const DASHBOARD_PAGES = {
       'navigation.pages.documents',
   },
   documentCreate: {
-    title: DOCUMENTS_SECTIONS.create.label,
+    title: 'navigation.signatureFlow',
     href: DOCUMENTS_SECTIONS.create.href,
     description:
       'navigation.pages.documentCreate',
@@ -90,11 +90,5 @@ export const DASHBOARD_PAGES = {
     href: DASHBOARD_NAVIGATION.roles.href,
     description:
       'navigation.pages.roles',
-  },
-  createOrganization: {
-    title: 'navigation.createOrganization',
-    href: '/dashboard/organization/create',
-    description:
-      'navigation.pages.createOrganization',
   },
 } as const satisfies Record<string, DashboardPageHeading>;

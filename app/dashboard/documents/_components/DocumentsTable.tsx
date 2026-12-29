@@ -2,13 +2,14 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
-  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
+  Download,
   ChevronsLeft,
   ChevronsRight,
 } from 'lucide-react';
@@ -45,12 +46,15 @@ import ShareDocumentDialog from './ShareDocumentDialog';
 import { useDownloadDocument } from '../_hooks/useDownloadDocument';
 import { useArchiveCompletedDocument } from '../_hooks/useArchiveCompletedDocument';
 import { useRestoreArchivedDocument } from '../_hooks/useRestoreArchivedDocument';
+import { useDocumentDetail } from '../[documentId]/_hooks/useDocumentDetail';
 import DocumentFileName from './DocumentFileName';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import type { PermissionKey } from '@/lib/authorization/authorization.types';
 import {
   DocumentParticipation,
   DocumentStatus,
+  ParticipantRole,
+  ParticipantStatus,
   isFullySignedDocumentStatus,
   SignatureType,
 } from '@/lib/enums/document';
@@ -113,6 +117,23 @@ export interface DocumentListItem {
    * datos de una respuesta anterior; la tabla lo trata entonces como "participante".
    */
   participation?: DocumentParticipation;
+}
+
+function ApprovalRowAction({ documentId }: { documentId: string }) {
+  const t = useTranslations('documents.rowActions');
+  const { data } = useDocumentDetail(documentId);
+  const canApprove = data?.status === DocumentStatus.PendingApproval &&
+    data.myRole === ParticipantRole.Reviewer && data.myStatus === ParticipantStatus.Pending;
+
+  if (!canApprove) return null;
+
+  return (
+    <Button size="sm" variant="secondary" nativeButton={false}
+      className="border-[#b9c9e1] bg-[#f1f5fb] text-[#304f8c] hover:bg-[#e6eef9] hover:text-[#243f75] dark:bg-primary/15 dark:text-blue-200"
+      render={<Link href={documentDetailHref(documentId)} />}>
+      {t('approve')}
+    </Button>
+  );
 }
 
 /**
@@ -179,6 +200,7 @@ export const DOCUMENTS_TABLE_ID = 'documents-table';
 export const EMPTY_DOCUMENTS_MESSAGE = 'documents.table.empty';
 
 interface DocumentsTableProps {
+  toolbar?: React.ReactNode;
   documents: DocumentListItem[];
   /** Página actual, desde 1. */
   page?: number;
@@ -263,7 +285,7 @@ export function documentDetailHref(documentId: string): string {
  *
  * El nombre accesible es sólo el texto de la columna (los íconos van ocultos): el estado lo
  * anuncia el `aria-sort` del `th` que lo contiene, como en el patrón de tabla ordenable de
- * WAI-ARIA. El ícono cambia con el estado: doble flecha sin ordenar, flecha arriba ascendente y
+ * WAI-ARIA. El ícono cambia con el estado: flecha tenue sin ordenar, flecha arriba ascendente y
  * flecha abajo descendente. Sin `onToggle` es texto plano.
  *
  * @param props.children - Texto del encabezado.
@@ -293,22 +315,22 @@ function SortableHeader({
   const Icon =
     ariaSort === 'ascending'
       ? ArrowUp
-      : ariaSort === 'descending'
-        ? ArrowDown
-        : ArrowUpDown;
+      : ArrowDown;
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="sm"
       type="button"
       onClick={onToggle}
-      className="-mx-1 flex items-center gap-1 rounded-sm px-1 select-none outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       {children}
-      <Icon aria-hidden="true" className="size-3.5 text-muted-foreground" />
-    </button>
+      <Icon aria-hidden="true" className={ariaSort === 'none' ? 'size-3.5 opacity-40' : 'size-3.5 text-primary dark:text-blue-300'} />
+    </Button>
   );
 }
 
 export default function DocumentsTable({
+  toolbar,
   documents,
   page = 1,
   totalPages = 1,
@@ -393,7 +415,8 @@ export default function DocumentsTable({
     <div className="flex-1 min-w-0">
       {/* La tabla vive dentro de una tarjeta blanca (`bg-card`) con borde y encabezado gris, y la
           paginación va en su pie (ver `DataTableCard`, que comparten Miembros y Roles). */}
-      <DataTableCard data-slot="documents-table-card">
+      <DataTableCard data-slot="documents-table-card" className="rounded-[20px] shadow-none">
+        {toolbar}
         {/*
           Una grilla explícita evita que una celda con texto largo (nombre o estatus) le
           quite espacio de forma impredecible a las demás. Se arma sólo con las columnas visibles:
@@ -404,11 +427,8 @@ export default function DocumentsTable({
           recibe foco para que las flechas lo desplacen también desde el teclado. Encabezados y
           celdas viven en la misma tabla, así que se mueven juntos y no pierden la alineación.
 
-          El encabezado no se fija al desplazar en vertical: un contenedor con `overflow-x: auto`
-          también recorta en vertical, así que `sticky top-0` sólo se pegaría a él y no a la
-          ventana. Fijarlo exigiría darle a la tabla una altura propia con su propio scroll
-          vertical —dos barras anidadas y la paginación fuera de la vista—, y con 50 filas como
-          máximo por página no compensa.
+          El encabezado permanece visible dentro del área desplazable y la paginación queda
+          fuera de ella.
         */}
         <Table
           containerProps={{
@@ -417,11 +437,14 @@ export default function DocumentsTable({
             role: 'region',
             'aria-label': t('documents.table.label'),
             className:
-              'outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
+              'max-h-[80vh] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
           }}
           aria-busy={bodyState === 'loading' || undefined}
           style={{ minWidth: tableLayout.minWidth }}
-          className="table-fixed [&_[data-slot=table-head]]:!h-14 [&_[data-slot=table-head]]:!px-4 [&_[data-slot=table-head]]:font-medium [&_[data-slot=table-head]]:text-muted-foreground [&_[data-slot=table-cell]:not(:last-child)]:!px-4 [&_[data-slot=table-cell]]:!py-5"
+          className="table-fixed border-t border-gray-100 text-base text-gray-600 dark:border-border dark:text-foreground
+            [&_tr]:border-gray-100 dark:[&_tr]:border-border [&_thead]:bg-[#fafafa] dark:[&_thead]:bg-muted
+            [&_th]:h-12 [&_th]:px-4 [&_th]:text-[13px] [&_th]:font-semibold [&_th]:uppercase! [&_th]:tracking-wide [&_th]:text-gray-500 dark:[&_th]:text-muted-foreground
+            [&_td]:p-4 [&_th:first-child]:pl-5 [&_td:first-child]:pl-5 [&_th:last-child]:pr-5"
         >
           <colgroup>
             {tableLayout.columns.map((column) => (
@@ -447,7 +470,6 @@ export default function DocumentsTable({
                 <SortableHeader {...nameHeader}>{t('documents.columns.document')}</SortableHeader>
               </TableHead>
             )}
-            {isShown('creator') && <TableHead>{t('documents.columns.creator')}</TableHead>}
             {isShown('participation') && <TableHead>{t('documents.columns.participation')}</TableHead>}
             {isShown('status') && <TableHead>{t('documents.columns.status')}</TableHead>}
             {isShown('lastActivityAt') && (
@@ -461,7 +483,7 @@ export default function DocumentsTable({
             )}
             {isShown('createdAt') && <TableHead>{t('documents.columns.createdAt')}</TableHead>}
             {isShown('signedAt') && <TableHead>{t('documents.columns.signedAt')}</TableHead>}
-            <TableHead aria-label={t('common.table.actions')} />
+            <TableHead className="text-right">{t('common.table.actions')}</TableHead>
           </DataTableHeader>
           <TableBody>
             {bodyState === 'error' && (
@@ -485,6 +507,11 @@ export default function DocumentsTable({
               </DataTableStateRow>
             )}
             {visibleDocuments.map((doc, rowIndex) => {
+              const canSign =
+                doc.status === DocumentStatus.PendingSignature &&
+                doc.participation === DocumentParticipation.RequiresMySignature;
+              const needsReview = doc.status === DocumentStatus.CertificationFailed;
+              const creator = doc.creator?.trim();
               const isDownloading =
                 downloadMutation.isPending &&
                 downloadMutation.variables === doc.id;
@@ -523,7 +550,7 @@ export default function DocumentsTable({
                   // La fila no es un control: el detalle se abre sólo desde el enlace del nombre,
                   // así que clicar en otra celda (una fecha, el estado) no navega. El resaltado de
                   // hover se queda como guía de lectura.
-                  className="bg-card hover:bg-muted has-aria-expanded:bg-muted"
+                  className="bg-card hover:bg-[#fafbfc] has-aria-expanded:bg-[#fafbfc] dark:hover:bg-muted dark:has-aria-expanded:bg-muted"
                 >
                   {isShown('index') && (
                     <TableCell
@@ -535,7 +562,7 @@ export default function DocumentsTable({
                   {/* El ancho lo decide el `colgroup`: el nombre se recorta dentro de él en una sola
                     línea y el completo va en el tooltip (ver `DocumentFileName`). "Documento" no se
                     puede ocultar (ver `../_config/columns`), así que el enlace al detalle siempre
-                    está. El tipo de firma se lee debajo del nombre. */}
+                    está. El tipo de firma y el creador se leen debajo del nombre. */}
                   {isShown('document') && (
                     <TableCell>
                       <div className="flex min-w-0 flex-col gap-1">
@@ -543,19 +570,13 @@ export default function DocumentsTable({
                           fileName={doc.fileName}
                           href={documentDetailHref(doc.id)}
                         />
-                        {doc.signatureType && (
-                          <span className="truncate text-xs text-muted-foreground">
-                            {t(SIGNATURE_TYPE_LABELS[doc.signatureType])}
+                        {(doc.signatureType || creator) && (
+                          <span className="truncate text-sm text-muted-foreground" title={creator || undefined}>
+                            {doc.signatureType && <span>{t(SIGNATURE_TYPE_LABELS[doc.signatureType])}</span>}
+                            {doc.signatureType && creator && ' · '}
+                            {creator && <span>{creator}</span>}
                           </span>
                         )}
-                      </div>
-                    </TableCell>
-                  )}
-                  {isShown('creator') && (
-                    <TableCell>
-                      <div className="flex min-w-0 flex-col">
-                        <span className="truncate">{doc.creator}</span>
-                        {doc.creatorTaxId && <span className="truncate text-xs text-muted-foreground">{t('documents.table.taxId', { taxId: doc.creatorTaxId })}</span>}
                       </div>
                     </TableCell>
                   )}
@@ -599,17 +620,37 @@ export default function DocumentsTable({
                       />
                     </TableCell>
                   )}
-                  <TableCell className="px-4">
-                    <div className="flex items-center justify-end">
+                  <TableCell className="px-2!">
+                    <div className="flex items-center justify-end gap-1.5 text-muted-foreground">
+                      {canSign || needsReview ? (
+                        <Button
+                          size="sm"
+                          nativeButton={false}
+                          render={<Link href={documentDetailHref(doc.id)} />}
+                          variant="secondary"
+                          className={needsReview
+                            ? 'border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 hover:text-red-700 focus-visible:ring-red-300 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300 dark:hover:border-red-700'
+                            : 'border-[#b9c9e1] bg-[#f1f5fb] text-[#304f8c] hover:bg-[#e6eef9] hover:text-[#243f75] dark:bg-primary/15 dark:text-blue-200'}
+                        >
+                          {needsReview ? t('documents.rowActions.review') : t('documents.rowActions.sign')}
+                        </Button>
+                      ) : isFullySignedDocumentStatus(doc.status) ? (
+                        <Button
+                          iconOnly
+                          isLoading={isDownloading}
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`${t('documents.rowActions.download')}: ${doc.fileName}`}
+                          title={t('documents.rowActions.download')}
+                          onClick={() => downloadMutation.mutate(doc.id)}
+                        >
+                          <Download aria-hidden="true" />
+                        </Button>
+                      ) : doc.status === DocumentStatus.PendingApproval && !canRestoreRows ? (
+                        <ApprovalRowAction documentId={doc.id} />
+                      ) : null}
                       <DocumentRowActions
                         fileName={doc.fileName}
-                        signHref={
-                          doc.status === DocumentStatus.PendingSignature &&
-                          doc.participation ===
-                            DocumentParticipation.RequiresMySignature
-                            ? documentDetailHref(doc.id)
-                            : undefined
-                        }
                         isDownloading={isDownloading}
                         onDownload={() => downloadMutation.mutate(doc.id)}
                         onViewParticipants={() => setParticipantsDoc(doc)}
@@ -639,7 +680,7 @@ export default function DocumentsTable({
           data-slot="documents-table-pagination"
           // `flex-wrap`: en pantallas angostas los botones bajan bajo el selector en vez de
           // salirse de la tarjeta, que los recortaría (`overflow-hidden`).
-          className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/40 px-5 py-3"
         >
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span id="documents-page-size-label">{t('documents.table.pageSize')}</span>
@@ -674,22 +715,24 @@ export default function DocumentsTable({
 
           <div className="flex items-center gap-1 text-muted-foreground">
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label={t('documents.table.firstPage')}
               disabled={!canNavigate || !hasPrevPage}
               onClick={() => requestPage(1)}
             >
-              <ChevronsLeft className="size-4" />
+              <ChevronsLeft />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label={t('documents.table.previousPage')}
               disabled={!canNavigate || !hasPrevPage}
               onClick={() => requestPage(page - 1)}
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft />
             </Button>
             <span
               data-slot="documents-table-page-indicator"
@@ -700,22 +743,24 @@ export default function DocumentsTable({
               <span className="text-muted-foreground"> {t('documents.table.ofPages', { lastPage })}</span>
             </span>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label={t('documents.table.nextPage')}
               disabled={!canNavigate || !hasNextPage}
               onClick={() => requestPage(page + 1)}
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label={t('documents.table.lastPage')}
               disabled={!canNavigate || !hasNextPage}
               onClick={() => requestPage(lastPage)}
             >
-              <ChevronsRight className="size-4" />
+              <ChevronsRight />
             </Button>
           </div>
         </div>
@@ -730,6 +775,7 @@ export default function DocumentsTable({
       <DocumentParticipantsDialog
         documentId={participantsDoc?.id ?? null}
         fileName={participantsDoc?.fileName}
+        signatureType={participantsDoc?.signatureType}
         onOpenChange={(open) => !open && setParticipantsDoc(null)}
       />
     </div>

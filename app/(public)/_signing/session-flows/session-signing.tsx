@@ -212,13 +212,13 @@ export function SigningPending({ text }: { text: string }) {
 }
 
 /** El PDF no se pudo cargar: se ofrece reintentar. */
-export function SigningDocumentError({ onRetry }: { onRetry: () => void }) {
+export function SigningDocumentError({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
   const t = useTranslations('publicSigning');
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardContent className="flex flex-col gap-3 pt-6">
         <ErrorAlert message={t('documentError')} />
-        <Button type="button" variant="outline" onClick={onRetry}>
+        <Button type="button" variant="secondary" isLoading={retrying} onClick={onRetry}>
           {t('retry')}
         </Button>
       </CardContent>

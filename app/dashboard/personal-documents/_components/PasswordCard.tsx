@@ -42,6 +42,7 @@ const EMPTY_FORM: ChangePasswordFormValues = {
  */
 export default function PasswordCard() {
   const t = useTranslations('personalDocuments.password');
+  const tc = useTranslations('common.actions');
   const changeMutation = useChangePassword();
 
   const {
@@ -62,7 +63,7 @@ export default function PasswordCard() {
   }
 
   return (
-    <Card id="password" className="w-full max-w-3xl scroll-mt-6">
+    <Card id="password" className="w-full scroll-mt-6">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>
@@ -80,29 +81,33 @@ export default function PasswordCard() {
               {...register('currentPassword')}
             />
 
-            <PasswordInput
-              id="newPassword"
-              label={t('new')}
-              autoComplete="new-password"
-              error={errors.newPassword}
-              {...register('newPassword')}
-            />
+            <div className="grid gap-5 md:grid-cols-2">
+              <PasswordInput
+                id="newPassword"
+                label={t('new')}
+                autoComplete="new-password"
+                error={errors.newPassword}
+                {...register('newPassword')}
+              />
 
-            <PasswordInput
-              id="confirmPassword"
-              label={t('confirm')}
-              autoComplete="new-password"
-              error={errors.confirmPassword}
-              {...register('confirmPassword')}
-            />
+              <PasswordInput
+                id="confirmPassword"
+                label={t('confirm')}
+                autoComplete="new-password"
+                error={errors.confirmPassword}
+                {...register('confirmPassword')}
+              />
+            </div>
 
-            <div>
+            <div className="flex w-full justify-end">
               <Button
+                isLoading={changeMutation.isPending}
+                fitLabel loadingText={tc('saving')}
                 type="submit"
-                size="sm"
-                disabled={!isDirty || !isValid || changeMutation.isPending}
+                aria-description={t('title')}
+                disabled={!isDirty || !isValid}
               >
-                {changeMutation.isPending ? t('saving') : t('save')}
+                {tc('save')}
               </Button>
             </div>
           </FieldGroup>

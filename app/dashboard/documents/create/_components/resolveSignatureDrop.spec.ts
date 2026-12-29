@@ -8,8 +8,7 @@ import {
 const CONTAINER_RECT = { left: 0, top: 0, width: 1000, height: 1000 };
 
 /**
- * A4 vertical en puntos. Es la hoja de referencia del cuadro de firma: sobre ella los ratios dan
- * exactamente 0.2 x 0.08, los valores fijos que el cuadro tenía antes de calcularse por página.
+ * A4 vertical en puntos, hoja de referencia del cuadro de firma.
  */
 const A4_PORTRAIT = { width: 595.28, height: 841.89 };
 
@@ -136,7 +135,7 @@ describe('resolveSignatureDrop', () => {
     expect(result.signatures).toHaveLength(1);
     expect(result.signatures[0].id).toBe('existing-1');
     expect(result.signatures[0].page).toBe(1);
-    expect(result.signatures[0].xRatio).toBeCloseTo(0.4);
+    expect(result.signatures[0].xRatio + result.signatures[0].widthRatio / 2).toBeCloseTo(0.5);
   });
 
   it('no hace nada si se suelta fuera de cualquier página (pageNumber null)', () => {
@@ -202,11 +201,11 @@ describe('resolveSignatureDrop — tamaño del cuadro según la hoja', () => {
     return result.signatures[0];
   }
 
-  it('en A4 vertical persiste los ratios de siempre', () => {
+  it('en A4 vertical persiste los ratios del cuadro horizontal', () => {
     const position = dropAtCenter(A4_PORTRAIT);
 
-    expect(position.widthRatio).toBeCloseTo(0.2, 6);
-    expect(position.heightRatio).toBeCloseTo(0.08, 6);
+    expect(position.widthRatio).toBeCloseTo(160 / A4_PORTRAIT.width, 6);
+    expect(position.heightRatio).toBeCloseTo(46.5 / A4_PORTRAIT.height, 6);
   });
 
   it('en A4 apaisada persiste ratios distintos, para el mismo cuadro en puntos', () => {
@@ -243,7 +242,7 @@ describe('resolveSignatureDrop — tamaño del cuadro según la hoja', () => {
   it('sin tamaño de página cae a los ratios de referencia', () => {
     const position = dropAtCenter(null);
 
-    expect(position.widthRatio).toBeCloseTo(0.2, 6);
-    expect(position.heightRatio).toBeCloseTo(0.08, 6);
+    expect(position.widthRatio).toBeCloseTo(160 / A4_PORTRAIT.width, 6);
+    expect(position.heightRatio).toBeCloseTo(46.5 / A4_PORTRAIT.height, 6);
   });
 });

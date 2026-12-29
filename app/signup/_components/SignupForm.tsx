@@ -21,11 +21,13 @@ import { registerSchema, type RegisterFormValues } from '../_schemas';
 import { useRegister } from '../_hooks/useRegister';
 import { Form } from '@/components/form/form';
 import { formatPersonName } from '@/lib/format-person-name';
+import { setPendingOrganizationInvitation } from '@/lib/pending-organization-invitation';
+import InvitationAuthNotice from '@/app/join/_components/InvitationAuthNotice';
 
 interface SignupFormProps {
-  /** Prellenado cuando se llega desde /join con un RFC nuevo (ver Escenario 4 de la historia). */
+  /** RFC prellenado cuando llega en un enlace anterior. */
   defaultTaxId?: string;
-  /** Presente cuando se llega desde /join — une automáticamente al registrarse. */
+  /** Invitación de un enlace anterior, que se confirmará después de verificar la cuenta. */
   invitationToken?: string;
   /** Clave pública de Cloudflare Turnstile, leída en el servidor (ver `app/signup/page.tsx`). */
   turnstileSiteKey?: string;
@@ -102,6 +104,7 @@ export default function SignupForm({
   // localStorage solo existe en el cliente, así que el prellenado ocurre tras el montaje en vez
   // de en defaultValues (evita un mismatch de hidratación entre servidor y cliente).
   useEffect(() => {
+    if (invitationToken) setPendingOrganizationInvitation(invitationToken);
     const context = getPendingSignatureContext();
     if (context?.email) {
       setValue('email', context.email);
@@ -111,7 +114,7 @@ export default function SignupForm({
     if (getPublicSigningContext()) {
       setHasPendingSignature(true);
     }
-  }, [setValue]);
+  }, [setValue, invitationToken]);
 
   /**
    * Un token de Turnstile solo se puede canjear una vez: si el registro falla (por el CAPTCHA o
@@ -142,13 +145,14 @@ export default function SignupForm({
         {t('subtitle')}
       </p>
       <div className="mt-9">
+        <InvitationAuthNotice token={invitationToken} className="border-border bg-muted/50" />
         {hasPendingSignature && (
           <div className="mb-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-4 py-2 text-sm dark:bg-amber-950 dark:text-amber-300 dark:border-amber-900">
             {t('pendingSignature')}
           </div>
         )}
         <Form onSubmit={handleSubmit(submitRegistration)}>
-          <FieldGroup className="gap-6 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_[data-password-toggle]]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
+          <FieldGroup>
             <TextField
               id="firstName"
               label={t('firstNameLabel')}
@@ -263,13 +267,13 @@ export default function SignupForm({
             )}
 
             <Button
+              size="lg"
+              isLoading={registerMutation.isPending}
+              loadingText={t('submitting')}
               type="submit"
-              disabled={registerMutation.isPending}
-              className="mt-2 h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]"
+              className="mt-2 w-full"
             >
-              {registerMutation.isPending
-                ? t('submitting')
-                : t('submit')}
+              {t('submit')}
             </Button>
 
             <p className="text-center text-base text-[#68717c] sm:text-lg">

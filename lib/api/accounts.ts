@@ -59,7 +59,7 @@ export async function createOrganizationRequest(
     success: boolean;
     message: string;
     data: AccountData;
-  }>('/api/v1/organizations', values);
+  }>('/api/v1/organizations', { ...values, name: values.name.trim().toUpperCase() });
 
   return data.data;
 }

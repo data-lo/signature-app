@@ -6,7 +6,8 @@
     "rejected": "Document rejected",
     "rejectedSuccessfully": "Document rejected successfully",
     "cancellationRequested": "Cancellation request sent successfully",
-    "codeVerified": "Code verified successfully"
+    "codeVerified": "Code verified successfully",
+    "linkCopied": "The link has been copied"
   },
   "errors": {
     "requestCode": "An error occurred while requesting the verification code. Try again.",
@@ -27,7 +28,7 @@
     "privateKeyLower": "private key",
     "certificateLower": "certificate",
     "password": "FIEL password",
-    "validatingAndSigning": "Validating and signing...",
+    "validatingAndSigning": "Signing",
     "signDocument": "Sign document",
     "prepareToContinue": "Get your FIEL ready to continue",
     "haveReady": "Have your FIEL ready:",
@@ -38,20 +39,21 @@
   "completed": {
     "signedDocument": "Signed document",
     "record": "Document record",
-    "loadingRecord": "Loading record information...",
+    "loadingRecord": "Loading",
     "recordError": "The record information couldn't be loaded.",
     "verificationUnavailable": "The verification information is not available yet.",
     "refreshInformation": "Refresh information",
     "noSigners": "There are no registered signers.",
     "viewInformation": "View information",
     "conservationRecord": "Conservation certificate",
+    "conservationNotGenerated": "The conservation certificate has not been generated yet. It will be available once all signatures are complete.",
     "conservationAvailable": "NOM-151 certificate available.",
     "issued": "Issued",
     "tsaCertificate": "Certificate (TSA)",
     "serialNumber": "Serial number",
     "conservationPending": "The conservation certificate has not been issued yet.",
     "noConservation": "This document doesn't have a conservation certificate issued by a PSC.",
-    "refreshing": "Refreshing...",
+    "refreshing": "Updating",
     "refreshConservation": "Refresh certificate",
     "tsaSerial": "Certificate serial (TSA)",
     "tsaIssued": "Certificate issuance (TSA)",
@@ -61,31 +63,70 @@
     "signers": "Signers",
     "signerCount": "{count, plural, one {# signer} other {# signers}}",
     "viewSignerInformation": "View information for {name}",
-    "signerEvidence": "See {name}'s signature evidence."
+    "signerDetails": "Details",
+    "signerDetailsLabel": "Details for {name}",
+    "signerEvidence": "See {name}'s signature evidence.",
+    "moreFiles": "More files",
+    "finished": "Completed on",
+    "hash": "Hash SHA-256",
+    "certificateHeading": "NOM-151 certificate (TSA)",
+    "copyId": "Copy ID",
+    "copyHash": "Copy hash",
+    "copy": "Copy",
+    "copySuccess": "Copied successfully",
+    "copyError": "Could not copy",
+    "certificateIssued": "NOM-151 certificate issued on"
   },
   "info": {
     "title": "Document information",
-    "pages": "Number of pages"
+    "pages": "Number of pages",
+    "createdAt": "Created",
+    "hashUnavailable": "Not yet available"
   },
   "approval": {
     "title": "This document requires your approval",
     "description": "Until you approve it, signers won't receive the request and can't sign it.",
     "reasonOptional": "Reason for rejection (optional)",
     "reasonPlaceholder": "Explain what needs to be fixed before sending it again.",
+    "rejectDescription": "The signers will not receive the signature request.",
     "confirmReject": "Confirm rejection",
-    "approving": "Approving...",
-    "approve": "Approve"
+    "approving": "Processing",
+    "approve": "Approve",
+    "eyebrow": "PRIOR APPROVAL",
+    "status": "Awaiting approval",
+    "technical": "Technical details",
+    "expand": "Expand viewer",
+    "collapse": "Restore viewer",
+    "by": "By <strong>{creator}</strong>",
+    "pages": "{count, plural, one {# page} other {# pages}}",
+    "download": "Download",
+    "signatureUnavailable": "Signature type unavailable",
+    "rejectTitle": "Reject this document?",
+    "reason": "Why are you rejecting this document?",
+    "reasons": {
+      "dataError": "Incorrect details",
+      "missingInformation": "Missing information",
+      "incorrectAmount": "Incorrect amount"
+    },
+    "reasonRequired": "Enter the reason for rejecting the document."
   },
-  "rejecting": "Rejecting...",
+  "rejecting": "Processing",
   "header": {
-    "preparingDownload": "Preparing download...",
+    "idCopied": "The document ID has been copied",
+    "idCopyError": "The document ID could not be copied",
+    "preparingDownload": "Downloading",
     "download": "Download document",
     "requestedBy": "Requested by {creator}",
-    "signingMethod": "Signing method: {method, select, FIEL {FIEL} BIOMETRIC {biometric} other {simple}}"
+    "signingMethod": "Signing method: {method, select, FIEL {FIEL} BIOMETRIC {biometric} other {simple}}",
+    "signatureTypes": {
+      "SIMPLE": "Simple signature",
+      "FIEL": "FIEL",
+      "BIOMETRIC": "Biometric signature"
+    }
   },
-  "loading": "Loading document...",
+  "loading": "Loading",
   "preview": {
-    "retrying": "Retrying...",
+    "retrying": "Loading",
     "label": "Document preview",
     "fileError": "The document file couldn't be loaded."
   },
@@ -98,8 +139,8 @@
     "locationNotice": "When you confirm, we'll request your location to record it as part of this signature's evidence. It's required: without it the document can't be signed.",
     "alreadySigned": "Your signature has been recorded. The process continues while waiting for the other participants.",
     "unavailable": "Signing is not available right now.",
-    "gettingLocation": "Getting location...",
-    "signing": "Signing...",
+    "gettingLocation": "Signing",
+    "signing": "Signing",
     "retryWithLocation": "Retry with location",
     "sign": "Sign",
     "continueToSign": "Continue to sign",
@@ -135,22 +176,22 @@
     "NOTIFIED": "We notified you about this document."
   },
   "reject": {
-    "dialogDescription": "Explain why you're rejecting this document.",
+    "dialogDescription": "If you reject this document, the signing process will stop.",
     "reason": "Reason for rejection",
-    "placeholder": "Explain in detail why you're rejecting this document."
+    "placeholder": "Explain why you are rejecting this document."
   },
   "guided": {
     "label": "Guided signing",
     "progress": "Signing progress",
     "reviewTitle": "Review the document",
-    "reviewFiel": "Read the content and check that it's correct. When you're done, continue to prepare your signature.",
+    "reviewFiel": "Check that the content is correct and continue to prepare your e-signature. Make sure your certificate is valid before proceeding.",
     "fielValid": "Make sure you have a valid e.firma before continuing.",
     "prepareFiel": "Prepare your FIEL",
     "prepareFielDescription": "Select your files and enter your private key password.",
     "privateKeyPassword": "Private key password",
-    "backToReview": "Back to review",
+    "backToReview": "Back",
     "verifyCode": "Verify the security code",
-    "backToFiel": "Back to my FIEL",
+    "backToFiel": "Back",
     "confirmTitle": "Confirm your signature",
     "locationNotice": "When you confirm, we'll ask for your location as evidence to complete the signature.",
     "reviewConfirm": "Read the content and check that it's correct. When you're done, continue to confirm your signature.",
@@ -158,7 +199,8 @@
     "locationBlocked": "You can't sign without your location: {reason}. Enable the permission and try again.",
     "aboutToSignFiel": "You're about to sign <strong>{fileName}</strong> with your FIEL.",
     "aboutToSignSimple": "You're about to sign <strong>{fileName}</strong> with your simple signature.",
-    "aboutToSignBiometric": "You're about to sign <strong>{fileName}</strong> with your biometric signature."
+    "aboutToSignBiometric": "You're about to sign <strong>{fileName}</strong> with your biometric signature.",
+    "reviewConfirmSimple": "Check that everything is correct before signing; when you are ready, continue."
   },
   "pendingNotice": {
     "rejected": "This document has not been completed.",
@@ -189,11 +231,11 @@
     "willSend": "To authorize your signature, we'll send a security code to your email.",
     "authorizeTitle": "Authorize your signature with a validation code",
     "authorizeDescription": "We'll send you a code to validate your signature",
-    "sending": "Sending code...",
-    "send": "Send code",
+    "sending": "Sending",
+    "send": "Send",
     "validate": "Validate my signature",
     "codeLabel": "Verification code",
-    "verifying": "Verifying...",
+    "verifying": "Verifying",
     "verify": "Verify code",
     "resend": "Resend code",
     "undelivered": "The code was generated, but we couldn't send you the email. Try resending it or ask the person who shared the document for help."
@@ -202,7 +244,7 @@
   "close": "Close",
   "retry": "Retry",
   "continue": "Continue",
-  "processing": "Processing...",
+  "processing": "Processing",
   "rejectAction": "Reject",
   "notFound": "The document doesn't exist or was deleted.",
   "loadError": "The document couldn't be loaded. Try again later.",
@@ -233,10 +275,10 @@
   },
   "share": {
     "idle": "Share link",
-    "copying": "Copying link...",
+    "copying": "Processing",
     "copied": "Link copied",
     "retry": "Retry copy",
-    "copyPublic": "Copy public link",
+    "copyPublic": "Share",
     "copy": "Copy link",
     "copyFailed": "We couldn't copy the link automatically. Select it and copy it manually:",
     "copyFailedToast": "We couldn't copy the link automatically. Copy it manually.",
@@ -245,5 +287,26 @@
   "validation": {
     "rejectionReasonTooShort": "Describe the reason for rejection in more detail",
     "fielPasswordRequired": "The FIEL password is required"
+  },
+  "breadcrumb": {
+    "approve": "Approve document",
+    "sign": "Sign document",
+    "view": "View document"
+  },
+  "setupRequired": {
+    "eyebrow": "Before you begin",
+    "title": "Set up your signature",
+    "description": "Save your handwritten signature once to sign documents. When you finish, you will return here.",
+    "configure": "Set up"
+  },
+  "waiting": {
+    "progress": "In progress · {signed} of {total}",
+    "title": "You have signed this document",
+    "remaining": "{count, plural, one {# participant still needs to sign to complete the process.} other {# participants still need to sign to complete the process.}}",
+    "updating": "The process continues while participant statuses are updated."
+  },
+  "participantGroups": {
+    "reviewers": "Approvers ({count})",
+    "creators": "Creators ({count})"
   }
 }

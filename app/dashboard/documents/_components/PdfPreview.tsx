@@ -4,6 +4,7 @@ import PdfDocumentViewer from '@/components/pdf/PdfDocumentViewer';
 
 interface PdfPreviewProps {
   file: File | string;
+  fileName?: string;
   /**
    * Pide un origen nuevo del archivo cuando el PDF no carga. Si se pasa, "Reintentar" lo usa en
    * vez de repetir la descarga con la MISMA URL — que, vencida o rechazada por MinIO, volvería a
@@ -32,6 +33,6 @@ interface PdfPreviewProps {
  * <PdfPreview file={fileUrl} onRefreshFile={() => void refetchFileUrl()} />
  * ```
  */
-export default function PdfPreview({ file, onRefreshFile }: PdfPreviewProps) {
-  return <PdfDocumentViewer file={file} onRetry={onRefreshFile} />;
+export default function PdfPreview({ file, fileName, onRefreshFile }: PdfPreviewProps) {
+  return <PdfDocumentViewer file={file} fileName={fileName} onRetry={onRefreshFile} />;
 }

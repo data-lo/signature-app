@@ -9,8 +9,7 @@ import CollaboratorsFieldArray from './CollaboratorsFieldArray';
 interface DocumentParticipantsSectionProps {
   state: SectionState;
   control: Control<CreateDocumentSignaturesFormValues>;
-  onLocateSignature: (index: number) => void;
-  canLocateSignature: boolean;
+  onEditorOpenChange: (open: boolean) => void;
 }
 
 /**
@@ -29,8 +28,7 @@ interface DocumentParticipantsSectionProps {
 export default function DocumentParticipantsSection({
   state,
   control,
-  onLocateSignature,
-  canLocateSignature,
+  onEditorOpenChange,
 }: DocumentParticipantsSectionProps) {
   return (
     <FormSection
@@ -41,7 +39,7 @@ export default function DocumentParticipantsSection({
       missingRequirementMessage={state.missingRequirementMessage}
       contentClassName="flex flex-col gap-4"
     >
-      <CollaboratorsFieldArray control={control} showParticipantOptions onLocateSignature={onLocateSignature} canLocateSignature={canLocateSignature} />
+      <CollaboratorsFieldArray control={control} showParticipantOptions onEditorOpenChange={onEditorOpenChange} />
     </FormSection>
   );
 }

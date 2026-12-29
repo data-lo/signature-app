@@ -12,6 +12,9 @@ import CreatePermissionModal from './CreatePermissionModal';
 import EditPermissionModal from './EditPermissionModal';
 import DeletePermissionDialog from './DeletePermissionDialog';
 import type { OrganizationPermission } from '@/lib/api/organization-permissions';
+import { PageHeader } from '@/components/page-header';
+import { DataTableCard } from '@/components/data-table/data-table-card';
+import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
 
 export default function PermissionsView() {
   const t = useTranslations('organization.permissions');
@@ -63,18 +66,12 @@ export default function PermissionsView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-lg font-semibold">{t('title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('description')}
-          </p>
-        </div>
-        <CreatePermissionModal organizationId={organizationId as string} />
-      </div>
+      <PageHeader title={t('title')} description={t('description')} />
 
+      <DataTableCard className="rounded-[20px] shadow-none">
+      <DataTableToolbar><CreatePermissionModal organizationId={organizationId as string} /></DataTableToolbar>
       {permissionsLoading ? (
-        <p className="text-sm text-muted-foreground">{t('loading')}</p>
+        <p className="p-4 text-sm text-muted-foreground">{t('loading')}</p>
       ) : (
         <PermissionsTable
           permissions={permissions ?? []}
@@ -83,6 +80,7 @@ export default function PermissionsView() {
           onDelete={setDeletingPermission}
         />
       )}
+      </DataTableCard>
 
       <EditPermissionModal
         permission={editingPermission}

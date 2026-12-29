@@ -39,6 +39,7 @@ const PDF = new File(['%PDF-1.7'], 'contrato-final.pdf', {
 const DOCX = new File(['PK'], 'contrato.docx', {
   type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 });
+let mockFilePondId = 0;
 
 /**
  * FilePond necesita APIs que jsdom no tiene: se reemplaza por botones que disparan sus callbacks
@@ -48,12 +49,13 @@ const DOCX = new File(['PK'], 'contrato.docx', {
 jest.mock('react-filepond', () => ({
   registerPlugin: jest.fn(),
   FilePond: (props: {
-    onupdatefiles: (items: { status: number; file: File }[]) => void;
+    onupdatefiles: (items: { id: string; status: number; file: File }[]) => void;
     onaddfile: (error: unknown, item: unknown) => void;
   }) => {
     const add = (file: File) => {
-      props.onupdatefiles([{ status: FileStatus.LOADING, file }]);
-      props.onupdatefiles([{ status: FileStatus.IDLE, file }]);
+      const id = String(++mockFilePondId);
+      props.onupdatefiles([{ id, status: FileStatus.LOADING, file }]);
+      props.onupdatefiles([{ id, status: FileStatus.IDLE, file }]);
       props.onaddfile(null, { file });
     };
     return (
@@ -208,7 +210,7 @@ describe('VerifyDocumentView', () => {
     expect(verifyMock.mock.calls[0][0]).toBe(PDF);
     expect(screen.queryByText('Procesando el archivo…')).not.toBeInTheDocument();
     expect(verifyButton()).toBeDisabled();
-    expect(verifyButton()).toHaveTextContent('Verificando…');
+    expect(verifyButton()).toHaveTextContent('Verificando');
 
     resolve(VALID_RESULT);
 
@@ -551,7 +553,7 @@ describe('VerifyDocumentView', () => {
       const result = await verifyValidPdf();
 
       expect(
-        within(result).getByText('Consultando la constancia de conservación…'),
+        within(result).getByRole('status', { name: 'Cargando' }),
       ).toBeInTheDocument();
     });
 

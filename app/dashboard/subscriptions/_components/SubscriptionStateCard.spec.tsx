@@ -1,4 +1,5 @@
 import { translate } from '@/lib/i18n/global-translator';
+import { CREDIT_PURCHASE_TEXTS } from '../_utils/purchase-labels';
 import type { ReactNode } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -47,9 +48,9 @@ const BIOMETRIC_OFFER: CreditOffer = {
   stripePriceId: 'price_bio',
 };
 
-const DOCUMENT_WARNING = 'No se pueden comprar documentos para este plan';
+const DOCUMENT_WARNING = translate(CREDIT_PURCHASE_TEXTS.document.unavailableMessage);
 const BIOMETRIC_WARNING =
-  'No se pueden comprar firmas biométricas para este plan';
+  translate(CREDIT_PURCHASE_TEXTS.biometric.unavailableMessage);
 
 const PERSONAL_ACCOUNT_ID = 'cuenta-personal-1';
 const ORGANIZATION_ACCOUNT_ID = 'cuenta-org-1';
@@ -420,7 +421,7 @@ describe('SubscriptionStateCard', () => {
         await screen.findByRole('button', { name: /cancelar suscripción/i }),
       );
       await user.click(
-        await screen.findByRole('button', { name: /sí, cancelar/i }),
+        await screen.findByRole('button', { name: /confirmar cancelación/i }),
       );
       return user;
     }
@@ -568,6 +569,21 @@ describe('SubscriptionStateCard', () => {
   });
 
   describe('saldo de documentos', () => {
+    it.each(['FREE', 'ACTIVE'] as const)('no muestra etiquetas de beneficios en la tarjeta del plan %s', async (status) => {
+      givenSubscription({
+        status,
+        hasActiveSubscription: status === 'ACTIVE',
+        currentPlanType: status === 'FREE' ? 'free' : 'premium',
+        limits: { documentsIncludedPerPeriod: 60, maxOrganizationMembers: null },
+        actions: { ...buildBillingAccess().actions, preApproval: true, prioritySupport: true },
+      });
+      render(<SubscriptionStateCard />, { wrapper });
+      await screen.findByText('Plan actual');
+      expect(screen.queryByText('60 documentos incluidos por periodo')).not.toBeInTheDocument();
+      expect(screen.queryByText(/soporte preferente/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/aprobación previa/i)).not.toBeInTheDocument();
+      expect(screen.queryByText('Firma Grafo y e.firma')).not.toBeInTheDocument();
+    });
     it('muestra el saldo disponible y el tope incluido por periodo', async () => {
       givenSubscription({
         hasActiveSubscription: true,
@@ -746,7 +762,7 @@ describe('SubscriptionStateCard', () => {
 
       render(<SubscriptionStateCard />, { wrapper });
 
-      expect(screen.getByText(/cargando tu suscripción/i)).toBeInTheDocument();
+      expect(screen.getByRole('status', { name: 'Cargando' }).querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
     });
 
     it('avisa del fallo sin inventar un estado', async () => {
@@ -791,7 +807,7 @@ describe('compra de créditos', () => {
 
   async function renderCard() {
     render(<SubscriptionStateCard />, { wrapper });
-    await screen.findByText(/firmas biométricas disponibles/i);
+    await screen.findByRole('region', { name: /saldo disponible/i });
   }
 
   it('mientras cargan las ofertas, las dos acciones quedan deshabilitadas', async () => {
@@ -825,7 +841,7 @@ describe('compra de créditos', () => {
     const summary = within(
       await screen.findByLabelText('Resumen de la compra'),
     );
-    expect(screen.getByText('Paquete biométrico')).toBeInTheDocument();
+    expect(screen.getByText(/Paquete biométrico · 5 firmas biométricas/i)).toBeInTheDocument();
     expect(summary.getByText('5 firmas biométricas')).toBeInTheDocument();
     expect(screen.queryByText('Documento adicional')).not.toBeInTheDocument();
   });
@@ -843,7 +859,7 @@ describe('compra de créditos', () => {
     const summary = within(
       await screen.findByLabelText('Resumen de la compra'),
     );
-    expect(summary.getByText('1 documento')).toBeInTheDocument();
+    expect(summary.getByText(/1 documento ×/i)).toBeInTheDocument();
     expect(screen.queryByText('Paquete biométrico')).not.toBeInTheDocument();
   });
 
@@ -906,7 +922,7 @@ describe('compra de créditos', () => {
 
   it('sin BILLING.MANAGE no consulta ofertas ni muestra botones de compra', async () => {
     render(<SubscriptionStateCard />, { wrapper: readOnlyWrapper });
-    await screen.findByText(/firmas biométricas disponibles/i);
+    await screen.findByRole('region', { name: /saldo disponible/i });
 
     expect(mockedOffers).not.toHaveBeenCalled();
     expect(
@@ -956,12 +972,12 @@ describe('jerarquía de la tarjeta', () => {
     givenActiveAccount(PERSONAL_ACCOUNT_ID);
   });
 
-  /** Si el elemento lleva el relleno de marca de la variante `brand` (clase exacta). */
+  /** Si el elemento lleva el relleno de marca de la variante predeterminada (clase exacta). */
   function isPrimary(element: HTMLElement): boolean {
-    return element.className.split(/\s+/).includes('bg-primary');
+    return element.className.split(/\s+/).includes('bg-[#2E4D8D]');
   }
 
-  /** Botones y enlaces con aspecto de acción primaria (variante `brand`). */
+  /** Botones y enlaces con aspecto de acción primaria (variante predeterminada). */
   function primaryActions(): HTMLElement[] {
     return [
       ...screen.queryAllByRole('button'),
@@ -991,17 +1007,15 @@ describe('jerarquía de la tarjeta', () => {
     ).toBeInTheDocument();
   });
 
-  it('en el plan gratuito "Ver planes" es secundaria y lleva a /dashboard/plans', async () => {
+  it('en el plan gratuito "Ver planes" es primaria y lleva a /dashboard/plans', async () => {
     givenSubscription({ status: 'FREE' });
 
     render(<SubscriptionStateCard />, { wrapper });
 
     const verPlanes = await screen.findByRole('link', { name: 'Ver planes' });
     expect(verPlanes).toHaveAttribute('href', '/dashboard/plans');
-    expect(isPrimary(verPlanes)).toBe(false);
-    expect(
-      screen.getByRole('link', { name: /conoce lo que incluye cada plan/i }),
-    ).toHaveAttribute('href', '/dashboard/plans');
+    expect(isPrimary(verPlanes)).toBe(true);
+    expect(primaryActions()).toEqual([verPlanes]);
   });
 
   it('con baja programada "Reanudar suscripción" no compite con la primaria', async () => {
@@ -1039,17 +1053,20 @@ describe('jerarquía de la tarjeta', () => {
         hasActiveSubscription: false,
       },
     ],
-  ] as const)('en %s las acciones principales corresponden a compras de créditos', async (_, state) => {
+  ] as const)('en %s las compras de créditos son secundarias', async (_, state) => {
     givenSubscription(state as Partial<BillingAccess>);
 
     render(<SubscriptionStateCard />, { wrapper });
 
-    await screen.findByText(/plan actual/i);
-    const actions = primaryActions();
-    expect(actions.length).toBeGreaterThan(0);
-    for (const action of actions) {
-      expect(action).toHaveAccessibleName(/comprar (documentos|firmas biométricas)/i);
+    const purchases = await screen.findAllByRole('button', { name: /comprar (documentos|firmas biométricas)/i });
+    expect(purchases).toHaveLength(2);
+    for (const action of purchases) {
+      expect(action).toHaveAttribute('data-variant', 'soft');
     }
+    const active = state.status === 'ACTIVE';
+    const plans = screen.getByRole('link', { name: active ? 'Cambiar plan' : 'Ver planes' });
+    expect(isPrimary(plans)).toBe(!active);
+    expect(primaryActions()).toHaveLength(active ? 0 : 1);
   });
 
   it('sin BILLING.MANAGE no muestra la nota de compra', async () => {

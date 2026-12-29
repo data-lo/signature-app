@@ -1,8 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Building2, ChevronDown, Loader2, Plus } from 'lucide-react';
+import { Building2, ChevronDown, Plus } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +17,7 @@ import {
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useSwitchActiveAccount } from '@/lib/hooks/useSwitchActiveAccount';
 import type { AccountListEntry } from '@/lib/store/types/auth-store.types';
+import CreateOrganizationModal from '@/app/dashboard/organization/create/_components/CreateOrganizationModal';
 
 /**
  * Cómo se llama cada cuenta en el selector.
@@ -41,16 +44,13 @@ import type { AccountListEntry } from '@/lib/store/types/auth-store.types';
  * labelFor(account, t); // 'Acme S.A. de C.V.'
  * ```
  */
-function labelFor(
+export function labelFor(
   account: AccountListEntry,
   t: ReturnType<typeof useTranslations<'navigation.accountSwitcher'>>,
 ): string {
   if (account.accountType !== 'ORGANIZATION') return t('personalAccount');
-  return (
-    account.organizationDisplayName ??
-    account.organizationName ??
-    t('organization')
-  );
+  const name = account.organizationDisplayName ?? account.organizationName;
+  return name ? name.toUpperCase() : t('organization');
 }
 
 /**
@@ -71,7 +71,7 @@ function labelFor(
  */
 export default function AccountSwitcher() {
   const t = useTranslations('navigation.accountSwitcher');
-  const router = useRouter();
+  const [createOpen, setCreateOpen] = useState(false);
   const accountsList = useAuthStore((state) => state.accountsList);
   const activeAccount = useAuthStore((state) => state.activeAccount);
   const { switchActiveAccount, isSwitching } = useSwitchActiveAccount();
@@ -81,22 +81,15 @@ export default function AccountSwitcher() {
   );
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={isSwitching}
-        className="flex items-center gap-1 outline-none hover:text-foreground disabled:opacity-60"
+        render={<Button variant="ghost" isLoading={isSwitching} loadingText={t('switching')} />}
       >
-        {isSwitching ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <Building2 className="size-3.5" />
-        )}
-        {isSwitching
-          ? t('switching')
-          : activeEntry
-            ? labelFor(activeEntry, t)
-            : t('account')}
-        <ChevronDown className="size-3.5" />
+        <Building2 aria-hidden />
+        {activeEntry ? labelFor(activeEntry, t) : t('account')}
+        <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
@@ -118,12 +111,14 @@ export default function AccountSwitcher() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onClick={() => router.push('/dashboard/organization/create')}
+          onClick={() => setCreateOpen(true)}
         >
           <Plus className="size-4" />
           {t('createOrganization')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <CreateOrganizationModal open={createOpen} onClose={() => setCreateOpen(false)} />
+    </>
   );
 }

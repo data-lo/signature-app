@@ -5,7 +5,7 @@ import { useTranslate } from '@/lib/i18n/use-translate';
 import type { MessageKey } from '@/lib/i18n/global-translator';
 import { useLocale, useTranslations } from 'next-intl';
 import { Pencil, Trash2 } from 'lucide-react';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import {
   Popover,
   PopoverContent,
@@ -20,6 +20,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableCard } from '@/components/data-table/data-table-card';
+import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+import type { ReactNode } from 'react';
 import {
   DataTableActionsHead,
   DataTableHeader,
@@ -37,7 +39,7 @@ import type {
 } from '@/lib/api/organization-members';
 import type { RolePermission } from '@/lib/api/roles';
 import { formatRoleName } from '@/lib/format-role-name';
-import { formatShortDate } from '@/lib/format-datetime';
+import { formatActivityDate } from '@/lib/format-datetime';
 import {
   isOwnerMember,
   OWNER_CANNOT_BE_DEACTIVATED_MESSAGE,
@@ -45,6 +47,7 @@ import {
 } from '@/lib/assignable-member-roles';
 
 interface MembersTableProps {
+  toolbar?: ReactNode;
   members: OrganizationMember[];
   canManage: boolean;
   onEditRole?: (member: OrganizationMember) => void;
@@ -126,7 +129,7 @@ function MemberIdentityCell({ member }: { member: OrganizationMember }) {
         {member.joinedAt && (
           <span>
             {t('joinedOn', {
-              date: formatShortDate(member.joinedAt, undefined, locale),
+              date: formatActivityDate(member.joinedAt, undefined, undefined, locale),
             })}
           </span>
         )}
@@ -140,7 +143,7 @@ function MemberIdentityCell({ member }: { member: OrganizationMember }) {
  * encabezado gris, estados con punto de color, fechas con tooltip y menú de acciones por fila.
  *
  * Las acciones sólo aparecen con `canManage` (lo decide `MembersManager` con `MEMBER.INVITE`).
- * Sobre el propietario, "Editar Rol" y "Desactivar" se ven deshabilitadas y explican por qué, en
+ * Sobre el propietario, "Editar" y "Desactivar" se ven deshabilitadas y explican por qué, en
  * vez de desaparecer: un menú que en una fila tiene opciones y en otra no deja a quien administra
  * preguntándose si es un error.
  *
@@ -160,6 +163,7 @@ function MemberIdentityCell({ member }: { member: OrganizationMember }) {
  * ```
  */
 export default function MembersTable({
+  toolbar,
   members,
   canManage,
   onEditRole,
@@ -171,7 +175,8 @@ export default function MembersTable({
   const columnCount = canManage ? 7 : 6;
 
   return (
-    <DataTableCard data-slot="members-table-card">
+    <DataTableCard data-slot="members-table-card" className="rounded-[20px] shadow-none">
+      {toolbar && <DataTableToolbar>{toolbar}</DataTableToolbar>}
       <Table>
         <DataTableHeader>
           <TableHead>{t('email')}</TableHead>
@@ -227,7 +232,7 @@ export default function MembersTable({
                     */
                     <Popover>
                       <PopoverTrigger
-                        render={<Button variant="ghost" size="sm" />}
+                        render={<Button size="sm" variant="ghost" />}
                       >
                         {t('permissionCount', { count: permissions.length })}
                       </PopoverTrigger>
@@ -261,7 +266,6 @@ export default function MembersTable({
                     <div className="flex items-center justify-end gap-1">
                       <DataTableRowActions
                         label={t('rowActions', { email: member.email })}
-                        contentClassName="w-auto min-w-44"
                       >
                         <DropdownMenuItem
                           onClick={() => onEditRole?.(member)}
@@ -275,6 +279,7 @@ export default function MembersTable({
                             }
                           />
                         </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => onRemove?.(member)}

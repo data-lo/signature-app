@@ -19,7 +19,6 @@ describe('columnas de la tabla de documentos', () => {
     expect(DOCUMENT_COLUMNS.map((column) => translate(column.label))).toEqual([
       'Índice',
       'Documento',
-      'Creado por',
       'Participación',
       'Estado',
       'Última actividad',
@@ -28,17 +27,11 @@ describe('columnas de la tabla de documentos', () => {
     ]);
   });
 
-  /**
-   * Historia "Actualizar la bandeja de documentos": la vista predeterminada es la del bosquejo,
-   * con "Última actividad" y "Fecha de firma" visibles por defecto.
-   */
-  it('abre con Documento, Creado por, Estado, Última actividad y Fecha de firma', () => {
+  it('abre con Documento, Estado y Última actividad', () => {
     expect(DEFAULT_VISIBLE_DOCUMENT_COLUMNS).toEqual([
       'document',
-      'creator',
       'status',
       'lastActivityAt',
-      'signedAt',
     ]);
     expect(isDefaultDocumentColumns(DEFAULT_VISIBLE_DOCUMENT_COLUMNS)).toBe(
       true,
@@ -78,7 +71,7 @@ describe('columnas de la tabla de documentos', () => {
     it('calcula el ancho mínimo de las columnas predeterminadas', () => {
       const layout = documentTableLayout(DEFAULT_VISIBLE_DOCUMENT_COLUMNS);
 
-      expect(layout.minWidth).toBe(1292);
+      expect(layout.minWidth).toBe(976);
       expect(layout.columns.map((column) => column.id)).toEqual([
         ...DEFAULT_VISIBLE_DOCUMENT_COLUMNS,
         'actions',
@@ -86,7 +79,7 @@ describe('columnas de la tabla de documentos', () => {
     });
 
     it('con todas las columnas suma el ancho de cada una', () => {
-      expect(documentTableLayout(ALL_COLUMNS).minWidth).toBe(1628);
+      expect(documentTableLayout(ALL_COLUMNS).minWidth).toBe(1568);
     });
 
     it('con pocas columnas sólo reserva Documento y Acciones', () => {
@@ -95,7 +88,7 @@ describe('columnas de la tabla de documentos', () => {
           { id: 'document', width: 360 },
           { id: 'actions', width: null },
         ],
-        minWidth: 448,
+        minWidth: 512,
       });
     });
 
@@ -104,19 +97,19 @@ describe('columnas de la tabla de documentos', () => {
         columns: [
           { id: 'index', width: 48 },
           { id: 'document', width: 360 },
-          { id: 'signedAt', width: 'calc(100% - 496px)' },
-          { id: 'actions', width: 88 },
+          { id: 'signedAt', width: 'calc(100% - 560px)' },
+          { id: 'actions', width: 152 },
         ],
-        minWidth: 640,
+        minWidth: 728,
       });
     });
 
     it('reparte el espacio sobrante entre las fechas visibles', () => {
       expect(documentTableLayout(['document', 'createdAt', 'signedAt']).columns).toEqual([
         { id: 'document', width: 360 },
-        { id: 'createdAt', width: 'calc(50% - 224px)' },
-        { id: 'signedAt', width: 'calc(50% - 224px)' },
-        { id: 'actions', width: 88 },
+        { id: 'createdAt', width: 'calc(50% - 244px)' },
+        { id: 'signedAt', width: 'calc(50% - 268px)' },
+        { id: 'actions', width: 152 },
       ]);
     });
 
@@ -124,7 +117,7 @@ describe('columnas de la tabla de documentos', () => {
       const columns = documentTableLayout(ALL_COLUMNS).columns;
       expect(columns).toContainEqual({ id: 'document', width: 360 });
       expect(columns).toContainEqual({ id: 'index', width: 48 });
-      expect(columns).toContainEqual({ id: 'actions', width: 88 });
+      expect(columns).toContainEqual({ id: 'actions', width: 152 });
     });
 
     it('al volver a mostrar una columna recupera su posición y su ancho', () => {
@@ -135,7 +128,7 @@ describe('columnas de la tabla de documentos', () => {
       );
       const restored = setDocumentColumnVisibility(hidden, 'status', true);
 
-      expect(documentTableLayout(hidden).minWidth).toBe(912);
+      expect(documentTableLayout(hidden).minWidth).toBe(712);
       expect(documentTableLayout(restored)).toEqual(
         documentTableLayout(DEFAULT_VISIBLE_DOCUMENT_COLUMNS),
       );
@@ -145,11 +138,10 @@ describe('columnas de la tabla de documentos', () => {
   describe('setDocumentColumnVisibility', () => {
     it('oculta una columna y conserva el orden del resto', () => {
       expect(
-        setDocumentColumnVisibility(ALL_COLUMNS, 'creator', false),
+        setDocumentColumnVisibility(ALL_COLUMNS, 'participation', false),
       ).toEqual([
         'index',
         'document',
-        'participation',
         'status',
         'lastActivityAt',
         'createdAt',
@@ -208,10 +200,10 @@ describe('columnas de la tabla de documentos', () => {
       expect(parseStoredDocumentColumns(v1All)).toEqual(ALL_COLUMNS);
     });
 
-    it('una preferencia de la versión 2 sin Última actividad la deja oculta', () => {
+    it('ignora creator en preferencias guardadas sin añadir Última actividad', () => {
       expect(
         parseStoredDocumentColumns('{"version":2,"visible":["document","creator"]}'),
-      ).toEqual(['document', 'creator']);
+      ).toEqual(['document']);
     });
 
     it('sin preferencia o con una ilegible devuelve null', () => {

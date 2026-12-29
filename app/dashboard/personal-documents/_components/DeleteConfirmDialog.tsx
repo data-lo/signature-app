@@ -40,19 +40,20 @@ export default function DeleteConfirmDialog({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
             {tc('cancel')}
           </Button>
           <Button
+            isLoading={confirming}
+            loadingText={tc('deleting')}
             type="button"
-            variant="destructive"
+            variant="danger"
             onClick={onConfirm}
-            disabled={confirming}
           >
-            {confirming ? t('deleting') : t('confirm')}
+            {tc('delete')}
           </Button>
         </DialogFooter>
       </DialogContent>

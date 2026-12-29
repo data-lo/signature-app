@@ -8,7 +8,7 @@ export default async function ForgotPasswordPage() {
   const t = await getTranslations('auth');
   return (
     <main className="min-h-screen bg-white text-[#202733] lg:grid lg:grid-cols-2">
-      <section className="flex flex-col bg-[#f7f5f2] px-6 py-8 sm:px-12 lg:min-h-screen lg:px-[8.7%] lg:py-16">
+      <section className="flex flex-col bg-[#edf1f8] px-6 py-8 sm:px-12 lg:min-h-screen lg:px-[8.7%] lg:py-16">
         <div className="flex items-center justify-between gap-4">
           <Link href="/" className="flex w-fit items-center gap-4">
             <Image src="/isotipo-firmalo.svg" alt="" width={40} height={40} className="size-10" />

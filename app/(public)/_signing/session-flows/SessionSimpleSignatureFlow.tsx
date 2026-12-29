@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ExternalLink, Loader2, PenLine, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Loader2, Signature, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SignaturePad, {
   type SignaturePadHandle,
@@ -182,7 +182,7 @@ export default function SessionSimpleSignatureFlow({
     return <SigningPending text={t('loadingDocument')} />;
   if (!documentQuery.data) {
     return (
-      <SigningDocumentError onRetry={() => void documentQuery.refetch()} />
+      <SigningDocumentError retrying={documentQuery.isFetching} onRetry={() => void documentQuery.refetch()} />
     );
   }
 
@@ -215,7 +215,6 @@ export default function SessionSimpleSignatureFlow({
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
                 disabled={signing || !hasStroke}
                 onClick={() => padRef.current?.clear()}
               >
@@ -224,16 +223,14 @@ export default function SessionSimpleSignatureFlow({
             </div>
           )}
           <Button
+            isLoading={signing}
+            loadingText={t('signing')}
             type="button"
-            disabled={signing || (needsSignatureImage && !hasStroke)}
+            disabled={(needsSignatureImage && !hasStroke)}
             onClick={() => void handleSign()}
           >
-            {signing ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <PenLine className="size-4" aria-hidden />
-            )}
-            {signing ? t('signing') : t('signDocument')}
+            <Signature aria-hidden />
+            {t('signDocument')}
           </Button>
         </CardContent>
       </Card>
@@ -310,13 +307,13 @@ function IdentityVerificationStep({
           {t('identity.waiting')}
         </p>
         {identity?.resumeUrl && (
-          <a
+          <ButtonLink
             href={identity.resumeUrl}
-            className={buttonVariants({ variant: 'outline' })}
+            variant="secondary"
           >
             <ExternalLink className="size-4" aria-hidden />
             {t('identity.resume')}
-          </a>
+          </ButtonLink>
         )}
       </>
     );
@@ -328,13 +325,8 @@ function IdentityVerificationStep({
             ? t('identity.expiredIntro')
             : t('identity.intro')}
         </p>
-        <Button type="button" disabled={starting} onClick={onStart}>
-          {starting ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : (
-            <ShieldCheck className="size-4" aria-hidden />
-          )}
-          {t('identity.verify')}
+        <Button isLoading={starting} type="button" onClick={onStart}>
+          <ShieldCheck aria-hidden />{t('identity.verify')}
         </Button>
       </>
     );

@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, type ReactNode } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import {
@@ -10,33 +9,6 @@ import {
   isRouteAvailableWithoutPlan,
 } from '@/lib/billing/organization-plan-access';
 import { useOrganizationPlanAccess } from '@/lib/hooks/useOrganizationPlanAccess';
-
-/**
- * Aviso de organización sin plan, sobre Planes y Suscripciones.
- *
- * @returns El aviso, con un enlace a Planes.
- *
- * @example
- * ```tsx
- * <OrganizationWithoutPlanNotice />
- * ```
- */
-function OrganizationWithoutPlanNotice() {
-  const t = useTranslations('navigation.planGuard');
-  return (
-    <div className="px-4 pt-4 md:px-8">
-      <p
-        role="status"
-        className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground"
-      >
-        {t('withoutPlan')}{' '}
-        <Link href={PLANS_ROUTE} className="font-medium underline">
-          {t('viewPlans')}
-        </Link>
-      </p>
-    </div>
-  );
-}
 
 /**
  * Estado de espera mientras se sabe si la cuenta activa puede abrir la ruta.
@@ -66,8 +38,7 @@ function PlanAccessLoader() {
  *
  * Tres casos:
  *
- * - **Planes, Suscripciones y Crear organización** se muestran siempre; si la cuenta es una
- *   organización sin plan, con un aviso encima que explica qué le falta por habilitar.
+ * - **Planes** se muestra siempre.
  * - **Cualquier otra ruta** espera a conocer el estado comercial de la cuenta activa y, mientras
  *   tanto, no muestra su contenido: pintarlo para esconderlo medio segundo después dejaría ver —y
  *   pulsar— lo que no se puede usar.
@@ -107,12 +78,7 @@ export default function OrganizationPlanGuard({
   }, [access, routeAvailableWithoutPlan, router]);
 
   if (routeAvailableWithoutPlan) {
-    return (
-      <>
-        {access === 'locked' ? <OrganizationWithoutPlanNotice /> : null}
-        {children}
-      </>
-    );
+    return <>{children}</>;
   }
 
   if (access !== 'unlocked') {

@@ -64,7 +64,7 @@ describe('MembersEmptyState', () => {
     renderEmptyState();
 
     expect(
-      screen.getByRole('button', { name: /invitar miembro/i }),
+      screen.getByRole('button', { name: /^invitar$/i }),
     ).toBeInTheDocument();
   });
 
@@ -87,7 +87,7 @@ describe('MembersEmptyState', () => {
     renderEmptyState();
 
     expect(
-      screen.getByRole('button', { name: /invitar miembro/i }),
+      screen.getByRole('button', { name: /^invitar$/i }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /agregar miembro/i }),
@@ -103,7 +103,7 @@ describe('MembersEmptyState', () => {
 
     expect(screen.getByText('Aún no has invitado miembros')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /invitar miembro/i }),
+      screen.queryByRole('button', { name: /^invitar$/i }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /agregar miembro/i }),
@@ -119,7 +119,7 @@ describe('MembersEmptyState', () => {
     renderEmptyState([]);
 
     expect(
-      screen.queryByRole('button', { name: /invitar miembro/i }),
+      screen.queryByRole('button', { name: /^invitar$/i }),
     ).not.toBeInTheDocument();
   });
 });

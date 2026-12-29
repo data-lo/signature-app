@@ -110,6 +110,31 @@ describe('PaymentServicesView', () => {
     );
   });
 
+  it.each([
+    ['PERSONAL', false, true],
+    ['ORGANIZATION', false, false],
+    ['ORGANIZATION', true, true],
+  ] as const)('muestra el enlace de paquetes para %s con suscripción activa %s: %s', async (accountType, hasActiveSubscription, visible) => {
+    useAuthStore.setState({ activeAccount: { id: 'account-1', accountType, organizationId: accountType === 'ORGANIZATION' ? 'org-1' : null, roleId: null } });
+    givenBilling({ hasActiveSubscription });
+    renderCatalog();
+
+    await screen.findByText('Plan Pro');
+    expect(Boolean(screen.queryByRole('link', { name: /documentos ocasionales/i }))).toBe(visible);
+  });
+
+  it('destaca solo un plan Empresa aunque haya varias periodicidades', async () => {
+    mockedGetServices.mockResolvedValue([
+      { ...MENSUAL, name: 'Plan PyME Mensual' },
+      { ...MENSUAL, priceId: 'empresa_mes', name: 'Plan Empresa Mensual' },
+      { ...MENSUAL, priceId: 'empresa_anual', name: 'Plan Empresa Anual', interval: 'year' },
+    ]);
+    renderCatalog();
+
+    const buttons = await screen.findAllByRole('button', { name: 'Suscribirme' });
+    expect(buttons.map((button) => button.dataset.variant)).toEqual(['soft', 'primary', 'soft']);
+  });
+
   /** La regla central del ticket. */
   it('no pide ninguna sesión de Checkout al cargar el catálogo', async () => {
     renderCatalog();
@@ -128,7 +153,7 @@ describe('PaymentServicesView', () => {
   it('crea la sesión sólo al pulsar Comprar, con el precio de esa tarjeta', async () => {
     renderCatalog();
 
-    const botones = await screen.findAllByRole('button', { name: /comprar/i });
+    const botones = await screen.findAllByRole('button', { name: /comprar|suscribirme/i });
     await userEvent.click(botones[0]);
 
     await waitFor(() => expect(mockedCreateSession).toHaveBeenCalledTimes(1));
@@ -142,11 +167,11 @@ describe('PaymentServicesView', () => {
 
     renderCatalog();
 
-    const botones = await screen.findAllByRole('button', { name: /comprar/i });
+    const botones = await screen.findAllByRole('button', { name: /comprar|suscribirme/i });
     await userEvent.click(botones[0]);
 
     await waitFor(() =>
-      expect(screen.getByText(/redirigiendo a stripe/i)).toBeInTheDocument(),
+      expect(screen.getByRole('button', { name: /procesando/i })).toBeInTheDocument(),
     );
     for (const boton of screen.getAllByRole('button')) {
       expect(boton).toBeDisabled();
@@ -185,7 +210,7 @@ describe('PaymentServicesView', () => {
 
       await screen.findByText('Plan actual');
 
-      const botones = screen.getAllByRole('button', { name: /comprar/i });
+      const botones = screen.getAllByRole('button', { name: /comprar|suscribirme/i });
       const dePlanes = botones.filter(
         (boton) => boton.getAttribute('aria-disabled') === 'true',
       );
@@ -203,7 +228,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       await userEvent.click(
-        screen.getAllByRole('button', { name: /comprar/i })[0],
+        screen.getAllByRole('button', { name: /comprar|suscribirme/i })[0],
       );
 
       expect(mockedCreateSession).not.toHaveBeenCalled();
@@ -215,7 +240,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       const premium = screen
-        .getAllByRole('button', { name: /comprar/i })
+        .getAllByRole('button', { name: /comprar|suscribirme/i })
         .find(
           (boton) => boton.getAttribute('aria-disabled') === 'true',
         ) as HTMLElement;
@@ -230,7 +255,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       const bloqueado = screen
-        .getAllByRole('button', { name: /comprar/i })
+        .getAllByRole('button', { name: /comprar|suscribirme/i })
         .find(
           (boton) => boton.getAttribute('aria-disabled') === 'true',
         ) as HTMLElement;
@@ -251,7 +276,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       const suelto = screen
-        .getAllByRole('button', { name: /comprar/i })
+        .getAllByRole('button', { name: /comprar|suscribirme/i })
         .find((boton) => boton.getAttribute('aria-disabled') !== 'true');
       expect(suelto).toBeDefined();
 
@@ -278,7 +303,7 @@ describe('PaymentServicesView', () => {
       renderCatalog();
 
       const botones = await screen.findAllByRole('button', {
-        name: /comprar/i,
+        name: /comprar|suscribirme/i,
       });
       expect(botones).toHaveLength(3);
       for (const boton of botones) {
@@ -304,7 +329,7 @@ describe('PaymentServicesView', () => {
       await screen.findByText('Plan actual');
 
       const bloqueados = screen
-        .getAllByRole('button', { name: /comprar/i })
+        .getAllByRole('button', { name: /comprar|suscribirme/i })
         .filter((boton) => boton.getAttribute('aria-disabled') === 'true');
       expect(bloqueados).toHaveLength(2);
     });
@@ -320,7 +345,7 @@ describe('PaymentServicesView', () => {
       renderCatalog();
 
       const botones = await screen.findAllByRole('button', {
-        name: /comprar/i,
+        name: /comprar|suscribirme/i,
       });
       for (const boton of botones) {
         expect(boton).not.toHaveAttribute('aria-disabled', 'true');
@@ -343,9 +368,9 @@ describe('PaymentServicesView', () => {
 
     renderCatalog();
 
-    expect(screen.getByLabelText(/cargando servicios/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('Cargando')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /comprar/i }),
+      screen.queryByRole('button', { name: /comprar|suscribirme/i }),
     ).not.toBeInTheDocument();
   });
 });
@@ -367,7 +392,7 @@ describe('sin BILLING.MANAGE', () => {
 
     expect(await screen.findByText('Plan Pro')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /comprar/i }),
+      screen.queryByRole('button', { name: /comprar|suscribirme/i }),
     ).not.toBeInTheDocument();
   });
 });

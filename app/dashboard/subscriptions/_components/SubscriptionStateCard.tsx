@@ -6,18 +6,17 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { File, ScanFace, Loader2 } from 'lucide-react';
+import { CardLoadingSkeleton } from '@/components/ui/card-loading-skeleton';
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { getErrorMessage } from '@/lib/error-handler';
 import { useBillingAccess } from '@/lib/hooks/useBillingAccess';
 import { usePermissions } from '@/lib/hooks/usePermissions';
@@ -26,13 +25,10 @@ import { useResumeSubscription } from '../_hooks/useResumeSubscription';
 import { formatPeriodEnd } from '../_utils/format-period-end';
 import CancelSubscriptionDialog from './CancelSubscriptionDialog';
 import CreditPurchaseDialog, {
-  SUBSCRIPTION_ACTION_BUTTON_CLASS,
   type CreditOffersStatus,
 } from './CreditPurchaseDialog';
 import { useCreditOffers } from '../_hooks/useCreditOffers';
 import type { BillingAccess, BillingProfileStatus } from '@/lib/api/billing';
-import { shouldShowBiometricCredits } from '@/lib/biometric-credits';
-import { cn } from '@/lib/utils';
 import { PLANS_ROUTE } from '@/lib/billing/organization-plan-access';
 
 /** Título y descripción del plan con el que nace toda cuenta. */
@@ -133,150 +129,59 @@ function Eyebrow({ children }: { children: ReactNode }) {
  * <DocumentBalance available={76} documentsIncludedPerPeriod={null} billing={subscription} />
  * ```
  */
-function DocumentBalance({
-  available,
-  documentsIncludedPerPeriod,
-  billing,
-}: {
-  available: number;
-  documentsIncludedPerPeriod: number | null;
-  billing: Pick<BillingAccess, 'credits' | 'actions'>;
+function DocumentBalance({ billing, canManage, offers, status }: {
+  billing: BillingAccess;
+  canManage: boolean;
+  offers: ReturnType<typeof useCreditOffers>['data'];
+  status: CreditOffersStatus;
 }) {
   const t = useTranslations('subscriptions.balance');
-  return (
-    <section aria-labelledby="document-balance" className="flex flex-col gap-3">
-      <Eyebrow>
-        <span id="document-balance">{t('title')}</span>
-      </Eyebrow>
-      <div className="flex items-center gap-4">
-        <span className="font-heading text-5xl leading-none font-medium text-primary tabular-nums">
-          {available}
-        </span>
-        <div className="flex flex-col gap-0.5">
-          <span className="text-base font-medium text-foreground">
-            {t('documentsAvailable', { count: available })}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {documentsIncludedPerPeriod
-              ? t('includedPerPeriod', { count: documentsIncludedPerPeriod })
-              : t('readyToSend')}
-          </span>
-        </div>
-      </div>
-      {shouldShowBiometricCredits(billing) ? (
-        <p className="text-sm text-muted-foreground">
-          {t.rich('biometricAvailable', {
-            count: billing.credits.biometric.available,
-            strong: (chunks) => (
-              <strong className="font-medium text-foreground">{chunks}</strong>
-            ),
-          })}
-        </p>
-      ) : null}
-    </section>
-  );
-}
-
-/**
- * Esqueleto común de la tarjeta del plan: encabezado (rótulo, título, descripción y estado),
- * cuerpo en dos columnas (saldo y bloque lateral) y pie con la nota y las acciones.
- *
- * En pantallas angostas las columnas se apilan y el pie pone las acciones encima de la nota y a
- * todo el ancho, para que los botones sigan siendo fáciles de pulsar.
- *
- * @param props.title - Nombre del plan.
- * @param props.description - Qué significa el estado actual.
- * @param props.badge - Estado del plan.
- * @param props.balance - Bloque del saldo.
- * @param props.aside - Columna derecha (siguiente paso o periodo); opcional.
- * @param props.note - Texto del pie a la izquierda; opcional.
- * @param props.actions - Botones del pie; si no hay, el pie no se dibuja.
- * @param props.feedback - Progreso o error de una operación; opcional.
- * @returns La tarjeta completa.
- * @throws Nunca lanza.
- *
- * @example
- * ```tsx
- * <PlanCard title="Plan gratuito" description="…" badge={STATUS_BADGES.FREE} balance={…} />
- * ```
- */
-function PlanCard({
-  title,
-  description,
-  badge,
-  balance,
-  aside,
-  note,
-  actions,
-  feedback,
-}: {
-  title: string;
-  description: string;
-  badge: { label: MessageKey; variant: BadgeVariant };
-  balance: ReactNode;
-  aside?: ReactNode;
-  note?: string;
-  actions?: ReactNode;
-  feedback?: ReactNode;
-}) {
-  const t = useTranslations('subscriptions.card');
   const tr = useTranslate();
+  const items = [
+    { type: 'document' as const, icon: File, count: billing.credits.document.available },
+    { type: 'biometric' as const, icon: ScanFace, count: billing.credits.biometric.available },
+  ];
   return (
-    <Card className="[--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
-      <CardHeader className="gap-2">
-        <Eyebrow>{t('currentPlan')}</Eyebrow>
-        <h2 className="font-heading text-2xl leading-snug font-medium text-foreground">
-          {title}
-        </h2>
-        <CardDescription className="max-w-prose text-base">
-          {description}
-        </CardDescription>
-        <CardAction>
-          <Badge variant={badge.variant} className="h-7 px-2.5 text-sm">
-            <span
-              aria-hidden
-              className="size-1.5 rounded-full bg-current opacity-80"
-            />
-            {tr(badge.label)}
-          </Badge>
-        </CardAction>
-      </CardHeader>
-
-      <CardContent className="border-t pt-(--card-spacing)">
-        <div
-          className={cn(
-            'grid gap-8',
-            aside && 'md:grid-cols-2 md:gap-0 md:divide-x',
-          )}
-        >
-          <div className={cn(aside && 'md:pr-8')}>{balance}</div>
-          {aside ? (
-            <div className="border-t pt-8 md:border-t-0 md:pt-0 md:pl-8">
-              {aside}
+    <Card role="region" aria-label={t('title')} className="rounded-2xl p-6 sm:p-8">
+      <Eyebrow>{t('title')}</Eyebrow>
+      <div className="grid gap-5 md:grid-cols-2">
+        {items.map(({ type, icon: Icon, count }) => (
+          <section key={type} className={`flex flex-col rounded-2xl border p-6 ${count <= 2 ? 'border-amber-200 bg-amber-50/30 dark:bg-amber-950/10' : 'bg-muted/30'}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-3 font-semibold"><span className="rounded-lg border bg-background p-2 text-primary"><Icon className="size-5" /></span>{t(type === 'document' ? 'documents' : 'biometric')}</h3>
+              {count <= 2 && <Badge variant="warning" className="rounded-full px-3 py-1"><span aria-hidden className="size-1.5 rounded-full bg-amber-500" />{t(count === 0 ? 'empty' : 'low')}</Badge>}
             </div>
-          ) : null}
-        </div>
-        {feedback ? <div className="mt-6">{feedback}</div> : null}
-      </CardContent>
-
-      {actions ? (
-        <CardFooter className="flex-col-reverse items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-          {note ? (
-            <p className="text-sm text-muted-foreground">{note}</p>
-          ) : (
-            <span />
-          )}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
-            {actions}
-          </div>
-        </CardFooter>
-      ) : null}
+            <p className="mt-5 flex items-baseline gap-3"><span className={`text-5xl font-semibold tabular-nums ${count === 0 ? 'text-muted-foreground' : ''}`}>{count}</span><span className="text-muted-foreground">{t('available')}</span></p>
+            <p className="mt-3 flex-1 text-sm text-muted-foreground">{t(count === 0 ? 'emptyDescription' : type === 'document' ? 'documentDescription' : 'biometricDescription')}</p>
+            {canManage && <div className="mt-6 flex justify-end border-t pt-4"><CreditPurchaseDialog creditType={type} offer={offers?.[type] ?? null} status={status} compact available={count} /></div>}
+          </section>
+        ))}
+      </div>
+      {canManage && <p className="text-sm text-muted-foreground">{tr(PURCHASE_NOTE)}</p>}
     </Card>
   );
 }
 
+function PlanCard({ title, description, badge, balance, aside, actions, feedback }: {
+  title: string; description: string; badge: { label: MessageKey; variant: BadgeVariant };
+  balance: ReactNode; aside?: ReactNode; note?: string; actions?: ReactNode; feedback?: ReactNode;
+}) {
+  const t = useTranslations('subscriptions.card');
+  const tr = useTranslate();
+  return <div className="flex flex-col gap-6">
+    <Card className="rounded-2xl p-6 sm:p-8">
+      <div className="flex flex-wrap justify-between gap-4">
+        <div className="space-y-3"><Eyebrow>{t('currentPlan')}</Eyebrow><div className="flex flex-wrap items-center gap-3"><h2 className="text-2xl font-semibold">{title}</h2><Badge variant={badge.variant} className="rounded-full px-3 py-1"><span aria-hidden className="size-1.5 rounded-full bg-current" />{tr(badge.label)}</Badge></div><p className="text-muted-foreground">{description}</p>{aside}</div>
+        <div className="flex flex-wrap items-start gap-2">{actions}</div>
+      </div>
+      {feedback}
+    </Card>
+    {balance}
+  </div>;
+}
+
 /**
- * "Ver planes" como acción secundaria del pie.
+ * El plan gratuito destaca la navegación al catálogo.
  *
  * @returns Enlace con aspecto de botón contorneado a `/dashboard/plans`.
  * @throws Nunca lanza.
@@ -286,12 +191,12 @@ function PlanCard({
  * <SeePlansButton />
  * ```
  */
-function SeePlansButton() {
+function SeePlansButton({ primary = false }: { primary?: boolean }) {
   const t = useTranslations('subscriptions.card');
   return (
-    <Button render={<Link href={PLANS_ROUTE} />} variant="outline" className={SUBSCRIPTION_ACTION_BUTTON_CLASS}>
-      {t('seePlans')}
-    </Button>
+    <Link href={PLANS_ROUTE} className={buttonVariants({ variant: primary ? 'primary' : 'soft' })}>
+      {t(primary ? 'seePlans' : 'changePlan')}
+    </Link>
   );
 }
 
@@ -303,9 +208,7 @@ function SeePlansButton() {
  * de arriba explica esa espera. Cambiar de cuenta redibuja la tarjeta sola porque la cuenta va en
  * la `queryKey`.
  *
- * **Jerarquía de acciones:** las compras de documentos y firmas biométricas son primarias.
- * "Ver planes" y "Reanudar suscripción" son secundarias y "Cancelar suscripción" conserva su variante
- * destructiva atenuada, que no compite con la primaria.
+ * Las compras de créditos tienen el mismo peso visual en ambas tarjetas de saldo.
  *
  * **Permisos:** comprar, cancelar y reanudar exigen `BILLING.MANAGE`; "Ver planes" es navegación y
  * le basta `BILLING.READ`, que ya exige la página. Esconder los botones no protege nada —cada
@@ -332,10 +235,7 @@ export default function SubscriptionStateCard() {
     : offersQuery.data
       ? 'ready'
       : 'loading';
-  const purchaseActions = canManage ? <>
-    {subscription && shouldShowBiometricCredits(subscription) && <CreditPurchaseDialog creditType="biometric" offer={offersQuery.data?.biometric ?? null} status={offersStatus} />}
-    <CreditPurchaseDialog creditType="document" offer={offersQuery.data?.document ?? null} status={offersStatus} />
-  </> : null;
+
 
   /**
    * Las mutaciones viven acá y no en sus botones: el modal de cancelación se cierra al confirmar,
@@ -354,15 +254,7 @@ export default function SubscriptionStateCard() {
   const operationError = cancelMutation.error ?? resumeMutation.error;
 
   if (isPending) {
-    return (
-      <div
-        role="status"
-        className="flex items-center gap-2 text-sm text-muted-foreground"
-      >
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        {t('loading')}
-      </div>
-    );
+    return <CardLoadingSkeleton label={t('loading')} rows={4} footer />;
   }
 
   if (isError || !subscription) {
@@ -381,23 +273,15 @@ export default function SubscriptionStateCard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button render={<Link href={PLANS_ROUTE} />} variant="brand" className={SUBSCRIPTION_ACTION_BUTTON_CLASS}>
+          <Link href={PLANS_ROUTE} className={buttonVariants()}>
             {t('seePlans')}
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     );
   }
 
-  const balance = (
-    <DocumentBalance
-      available={subscription.credits.document.available}
-      documentsIncludedPerPeriod={
-        subscription.limits.documentsIncludedPerPeriod
-      }
-      billing={subscription}
-    />
-  );
+  const balance = <DocumentBalance billing={subscription} canManage={canManage} offers={offersQuery.data} status={offersStatus} />;
 
   /**
    * El plan gratuito va antes del bloque general y no puede caer en él: comparte
@@ -414,35 +298,11 @@ export default function SubscriptionStateCard() {
         description={tr(FREE_PLAN_DESCRIPTION)}
         badge={STATUS_BADGES.FREE}
         balance={balance}
-        aside={
-          <section
-            aria-labelledby="next-step"
-            className="flex flex-col items-start gap-3"
-          >
-            <Eyebrow>
-              <span id="next-step">{t('nextStep')}</span>
-            </Eyebrow>
-            <h3 className="text-base font-medium text-foreground">
-              {t('needMoreCapacity')}
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              {t('needMoreCapacityDescription')}
-            </p>
-            <Link
-              href={PLANS_ROUTE}
-              className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              {t('comparePlans')}
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </section>
-        }
         note={canManage ? tr(PURCHASE_NOTE) : undefined}
         feedback={canManage && offersQuery.isError ? <ErrorAlert message={tr(CREDIT_OFFERS_ERROR_MESSAGE)} /> : undefined}
         actions={
           <>
-            <SeePlansButton />
-            {purchaseActions}
+            <SeePlansButton primary />
           </>
         }
       />
@@ -460,7 +320,6 @@ export default function SubscriptionStateCard() {
    * Contratar sólo donde el backend lo permite: `CreateSubscriptionCheckoutUseCase` rechaza con
    * 409 cualquier checkout sobre un perfil ACTIVE, incluido uno con la baja programada.
    */
-  const canSubscribe = !subscription.hasActiveSubscription;
 
   const periodEnd = formatPeriodEnd(subscription.currentPeriodEnd, locale);
 
@@ -492,27 +351,28 @@ export default function SubscriptionStateCard() {
       {/**
        * El camino de vuelta: sin él, quien programa la baja no podría cancelar (ya está
        * programada) ni contratar (el checkout lo rechaza), y deshacerlo exigiría el Dashboard de
-       * Stripe. Secundaria: la primaria del grupo es "Comprar documentos".
+       * Stripe.
        */}
       {canManage && subscription.cancelAtPeriodEnd ? (
         <Button
-          variant="outline"
+          isLoading={resumeMutation.isPending}
+          loadingText={t('resumeProgress')}
+          variant="secondary"
           onClick={() => resumeMutation.mutate()}
           disabled={operationInProgress}
         >
           {t('resume')}
         </Button>
       ) : null}
-      {canSubscribe ? <SeePlansButton /> : null}
+      <SeePlansButton primary={!subscription.hasActiveSubscription} />
       {/**
        * No depende de la baja programada: los paquetes siguen disponibles porque el plan sigue
        * activo hasta el fin del periodo.
        */}
-      {purchaseActions}
     </>
   );
 
-  const hasActions = canManage || canSubscribe;
+  const hasActions = true;
 
   return (
     <PlanCard
@@ -530,12 +390,7 @@ export default function SubscriptionStateCard() {
       balance={balance}
       aside={
         periodNote ? (
-          <section aria-labelledby="period" className="flex flex-col gap-3">
-            <Eyebrow>
-              <span id="period">{t('period')}</span>
-            </Eyebrow>
-            <p className="text-sm text-muted-foreground">{periodNote}</p>
-          </section>
+          <p className="text-sm text-muted-foreground">{periodNote}</p>
         ) : undefined
       }
       note={canManage ? tr(PURCHASE_NOTE) : undefined}

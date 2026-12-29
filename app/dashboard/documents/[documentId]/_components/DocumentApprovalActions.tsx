@@ -1,10 +1,14 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
+
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter, DialogHeader } from '@/components/ui/dialog';
+import RejectionReasonFields from './RejectionReasonFields';
 import {
   DocumentStatus,
   ParticipantRole,
@@ -15,6 +19,7 @@ import { useDocumentApproval } from '../_hooks/useDocumentApproval';
 
 interface DocumentApprovalActionsProps {
   documentId: string;
+  fileName: string;
   documentStatus: DocumentStatus;
   /** Papel de quien mira el documento (`myRole` del detalle). */
   myRole: ParticipantRole | null;
@@ -36,6 +41,7 @@ interface DocumentApprovalActionsProps {
  */
 export default function DocumentApprovalActions({
   documentId,
+  fileName,
   documentStatus,
   myRole,
   myStatus,
@@ -43,6 +49,7 @@ export default function DocumentApprovalActions({
   const t = useTranslations('documentDetail');
   const [isRejecting, setIsRejecting] = useState(false);
   const [resolutionNote, setResolutionNote] = useState('');
+  const [reasonError, setReasonError] = useState(false);
   const { approveMutation, rejectMutation, isDeciding } =
     useDocumentApproval(documentId);
 
@@ -56,12 +63,13 @@ export default function DocumentApprovalActions({
   return (
     <section
       aria-labelledby="document-approval-title"
-      className="flex flex-col gap-3 rounded-lg border border-border p-4"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
     >
       <div className="flex flex-col gap-1">
+        <p className="text-xs font-semibold tracking-wider text-primary">{t('approval.eyebrow')}</p>
         <h2
           id="document-approval-title"
-          className="text-sm font-medium text-foreground"
+          className="text-lg font-semibold text-foreground"
         >
           {t('approval.title')}
         </h2>
@@ -70,63 +78,36 @@ export default function DocumentApprovalActions({
         </p>
       </div>
 
-      {isRejecting ? (
-        <div className="flex flex-col gap-2">
-          {/*
-            El comentario es opcional —negar la autorización es una decisión válida por sí sola—
-            pero se pide antes de confirmar porque es lo único que el creador va a recibir para
-            entender qué corregir.
-          */}
-          <label
-            htmlFor="resolutionNote"
-            className="text-sm font-medium text-foreground"
-          >
-            {t('approval.reasonOptional')}
-          </label>
-          <Textarea
-            id="resolutionNote"
-            placeholder={t('approval.reasonPlaceholder')}
-            value={resolutionNote}
-            onChange={(event) => setResolutionNote(event.target.value)}
-          />
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={isDeciding}
-              onClick={() => rejectMutation.mutate(resolutionNote)}
-            >
-              {rejectMutation.isPending ? t('rejecting') : t('approval.confirmReject')}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isDeciding}
-              onClick={() => setIsRejecting(false)}
-            >
-              {t('cancel')}
-            </Button>
+      <ActionFooter>
+        <Button variant="danger-ghost" disabled={isDeciding} onClick={() => { setResolutionNote(''); setReasonError(false); setIsRejecting(true); }}>
+          {t('rejectAction')}
+        </Button>
+        <Button
+          isLoading={approveMutation.isPending}
+          loadingText={t('approval.approving')}
+          disabled={isDeciding}
+          onClick={() => approveMutation.mutate()}
+        >
+          {t('approval.approve')}
+        </Button>
+      </ActionFooter>
+      <Dialog open={isRejecting}>
+        <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-xl">
+          <DialogHeader className="relative border-b px-6 py-5 pr-14">
+            <DialogTitle className="text-xl font-semibold leading-snug">{t('approval.rejectTitle')}</DialogTitle>
+            <p className="break-words text-sm text-muted-foreground">{fileName}</p>
+            <Button type="button" iconOnly variant="ghost" size="sm" className="absolute right-4 top-4" aria-label={t('close')} disabled={isDeciding} onClick={() => setIsRejecting(false)}><X /></Button>
+          </DialogHeader>
+          <div className="space-y-5 px-6 py-6">
+            <DialogDescription>{t('approval.rejectDescription')}</DialogDescription>
+            <RejectionReasonFields value={resolutionNote} onChange={(value) => { setResolutionNote(value); if (value.trim()) setReasonError(false); }} disabled={isDeciding} errorMessage={reasonError ? t('approval.reasonRequired') : undefined} placeholder={t('approval.reasonPlaceholder')} />
           </div>
-        </div>
-      ) : (
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            disabled={isDeciding}
-            onClick={() => approveMutation.mutate()}
-          >
-            {approveMutation.isPending ? t('approval.approving') : t('approval.approve')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isDeciding}
-            onClick={() => setIsRejecting(true)}
-          >
-            {t('rejectAction')}
-          </Button>
-        </div>
-      )}
+          <DialogFooter className="mx-0 mb-0 rounded-b-xl bg-muted/30 px-6 py-4">
+            <Button variant="ghost" disabled={isDeciding} onClick={() => setIsRejecting(false)}>{t('cancel')}</Button>
+            <Button isLoading={rejectMutation.isPending} loadingText={t('rejecting')} variant="danger" disabled={isDeciding} onClick={() => { if (!resolutionNote.trim()) { setReasonError(true); return; } rejectMutation.mutate(resolutionNote, { onSuccess: () => setIsRejecting(false) }); }}>{t('approval.confirmReject')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

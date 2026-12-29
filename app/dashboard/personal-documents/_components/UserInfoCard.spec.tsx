@@ -40,7 +40,7 @@ describe('UserInfoCard', () => {
     await userEventSetup.clear(phone);
     await userEventSetup.type(phone, '5598765432');
     await userEventSetup.click(
-      screen.getByRole('button', { name: /guardar cambios/i }),
+      screen.getByRole('button', { name: /^guardar$/i }),
     );
 
     expect(mutate).toHaveBeenCalledWith(

@@ -60,7 +60,7 @@ export default function NewPasswordStep({
       </div>
       <div className="mt-8">
         <Form onSubmit={handleSubmit(onSubmit)}>
-          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_[data-password-toggle]]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
+          <FieldGroup>
             <PasswordInput
               id="newPassword"
               label={t('newPasswordLabel')}
@@ -80,8 +80,8 @@ export default function NewPasswordStep({
 
             {resetError && <ErrorAlert message={resetError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]">
-              {isSubmitting ? t('submitting') : t('submit')}
+            <Button size="lg" fullWidth isLoading={isSubmitting} loadingText={t('submitting')} type="submit">
+              {t('submit')}
             </Button>
           </FieldGroup>
         </Form>

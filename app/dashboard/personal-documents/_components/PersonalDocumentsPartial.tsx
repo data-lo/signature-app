@@ -43,7 +43,7 @@ export default function PersonalDocumentsPartial({
   signature,
   officialFile,
 }: PersonalDocumentsPartialProps) {
-  const t = useTranslations('personalDocuments.partial');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | undefined>();
@@ -127,18 +127,16 @@ export default function PersonalDocumentsPartial({
       </div>
 
       <Button
+        isLoading={updateMutation.isPending}
+        fitLabel loadingText={tc('saving')}
         type="button"
-        className="w-full sm:w-auto sm:self-start"
+        className="w-auto self-end"
         disabled={
-          !pendingFile || Boolean(fileError) || updateMutation.isPending
+          !pendingFile || Boolean(fileError)
         }
         onClick={handleSave}
       >
-        {updateMutation.isPending
-          ? t('saving')
-          : t('save', {
-              name: tr(getPersonalDocumentConfig(missingField).possessiveName),
-            })}
+        {tc('save')}
       </Button>
 
       <DeleteConfirmDialog

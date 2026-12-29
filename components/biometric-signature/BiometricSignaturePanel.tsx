@@ -2,9 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, MapPinned, RotateCcw, ScanFace, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Loader2, MapPinned, RotateCcw, ScanFace, Signature, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { ActionFooter } from '@/components/ui/action-footer';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Label } from '@/components/ui/label';
@@ -143,7 +144,9 @@ export default function BiometricSignaturePanel({
   isStarting,
   onStart,
   verificationScope,
-}: BiometricSigningProps) {
+  backAction,
+  signatureButton = false,
+}: BiometricSigningProps & { backAction?: React.ReactNode; signatureButton?: boolean }) {
   const t = useTranslations();
   const consentId = useId();
   const [consented, setConsented] = useState(false);
@@ -174,8 +177,15 @@ export default function BiometricSignaturePanel({
     onStart();
   };
 
+  const withBack = (content: React.ReactNode) => (
+    <>
+      {content}
+      {backAction && <ActionFooter className="[&>*:only-child]:ml-0">{backAction}</ActionFooter>}
+    </>
+  );
+
   if (isLoading) {
-    return (
+    return withBack(
       <p
         role="status"
         className="flex items-center gap-2 text-sm text-muted-foreground"
@@ -211,24 +221,24 @@ export default function BiometricSignaturePanel({
           {' '}{t('signing.biometric.consentEvidence')}
         </Label>
       </div>
-      <Button
-        type="button"
-        className="h-11 w-full text-base font-semibold"
-        disabled={isBusy || !consented}
-        onClick={handleStart}
-      >
-        {retry ? <RotateCcw className="size-4" aria-hidden /> : <ScanFace className="size-4" aria-hidden />}
-        {isRequestingLocation
-          ? t('signing.biometric.requestingLocation')
-          : isStarting
-            ? t('signing.biometric.preparingVerification')
-            : label}
-      </Button>
+      <ActionFooter>
+        {backAction}
+        <Button
+          fullWidth={!backAction}
+          isLoading={isBusy}
+          loadingText={isRequestingLocation ? t('signing.biometric.requestingLocation') : t('signing.biometric.preparingVerification')}
+          type="button"
+          disabled={!consented}
+          onClick={handleStart}
+        >
+          {retry ? <RotateCcw aria-hidden /> : signatureButton ? <Signature aria-hidden /> : <ScanFace aria-hidden />}{label}
+        </Button>
+      </ActionFooter>
     </div>
   );
 
   if (kind === 'idle') {
-    return startBlock(t('signing.biometric.start'));
+    return startBlock(signatureButton ? t('documentDetail.sign.sign') : t('signing.biometric.start'));
   }
 
   if (kind === 'declined' || kind === 'expired' || kind === 'retry') {
@@ -246,7 +256,7 @@ export default function BiometricSignaturePanel({
   }
 
   if (kind === 'signed') {
-    return (
+    return withBack(
       <p
         role="status"
         className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400"
@@ -258,7 +268,7 @@ export default function BiometricSignaturePanel({
   }
 
   if (kind === 'approved') {
-    return (
+    return withBack(
       <p
         role="status"
         className="flex items-center gap-2 text-sm text-muted-foreground"
@@ -270,7 +280,7 @@ export default function BiometricSignaturePanel({
   }
 
   if (kind === 'processing') {
-    return (
+    return withBack(
       <div className="flex flex-col gap-3">
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
@@ -291,7 +301,7 @@ export default function BiometricSignaturePanel({
   }
 
   // Pendiente: la liga está lista (o se está preparando) y nadie la ha abierto.
-  return (
+  return withBack(
     <div className="flex flex-col gap-5">
       {linkRenewed && (
         <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">

@@ -92,8 +92,8 @@ async function prefetchBillingAccess(
  *    cliente, cookie y servidor.
  * 5. **Se navega a Planes**, lo único que una organización sin plan puede hacer.
  *
- * **Si algo de los pasos 2 o 3 falla no se navega.** El usuario se queda en el formulario —una
- * ruta que siempre puede abrir, con o sin plan— con un mensaje que dice qué pasó y cómo seguir.
+ * **Si algo de los pasos 2 o 3 falla no se navega.** Se muestra un mensaje que explica qué pasó
+ * y cómo seleccionar la organización creada desde el selector de cuentas.
  * No queda una cuenta activa a medias: la cuenta del store la escribe el propio cambio de cuenta
  * a partir del contexto del servidor, así que o cambian las dos o no cambia ninguna.
  *

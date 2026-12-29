@@ -7,7 +7,7 @@ import { ShieldCheck } from 'lucide-react';
 import {
   Accordion,
   AccordionItem,
-  AccordionPanel,
+  AccordionContent,
   AccordionTrigger,
 } from '@/components/ui/accordion';
 
@@ -76,13 +76,13 @@ export default function AdvancedSignaturePreparation({
             <AccordionTrigger>
               {t('fiel.certificateChecks')}
             </AccordionTrigger>
-            <AccordionPanel>
+            <AccordionContent keepMounted>
               <ul className="list-disc pl-5 text-muted-foreground">
                 {certificateChecks.map((check) => (
                   <li key={check}>{check}</li>
                 ))}
               </ul>
-            </AccordionPanel>
+            </AccordionContent>
           </AccordionItem>
         </Accordion>
       )}

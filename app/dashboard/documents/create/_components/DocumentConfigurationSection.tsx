@@ -1,11 +1,14 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
 import { FormSection } from '@/components/form/form-section';
+import { Separator } from '@/components/ui/separator';
 import type { SectionState } from '../_interfaces/section-state.interface';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
 import RemindersEnabledField from './RemindersEnabledField';
 import RequiresApprovalField from './RequiresApprovalField';
+import SecurityCodeField from './SecurityCodeField';
 import SignatureTypeField from './SignatureTypeField';
 
 interface DocumentConfigurationSectionProps {
@@ -26,6 +29,8 @@ export default function DocumentConfigurationSection({
   state,
   control,
 }: DocumentConfigurationSectionProps) {
+  const t = useTranslations('documentCreate');
+
   return (
     <FormSection
       isEnabled={state.isEnabled}
@@ -33,11 +38,18 @@ export default function DocumentConfigurationSection({
       hasError={state.hasError}
       errorMessage={state.errorMessage}
       missingRequirementMessage={state.missingRequirementMessage}
-      contentClassName="flex flex-col gap-4"
+      contentClassName="flex flex-col gap-6"
     >
       <SignatureTypeField control={control} />
-      <RequiresApprovalField control={control} />
-      <RemindersEnabledField control={control} />
+      <Separator />
+      <section aria-labelledby="send-options-title" className="flex flex-col gap-1 [&_[data-slot=checkbox]]:size-[18px] [&_[data-slot=checkbox]:not([data-checked])]:border-muted-foreground/70 [&_[data-slot=field][data-orientation=horizontal]]:gap-3">
+        <h3 id="send-options-title" className="mb-2 text-sm font-semibold text-foreground">
+          {t('sendOptions.title')}
+        </h3>
+        <SecurityCodeField control={control} />
+        <RequiresApprovalField control={control} />
+        <RemindersEnabledField control={control} />
+      </section>
     </FormSection>
   );
 }

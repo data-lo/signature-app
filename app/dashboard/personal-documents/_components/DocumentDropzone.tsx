@@ -7,7 +7,7 @@ import { FilePond, registerPlugin } from 'react-filepond';
 import FilePondPluginFileValidateType from 'filepond-plugin-file-validate-type';
 import FilePondPluginFileValidateSize from 'filepond-plugin-file-validate-size';
 import 'filepond/dist/filepond.min.css';
-import { Field, FieldLabel, FieldError } from '@/components/ui/field';
+import { FormFieldShell } from '@/components/form/form-field';
 
 registerPlugin(FilePondPluginFileValidateType, FilePondPluginFileValidateSize);
 
@@ -36,10 +36,7 @@ export default function DocumentDropzone({
 }: DocumentDropzoneProps) {
   const t = useTranslations('personalDocuments.dropzone');
   return (
-    <Field data-invalid={error ? true : undefined}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-
+    <FormFieldShell id={id} label={label} description={hint} errorMessage={error}>
       <FilePond
         id={id}
         files={file ? [file] : []}
@@ -56,7 +53,6 @@ export default function DocumentDropzone({
         credits={false}
       />
 
-      <FieldError errors={error ? [{ message: error }] : undefined} />
-    </Field>
+    </FormFieldShell>
   );
 }

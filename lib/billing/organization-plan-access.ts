@@ -7,14 +7,7 @@ export const PLANS_ROUTE = '/dashboard/plans';
 /**
  * Pantallas que una organización sin plan SÍ puede abrir.
  *
- * **Planes y Suscripciones** son las que le permiten contratar y ver en qué quedó el pago: son la
- * única sección disponible hasta que haya plan.
- *
- * **Crear organización** también, aunque su ruta caiga bajo `/dashboard/organization`. No es la
- * sección Organización —esa es administrar la organización ACTIVA: miembros y roles— sino el alta
- * de una nueva, que se entra desde el selector de cuentas y no depende del plan de ninguna. Sin
- * esta excepción, quien está parado en una organización sin plan pulsaría "Crear organización" y
- * rebotaría a Planes, sin forma de salir de la cuenta en la que quedó atrapado.
+ * **Planes** permite contratar el plan de la organización.
  *
  * **La administración de la organización ya no entra.** Se permitía —miembros y permisos— con el
  * argumento de que administrar no es usar, pero la regla de producto es que una organización sin
@@ -22,8 +15,6 @@ export const PLANS_ROUTE = '/dashboard/plans';
  */
 export const ROUTES_AVAILABLE_WITHOUT_PLAN = [
   PLANS_ROUTE,
-  '/dashboard/subscriptions',
-  '/dashboard/organization/create',
 ] as const;
 
 /**
@@ -33,7 +24,7 @@ export const ROUTES_AVAILABLE_WITHOUT_PLAN = [
  * no cuente como `/dashboard/plans`.
  *
  * @param pathname - Ruta actual, tal como la devuelve `usePathname()`.
- * @returns `true` si es Planes, Suscripciones, Crear organización o una subruta de ellas.
+ * @returns `true` si es Planes o una subruta de ella.
  *
  * @example
  * ```ts

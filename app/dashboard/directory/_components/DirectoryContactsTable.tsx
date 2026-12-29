@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import {
   Select,
   SelectContent,
@@ -30,6 +30,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableCard } from '@/components/data-table/data-table-card';
+import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+import type { ReactNode } from 'react';
 import {
   DataTableActionsHead,
   DataTableHeader,
@@ -49,6 +51,7 @@ import {
 } from '../_hooks/useDirectoryContacts';
 
 interface DirectoryContactsTableProps {
+  toolbar?: ReactNode;
   contacts: DirectoryContact[];
   /** Página actual (base 1); con `pageSize` numera las filas de forma continua entre páginas. */
   page: number;
@@ -62,7 +65,7 @@ interface DirectoryContactsTableProps {
   onPageSizeChange: (pageSize: DirectoryPageSize) => void;
   /** Búsqueda aplicada; con ella, el estado vacío dice que nada coincide en vez de "no hay contactos". */
   search?: string;
-  /** `DIRECTORY.UPDATE`: ofrece "Actualizar" en el menú de cada fila. */
+  /** `DIRECTORY.UPDATE`: ofrece "Editar" en el menú de cada fila. */
   canUpdate: boolean;
   /** `DIRECTORY.DELETE`: ofrece "Eliminar" en el menú de cada fila. */
   canDelete: boolean;
@@ -128,7 +131,7 @@ export function directoryRowNumber(
  * El pie es el de Documentos: selector "Contactos por página" (10, 25, 50), total de contactos,
  * primera/anterior/siguiente/última y el indicador "página de total". Se oculta sólo con error.
  *
- * El menú de tres puntos sólo ofrece lo que el permiso deja: "Actualizar" con `canUpdate` y
+ * El menú de tres puntos sólo ofrece lo que el permiso deja: "Editar" con `canUpdate` y
  * "Eliminar" con `canDelete`. Sin ninguno de los dos no hay columna de acciones, en vez de un
  * menú vacío.
  *
@@ -153,6 +156,7 @@ export function directoryRowNumber(
  * ```
  */
 export default function DirectoryContactsTable({
+  toolbar,
   contacts,
   page,
   pageSize,
@@ -169,6 +173,7 @@ export default function DirectoryContactsTable({
   errorMessage,
 }: DirectoryContactsTableProps) {
   const t = useTranslations('directory.table');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const hasActions = canUpdate || canDelete;
   const columnCount = hasActions ? 5 : 4;
@@ -193,7 +198,8 @@ export default function DirectoryContactsTable({
   }
 
   return (
-    <DataTableCard data-slot="directory-table-card">
+    <DataTableCard data-slot="directory-table-card" className="rounded-[20px] shadow-none">
+      {toolbar && <DataTableToolbar>{toolbar}</DataTableToolbar>}
       <Table aria-busy={bodyState === 'loading' || undefined}>
         <DataTableHeader>
           <TableHead className="w-12">#</TableHead>
@@ -259,20 +265,21 @@ export default function DirectoryContactsTable({
                 {hasActions && (
                   <TableCell>
                     <div className="flex items-center justify-end">
-                      <DataTableRowActions label={t('rowActions', { name: fullName })} triggerClassName="size-9 cursor-pointer hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary">
+                      <DataTableRowActions label={t('rowActions', { name: fullName })}>
                         {canUpdate && (
                           <DropdownMenuItem onClick={() => onEdit(contact)}>
                             <Pencil className="size-4" />
                             {t('edit')}
                           </DropdownMenuItem>
                         )}
+                        {canUpdate && canDelete && <DropdownMenuSeparator />}
                         {canDelete && (
                           <DropdownMenuItem
                             variant="destructive"
                             onClick={() => onDelete(contact)}
                           >
                             <Trash2 className="size-4" />
-                            {t('delete')}
+                            {tc('delete')}
                           </DropdownMenuItem>
                         )}
                       </DataTableRowActions>
@@ -323,22 +330,24 @@ export default function DirectoryContactsTable({
 
           <div className="flex items-center gap-1 text-muted-foreground">
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label={t('firstPage')}
               disabled={!hasPrevPage}
               onClick={() => requestPage(1)}
             >
-              <ChevronsLeft className="size-4" />
+              <ChevronsLeft />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label={t('previousPage')}
               disabled={!hasPrevPage}
               onClick={() => requestPage(page - 1)}
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft />
             </Button>
             <span
               data-slot="directory-table-page-indicator"
@@ -352,22 +361,24 @@ export default function DirectoryContactsTable({
               </span>
             </span>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label={t('nextPage')}
               disabled={!hasNextPage}
               onClick={() => requestPage(page + 1)}
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label={t('lastPage')}
               disabled={!hasNextPage}
               onClick={() => requestPage(lastPage)}
             >
-              <ChevronsRight className="size-4" />
+              <ChevronsRight />
             </Button>
           </div>
         </div>

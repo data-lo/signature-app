@@ -7,7 +7,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/form/text-field';
 import { getErrorMessage } from '@/lib/error-handler';
 import {
   requestInvitationCodeRequest,
@@ -85,12 +85,13 @@ export default function InvitationCodeStep({
 
         {!sent ? (
           <Button
+            isLoading={request.isPending}
+            loadingText={t('code.sending')}
             type="button"
-            disabled={request.isPending}
             onClick={() => request.mutate()}
           >
-            <Mail className="size-4" aria-hidden />
-            {request.isPending ? t('code.sending') : t('code.send')}
+            <Mail aria-hidden />
+            {t('code.send')}
           </Button>
         ) : (
           <form
@@ -107,7 +108,9 @@ export default function InvitationCodeStep({
             ) : (
               <ErrorAlert message={t('code.undelivered')} />
             )}
-            <Input
+            <TextField
+              id="invitation-code"
+              label={t('code.label')}
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
@@ -124,15 +127,19 @@ export default function InvitationCodeStep({
               </>} />
             )}
             <Button
+              isLoading={verify.isPending}
+              loadingText={t('code.verifying')}
               type="submit"
-              disabled={verify.isPending || code.trim().length !== 6}
+              disabled={request.isPending || code.trim().length !== 6}
             >
-              {verify.isPending ? t('code.verifying') : t('code.verify')}
+              {t('code.verify')}
             </Button>
             <Button
+              isLoading={request.isPending}
+              loadingText={t('code.sending')}
               type="button"
-              variant="ghost"
-              disabled={request.isPending}
+              variant="secondary"
+              disabled={verify.isPending}
               onClick={() => request.mutate()}
             >
               {t('code.resend')}

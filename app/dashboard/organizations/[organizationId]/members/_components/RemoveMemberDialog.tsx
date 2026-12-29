@@ -39,19 +39,20 @@ export default function RemoveMemberDialog({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
             {tc('cancel')}
           </Button>
           <Button
+            isLoading={confirming}
+            loadingText={t('deactivating')}
             type="button"
-            variant="destructive"
+            variant="danger"
             onClick={() => member && onConfirm(member.accountId)}
-            disabled={confirming}
           >
-            {confirming ? t('deactivating') : t('confirm')}
+            {t('confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

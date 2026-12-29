@@ -5,15 +5,16 @@
       "legalNameRequired": "The company name is required"
     },
     "title": "Organization details",
+    "modalTitle": "Create organization",
     "description": "We'll use this information to identify the organization and its account.",
     "displayName": "Display name",
-    "displayNamePlaceholder": "E.g. Acme",
+    "displayNamePlaceholder": "Acme",
     "displayNameDescription": "This is how it'll appear in the account switcher.",
     "legalName": "Company name",
-    "legalNamePlaceholder": "E.g. Acme Corp S.A. de C.V.",
+    "legalNamePlaceholder": "Acme Corp S.A. de C.V.",
     "legalNameDescription": "Use the organization's legal name.",
-    "creating": "Creating organization...",
-    "create": "Create organization",
+    "creating": "Processing",
+    "create": "Create",
     "switchHint": "Later you'll be able to switch between your personal account and the organization from the account switcher.",
     "toasts": {
       "created": "Organization created. Choose a plan to start using it.",
@@ -51,13 +52,11 @@
       "address": "Address",
       "domainAllowed": "Allowed domain"
     },
-    "saving": "Saving...",
-    "save": "Save changes",
     "title": "General information",
     "description": "The details your organization uses to identify itself inside and outside Firmalo.",
     "selectOrganization": "Select an organization to see its information.",
     "forbidden": "You don't have permission to view this organization's information.",
-    "loading": "Loading the organization information..."
+    "loading": "Loading"
   },
   "smartSearch": {
     "toasts": {
@@ -69,10 +68,10 @@
     "warning": "If you turn off this option, you won't be able to use our smart search.",
     "readOnly": "Only people who can edit the organization's information can change this option.",
     "title": "Smart search",
-    "description": "We analyze the content of your documents so you can find them by what they say and not just by their name.",
-    "saving": "Saving..."
+    "description": "We analyze the content of your documents so you can find them by what they say and not just by their name."
   },
   "permissions": {
+    "rowActions": "Actions for {name}",
     "validation": {
       "nameRequired": "The name is required"
     },
@@ -88,25 +87,21 @@
     "createDescription": "Add a new permission to the organization's catalog.",
     "name": "Name",
     "namePlaceholder": "Approve documents",
-    "creating": "Creating...",
+    "creating": "Processing",
     "createAction": "Create",
     "deleteTitle": "Delete this permission?",
     "deleteDescription": "Are you sure you want to delete \"{name}\" from the catalog? It will also be removed from any member who had it assigned.",
-    "deleting": "Deleting...",
-    "delete": "Delete",
     "editTitle": "Edit permission",
     "editDescription": "Update this permission's name or status.",
     "active": "Active",
     "inactive": "Inactive",
-    "saving": "Saving...",
-    "save": "Save",
     "status": "Status",
     "edit": "Edit",
     "selectOrganization": "Select an organization to manage its permissions.",
     "forbidden": "You don't have permission to manage this organization's permissions.",
     "title": "Permissions",
     "description": "Manage your organization's own catalog. They're informational labels and don't grant access: what each person can do is defined by their role, in the Members tab.",
-    "loading": "Loading permissions..."
+    "loading": "Loading"
   },
   "roles": {
     "validation": {
@@ -124,12 +119,10 @@
     "name": "Name",
     "namePlaceholder": "Approver",
     "permissions": "Permissions",
-    "creating": "Creating...",
+    "creating": "Processing",
     "createAction": "Create",
     "editTitle": "Edit role",
     "editDescription": "Change {name}'s name or permissions.",
-    "saving": "Saving...",
-    "save": "Save",
     "checkboxes": {
       "releasedNotice": "{released} was also unchecked because it requires «{required}».",
       "loadError": "The permission catalog couldn't be loaded.",
@@ -141,7 +134,7 @@
       "type": "Type",
       "permissions": "Permissions",
       "createdAt": "Created on",
-      "loading": "Loading roles",
+      "loading": "Loading",
       "createdOn": "Created: {date}",
       "system": "Default",
       "custom": "Custom",

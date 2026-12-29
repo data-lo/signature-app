@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
-import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FieldGroup } from '@/components/ui/field';
+import { FormInput } from '@/components/form/form-input';
 import { getErrorMessage } from '@/lib/error-handler';
 import { forgotPasswordRequest, verifyResetCodeRequest } from '../_requests';
 import { otpStepSchema, type OtpStepFormValues } from '../_schemas';
@@ -36,7 +36,6 @@ export default function SecurityCodeStep({
   const {
     control,
     handleSubmit,
-    formState: { errors },
   } = useForm<OtpStepFormValues>({
     resolver: zodResolver(otpStepSchema),
     defaultValues: { code: '' },
@@ -101,47 +100,28 @@ export default function SecurityCodeStep({
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)}>
-          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_[data-password-toggle]]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
-            <Field data-invalid={errors.code ? true : undefined}>
-              <FieldLabel htmlFor="code">{t('codeLabel')}</FieldLabel>
-              <Controller
-                control={control}
-                name="code"
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    id="code"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    placeholder={t('codePlaceholder')}
-                    aria-invalid={!!errors.code}
-                    aria-describedby={errors.code ? 'code-error' : undefined}
-                  />
-                )}
-              />
-              <FieldError id="code-error" errors={errors.code ? [errors.code] : undefined} />
-            </Field>
+          <FieldGroup>
+            <FormInput control={control} name="code" id="code" label={t('codeLabel')}
+              type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+              placeholder={t('codePlaceholder')} />
 
             {verifyError && <ErrorAlert message={verifyError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]">
-              {isSubmitting ? t('submitting') : t('submit')}
+            <Button size="lg" fullWidth disabled={resendState === 'sending'} isLoading={isSubmitting} loadingText={t('submitting')} type="submit">
+              {t('submit')}
             </Button>
 
             <Button
+              size="lg"
+              fullWidth
+              isLoading={resendState === 'sending'}
+              loadingText={t('resending')}
               type="button"
-              variant="outline"
-              disabled={resendState === 'sending' || cooldown > 0}
+              variant="secondary"
+              disabled={isSubmitting || cooldown > 0}
               onClick={handleResend}
-              className="h-11 w-full rounded-lg text-base font-semibold"
             >
-              {cooldown > 0
-                ? t('resendCooldown', { seconds: cooldown })
-                : resendState === 'sending'
-                  ? t('resending')
-                  : t('resend')}
+              {cooldown > 0 ? t('resendCooldown', { seconds: cooldown }) : t('resend')}
             </Button>
 
             {resendState === 'error' && (

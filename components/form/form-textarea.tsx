@@ -8,7 +8,8 @@ import {
   type FieldValues,
 } from 'react-hook-form';
 import { Textarea } from '@/components/ui/textarea';
-import { FormFieldShell } from './form-field';
+import { FormFieldShell, fieldDescriptionId, fieldErrorId } from './form-field';
+import { cn } from '@/lib/utils';
 
 export interface FormTextareaProps<TFieldValues extends FieldValues>
   extends Omit<
@@ -48,6 +49,7 @@ export function FormTextarea<TFieldValues extends FieldValues>({
     >
       <Textarea
         {...textareaProps}
+        className={cn('rounded-lg bg-card px-4 text-base md:text-base', textareaProps.className)}
         id={textareaId}
         name={field.name}
         value={field.value == null ? '' : String(field.value)}
@@ -57,6 +59,7 @@ export function FormTextarea<TFieldValues extends FieldValues>({
         disabled={field.disabled ?? textareaProps.disabled}
         aria-invalid={fieldState.error ? true : undefined}
         aria-required={required || undefined}
+        aria-describedby={[textareaProps['aria-describedby'], description !== undefined ? fieldDescriptionId(textareaId) : undefined, fieldState.error ? fieldErrorId(textareaId) : undefined].filter(Boolean).join(' ') || undefined}
       />
     </FormFieldShell>
   );

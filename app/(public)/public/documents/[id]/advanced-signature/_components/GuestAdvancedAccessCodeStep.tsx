@@ -5,7 +5,7 @@ import { ErrorAlert } from '@/components/ui/error-alert';
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/form/text-field';
 import { getErrorMessage } from '@/lib/error-handler';
 import { maskEmail } from '../../biometric-signature/_components/GuestAccessCodeStep';
 import type { GuestAccess, GuestInvitation } from '../_requests';
@@ -72,9 +72,9 @@ export default function GuestAdvancedAccessCodeStep({
       </p>
 
       {!sent ? (
-        <Button type="button" disabled={request.isPending} onClick={sendCode}>
-          <Mail className="size-4" aria-hidden />
-          {request.isPending ? t('code.sending') : t('code.send')}
+        <Button isLoading={request.isPending} loadingText={t('code.sending')} type="button" onClick={sendCode}>
+          <Mail aria-hidden />
+          {t('code.send')}
         </Button>
       ) : (
         <form
@@ -91,7 +91,9 @@ export default function GuestAdvancedAccessCodeStep({
           ) : (
             <ErrorAlert message={t('code.undelivered')} />
           )}
-          <Input
+          <TextField
+            id="advanced-access-code"
+            label={t('code.label')}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
@@ -106,15 +108,19 @@ export default function GuestAdvancedAccessCodeStep({
             </>} />
           )}
           <Button
+            isLoading={verify.isPending}
+            loadingText={t('code.verifying')}
             type="submit"
-            disabled={verify.isPending || code.trim().length !== 6}
+            disabled={request.isPending || code.trim().length !== 6}
           >
-            {verify.isPending ? t('code.verifying') : t('code.verify')}
+            {t('code.verify')}
           </Button>
           <Button
+            isLoading={request.isPending}
+            loadingText={t('code.sending')}
             type="button"
-            variant="ghost"
-            disabled={request.isPending}
+            variant="secondary"
+            disabled={verify.isPending}
             onClick={sendCode}
           >
             {t('code.resend')}

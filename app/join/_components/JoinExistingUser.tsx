@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 
@@ -30,25 +31,24 @@ export default function JoinExistingUser({
         {t('privacyNotice')}
       </div>
 
-      <div className="flex gap-2">
+      <ActionFooter>
         <Button
           type="button"
-          variant="outline"
-          className="flex-1"
+          variant="ghost"
           onClick={onCancel}
           disabled={confirming}
         >
           {t('cancel')}
         </Button>
         <Button
+          isLoading={confirming}
+          loadingText={t('joining')}
           type="button"
-          className="flex-1"
           onClick={onConfirm}
-          disabled={confirming}
         >
-          {confirming ? t('joining') : t('join')}
+          {t('join')}
         </Button>
-      </div>
+      </ActionFooter>
     </div>
   );
 }

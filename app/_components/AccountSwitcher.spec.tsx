@@ -164,7 +164,7 @@ describe('AccountSwitcher', () => {
     setActiveAccount(ORG);
     renderSwitcher();
 
-    expect(screen.getByText('Acme')).toBeInTheDocument();
+    expect(screen.getByText('ACME')).toBeInTheDocument();
     expect(
       screen.queryByText('Acme Corp S.A. de C.V.'),
     ).not.toBeInTheDocument();
@@ -181,7 +181,7 @@ describe('AccountSwitcher', () => {
     setActiveAccount(sinNombreCorto);
     renderSwitcher();
 
-    expect(screen.getByText('Acme Corp S.A. de C.V.')).toBeInTheDocument();
+    expect(screen.getByText('ACME CORP S.A. DE C.V.')).toBeInTheDocument();
   });
 
   it('lista todas las cuentas del catálogo y marca la activa como "Actual"', async () => {
@@ -196,7 +196,7 @@ describe('AccountSwitcher', () => {
     expect(labels.some((label) => label?.includes('Mi cuenta personal'))).toBe(
       true,
     );
-    expect(labels.some((label) => label?.includes('Acme'))).toBe(true);
+    expect(labels.some((label) => label?.includes('ACME'))).toBe(true);
 
     const activePersonalItem = items.find((item) =>
       item.textContent?.includes('Mi cuenta personal'),
@@ -252,14 +252,14 @@ describe('AccountSwitcher', () => {
     );
   });
 
-  it('"Crear organización" navega a /organization/create', async () => {
+  it('"Crear organización" abre el modal', async () => {
     const user = userEvent.setup();
     setActiveAccount(PERSONAL);
     renderSwitcher();
 
     await user.click(await openMenu(user));
 
-    expect(mockPush).toHaveBeenCalledWith('/dashboard/organization/create');
+    expect(await screen.findByRole('dialog', { name: 'Crear organización' })).toBeInTheDocument();
   });
 
   /**
@@ -285,7 +285,7 @@ describe('AccountSwitcher', () => {
       expect(option).not.toHaveAttribute('aria-disabled', 'true');
 
       await user.click(option);
-      expect(mockPush).toHaveBeenCalledWith('/dashboard/organization/create');
+      expect(await screen.findByRole('dialog', { name: 'Crear organización' })).toBeInTheDocument();
     });
 
     it('está disponible aunque todavía no se conozca el estado comercial', async () => {
@@ -295,7 +295,7 @@ describe('AccountSwitcher', () => {
 
       await user.click(await openMenu(user));
 
-      expect(mockPush).toHaveBeenCalledWith('/dashboard/organization/create');
+      expect(await screen.findByRole('dialog', { name: 'Crear organización' })).toBeInTheDocument();
     });
 
     it('ya no muestra el aviso "No disponible en plan Free"', async () => {

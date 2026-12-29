@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, ExternalLink, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import {
@@ -61,6 +61,7 @@ export default function ShareDocumentDialog({
   onOpenChange,
 }: ShareDocumentDialogProps) {
   const t = useTranslations('documents.shareDialog');
+  const tCommon = useTranslations('common.ui');
   const [copied, setCopied] = useState(false);
   const shareUrl = documentId ? buildPublicDocumentUrl(documentId) : '';
 
@@ -73,7 +74,7 @@ export default function ShareDocumentDialog({
   const handleCopy = async () => {
     if (await copyText(shareUrl)) {
       setCopied(true);
-      toast.success(t('copied'));
+      toast.success(t('toastCopied'));
       return;
     }
 
@@ -82,37 +83,41 @@ export default function ShareDocumentDialog({
 
   return (
     <Dialog open={!!documentId} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
+      <DialogContent className="flex max-h-[min(85vh,42rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogHeader className="border-b border-border px-5 py-5 sm:px-7">
+          <DialogTitle className="text-xl font-semibold">{t('title')}</DialogTitle>
           <DialogDescription>
-            {fileName
-              ? t('descriptionNamed', { fileName })
-              : t('description')}
+            {fileName || t('description')}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-2">
-          <Input
-            readOnly
-            value={shareUrl}
-            aria-label={t('linkLabel')}
-            onFocus={(event) => event.currentTarget.select()}
-            className="font-mono text-xs"
-          />
-          <Button variant="brand" onClick={handleCopy} className="shrink-0">
-            {copied ? (
-              <>
-                <Check className="size-4" />
-                {t('copied')}
-              </>
-            ) : (
-              <>
-                <Copy className="size-4" />
-                {t('copy')}
-              </>
-            )}
-          </Button>
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 py-6 sm:px-7">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="share-document-url" className="text-sm font-medium text-foreground">{t('linkHeading')}</label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input
+                id="share-document-url"
+                readOnly
+                value={shareUrl}
+                aria-label={t('linkLabel')}
+                onFocus={(event) => event.currentTarget.select()}
+                className="h-11 min-w-0 flex-1 bg-muted/30 px-3 font-mono text-xs"
+              />
+              <Button onClick={handleCopy} className="shrink-0">
+                {copied ? <><Check />{t('copied')}</> : <><Copy />{t('copy')}</>}
+              </Button>
+            </div>
+          </div>
+          <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+            <Eye className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p><span className="font-medium text-foreground">{t('readOnly')}</span> · {t('readOnlyDescription')}</p>
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-5 py-4 sm:px-7">
+          <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md text-sm font-medium text-[#304f8c] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-blue-200">
+            {t('openPublic')} <ExternalLink className="size-4" aria-hidden="true" />
+          </a>
+          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>{tCommon('close')}</Button>
         </div>
       </DialogContent>
     </Dialog>

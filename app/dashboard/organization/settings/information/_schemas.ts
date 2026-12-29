@@ -52,6 +52,7 @@ export const organizationInformationSchema = z.object({
   displayName: z
     .string()
     .trim()
+    .toUpperCase()
     .min(1, { message: 'organization.information.validation.displayNameRequired' })
     .max(NAME_MAX_LENGTH, {
       message: 'organization.information.validation.displayNameTooLong',
@@ -139,7 +140,7 @@ export function toUpdateOrganizationPayload(
 ): UpdateOrganizationPayload {
   const payload: UpdateOrganizationPayload = {};
 
-  if (dirtyFields.displayName) payload.displayName = values.displayName;
+  if (dirtyFields.displayName) payload.displayName = values.displayName.trim().toUpperCase();
   if (dirtyFields.name) payload.name = values.name;
   if (dirtyFields.taxId) payload.taxId = values.taxId.toUpperCase() || null;
   if (dirtyFields.phoneNumber) payload.phoneNumber = values.phoneNumber || null;

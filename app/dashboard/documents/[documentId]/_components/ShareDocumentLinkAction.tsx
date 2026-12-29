@@ -2,7 +2,7 @@
 
 import type { MessageKey } from '@/lib/i18n/global-translator';
 import { useTranslations } from 'next-intl';
-import { Check, Link2, Loader2 } from 'lucide-react';
+import { Check, Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { ShareLinkStatus } from '../_hooks/useShareDocumentLink';
@@ -48,24 +48,15 @@ export default function ShareDocumentLinkAction({
   return (
     <div className="flex min-w-0 max-w-full flex-col gap-2">
       <Button
+        size={publicLink ? 'md' : 'sm'}
+        isLoading={status === 'copying'}
+        loadingText={label}
         type="button"
-        variant={compact ? 'ghost' : 'outline'}
-        className={
-          compact
-            ? 'w-full text-primary hover:bg-primary/10 hover:text-primary'
-            : publicLink ? 'h-11 px-4 font-semibold' : 'w-full'
-        }
-        disabled={status === 'copying'}
+        variant={compact ? 'ghost' : 'secondary'}
+        className={publicLink ? undefined : 'w-full'}
         onClick={onShare}
       >
-        {status === 'copying' ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : status === 'copied' && !publicLink ? (
-          <Check className="size-4" />
-        ) : (
-          <Link2 className="size-4" />
-        )}
-        {label}
+        {status === 'copied' && !publicLink ? <Check /> : <Link2 />}{label}
       </Button>
 
       {status === 'error' && publicUrl && (
@@ -86,7 +77,6 @@ export default function ShareDocumentLinkAction({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
             className="self-end"
             onClick={onDismissFallback}
           >

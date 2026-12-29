@@ -4,6 +4,7 @@ import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-tr
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { Signature } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import SignatureVerificationCard, {
@@ -13,8 +14,6 @@ import BiometricSignaturePanel, {
   type BiometricSigningProps,
 } from '@/components/biometric-signature/BiometricSignaturePanel';
 import AdvancedSignaturePreparation from './AdvancedSignaturePreparation';
-import ShareDocumentLinkAction from './ShareDocumentLinkAction';
-import type { ShareLinkStatus } from '../_hooks/useShareDocumentLink';
 
 export interface DocumentSigningProps {
   /** Motivo por el que la ubicación no pudo obtenerse; bloquea la firma hasta corregirlo. */
@@ -45,13 +44,7 @@ interface DocumentSignaturePanelProps {
    */
   biometricIdentityRequired?: boolean;
   onRejectClick: () => void;
-  /** Acción secundaria: acompaña la firma para mantener el flujo en un único panel. */
-  share: {
-    status: ShareLinkStatus;
-    publicUrl: string | null;
-    onShare: () => void;
-    onDismissFallback: () => void;
-  };
+
 }
 
 /** Título del aviso de firma biométrica sin identidad verificada. */
@@ -98,7 +91,6 @@ export default function DocumentSignaturePanel({
   biometric,
   biometricIdentityRequired = false,
   onRejectClick,
-  share,
 }: DocumentSignaturePanelProps) {
   const t = useTranslations('documentDetail');
   const tr = useTranslate();
@@ -113,8 +105,8 @@ export default function DocumentSignaturePanel({
             {t('sign.simpleSetupRequired')}
           </p>
           <Button
+            variant="soft"
             nativeButton={false}
-            size="sm"
             render={<Link href="/dashboard/personal-documents/identity" />}
           >
             {t('sign.setUpMySignature')}
@@ -180,18 +172,18 @@ export default function DocumentSignaturePanel({
               </div>
             )}
             <Button
+              fullWidth
+              isLoading={signing.isRequestingLocation || signing.isSigning}
+              loadingText={t('sign.signing')}
               type="button"
-              className="w-full"
-              disabled={signing.isRequestingLocation || signing.isSigning}
               onClick={signing.onSign}
             >
-              {signButtonLabel(signing, tr)}
+              <Signature aria-hidden />{signButtonLabel({ ...signing, isRequestingLocation: false, isSigning: false }, tr)}
             </Button>
           </div>
         )}
       </div>
 
-      <ShareDocumentLinkAction {...share} compact />
 
       {/*
         "Rechazar documento" vive FUERA del bloque inerte, y fuera también del bloque que exige
@@ -207,11 +199,10 @@ export default function DocumentSignaturePanel({
         <div className="border-t border-border pt-3">
           <Button
             type="button"
-            variant="outline"
-            className="w-full border-destructive/50 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
+            variant="danger-ghost"
             onClick={onRejectClick}
           >
-            {t('rejectDocument')}
+            {t('rejectAction')}
           </Button>
         </div>
       )}

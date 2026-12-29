@@ -66,6 +66,12 @@ export function middleware(request: NextRequest) {
   }
 
   if (AUTH_ROUTES.includes(pathname)) {
+    // La confirmación de invitación comparte la pantalla de acceso y exige sesión.
+    if (pathname === '/login' && request.nextUrl.searchParams.has('invitation')) {
+      if (token) return NextResponse.next();
+      const invitation = request.nextUrl.searchParams.get('invitation') ?? '';
+      return NextResponse.redirect(new URL(buildLoginPath(`/join?${new URLSearchParams({ token: invitation }).toString()}`), request.url));
+    }
     if (token) {
       // Con sesión no hay nada que hacer en el login: a la ruta que esperaba (`?returnTo=`) o al
       // dashboard de documentos.

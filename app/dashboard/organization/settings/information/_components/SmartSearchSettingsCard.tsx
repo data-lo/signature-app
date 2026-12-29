@@ -69,6 +69,7 @@ export default function SmartSearchSettingsCard({
   canEdit: boolean;
 }) {
   const t = useTranslations('organization.smartSearch');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const indexingMutation = useUpdateDocumentIndexing(organization.id);
 
@@ -87,7 +88,7 @@ export default function SmartSearchSettingsCard({
   return (
     <Card
       id="organization-smart-search"
-      className="w-full max-w-3xl scroll-mt-6"
+      className="w-full scroll-mt-6"
     >
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
@@ -119,7 +120,7 @@ export default function SmartSearchSettingsCard({
               className="flex items-center gap-2 text-muted-foreground"
             >
               <Loader2 className="size-4 animate-spin" aria-hidden />
-              {t('saving')}
+              {tc('saving')}
             </span>
           ) : indexingMutation.isError ? (
             <span role="alert" className="text-destructive">

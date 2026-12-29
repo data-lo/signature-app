@@ -4,7 +4,7 @@ import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import { Loader2, SearchCheck } from 'lucide-react';
+import { SearchCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -61,7 +61,7 @@ export function VerifyDocumentView() {
   return (
     <div className="min-h-dvh bg-white text-[#202733] lg:grid lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
       <main className="contents">
-        <section className="flex flex-col gap-10 bg-[#f7f5f2] px-6 py-8 sm:px-12 lg:h-full lg:min-h-0 lg:px-[8.7%] lg:py-16">
+        <section className="flex flex-col gap-10 bg-[#edf1f8] px-6 py-8 sm:px-12 lg:h-full lg:min-h-0 lg:px-[8.7%] lg:py-16">
         <div className="flex items-center gap-3">
           <Image
             src={VERIFY_BRAND_LOGO_SRC}
@@ -136,19 +136,13 @@ export function VerifyDocumentView() {
             />
 
             <Button
-              type="submit"
               size="lg"
-              className="min-h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]"
+              isLoading={isPending}
+              loadingText={t('page.verifying')}
+              type="submit"
               disabled={!canVerify}
             >
-              {isPending ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                  {t('page.verifying')}
-                </>
-              ) : (
-                <><SearchCheck className="size-4" aria-hidden />{t('page.verify')}</>
-              )}
+              <SearchCheck aria-hidden />{t('page.verify')}
             </Button>
 
 </form>

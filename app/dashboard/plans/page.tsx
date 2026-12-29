@@ -1,8 +1,10 @@
+import CardPageContainer from '@/app/dashboard/_components/CardPageContainer';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
 import { PageHeader } from '@/components/page-header';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { assertPagePermission } from '@/lib/authorization/assert-page-permission.server';
 import PaymentServicesView from './_components/PaymentServicesView';
+import OrganizationPlanNotice from './_components/OrganizationPlanNotice';
 
 /**
  * Catálogo de planes contratables.
@@ -17,9 +19,12 @@ export default async function PlansPage() {
 
   return (
     <PageContainer>
-      <PageHeader className="mb-8" {...DASHBOARD_PAGES.plans} />
+      <CardPageContainer>
+      <PageHeader className="mb-8" {...DASHBOARD_PAGES.plans} eyebrow="navigation.groups.payments" />
 
+      <OrganizationPlanNotice />
       <PaymentServicesView />
+      </CardPageContainer>
     </PageContainer>
   );
 }

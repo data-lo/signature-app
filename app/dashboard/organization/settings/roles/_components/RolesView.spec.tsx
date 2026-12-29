@@ -84,7 +84,7 @@ describe('RolesView', () => {
     await screen.findByText('Aprobador');
 
     expect(
-      screen.queryByRole('button', { name: /crear rol/i }),
+      screen.queryByRole('button', { name: /^crear$/i }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /acciones de/i }),
@@ -96,7 +96,7 @@ describe('RolesView', () => {
     renderView(['ROLE.READ', 'ROLE.MANAGE']);
 
     expect(
-      await screen.findByRole('button', { name: /crear rol/i }),
+      await screen.findByRole('button', { name: /^crear$/i }),
     ).toBeInTheDocument();
 
     await user.click(

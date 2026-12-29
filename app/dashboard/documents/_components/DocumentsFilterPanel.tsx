@@ -1,13 +1,15 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Users } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { useId } from 'react';
+import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { MultiSelect } from '@/components/ui/multi-select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DocumentStatus } from '@/lib/enums/document';
+import { findDocumentPeriod, periodDates, type DocumentPeriod } from '../_config/periods';
 import {
-  ARCHIVED_FILTER_LABEL,
-  CREATED_BY_ME_FILTER_LABEL,
   DEFAULT_DOCUMENTS_FILTERS,
   DOCUMENT_STATUS_LABELS,
   DOCUMENT_STATUS_OPTIONS,
@@ -18,7 +20,10 @@ interface DocumentsFilterPanelProps {
   filters: DocumentsFilters;
   /** Se llama en CADA cambio: el panel no acumula borrador ni tiene botón de aplicar. */
   onChange: (filters: DocumentsFilters) => void;
+  onClose: () => void;
 }
+
+type Period = 'all' | DocumentPeriod | 'custom';
 
 function FilterLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -29,45 +34,9 @@ function FilterLabel({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Una opción del panel: encendida o apagada, y se ve cuál es cuál.
- *
- * `aria-pressed` y no un checkbox porque lo que hace no es marcar algo para después: aplica el
- * filtro en el momento. Un checkbox junto a un botón "Aplicar" que no existe sugeriría lo
- * contrario.
- */
-function ToggleChip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
-        active
-          ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border text-muted-foreground hover:bg-muted'
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-/**
  * Los filtros del listado unificado.
  *
- * **Sin botón "Aplicar" y sin borrador.** Cada selección viaja de inmediato y la lista se
- * actualiza, que es lo que pide el diseño. El panel anterior guardaba un borrador y sólo lo
- * entregaba al pulsar "Aceptar": obligaba a adivinar el resultado antes de verlo, y cerrar el
- * popover por descuido tiraba lo elegido sin avisar. Como cada filtro aplicado aparece además
- * como chip removible fuera del panel, deshacer no necesita volver a abrirlo.
+ * Cada selección actualiza la lista de inmediato; "Ver" cierra el panel.
  *
  * La búsqueda libre NO está aquí: vive en la barra de la pantalla, porque es lo que la gente usa
  * primero y esconderla tras un popover la volvería un filtro más.
@@ -75,8 +44,21 @@ function ToggleChip({
 export default function DocumentsFilterPanel({
   filters,
   onChange,
+  onClose,
 }: DocumentsFilterPanelProps) {
   const t = useTranslations();
+  const createdId = useId();
+  const archivedId = useId();
+  const selectedPeriod: Period = !filters.createdFrom && !filters.createdTo
+    ? 'all'
+    : filters.createdPeriod ?? findDocumentPeriod(filters.createdFrom, filters.createdTo) ?? 'custom';
+  const periodOptions = [
+    { value: 'all', label: t('documents.filters.allDates') },
+    { value: 'sevenDays', label: t('documents.filters.lastSevenDays') },
+    { value: 'thirtyDays', label: t('documents.filters.lastThirtyDays') },
+    { value: 'thisMonth', label: t('documents.filters.thisMonth') },
+    { value: 'custom', label: t('documents.filters.customDates') },
+  ];
   function update<K extends keyof DocumentsFilters>(
     key: K,
     value: DocumentsFilters[K],
@@ -84,133 +66,78 @@ export default function DocumentsFilterPanel({
     onChange({ ...filters, [key]: value });
   }
 
-  function toggleStatus(status: DocumentStatus) {
-    const next = filters.statuses.includes(status)
-      ? filters.statuses.filter((item) => item !== status)
-      : [...filters.statuses, status];
-    update('statuses', next);
-  }
-
   return (
-    <div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto">
-      <h3 className="text-sm font-semibold text-foreground">
-        {t('documents.filters.title')}
-      </h3>
-
+    <div className="flex max-h-[min(80vh,42rem)] flex-col">
+      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+        <h3 className="text-base font-semibold text-foreground">{t('documents.filters.title')}</h3>
+        <button type="button" onClick={onClose} aria-label={t('common.ui.close')} className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 py-5">
       <div>
-        <FilterLabel>{t('documents.filters.participation')}</FilterLabel>
-        {/* Antes eran los mismos recortes que ahora son las pestañas de la bandeja ("Todos",
-          "Pendientes de mi firma"…). Lo único que las pestañas no cubren es quién creó el
-          documento, y como filtro aparte se combina con cualquiera de ellas. */}
-        <div className="flex flex-wrap gap-1.5">
-          <ToggleChip
-            active={filters.createdByMe}
-            onClick={() => update('createdByMe', !filters.createdByMe)}
-          >
-            {t(CREATED_BY_ME_FILTER_LABEL)}
-          </ToggleChip>
-        </div>
+        <FilterLabel>{t('documents.filters.statusHeading')}</FilterLabel>
+        <MultiSelect
+          aria-label={t('documents.filters.status')}
+          placeholder={t('documents.filters.selectStatuses')}
+          className="w-full data-[size=default]:min-h-11"
+          options={DOCUMENT_STATUS_OPTIONS.map((status) => ({
+            value: status,
+            label: t(DOCUMENT_STATUS_LABELS[status]),
+          }))}
+          value={filters.statuses}
+          onValueChange={(statuses) => update('statuses', statuses as DocumentStatus[])}
+        />
       </div>
 
       <div>
-        <FilterLabel>{t('documents.filters.status')}</FilterLabel>
-        {/* Acumulables: "pendientes O rechazados" es una pregunta razonable, y el endpoint acepta
-          varios estados a la vez. El panel anterior sólo dejaba elegir uno. */}
-        <div className="flex flex-wrap gap-1.5">
-          {DOCUMENT_STATUS_OPTIONS.map((status) => (
-            <ToggleChip
-              key={status}
-              active={filters.statuses.includes(status)}
-              onClick={() => toggleStatus(status)}
-            >
-              {t(DOCUMENT_STATUS_LABELS[status])}
-            </ToggleChip>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <FilterLabel>{t('documents.filters.archive')}</FilterLabel>
-        {/* Un interruptor y no una opción más de "Estado": archivar es una decisión personal y no
-          un estatus del documento. Encendido trae sólo lo archivado; apagado, lo deja fuera. */}
-        <div className="flex flex-wrap gap-1.5">
-          <ToggleChip
-            active={filters.archived}
-            onClick={() => update('archived', !filters.archived)}
-          >
-            {t(ARCHIVED_FILTER_LABEL)}
-          </ToggleChip>
-        </div>
-      </div>
-
-      <div>
-        <FilterLabel>{t('documents.filters.participants')}</FilterLabel>
-        <div className="relative">
-          <Users className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t('documents.filters.participantPlaceholder')}
-            className="pl-8"
-            value={filters.participant}
-            onChange={(event) => update('participant', event.target.value)}
-          />
-        </div>
-      </div>
-
-      <div>
-        <FilterLabel>{t('documents.filters.createdAt')}</FilterLabel>
-        <div className="flex items-center gap-2">
-          <Input
-            type="date"
-            aria-label={t('documents.filters.createdFrom')}
-            value={filters.createdFrom}
-            onChange={(event) => update('createdFrom', event.target.value)}
-          />
-          <span className="text-muted-foreground">→</span>
-          <Input
-            type="date"
-            aria-label={t('documents.filters.createdTo')}
-            value={filters.createdTo}
-            onChange={(event) => update('createdTo', event.target.value)}
-          />
-        </div>
-      </div>
-
-      <div>
-        <FilterLabel>{t('documents.filters.signedAt')}</FilterLabel>
-        <div className="flex items-center gap-2">
-          <Input
-            type="date"
-            aria-label={t('documents.filters.signedFrom')}
-            value={filters.signedFrom}
-            onChange={(event) => update('signedFrom', event.target.value)}
-          />
-          <span className="text-muted-foreground">→</span>
-          <Input
-            type="date"
-            aria-label={t('documents.filters.signedTo')}
-            value={filters.signedTo}
-            onChange={(event) => update('signedTo', event.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="flex items-center justify-end border-t border-border pt-4">
-        {/* Conserva la búsqueda escrita y la pestaña: limpiar los filtros no es abandonar lo que
-          se buscaba ni salir de la vista en la que se está. */}
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() =>
-            onChange({
-              ...DEFAULT_DOCUMENTS_FILTERS,
-              search: filters.search,
-              view: filters.view,
-            })
-          }
+        <FilterLabel>{t('documents.filters.periodHeading')}</FilterLabel>
+        <Select
+          items={periodOptions}
+          value={selectedPeriod}
+          onValueChange={(period: Period | null) => {
+            if (period === 'all') onChange({ ...filters, createdFrom: '', createdTo: '', createdPeriod: undefined });
+            else if (period && period !== 'custom') onChange({ ...filters, ...periodDates(period), createdPeriod: period });
+          }}
         >
-          {t('documents.filters.clear')}
+          <SelectTrigger className="w-full data-[size=default]:h-11" aria-label={t('documents.filters.period')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            {periodOptions.filter((option) => option.value !== 'custom').map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="border-t border-border pt-5">
+        <FilterLabel>{t('documents.filters.show')}</FilterLabel>
+        <div className="flex flex-col gap-4 pt-1">
+          <div className="flex items-start gap-3">
+            <Checkbox id={createdId} className="mt-0.5" checked={filters.createdByMe} onCheckedChange={(checked) => update('createdByMe', checked)} aria-describedby={`${createdId}-description`} />
+            <div className="flex flex-col gap-1">
+              <label htmlFor={createdId} className="cursor-pointer text-sm font-medium text-foreground">{t('documents.filters.onlyCreatedByMe')}</label>
+              <p id={`${createdId}-description`} className="text-sm text-muted-foreground">{t('documents.filters.onlyCreatedByMeDescription')}</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <Checkbox id={archivedId} className="mt-0.5" checked={filters.archived} onCheckedChange={(checked) => update('archived', checked)} aria-describedby={`${archivedId}-description`} />
+            <div className="flex flex-col gap-1">
+              <label htmlFor={archivedId} className="cursor-pointer text-sm font-medium text-foreground">{t('documents.filters.onlyArchived')}</label>
+              <p id={`${archivedId}-description`} className="text-sm text-muted-foreground">{t('documents.filters.onlyArchivedDescription')}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-5 py-4">
+        <Button type="button" variant="ghost" onClick={() => onChange({ ...DEFAULT_DOCUMENTS_FILTERS, search: filters.search, view: filters.view })}>
+          {t('documents.filters.reset')}
         </Button>
+        <Button type="button" onClick={onClose}>{t('documents.filters.viewResults')}</Button>
       </div>
     </div>
   );

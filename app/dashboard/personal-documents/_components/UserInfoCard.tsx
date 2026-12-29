@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { TextField } from '@/components/form/text-field';
 import type { CurrentUser } from '@/lib/api/auth';
@@ -21,6 +21,7 @@ interface UserInfoCardProps {
 
 export default function UserInfoCard({ user }: UserInfoCardProps) {
   const t = useTranslations('personalDocuments.userInfo');
+  const tc = useTranslations('common.actions');
   const updateMutation = useUpdatePersonalInformation();
 
   const {
@@ -44,9 +45,10 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
   }
 
   return (
-    <Card id="personal-info" className="w-full max-w-3xl scroll-mt-6">
+    <Card id="personal-info" className="w-full scroll-mt-6">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
+        <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid gap-5 md:grid-cols-2">
@@ -92,13 +94,15 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
               />
             </div>
 
-            <div>
+            <div className="flex w-full justify-end">
               <Button
+                isLoading={updateMutation.isPending}
+                fitLabel loadingText={tc('saving')}
                 type="submit"
-                size="sm"
-                disabled={!isDirty || !isValid || updateMutation.isPending}
+                aria-description={t('title')}
+                disabled={!isDirty || !isValid}
               >
-                {updateMutation.isPending ? t('saving') : t('save')}
+                {tc('save')}
               </Button>
             </div>
           </FieldGroup>

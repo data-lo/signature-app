@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { CardLoadingSkeleton } from '@/components/ui/card-loading-skeleton';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -86,7 +86,7 @@ function OrganizationInfoForm({
 }: {
   organization: OrganizationProfile;
 }) {
-  const t = useTranslations('organization.information');
+  const tc = useTranslations('common.actions');
   const tr = useTranslate();
   const updateMutation = useUpdateOrganization(organization.id);
 
@@ -129,13 +129,14 @@ function OrganizationInfoForm({
           ))}
         </div>
 
-        <div>
+        <div className="flex w-full justify-end">
           <Button
+            isLoading={updateMutation.isPending}
+            fitLabel loadingText={tc('saving')}
             type="submit"
-            size="sm"
-            disabled={!isDirty || updateMutation.isPending}
+            disabled={!isDirty}
           >
-            {updateMutation.isPending ? t('saving') : t('save')}
+            {tc('save')}
           </Button>
         </div>
       </FieldGroup>
@@ -147,7 +148,7 @@ function OrganizationInfoForm({
  * Tarjeta con el perfil de la organización, con la misma estructura que "Mi información" en
  * Información personal (`UserInfoCard`).
  *
- * Toma de aquella el contenedor (`max-w-3xl`, centrado por la vista), el encabezado con
+ * Toma de aquella el contenedor de ancho completo, el encabezado con
  * `CardTitle` y la rejilla de dos columnas que en móvil se apila en una.
  *
  * **Con `ORGANIZATION.UPDATE` el contenido es el formulario** (`OrganizationInfoForm`). **Sin él
@@ -175,7 +176,7 @@ function OrganizationInfoCard({
   const t = useTranslations('organization.information');
   const tr = useTranslate();
   return (
-    <Card id="organization-info" className="w-full max-w-3xl scroll-mt-6">
+    <Card id="organization-info" className="w-full scroll-mt-6">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>
@@ -259,15 +260,7 @@ export default function OrganizationInformationView() {
   }
 
   if (organizationQuery.isPending) {
-    return (
-      <div
-        role="status"
-        className="flex items-center gap-2 text-sm text-muted-foreground"
-      >
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        {t('loading')}
-      </div>
-    );
+    return <div className="flex w-full flex-col gap-6"><CardLoadingSkeleton label={t('loading')} rows={4} footer /><div aria-hidden="true"><CardLoadingSkeleton label={t('loading')} rows={2} /></div></div>;
   }
 
   if (organizationQuery.isError) {
@@ -277,7 +270,7 @@ export default function OrganizationInformationView() {
   }
 
   return (
-    <div className="flex w-full flex-col items-start gap-6">
+    <div className="flex w-full flex-col items-center gap-6">
       <OrganizationInfoCard
         organization={organizationQuery.data}
         canEdit={canUpdateOrganization}

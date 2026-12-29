@@ -106,7 +106,7 @@ function SignatureCapture() {
     createSession.mutate(SignatureCaptureChannel.MobileQr);
   }
 
-  const session = createSession.data;
+  const session = createSession.isPending ? undefined : createSession.data;
 
   return (
     <Card className="rounded-xl ring-border [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
@@ -121,25 +121,25 @@ function SignatureCapture() {
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4 sm:pl-[5.75rem]">
-        {mode === 'idle' && (
+        {(mode === 'idle' || !session) && (
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
-              variant="outline"
-              className="min-h-11 rounded-lg px-4 font-semibold"
+              variant="secondary"
+              isLoading={createSession.isPending && mode === 'mobile'}
               onClick={handleMobile}
               disabled={createSession.isPending}
             >
-              <Smartphone className="size-4" aria-hidden />
+              <Smartphone aria-hidden />
               {t('drawOnPhone')}
             </Button>
             <Button
               type="button"
-              className="min-h-11 rounded-lg bg-[#3a5895] px-4 font-semibold text-white hover:bg-[#2a407a]"
+              isLoading={createSession.isPending && mode === 'draw'}
               onClick={handleDraw}
               disabled={createSession.isPending}
             >
-              <PencilLine className="size-4" aria-hidden />
+              <PencilLine aria-hidden />
               {t('draw')}
             </Button>
           </div>
@@ -205,7 +205,7 @@ function RegisteredSignature() {
         <CardContent className="flex flex-col items-start gap-4 sm:pl-[5.75rem]">
           <DocumentFilePreview source={signature?.secureUrl ?? null} label={t('registeredTitle')} emptyMessage={t('noImage')} />
           {signature && (
-            <Button type="button" variant="outline" className="min-h-11 self-end rounded-lg px-4 font-semibold" disabled={deleteMutation.isPending} onClick={() => setConfirmingDelete(true)}>
+            <Button type="button" variant="danger-ghost" className="self-end" disabled={deleteMutation.isPending} onClick={() => setConfirmingDelete(true)}>
               {t('delete')}
             </Button>
           )}

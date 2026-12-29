@@ -33,7 +33,7 @@ export { ROLES_LOAD_ERROR_MESSAGE } from './MemberRolesLoadError';
  *
  * Mientras llegan los roles se muestra un skeleton en lugar de un selector vacío, que parecería
  * no tener opciones. Si la consulta falla se muestra un error que dice cómo reintentar. En los
- * dos casos no hay rol elegible, y el modal mantiene deshabilitado el envío.
+ * dos casos no hay rol elegible y el modal no envía la invitación hasta recuperar los roles.
  *
  * Las opciones pasan por `assignableMemberRoles`, que excluye el rol OWNER.
  *
@@ -66,6 +66,7 @@ export default function InviteMemberRoleSelect({
       id="invite-role"
       label={t('role')}
       required
+      showRequiredIndicator={false}
       placeholder={t('rolePlaceholder')}
       options={assignableMemberRoles(rolesQuery.data).map((role) => ({
         value: role.id,

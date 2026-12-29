@@ -4,15 +4,10 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { FieldError as RHFFieldError } from 'react-hook-form';
 import { Eye, EyeOff } from 'lucide-react';
-import {
-  Field,
-  FieldDescription,
-  FieldLabel,
-  FieldError,
-} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { FormFieldShell, fieldDescriptionId, fieldErrorId } from './form-field';
 
 interface TextFieldProps extends Omit<
   React.ComponentProps<typeof Input>,
@@ -29,50 +24,18 @@ interface TextFieldProps extends Omit<
    * que se encimaría con la del esquema.
    */
   required?: boolean;
+  /** Permite ocultar el indicador visual sin cambiar el estado accesible del campo. */
+  showRequiredIndicator?: boolean;
 }
 
-/**
- * Etiqueta del campo, con el rótulo "Obligatorio" cuando corresponde.
- *
- * @param props.id - Id del input al que apunta la etiqueta.
- * @param props.label - Texto de la etiqueta.
- * @param props.required - Si se añade el rótulo "Obligatorio".
- * @returns El `FieldLabel` del campo.
- * @throws Nunca lanza.
- *
- * @example
- * ```tsx
- * <TextFieldLabel id="name" label="Razón social" required />
- * ```
- */
-function TextFieldLabel({
-  id,
-  label,
-  required,
-}: {
-  id: string;
-  label: string;
-  required?: boolean;
-}) {
-  const t = useTranslations('common.form');
-  return (
-    <FieldLabel htmlFor={id}>
-      {label}
-      {required && (
-        <span className="text-xs font-normal text-muted-foreground">
-          {t('required')}
-        </span>
-      )}
-    </FieldLabel>
-  );
-}
-
+/** Campo de texto o contraseña con etiqueta, ayuda y errores compartidos. */
 function TextField({
   id,
   label,
   error,
   description,
   required,
+  showRequiredIndicator = true,
   type,
   className,
   ...props
@@ -80,7 +43,7 @@ function TextField({
   const [showPassword, setShowPassword] = useState(false);
   const t = useTranslations('common.password');
   const isPassword = type === 'password';
-  const descriptionId = description ? `${id}-description` : undefined;
+  const describedBy = [props['aria-describedby'], description ? fieldDescriptionId(id) : undefined, error ? fieldErrorId(id) : undefined].filter(Boolean).join(' ') || undefined;
 
   const input = (
     <Input
@@ -88,47 +51,29 @@ function TextField({
       type={isPassword ? (showPassword ? 'text' : 'password') : type}
       aria-invalid={!!error}
       aria-required={required || undefined}
-      aria-describedby={descriptionId}
-      className={cn(isPassword && 'pr-12', className)}
       {...props}
+      aria-describedby={describedBy}
+      className={cn('h-11 rounded-lg bg-card px-4 text-base md:text-base', isPassword && 'pr-12', className)}
     />
   );
 
-  const help = description ? (
-    <FieldDescription id={descriptionId}>{description}</FieldDescription>
-  ) : null;
-
-  if (!isPassword) {
-    return (
-      <Field data-invalid={error ? true : undefined}>
-        <TextFieldLabel id={id} label={label} required={required} />
-        {input}
-        {help}
-        <FieldError errors={error ? [error] : undefined} />
-      </Field>
-    );
-  }
-
   return (
-    <Field data-invalid={error ? true : undefined}>
-      <TextFieldLabel id={id} label={label} required={required} />
-      <div className="relative">
+    <FormFieldShell id={id} label={label} required={required && showRequiredIndicator} description={description} errorMessage={error?.message}>
+      {isPassword ? <div className="relative">
         {input}
         <Button
+          iconOnly
           type="button"
           variant="ghost"
-          size="icon"
-          className="absolute inset-y-0 right-0 h-full w-11 rounded-l-none text-muted-foreground hover:bg-transparent hover:text-foreground"
+          className="absolute top-1/2 right-0.5 -translate-y-1/2"
           data-password-toggle=""
           onClick={() => setShowPassword((prev) => !prev)}
           aria-label={showPassword ? t('hide') : t('show')}
         >
-          {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+          {showPassword ? <EyeOff /> : <Eye />}
         </Button>
-      </div>
-      {help}
-      <FieldError errors={error ? [error] : undefined} />
-    </Field>
+      </div> : input}
+    </FormFieldShell>
   );
 }
 

@@ -107,7 +107,7 @@ function ArchivedEmptyState({
             : t('emptyDescription')}
         </p>
       </div>
-      <Button type="button" variant="outline" size="sm" onClick={onShowActive}>
+      <Button type="button" variant="soft" onClick={onShowActive}>
         {t('showActive')}
       </Button>
     </div>
@@ -138,6 +138,7 @@ function ArchivedEmptyState({
 export default function DocumentsView() {
   const t = useTranslations();
   const eyebrow = useActiveAccountEyebrow();
+  const translateKey = useTranslate();
   const {
     page,
     pageSize,
@@ -201,19 +202,17 @@ export default function DocumentsView() {
   const knownTotalPages = result?.pagination.totalPages ?? 1;
 
   return (
-    <PageContainer className="md:px-10 md:py-10">
+    <PageContainer data-documents-view className="min-h-full flex-1 bg-[#f6f7f9] dark:bg-background">
       {/* Única puerta de entrada al alta desde la navegación: dejó de ser una entrada del
         sidebar, así que se ofrece acá, sobre la bandeja a la que el documento nuevo va a
         parar. La ruta es la misma de siempre y sigue abriéndose por URL directa. */}
       <PageHeader
-        className="mb-10 gap-5 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
+        className="mb-5"
         eyebrow={eyebrow}
         title={DASHBOARD_PAGES.documents.title}
         description={DASHBOARD_PAGES.documents.description}
         actions={
           <Button
-            size="lg"
-            className="h-12 rounded-lg px-5 text-base font-semibold"
             nativeButton={false}
             render={<Link href={DOCUMENTS_SECTIONS.create.href} />}
           >
@@ -229,35 +228,39 @@ export default function DocumentsView() {
         controlsId={DOCUMENTS_TABLE_ID}
       />
 
-      {/* En pantallas angostas el buscador ocupa su propia línea y "Filtros" y "Columnas" bajan
-        debajo, en vez de apretarlo hasta lo ilegible o salirse por la derecha. */}
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-0 flex-1 basis-full sm:basis-0">
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            className="h-12 rounded-lg bg-card pl-11 text-base"
-            type="search"
-            aria-label={t('documents.list.search')}
-            placeholder={t('documents.list.search')}
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-          />
-        </div>
-        <DocumentsFilterButton
-          filters={filters}
-          onChange={handleFiltersChange}
-        />
-        <DocumentsColumnsMenu
-          visibleColumns={columnsPreference.visibleColumns}
-          onColumnVisibilityChange={columnsPreference.setColumnVisibility}
-          onReset={columnsPreference.resetColumns}
-          isDefault={columnsPreference.isDefault}
-        />
-      </div>
-
-      <DocumentsFilterChips filters={filters} onChange={handleFiltersChange} />
-
       <DocumentsTable
+        toolbar={
+          <>
+            {/* En pantallas angostas el buscador ocupa su propia línea y "Filtros" y "Columnas" bajan
+              debajo, en vez de apretarlo hasta lo ilegible o salirse por la derecha. */}
+            <div className="flex flex-wrap items-center gap-2.5 p-4 sm:p-5">
+              <div className="relative min-w-0 flex-1 basis-full sm:max-w-[34rem] sm:basis-0">
+                <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-gray-400" />
+                <Input
+                  className="h-11 rounded-[14px] bg-card pl-11 placeholder:text-gray-400 md:text-base"
+                  type="search"
+                  aria-label={t('documents.list.search')}
+                  placeholder={t('documents.list.search')}
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                />
+              </div>
+              <div className="hidden sm:ml-auto sm:block" />
+              <DocumentsFilterButton
+                filters={filters}
+                onChange={handleFiltersChange}
+              />
+              <DocumentsColumnsMenu
+                visibleColumns={columnsPreference.visibleColumns}
+                onColumnVisibilityChange={columnsPreference.setColumnVisibility}
+                onReset={columnsPreference.resetColumns}
+                isDefault={columnsPreference.isDefault}
+              />
+            </div>
+
+            <DocumentsFilterChips filters={filters} onChange={handleFiltersChange} />
+          </>
+        }
         documents={
           isShowingPreviousPage || isCorrectingPage ? [] : (result?.items ?? [])
         }
@@ -293,6 +296,8 @@ export default function DocumentsView() {
                 handleFiltersChange({ ...filters, archived: false })
               }
             />
+          ) : documentsQuery.isSuccess && (filters.search || activeFilterChips(filters, translateKey).length > 0) ? (
+            <div>{t('documents.table.empty')}</div>
           ) : undefined
         }
       />

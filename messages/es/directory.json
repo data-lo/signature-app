@@ -9,29 +9,28 @@
     "emailInvalid": "Ingresa un correo electrónico válido."
   },
   "toasts": {
-    "created": "Contacto creado correctamente",
+    "created": "Se ha creado el contacto",
     "createError": "Ocurrió un error al crear el contacto. Intenta de nuevo.",
-    "updated": "Contacto actualizado correctamente",
+    "updated": "Se ha actualizado el contacto",
     "updateError": "Ocurrió un error al actualizar el contacto. Intenta de nuevo.",
-    "deleted": "Contacto eliminado correctamente",
+    "deleted": "Se ha eliminado el contacto",
     "deleteError": "Ocurrió un error al eliminar el contacto. Intenta de nuevo."
   },
   "deleteDialog": {
     "title": "¿Eliminar este contacto?",
-    "description": "{name} ({email}) dejará de aparecer en tu directorio. Podrás volver a agregarlo más adelante.",
-    "deleting": "Eliminando...",
-    "confirm": "Eliminar"
+    "description": "{name} ({email}) dejará de aparecer en tu directorio. Podrás volver a agregarlo más adelante."
   },
   "formDialog": {
-    "createTitle": "Crear contacto",
+    "createTitle": "Agregar contacto",
     "editTitle": "Actualizar contacto",
     "editDescription": "Cambia los datos de {name}.",
     "createDescription": "Guarda un contacto para reutilizarlo como firmante o testigo.",
     "firstName": "Nombre",
+    "firstNamePlaceholder": "Juan",
     "lastName": "Apellido",
+    "lastNamePlaceholder": "Cepeda",
     "email": "Correo electrónico",
-    "saving": "Guardando...",
-    "saveChanges": "Guardar cambios"
+    "emailPlaceholder": "nombre@empresa.com"
   },
   "table": {
     "empty": "Todavía no hay contactos en el directorio.",
@@ -39,10 +38,9 @@
     "fullName": "Nombre completo",
     "email": "Correo electrónico",
     "createdAt": "Fecha de registro",
-    "loading": "Cargando contactos",
+    "loading": "Cargando",
     "rowActions": "Acciones de {name}",
-    "edit": "Actualizar",
-    "delete": "Eliminar",
+    "edit": "Editar",
     "pageSize": "Contactos por página",
     "firstPage": "Primera página",
     "previousPage": "Página anterior",
@@ -53,7 +51,7 @@
   "view": {
     "loadError": "No pudimos cargar el directorio. Vuelve a intentarlo en un momento.",
     "forbidden": "No tienes permisos para ver el directorio de esta cuenta.",
-    "create": "Crear contacto",
+    "create": "Agregar",
     "searchLabel": "Buscar contactos por nombre o correo",
     "searchPlaceholder": "Buscar por nombre o correo"
   }

@@ -23,7 +23,7 @@
       "needsAttention": "Requiere atención",
       "locked": "Bloqueada"
     },
-    "opening": "Abriendo verificación...",
+    "opening": "Verificando",
     "support": "Escribe a soporte para desbloquear tu cuenta",
     "supportChannel": " desde el canal de atención de tu organización."
   },
@@ -43,15 +43,15 @@
       "pending": "Pendiente",
       "registered": "Registrada"
     },
+    "delete": "Eliminar firma",
     "drawOnPhone": "Dibujar en mi celular",
     "draw": "Dibujar mi firma",
     "registeredTitle": "Tu firma ha sido agregada",
     "stored": "Documento guardado",
-    "noImage": "No hay una imagen de firma disponible.",
-    "delete": "Eliminar firma"
+    "noImage": "No hay una imagen de firma disponible."
   },
   "view": {
-    "loading": "Cargando tu información...",
+    "loading": "Cargando",
     "loadError": "No se pudo cargar el estado de tu identidad. Intenta de nuevo más tarde.",
     "retry": "Reintentar"
   },
@@ -87,10 +87,10 @@
     "defaultHint": "Escanea el código QR para iniciar el proceso de verificación, o ábrela en este dispositivo."
   },
   "toasts": {
-    "signatureDeleted": "Firma eliminada correctamente",
+    "signatureDeleted": "Se ha eliminado tu firma",
     "signatureDeleteError": "Ocurrió un error al eliminar tu firma. Intenta de nuevo.",
     "startError": "No se pudo iniciar la verificación de identidad. Intenta de nuevo.",
-    "signatureSaved": "Tu firma se guardó correctamente",
+    "signatureSaved": "Se ha guardado tu firma",
     "signatureSaveError": "Ocurrió un error al guardar tu firma. Intenta de nuevo."
   }
 }

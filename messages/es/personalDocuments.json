@@ -26,27 +26,25 @@
     "passwordMismatch": "Las contraseñas no coinciden"
   },
   "toasts": {
-    "passwordUpdated": "Contraseña actualizada correctamente",
+    "passwordUpdated": "Se ha actualizado la contraseña",
     "passwordUpdateError": "No se pudo actualizar tu contraseña. Intenta de nuevo.",
     "ineDeleteError": "Ocurrió un error al eliminar la identificación (INE). Intenta de nuevo.",
     "signatureDeleteError": "Ocurrió un error al eliminar la firma digital. Intenta de nuevo.",
-    "ineDeleted": "Identificación eliminada correctamente",
-    "signatureDeleted": "Firma eliminada correctamente",
+    "ineDeleted": "Se ha eliminado la identificación",
+    "signatureDeleted": "Se ha eliminado la firma",
     "ineSaveError": "Ocurrió un error al guardar la identificación (INE). Intenta de nuevo.",
     "signatureSaveError": "Ocurrió un error al guardar la firma digital. Intenta de nuevo.",
-    "ineSaved": "Identificación guardada correctamente",
-    "signatureSaved": "Firma guardada correctamente",
-    "contactUpdated": "Información de contacto actualizada correctamente",
+    "ineSaved": "Se ha guardado la identificación",
+    "signatureSaved": "Se ha guardado la firma",
+    "contactUpdated": "Se ha actualizado la información de contacto",
     "contactUpdateError": "Ocurrió un error al actualizar tu información de contacto. Intenta de nuevo.",
     "sessionExpired": "Tu sesión ha expirado. Inicia sesión de nuevo.",
     "uploadError": "Ocurrió un error al guardar tus documentos. Intenta de nuevo.",
-    "uploaded": "Tus documentos se guardaron correctamente"
+    "uploaded": "Se han guardado tus documentos"
   },
   "deleteDialog": {
     "title": "¿Eliminar {label}?",
-    "description": "Esta acción no se puede deshacer. Tendrás que volver a subir el archivo si lo necesitas de nuevo.",
-    "deleting": "Eliminando...",
-    "confirm": "Eliminar"
+    "description": "Esta acción no se puede deshacer. Tendrás que volver a subir el archivo si lo necesitas de nuevo."
   },
   "dropzone": {
     "typeNotAllowed": "Formato de archivo no permitido",
@@ -63,38 +61,26 @@
     "description": "Para cambiarla necesitas escribir la contraseña que usas hoy.",
     "current": "Contraseña actual",
     "new": "Nueva contraseña",
-    "confirm": "Confirmar nueva contraseña",
-    "saving": "Guardando...",
-    "save": "Guardar cambios"
+    "confirm": "Confirmar nueva contraseña"
   },
   "card": {
     "optional": "(opcional)",
     "stored": "Documento guardado",
     "open": "Abrir",
-    "delete": "Eliminar",
     "emptyPreview": "Aquí verás {name} en cuanto elijas el archivo, antes de guardarlo.",
     "selectFile": "Selecciona el archivo"
   },
-  "partial": {
-    "saving": "Guardando...",
-    "save": "Guardar {name}"
-  },
-  "form": {
-    "saving": "Guardando documentos...",
-    "save": "Guardar documentos"
-  },
   "view": {
-    "loading": "Cargando tu información...",
+    "loading": "Cargando",
     "loadError": "No se pudo cargar tu información. Intenta de nuevo más tarde."
   },
   "userInfo": {
     "title": "Mi información",
+    "description": "Consulta tus datos personales y actualiza tu información de contacto.",
     "name": "Nombre",
     "email": "Correo",
     "notRegistered": "No registrado",
     "phone": "Teléfono",
-    "secondaryEmail": "Correo secundario",
-    "saving": "Guardando...",
-    "save": "Guardar cambios"
+    "secondaryEmail": "Correo secundario"
   }
 }

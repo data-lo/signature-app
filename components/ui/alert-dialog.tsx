@@ -1,16 +1,19 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import * as React from 'react';
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
 
 import { cn } from '@/lib/utils';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, type ButtonProps } from '@/components/ui/button';
+import { ModalButtonContext } from '@/components/ui/modal-button-context';
+import { useTranslations } from 'next-intl';
+import { XIcon } from 'lucide-react';
 
 /**
  * Variante de `dialog.tsx` para interrupciones que el usuario tiene que reconocer: a diferencia
- * del diálogo normal, no se cierra con Escape ni haciendo clic fuera, y por eso tampoco lleva la
- * "X" de cerrar — la única salida es su acción explícita. Se usa cuando el mensaje no puede
- * pasar desapercibido, donde un toast que se desvanece solo no alcanza.
+ * del diálogo normal, no se cierra con Escape ni haciendo clic fuera. La X cierra el aviso sin
+ * confirmar su acción.
  *
  * Mantiene deliberadamente los mismos estilos y `data-slot` que el diálogo normal, para que
  * ambos se vean como un mismo sistema.
@@ -52,6 +55,7 @@ function AlertDialogContent({
   children,
   ...props
 }: AlertDialogPrimitive.Popup.Props) {
+  const t = useTranslations('common.ui');
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -59,11 +63,18 @@ function AlertDialogContent({
         data-slot="alert-dialog-content"
         className={cn(
           'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-xl data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
-          className,
+          '[&_[data-slot=alert-dialog-header]]:pr-9', className,
         )}
         {...props}
       >
-        {children}
+        <ModalButtonContext.Provider value>
+          {children}
+          <AlertDialogPrimitive.Close
+            render={<Button iconOnly aria-label={t('close')} variant="ghost" className="absolute top-1 right-1" size="sm" />}
+          >
+            <XIcon />
+          </AlertDialogPrimitive.Close>
+        </ModalButtonContext.Provider>
       </AlertDialogPrimitive.Popup>
     </AlertDialogPortal>
   );
@@ -87,10 +98,10 @@ function AlertDialogFooter({
   ...props
 }: React.ComponentProps<'div'>) {
   return (
-    <div
+    <ActionFooter
       data-slot="alert-dialog-footer"
       className={cn(
-        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end',
+        '-mx-4 -mb-4 rounded-b-xl p-4',
         className,
       )}
       {...props}
@@ -132,13 +143,13 @@ function AlertDialogDescription({
 
 /** Acción que confirma y cierra. En un aviso de una sola salida, es el único botón. */
 function AlertDialogAction({
-  className,
+  variant,
   ...props
-}: AlertDialogPrimitive.Close.Props) {
+}: AlertDialogPrimitive.Close.Props & Pick<ButtonProps, 'variant'>) {
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-action"
-      className={cn(buttonVariants(), className)}
+      render={<Button variant={variant} />}
       {...props}
     />
   );
@@ -148,7 +159,7 @@ function AlertDialogCancel({ ...props }: AlertDialogPrimitive.Close.Props) {
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-cancel"
-      render={<Button variant="outline" />}
+      render={<Button variant="ghost" />}
       {...props}
     />
   );

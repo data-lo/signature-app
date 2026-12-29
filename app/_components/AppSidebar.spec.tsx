@@ -1,5 +1,5 @@
 import { translate, type MessageKey } from '@/lib/i18n/global-translator';
-import { BookUser } from 'lucide-react';
+import { UsersRound } from 'lucide-react';
 import {
   NAV_GROUPS,
   isRouteWithin,
@@ -97,25 +97,16 @@ describe('visibleNavGroups', () => {
     ).toEqual(['management', 'payments', 'settings', 'organization']);
   });
 
-  /**
-   * Sólo Pagos, que es donde contrata. Ni lo operativo —documentos y firmas— ni la
-   * administración de la organización: la guarda mandaría las dos de vuelta a Planes, y una
-   * entrada de menú que rebota es peor que no estar.
-   *
-   * Organización estuvo visible sin plan; esta prueba fija la regla nueva para que reponer
-   * `availableWithoutPlan` en ese grupo no pase inadvertido.
-   */
-  it('a una organización sin plan sólo le muestra Pagos', () => {
+  it('mantiene visibles los grupos de una organización sin plan', () => {
     expect(
       visibleKeys({ accountType: 'ORGANIZATION', lockedWithoutPlan: true }),
-    ).toEqual(['payments']);
+    ).toEqual(['management', 'payments', 'settings', 'organization']);
   });
 
-  /** Al activar el plan la sección vuelve: es el mismo menú, sin el recorte. */
-  it('al contratar un plan, la organización recupera su sección', () => {
+  it('mantiene los mismos grupos al contratar un plan', () => {
     expect(
       visibleKeys({ accountType: 'ORGANIZATION', lockedWithoutPlan: true }),
-    ).not.toContain('organization');
+    ).toContain('organization');
     expect(
       visibleKeys({ accountType: 'ORGANIZATION', lockedWithoutPlan: false }),
     ).toContain('organization');
@@ -272,7 +263,7 @@ describe('entrada Directorio', () => {
     expect(item).toMatchObject({
       label: 'navigation.directory',
       href: '/dashboard/directory',
-      icon: BookUser,
+      icon: UsersRound,
     });
     expect(item.isActive('/dashboard/directory')).toBe(true);
     expect(item.isActive('/dashboard/documents')).toBe(false);

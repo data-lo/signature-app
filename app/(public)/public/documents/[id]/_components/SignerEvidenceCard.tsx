@@ -27,14 +27,19 @@ export function SignerEvidenceCard({
   signer,
   highlighted = false,
   framed = true,
+  compactSignature = false,
 }: {
   signer: PublicSigner;
   highlighted?: boolean;
   framed?: boolean;
+  compactSignature?: boolean;
 }) {
   const t = useTranslations('publicDocument');
   const isAdvanced = signer.signatureType === SignatureType.Fiel;
   const cardRef = useRef<HTMLDivElement>(null);
+  const signature = signer.electronicSignature;
+  const displayedSignature = compactSignature && signer.signatureType === SignatureType.BIOMETRIC && signature && signature.length > 80 ? `${signature.slice(0, 80)}…` : signature;
+  const signatureRow = <InfoRow label={t('evidence.electronicSignature')} value={displayedSignature} mono />;
 
   useEffect(() => {
     if (!highlighted) return;
@@ -71,7 +76,7 @@ export function SignerEvidenceCard({
         <InfoRow label={t('evidence.legalBacking')} value={signer.legalBacking} />
 
         {signer.signatureType === SignatureType.BIOMETRIC ? (
-          <InfoRow label={t('evidence.electronicSignature')} value={signer.electronicSignature} mono />
+          signatureRow
         ) : isAdvanced ? (
           <>
             <InfoRow
@@ -79,11 +84,7 @@ export function SignerEvidenceCard({
               value={signer.certificateSerialNumber}
               mono
             />
-            <InfoRow
-              label={t('evidence.electronicSignature')}
-              value={signer.electronicSignature}
-              mono
-            />
+            {signatureRow}
           </>
         ) : (
           <InfoRow label={t('evidence.otpCode')} value={signer.otpCode} mono />

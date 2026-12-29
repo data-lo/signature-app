@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import { Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { auditXmlDownloadUrl } from '../_requests';
@@ -24,8 +24,9 @@ import {
  * y sin eso el usuario, al no ver respuesta inmediata, vuelve a hacer clic y dispara otra
  * generación completa en el backend.
  */
-export function AuditXmlDownload({ documentId }: { documentId: string }) {
+export function AuditXmlDownload({ documentId, compact = false }: { documentId: string; compact?: boolean }) {
   const t = useTranslations('publicDocument');
+  const tc = useTranslations('documents.rowActions');
   const [downloading, setDownloading] = useState(false);
 
   async function handleDownload() {
@@ -51,26 +52,19 @@ export function AuditXmlDownload({ documentId }: { documentId: string }) {
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap gap-2">
         <Button
+          isLoading={downloading}
           type="button"
-          variant="outline"
-          size="sm"
-          disabled={downloading}
+          variant={compact ? 'primary' : 'secondary'}
+          loadingText={tc('downloading')}
           onClick={handleDownload}
         >
-          {downloading ? (
-            <Loader2 className="size-3.5 animate-spin" aria-hidden />
-          ) : (
-            <Download className="size-3.5" aria-hidden />
-          )}
-          {t('downloads.audit')}
+          <Download aria-hidden />{compact ? t('downloads.auditShort') : t('downloads.audit')}
         </Button>
       </div>
 
       {/* Decirlo por adelantado evita el clic repetido: el archivo lleva los PDFs adentro, así que
           tarda más que las otras descargas de esta pantalla. */}
-      <p className="text-xs text-muted-foreground">
-        {t('downloads.auditDescription')}
-      </p>
+      {!compact && <p className="text-xs text-muted-foreground">{t('downloads.auditDescription')}</p>}
     </div>
   );
 }

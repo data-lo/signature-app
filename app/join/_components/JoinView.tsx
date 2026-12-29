@@ -1,221 +1,93 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getAuthToken } from '@/lib/cookies';
+import toast from 'react-hot-toast';
+import { Button } from '@/components/ui/button';
+import { ActionFooter } from '@/components/ui/action-footer';
+import { TextField } from '@/components/form/text-field';
+import { Info } from 'lucide-react';
+import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { getAccountsCatalogRequest } from '@/lib/api/accounts';
-import { toAccountListEntry } from '@/lib/store/accounts-list.slice';
-import { useAuthStore } from '@/lib/store/useAuthStore';
+import { switchActiveAccountAction } from '@/app/server-actions/accounts/switch-active-account.server-action';
+import { clearPendingOrganizationInvitation } from '@/lib/pending-organization-invitation';
 import { useInvitationPreview } from '../_hooks/useInvitationPreview';
-import { useCheckRfc } from '../_hooks/useCheckRfc';
 import { useAcceptInvitation } from '../_hooks/useAcceptInvitation';
-import RfcForm from './RfcForm';
-import JoinExistingUser from './JoinExistingUser';
-import JoinNewUser from './JoinNewUser';
 
-interface JoinViewProps {
-  token: string | null;
-}
-
-/**
- * Pantalla del enlace de invitación (`/join?token=...`).
- *
- * El token es lo único que viaja en el enlace. La organización sale de la propia invitación, que
- * se consulta con él: llevarla también en la URL daba dos fuentes de la misma verdad, y un enlace
- * editado a mano podía apuntar a otra organización. Los enlaces viejos que todavía traen
- * `orgId` siguen funcionando: el parámetro simplemente se ignora.
- *
- * La persona se identifica con su RFC, no con el correo al que llegó la invitación, porque puede
- * tener su cuenta registrada con otro correo. Según exista o no una cuenta con ese RFC, se
- * ofrece unirse (`JoinExistingUser`) o crear la cuenta (`JoinNewUser`).
- */
-export default function JoinView({ token }: JoinViewProps) {
+export default function JoinView({ token }: { token: string | null }) {
   const t = useTranslations('auth.join');
   const router = useRouter();
-  const [rfc, setRfc] = useState<string | null>(null);
-  /** `null` mientras no se ha consultado un RFC; luego, si ese RFC tiene cuenta. */
-  const [rfcExists, setRfcExists] = useState<boolean | null>(null);
-
   const { data: invitation, isLoading, isError } = useInvitationPreview(token);
-  const checkRfcMutation = useCheckRfc();
-  const acceptInvitationMutation = useAcceptInvitation();
+  const userQuery = useCurrentUser();
+  const acceptInvitation = useAcceptInvitation();
 
-  if (!token) {
-    return (
-      <Card className="max-w-md w-full">
-        <CardHeader>
-          <CardTitle>{t('invalidLink.title')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {t('invalidLink.description')}
-          </p>
-        </CardContent>
-      </Card>
-    );
+  function goToPanel() {
+    clearPendingOrganizationInvitation();
+    router.push('/dashboard/documents');
   }
 
-  if (isLoading) {
-    return (
-      <Card className="max-w-md w-full">
-        <CardContent className="pt-6">
-          <p className="text-sm text-muted-foreground">
-            {t('loading')}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (isError || !invitation) {
-    return (
-      <Card className="max-w-md w-full">
-        <CardHeader>
-          <CardTitle>{t('notFound.title')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {t('notFound.description')}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (invitation.status === 'EXPIRED') {
-    return (
-      <Card className="max-w-md w-full">
-        <CardHeader>
-          <CardTitle>{t('expired.title')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {t.rich('expired.description', {
-              organizationName: invitation.organizationName,
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (invitation.status === 'ACCEPTED') {
-    return (
-      <Card className="max-w-md w-full">
-        <CardHeader>
-          <CardTitle>{t('accepted.title')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {t.rich('accepted.description', {
-              organizationName: invitation.organizationName,
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const organizationId = invitation.organizationId;
-
-  /**
-   * Consulta si el RFC tiene cuenta y muestra la pantalla que corresponde. Ya no redirige al
-   * registro por su cuenta: un RFC mal tecleado mandaba a crear una cuenta duplicada sin que la
-   * persona pudiera darse cuenta. Ahora ve el RFC consultado y decide.
-   *
-   * @param enteredRfc - RFC capturado en el formulario.
-   */
-  function handleRfcSubmit(enteredRfc: string) {
-    setRfc(enteredRfc);
-    checkRfcMutation.mutate(enteredRfc, {
-      onSuccess: (exists) => setRfcExists(exists),
+  function confirmInvitation() {
+    if (!token || !userQuery.data?.taxId || !invitation) return;
+    acceptInvitation.mutate({ token, taxId: userQuery.data.taxId }, {
+      onSuccess: async () => {
+        clearPendingOrganizationInvitation();
+        try {
+          const accounts = await getAccountsCatalogRequest();
+          const account = accounts.find((entry) => entry.organizationId === invitation.organizationId);
+          if (account) {
+            const result = await switchActiveAccountAction(account.id);
+            if (!result.ok) toast.error(result.message);
+          } else {
+            toast.error(t('switchAccountError'));
+          }
+        } catch {
+          toast.error(t('switchAccountError'));
+        }
+        router.push('/dashboard/documents');
+        router.refresh();
+      },
     });
   }
 
-  /**
-   * Lleva al registro conservando el RFC y el token. El registro crea la cuenta por el flujo
-   * normal y, sólo si responde bien, acepta la invitación con ese mismo RFC (ver `useRegister`).
-   */
-  function handleCreateAccount() {
-    if (!rfc || !token) return;
-
-    router.push(
-      `/signup?taxId=${encodeURIComponent(rfc)}&token=${encodeURIComponent(token)}`,
-    );
-  }
-
-  /** Vuelve al formulario de RFC, descartando el que se consultó. */
-  function handleUseAnotherRfc() {
-    setRfc(null);
-    setRfcExists(null);
-  }
-
-  async function handleConfirmJoin() {
-    if (!rfc || !token) return;
-
-    acceptInvitationMutation.mutate(
-      { token, taxId: rfc },
-      {
-        onSuccess: async () => {
-          const activeSessionToken = getAuthToken();
-
-          if (activeSessionToken) {
-            const accounts = await getAccountsCatalogRequest();
-            const joinedAccount = accounts.find(
-              (account) => account.organizationId === organizationId,
-            );
-            if (joinedAccount) {
-              const { setAccountsList, setActiveAccount } =
-                useAuthStore.getState();
-              setAccountsList(accounts);
-              setActiveAccount(toAccountListEntry(joinedAccount));
-            }
-            router.push('/dashboard/documents/create');
-          } else {
-            router.push('/login');
-          }
-        },
-      },
+  let title: React.ReactNode;
+  let content: React.ReactNode;
+  if (!token) {
+    title = t('invalidLink.title');
+    content = t('invalidLink.description');
+  } else if (isLoading || userQuery.isLoading) {
+    title = t('loading');
+  } else if (isError || !invitation) {
+    title = t('notFound.title');
+    content = t('notFound.description');
+  } else if (invitation.status === 'EXPIRED' || invitation.status === 'ACCEPTED') {
+    const key = invitation.status === 'EXPIRED' ? 'expired' : 'accepted';
+    title = t(`${key}.title`);
+    content = t.rich(`${key}.description`, { organizationName: invitation.organizationName, strong: (chunks) => <strong>{chunks}</strong> });
+  } else {
+    title = t('joinOrganization', { organizationName: invitation.organizationName });
+    content = userQuery.isError || !userQuery.data ? t('userLoadError') : !userQuery.data.taxId ? t('missingTaxId') : (
+      <div className="flex flex-col gap-6">
+        <p className="text-sm text-muted-foreground">{t('invitationSentTo', { email: invitation.email })}</p>
+        <TextField id="invitation-account-rfc" label={t('taxIdForm.label')} value={userQuery.data.taxId} readOnly />
+        <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <p>{t('existingUser.privacyNotice')}</p>
+        </div>
+        <ActionFooter>
+          <Button type="button" variant="ghost" disabled={acceptInvitation.isPending} onClick={goToPanel}>{t('goToPanel')}</Button>
+          <Button type="button" fitLabel isLoading={acceptInvitation.isPending} loadingText={t('existingUser.joining')} onClick={confirmInvitation}>{t('existingUser.join')}</Button>
+        </ActionFooter>
+      </div>
     );
   }
 
   return (
-    <Card className="max-w-md w-full">
-      <CardHeader>
-        <CardTitle>
-          {t('invitedTo', { organizationName: invitation.organizationName })}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {rfcExists === true && rfc ? (
-          <JoinExistingUser
-            organizationName={invitation.organizationName}
-            onConfirm={handleConfirmJoin}
-            onCancel={handleUseAnotherRfc}
-            confirming={acceptInvitationMutation.isPending}
-          />
-        ) : rfcExists === false && rfc ? (
-          <JoinNewUser
-            rfc={rfc}
-            onCreateAccount={handleCreateAccount}
-            onUseAnotherRfc={handleUseAnotherRfc}
-          />
-        ) : (
-          <div className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">
-              {t('enterTaxId')}
-            </p>
-            <RfcForm
-              onSubmit={handleRfcSubmit}
-              submitting={checkRfcMutation.isPending}
-            />
-          </div>
-        )}
-      </CardContent>
-    </Card>
+    <div className="w-full">
+      <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">{title}</h2>
+      {content && <div className="mt-6 text-sm text-muted-foreground">{content}</div>}
+      {token && !isLoading && (!invitation || invitation.status !== 'PENDING' || userQuery.isError || !userQuery.data?.taxId) && (
+        <div className="mt-6"><Button type="button" variant="ghost" onClick={goToPanel}>{t('goToPanel')}</Button></div>
+      )}
+    </div>
   );
 }

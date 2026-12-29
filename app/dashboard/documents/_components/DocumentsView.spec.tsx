@@ -153,7 +153,7 @@ describe('DocumentsView', () => {
       within(panel).queryByRole('button', { name: /^aplicar$|^aceptar$/i }),
     ).not.toBeInTheDocument();
 
-    await user.click(within(panel).getByRole('button', { name: 'Creados por mí' }));
+    await user.click(within(panel).getByRole('checkbox', { name: 'Solo creados por mí' }));
 
     await waitFor(() => expect(lastFilters().createdByMe).toBe(true));
     expect(lastFilters().view).toBe(DocumentView.All);
@@ -348,7 +348,7 @@ describe('DocumentsView', () => {
   });
 
   describe('pestañas', () => {
-    it('ofrece Todos, Pendientes de mi firma, En proceso y Completados', () => {
+    it('ofrece Todos, Por atender, En proceso y Completados', () => {
       renderWithProviders(<DocumentsView />);
 
       const tablist = screen.getByRole('tablist', {
@@ -358,7 +358,7 @@ describe('DocumentsView', () => {
         within(tablist)
           .getAllByRole('tab')
           .map((tab) => tab.textContent),
-      ).toEqual(['Todos', 'Pendientes de mi firma', 'En proceso', 'Completados']);
+      ).toEqual(['Todos', 'Por atender', 'En proceso', 'Completados']);
       within(tablist)
         .getAllByRole('tab')
         .forEach((tab) =>
@@ -367,7 +367,7 @@ describe('DocumentsView', () => {
     });
 
     it.each([
-      ['Pendientes de mi firma', DocumentView.RequiresMySignature],
+      ['Por atender', DocumentView.RequiresMySignature],
       ['En proceso', DocumentView.Pending],
       ['Completados', DocumentView.Completed],
     ])('"%s" consulta view=%s', async (name, view) => {
@@ -392,9 +392,9 @@ describe('DocumentsView', () => {
         'contrato',
       );
       await waitFor(() => expect(lastFilters().search).toBe('contrato'));
-      await user.click(screen.getByRole('button', { name: /filtros/i }));
+      await user.click(screen.getByRole('button', { name: /^filtros$/i }));
       const panel = await screen.findByRole('dialog');
-      await user.click(within(panel).getByRole('button', { name: 'Creados por mí' }));
+      await user.click(within(panel).getByRole('checkbox', { name: 'Solo creados por mí' }));
       await user.keyboard('{Escape}');
 
       await user.click(screen.getByRole('tab', { name: 'En proceso' }));
@@ -417,7 +417,7 @@ describe('DocumentsView', () => {
       screen.getByRole('tab', { name: 'Todos' }).focus();
       await user.keyboard('{ArrowRight}');
       expect(
-        screen.getByRole('tab', { name: 'Pendientes de mi firma' }),
+        screen.getByRole('tab', { name: 'Por atender' }),
       ).toHaveFocus();
       await user.keyboard('{Enter}');
 
@@ -434,13 +434,16 @@ describe('DocumentsView', () => {
       await user.click(screen.getByRole('tab', { name: 'Completados' }));
       await user.click(screen.getByRole('button', { name: /filtros/i }));
       const panel = await screen.findByRole('dialog');
-      await user.click(within(panel).getByRole('button', { name: 'Rechazado' }));
-      await user.click(
-        within(panel).getByRole('button', { name: 'Limpiar filtros' }),
-      );
+      within(panel).getByRole('combobox', { name: 'Estado del documento' }).focus();
+      await user.keyboard('{Enter}');
+      await user.click(await screen.findByRole('option', { name: 'Rechazado' }));
+      await user.keyboard('{Escape}');
+      await user.click(within(panel).getByRole('button', { name: 'Limpiar' }));
 
       await waitFor(() => expect(lastFilters().statuses).toEqual([]));
       expect(lastFilters().view).toBe(DocumentView.Completed);
+      await user.click(within(panel).getByRole('button', { name: 'Ver' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
 
@@ -451,15 +454,13 @@ describe('DocumentsView', () => {
     await user.click(screen.getByRole('button', { name: /filtros/i }));
     const panel = await screen.findByRole('dialog');
 
-    // Los estados del panel ya son los estandarizados.
-    expect(
-      within(panel).getByRole('button', { name: 'Pendiente de firma' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+    expect(within(panel).getByRole('combobox', { name: 'Estado del documento' }))
+      .toHaveTextContent('Todos los estados');
 
-    const createdByMe = within(panel).getByRole('button', {
-      name: 'Creados por mí',
+    const createdByMe = within(panel).getByRole('checkbox', {
+      name: 'Solo creados por mí',
     });
-    expect(createdByMe).toHaveAttribute('aria-pressed', 'false');
+    expect(createdByMe).not.toBeChecked();
     expect(
       within(panel).queryByRole('button', { name: 'Todos' }),
     ).not.toBeInTheDocument();
@@ -477,8 +478,10 @@ describe('DocumentsView', () => {
 
     await user.click(screen.getByRole('button', { name: /filtros/i }));
     const panel = await screen.findByRole('dialog');
-    await user.click(within(panel).getByRole('button', { name: 'Pendiente de firma' }));
-    await user.click(within(panel).getByRole('button', { name: 'Rechazado' }));
+    within(panel).getByRole('combobox', { name: 'Estado del documento' }).focus();
+    await user.keyboard('{Enter}');
+    await user.click(await screen.findByRole('option', { name: 'Pendiente de firma' }));
+    await user.click(screen.getByRole('option', { name: 'Rechazado' }));
 
     await waitFor(() =>
       expect(lastFilters().statuses).toEqual([
@@ -486,6 +489,31 @@ describe('DocumentsView', () => {
         DocumentStatus.Rejected,
       ]),
     );
+  });
+
+  it.each([
+    ['Últimos 7 días', 6],
+    ['Últimos 30 días', 29],
+    ['Este mes', null],
+  ])('filtra la fecha de creación por %s', async (label, daysBack) => {
+    const user = userEvent.setup();
+    renderWithProviders(<DocumentsView />);
+    await user.click(screen.getByRole('button', { name: /^filtros$/i }));
+    const panel = await screen.findByRole('dialog');
+    within(panel).getByRole('combobox', { name: 'Período de creación' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('option', { name: 'Personalizado' })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('option', { name: label }));
+
+    const today = new Date();
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (daysBack === null) start.setDate(1);
+    else start.setDate(start.getDate() - daysBack);
+    const format = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    await waitFor(() => expect(lastFilters()).toMatchObject({ createdFrom: format(start), createdTo: format(today) }));
+    expect(within(panel).getByRole('combobox', { name: 'Período de creación' })).toHaveTextContent(label);
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('button', { name: `Quitar filtro: Creación: ${label}` })).toBeInTheDocument();
   });
 
   /**
@@ -499,15 +527,33 @@ describe('DocumentsView', () => {
 
     await user.click(screen.getByRole('button', { name: /filtros/i }));
     const panel = await screen.findByRole('dialog');
-    await user.click(within(panel).getByRole('button', { name: 'Pendiente de firma' }));
+    within(panel).getByRole('combobox', { name: 'Estado del documento' }).focus();
+    await user.keyboard('{Enter}');
+    await user.click(await screen.findByRole('option', { name: 'Pendiente de firma' }));
+    await user.keyboard('{Escape}');
     await user.keyboard('{Escape}');
 
     const chip = await screen.findByRole('button', {
       name: /quitar filtro: pendiente de firma/i,
     });
+    expect(screen.getByText('Filtros activos:')).toBeInTheDocument();
     await user.click(chip);
 
     await waitFor(() => expect(lastFilters().statuses).toEqual([]));
+  });
+
+  it('limpia todos los filtros activos sin cambiar la pestaña', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<DocumentsView />);
+    await user.click(screen.getByRole('tab', { name: 'Completados' }));
+    await user.click(screen.getByRole('button', { name: /^filtros$/i }));
+    const panel = await screen.findByRole('dialog');
+    await user.click(within(panel).getByRole('checkbox', { name: 'Solo creados por mí' }));
+    await user.click(within(panel).getByRole('checkbox', { name: 'Solo archivados' }));
+    await user.click(within(panel).getByRole('button', { name: 'Ver' }));
+    await user.click(screen.getByRole('button', { name: 'Limpiar todo' }));
+    await waitFor(() => expect(lastFilters()).toMatchObject({ createdByMe: false, archived: false, view: DocumentView.Completed }));
+    expect(screen.queryByRole('button', { name: 'Limpiar todo' })).not.toBeInTheDocument();
   });
 
   /** Historia "Agregar filtro de documentos archivados". */
@@ -541,17 +587,17 @@ describe('DocumentsView', () => {
 
       const panel = await openPanel(user);
       await user.click(
-        within(panel).getByRole('button', { name: 'Creados por mí' }),
+        within(panel).getByRole('checkbox', { name: 'Solo creados por mí' }),
       );
       await user.click(
-        within(panel).getByRole('button', { name: 'Archivados' }),
+        within(panel).getByRole('checkbox', { name: 'Solo archivados' }),
       );
 
       await waitFor(() => expect(lastFilters().archived).toBe(true));
       expect(lastFilters().createdByMe).toBe(true);
       expect(
-        within(panel).getByRole('button', { name: 'Archivados' }),
-      ).toHaveAttribute('aria-pressed', 'true');
+        within(panel).getByRole('checkbox', { name: 'Solo archivados' }),
+      ).toBeChecked();
     });
 
     /** Elegir un filtro vuelve a la primera página, también éste. */
@@ -561,7 +607,7 @@ describe('DocumentsView', () => {
 
       const panel = await openPanel(user);
       await user.click(
-        within(panel).getByRole('button', { name: 'Archivados' }),
+        within(panel).getByRole('checkbox', { name: 'Solo archivados' }),
       );
 
       await waitFor(() => expect(lastFilters().archived).toBe(true));
@@ -575,7 +621,7 @@ describe('DocumentsView', () => {
 
       const panel = await openPanel(user);
       await user.click(
-        within(panel).getByRole('button', { name: 'Archivados' }),
+        within(panel).getByRole('checkbox', { name: 'Solo archivados' }),
       );
       await user.keyboard('{Escape}');
 
@@ -595,7 +641,7 @@ describe('DocumentsView', () => {
 
       const panel = await openPanel(user);
       await user.click(
-        within(panel).getByRole('button', { name: 'Archivados' }),
+        within(panel).getByRole('checkbox', { name: 'Solo archivados' }),
       );
       await user.keyboard('{Escape}');
 
@@ -621,10 +667,10 @@ describe('DocumentsView', () => {
 
       const panel = await openPanel(user);
       await user.click(
-        within(panel).getByRole('button', { name: 'Archivados' }),
+        within(panel).getByRole('checkbox', { name: 'Solo archivados' }),
       );
       await user.click(
-        within(panel).getByRole('button', { name: 'Creados por mí' }),
+        within(panel).getByRole('checkbox', { name: 'Solo creados por mí' }),
       );
       await user.keyboard('{Escape}');
 
@@ -665,7 +711,7 @@ describe('DocumentsView', () => {
 
       const panel = await openPanel(user);
       await user.click(
-        within(panel).getByRole('button', { name: 'Archivados' }),
+        within(panel).getByRole('checkbox', { name: 'Solo archivados' }),
       );
       await user.keyboard('{Escape}');
 
@@ -706,7 +752,7 @@ describe('DocumentsView', () => {
         if (archived) {
           const panel = await openPanel(user);
           await user.click(
-            within(panel).getByRole('button', { name: 'Archivados' }),
+            within(panel).getByRole('checkbox', { name: 'Solo archivados' }),
           );
           await user.keyboard('{Escape}');
         }
@@ -808,9 +854,18 @@ describe('DocumentsView', () => {
   it('ofrece "Solicitar firma" desde la misma pantalla', () => {
     renderWithProviders(<DocumentsView />);
 
-    expect(
-      screen.getByRole('button', { name: 'Solicitar firma' }),
-    ).toHaveAttribute('href', '/dashboard/documents/create');
+    expect(document.querySelector('[data-documents-view]')).toBeInTheDocument();
+
+    const request = screen.getByRole('button', { name: 'Solicitar firma' });
+    expect(request).toHaveAttribute('href', '/dashboard/documents/create');
+    for (const action of [
+      request,
+      screen.getByRole('button', { name: 'Filtros' }),
+      screen.getByRole('button', { name: 'Personalizar columnas' }),
+    ]) {
+      expect(action).toHaveClass('h-10', 'text-[13.5px]', 'font-semibold', 'rounded-md', '[&>svg]:size-4');
+      expect(action.querySelector('svg')).toBeInTheDocument();
+    }
     expect(
       screen.queryByRole('button', { name: /crear documento/i }),
     ).not.toBeInTheDocument();
@@ -1209,7 +1264,7 @@ describe('DocumentsView', () => {
       useAuthStore.setState({ user: null });
     });
 
-    it('marca las columnas de la vista predeterminada, con "Documento" fija y sin la de acciones', async () => {
+    it('muestra las columnas configurables sin documento ni índice', async () => {
       const user = userEvent.setup();
       renderWithProviders(<DocumentsView />);
 
@@ -1217,9 +1272,6 @@ describe('DocumentsView', () => {
       const options = within(menu).getAllByRole('menuitemcheckbox');
 
       expect(options.map((option) => option.textContent)).toEqual([
-        'Índice',
-        'DocumentoSiempre visible',
-        'Creado por',
         'Participación',
         'Estado',
         'Última actividad',
@@ -1231,48 +1283,44 @@ describe('DocumentsView', () => {
           .filter((option) => option.getAttribute('aria-checked') === 'true')
           .map((option) => option.textContent),
       ).toEqual([
-        'DocumentoSiempre visible',
-        'Creado por',
         'Estado',
         'Última actividad',
-        'Fecha de firma',
       ]);
       expect(headers()).toEqual([
         'Documento',
-        'Creado por',
         'Estado',
         'Última actividad',
-        'Fecha de firma',
-        '',
+        'Acciones',
       ]);
       expect(
-        within(menu).getByRole('menuitemcheckbox', { name: /documento/i }),
-      ).toHaveAttribute('aria-disabled', 'true');
+        within(menu).queryByRole('menuitemcheckbox', { name: /documento|índice/i }),
+      ).not.toBeInTheDocument();
       expect(
         within(menu).queryByRole('menuitemcheckbox', { name: /acciones/i }),
       ).not.toBeInTheDocument();
     });
 
-    it('oculta y vuelve a mostrar una columna en su posición, sin cerrar el menú', async () => {
+    it('muestra y vuelve a ocultar una columna en su posición, sin cerrar el menú', async () => {
       const user = userEvent.setup();
       renderWithProviders(<DocumentsView />);
       const menu = await openMenu(user);
-      const creator = within(menu).getByRole('menuitemcheckbox', {
-        name: 'Creado por',
+      const participation = within(menu).getByRole('menuitemcheckbox', {
+        name: 'Participación',
       });
 
-      await user.click(creator);
+      await user.click(participation);
 
-      expect(headers()).not.toContain('Creado por');
-      expect(creator).toHaveAttribute('aria-checked', 'false');
+      expect(headers().slice(0, 2)).toEqual(['Documento', 'Participación']);
+      expect(participation).toHaveAttribute('aria-checked', 'true');
       expect(screen.getByRole('menu')).toBeInTheDocument();
       // La fila sigue pintando una celda por encabezado.
       const row = screen.getByText('contrato.pdf').closest('tr')!;
       expect(within(row).getAllByRole('cell')).toHaveLength(headers().length);
 
-      await user.click(creator);
+      await user.click(participation);
 
-      expect(headers().slice(0, 2)).toEqual(['Documento', 'Creado por']);
+      expect(headers()).not.toContain('Participación');
+      expect(participation).toHaveAttribute('aria-checked', 'false');
     });
 
     it('la columna de acciones sigue aunque se oculten todas las demás', async () => {
@@ -1289,7 +1337,7 @@ describe('DocumentsView', () => {
         }
       }
 
-      expect(headers()).toEqual(['Documento', '']);
+      expect(headers()).toEqual(['Documento', 'Acciones']);
       expect(
         screen.getByRole('columnheader', { name: 'Acciones' }),
       ).toBeInTheDocument();
@@ -1305,13 +1353,13 @@ describe('DocumentsView', () => {
 
       expect(JSON.parse(window.localStorage.getItem(storageKey)!)).toEqual({
         version: 2,
-        visible: ['document', 'creator', 'status', 'lastActivityAt', 'createdAt', 'signedAt'],
+        visible: ['document', 'status', 'lastActivityAt', 'createdAt'],
       });
 
       unmount();
       renderWithProviders(<DocumentsView />);
 
-      expect(headers()).toContain('Fecha de firma');
+      expect(headers()).not.toContain('Fecha de firma');
       expect(headers()).toContain('Fecha de creación');
     });
 
@@ -1333,7 +1381,7 @@ describe('DocumentsView', () => {
         'Última actividad',
         'Fecha de creación',
         'Fecha de firma',
-        '',
+        'Acciones',
       ]);
     });
 
@@ -1342,20 +1390,21 @@ describe('DocumentsView', () => {
       renderWithProviders(<DocumentsView />);
 
       expect(headers()).toContain('Última actividad');
-      expect(headers()).toHaveLength(6);
+      expect(headers()).toHaveLength(4);
     });
 
-    it('al restablecer una preferencia con fecha de creación muestra la fecha de firma predeterminada', async () => {
+    it('al restablecer una preferencia con fecha de creación oculta las dos fechas opcionales', async () => {
       window.localStorage.setItem(storageKey, '{"version":2,"visible":["document","creator","status","lastActivityAt","createdAt"]}');
       const user = userEvent.setup();
       renderWithProviders(<DocumentsView />);
 
+      expect(headers()).not.toContain('Creado por');
       expect(headers()).toContain('Fecha de creación');
       expect(headers()).not.toContain('Fecha de firma');
       const menu = await openMenu(user);
       await user.click(within(menu).getByRole('menuitem', { name: /restablecer columnas/i }));
 
-      expect(headers()).toContain('Fecha de firma');
+      expect(headers()).not.toContain('Fecha de firma');
       expect(headers()).not.toContain('Fecha de creación');
     });
 
@@ -1366,14 +1415,14 @@ describe('DocumentsView', () => {
       );
       const user = userEvent.setup();
       renderWithProviders(<DocumentsView />);
-      expect(headers()).toEqual(['Documento', '']);
+      expect(headers()).toEqual(['Documento', 'Acciones']);
 
       const menu = await openMenu(user);
       await user.click(
         within(menu).getByRole('menuitem', { name: /restablecer columnas/i }),
       );
 
-      expect(headers()).toHaveLength(6);
+      expect(headers()).toHaveLength(4);
       expect(window.localStorage.getItem(storageKey)).toBeNull();
     });
 
@@ -1384,14 +1433,14 @@ describe('DocumentsView', () => {
 
       await user.keyboard('{Enter}');
       const menu = await screen.findByRole('menu');
-      const index = within(menu).getByRole('menuitemcheckbox', {
-        name: 'Índice',
+      const participation = within(menu).getByRole('menuitemcheckbox', {
+        name: 'Participación',
       });
-      await waitFor(() => expect(index).toHaveFocus());
+      await waitFor(() => expect(participation).toHaveFocus());
       await user.keyboard(' ');
 
-      expect(index).toHaveAttribute('aria-checked', 'true');
-      expect(headers()).toContain('#Índice');
+      expect(participation).toHaveAttribute('aria-checked', 'true');
+      expect(headers()).toContain('Participación');
     });
 
     it('mantiene los estados de carga y vacío ocupando todo el ancho', () => {

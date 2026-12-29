@@ -91,17 +91,19 @@ export default function CreatePermissionModal({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => handleOpenChange(false)}
               disabled={createPermissionMutation.isPending}
             >
               {tc('cancel')}
             </Button>
             <Button
+              isLoading={createPermissionMutation.isPending}
+              loadingText={t('creating')}
               type="submit"
-              disabled={!isValid || createPermissionMutation.isPending}
+              disabled={!isValid}
             >
-              {createPermissionMutation.isPending ? t('creating') : t('createAction')}
+              {t('createAction')}
             </Button>
           </DialogFooter>
         </Form>

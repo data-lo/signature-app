@@ -5,18 +5,19 @@
       "legalNameRequired": "La razón social es obligatoria"
     },
     "title": "Datos de la organización",
+    "modalTitle": "Crear organización",
     "description": "Usaremos esta información para identificar la organización y su cuenta.",
     "displayName": "Nombre de visualización",
-    "displayNamePlaceholder": "Ej. Acme",
+    "displayNamePlaceholder": "Acme",
     "displayNameDescription": "Así aparecerá en el selector de cuentas.",
     "legalName": "Razón social",
-    "legalNamePlaceholder": "Ej. Acme Corp S.A. de C.V.",
+    "legalNamePlaceholder": "Acme Corp S.A. de C.V.",
     "legalNameDescription": "Usa el nombre legal de la organización.",
-    "creating": "Creando organización...",
-    "create": "Crear organización",
+    "creating": "Procesando",
+    "create": "Crear",
     "switchHint": "Después podrás alternar entre tu cuenta personal y la organización desde el selector de cuentas.",
     "toasts": {
-      "created": "Organización creada. Elige un plan para empezar a usarla.",
+      "created": "Se ha creado la organización. Elige un plan para empezar a usarla",
       "notActivated": "La organización se creó, pero no se pudo activar. Elígela en el selector de cuentas para continuar.",
       "createError": "Ocurrió un error al crear la organización. Intenta de nuevo."
     },
@@ -38,7 +39,7 @@
       "domain": "El dominio no tiene un formato válido (por ejemplo, empresa.com)"
     },
     "toasts": {
-      "updated": "Información de la organización actualizada correctamente",
+      "updated": "Se ha actualizado la información de la organización",
       "updateError": "No pudimos guardar la información de la organización. Intenta de nuevo."
     },
     "empty": "Sin capturar",
@@ -51,85 +52,77 @@
       "address": "Domicilio",
       "domainAllowed": "Dominio permitido"
     },
-    "saving": "Guardando...",
-    "save": "Guardar cambios",
     "title": "Datos generales",
     "description": "Los datos con los que tu organización se identifica dentro y fuera de Firmalo.",
     "selectOrganization": "Selecciona una organización para ver su información.",
     "forbidden": "No tienes permisos para ver la información de esta organización.",
-    "loading": "Cargando la información de la organización..."
+    "loading": "Cargando"
   },
   "smartSearch": {
     "toasts": {
-      "enabled": "Indexación de documentos activada",
-      "disabled": "Indexación de documentos desactivada",
+      "enabled": "Se ha activado la indexación de documentos",
+      "disabled": "Se ha desactivado la indexación de documentos",
       "error": "No pudimos guardar la configuración de búsqueda inteligente. Intenta de nuevo."
     },
     "label": "Habilitar indexación de documentos",
     "warning": "Si desactivas esta opción, no podrás usar nuestra búsqueda inteligente.",
     "readOnly": "Sólo quien puede editar la información de la organización puede cambiar esta opción.",
     "title": "Búsqueda inteligente",
-    "description": "Analizamos el contenido de tus documentos para que puedas encontrarlos por lo que dicen y no sólo por su nombre.",
-    "saving": "Guardando..."
+    "description": "Analizamos el contenido de tus documentos para que puedas encontrarlos por lo que dicen y no sólo por su nombre."
   },
   "permissions": {
+    "rowActions": "Acciones de {name}",
     "validation": {
       "nameRequired": "El nombre es obligatorio"
     },
     "toasts": {
-      "created": "Permiso creado correctamente",
+      "created": "Se ha creado el permiso",
       "createError": "Ocurrió un error al crear el permiso. Intenta de nuevo.",
-      "deleted": "Permiso eliminado correctamente",
+      "deleted": "Se ha eliminado el permiso",
       "deleteError": "Ocurrió un error al eliminar el permiso. Intenta de nuevo.",
-      "updated": "Permiso actualizado correctamente",
+      "updated": "Se ha actualizado el permiso",
       "updateError": "Ocurrió un error al actualizar el permiso. Intenta de nuevo."
     },
     "create": "Crear permiso",
     "createDescription": "Agrega un nuevo permiso al catálogo de la organización.",
     "name": "Nombre",
     "namePlaceholder": "Aprobar documentos",
-    "creating": "Creando...",
+    "creating": "Procesando",
     "createAction": "Crear",
     "deleteTitle": "¿Eliminar este permiso?",
     "deleteDescription": "¿Estás seguro de que deseas eliminar \"{name}\" del catálogo? También se quitará de cualquier miembro que lo tuviera asignado.",
-    "deleting": "Eliminando...",
-    "delete": "Eliminar",
     "editTitle": "Modificar permiso",
     "editDescription": "Actualiza el nombre o el estatus de este permiso.",
     "active": "Activo",
     "inactive": "Inactivo",
-    "saving": "Guardando...",
-    "save": "Guardar",
     "status": "Estatus",
-    "edit": "Modificar",
+    "edit": "Editar",
     "selectOrganization": "Selecciona una organización para gestionar sus permisos.",
     "forbidden": "No tienes permisos para gestionar los permisos de esta organización.",
     "title": "Permisos",
     "description": "Administra el catálogo propio de tu organización. Son etiquetas informativas y no otorgan accesos: lo que cada persona puede hacer lo define su rol, en la pestaña Miembros.",
-    "loading": "Cargando permisos..."
+    "loading": "Cargando"
   },
   "roles": {
     "validation": {
       "nameRequired": "El nombre es obligatorio"
     },
     "toasts": {
-      "created": "Rol creado correctamente",
+      "created": "Se ha creado el rol",
       "createError": "Ocurrió un error al crear el rol. Intenta de nuevo.",
-      "updated": "Rol actualizado correctamente",
+      "updated": "Se ha actualizado el rol",
       "updateError": "Ocurrió un error al actualizar el rol. Intenta de nuevo."
     },
-    "create": "Crear rol",
+    "create": "Crear",
     "createTitle": "Crear rol personalizado",
     "createDescription": "Nombra el rol y elige los permisos que otorga dentro de tu organización.",
     "name": "Nombre",
     "namePlaceholder": "Aprobador",
     "permissions": "Permisos",
-    "creating": "Creando...",
+    "creating": "Procesando",
     "createAction": "Crear",
     "editTitle": "Editar rol",
     "editDescription": "Cambia el nombre o los permisos de {name}.",
-    "saving": "Guardando...",
-    "save": "Guardar",
     "checkboxes": {
       "releasedNotice": "También se desmarcó {released} porque requiere «{required}».",
       "loadError": "No se pudo cargar el catálogo de permisos.",
@@ -141,7 +134,7 @@
       "type": "Tipo",
       "permissions": "Permisos",
       "createdAt": "Fecha de creación",
-      "loading": "Cargando roles",
+      "loading": "Cargando",
       "createdOn": "Creado: {date}",
       "system": "Predeterminado",
       "custom": "Personalizado",

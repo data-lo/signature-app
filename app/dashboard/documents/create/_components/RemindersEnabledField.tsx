@@ -10,7 +10,7 @@ interface RemindersEnabledFieldProps {
 }
 
 /**
- * Casilla "Enviar recordatorios diarios a los firmantes", con su ayuda siempre visible.
+ * Casilla "Enviar recordatorios diarios", con su ayuda siempre visible.
  *
  * Arranca desmarcada (ver `CREATE_DOCUMENT_DEFAULT_VALUES`) y no depende de la Búsqueda
  * Inteligente: se muestra y se envía aunque la organización tenga apagada la indexación. Vive en
@@ -40,6 +40,7 @@ export default function RemindersEnabledField({
       id="remindersEnabled"
       label={t('reminders.label')}
       description={t('reminders.help')}
+      className="-mx-2 gap-1 rounded-xl p-2 transition-colors hover:bg-muted/40 [&>[data-slot=field-description]]:pl-[30px]"
     />
   );
 }

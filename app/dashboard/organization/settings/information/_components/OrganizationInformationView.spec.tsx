@@ -15,7 +15,8 @@ import OrganizationInformationView, {
   ORGANIZATION_LOAD_ERROR_MESSAGE as ORGANIZATION_LOAD_ERROR_MESSAGE_KEY,
 } from './OrganizationInformationView';
 
-import { ORGANIZATION_UPDATED_MESSAGE as ORGANIZATION_UPDATED_MESSAGE_KEY } from '../_hooks/useUpdateOrganization';
+import { ORGANIZATION_UPDATED_MESSAGE as ORGANIZATION_UPDATED_MESSAGE_KEY } from '../_hooks/useUpdateOrganization';
+
 
 const EMPTY_FIELD_LABEL = translate(EMPTY_FIELD_LABEL_KEY);
 const ORGANIZATION_LOAD_ERROR_MESSAGE = translate(ORGANIZATION_LOAD_ERROR_MESSAGE_KEY);
@@ -113,7 +114,7 @@ describe('OrganizationInformationView', () => {
   });
 
   /**
-   * Misma estructura que `UserInfoCard`: tarjeta de ancho `max-w-3xl` con encabezado y una
+   * Misma estructura que `UserInfoCard`: tarjeta de ancho completo con encabezado y una
    * rejilla que en escritorio va a dos columnas y en móvil se apila en una.
    */
   it('usa la estructura de tarjeta de Información personal', async () => {
@@ -122,7 +123,7 @@ describe('OrganizationInformationView', () => {
     await screen.findByLabelText('Nombre de visualización');
 
     const card = container.querySelector('#organization-info');
-    expect(card).toHaveClass('w-full', 'max-w-3xl');
+    expect(card).toHaveClass('w-full');
     expect(card).toHaveTextContent('Datos generales');
     expect(card?.querySelector('[data-slot="card-content"] > div')).toHaveClass(
       'grid',
@@ -160,9 +161,7 @@ describe('OrganizationInformationView', () => {
 
     renderView();
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      /cargando la información de la organización/i,
-    );
+    expect(screen.getByRole('status', { name: 'Cargando' }).querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
@@ -264,7 +263,7 @@ describe('OrganizationInformationView — edición', () => {
     await screen.findByLabelText('Nombre de visualización');
 
     expect(
-      screen.getByRole('button', { name: /guardar cambios/i }),
+      screen.getByRole('button', { name: /^guardar$/i }),
     ).toBeDisabled();
   });
 
@@ -275,7 +274,7 @@ describe('OrganizationInformationView — edición', () => {
     const phone = await screen.findByLabelText('Teléfono');
     await user.clear(phone);
     await user.type(phone, '5587654321');
-    await user.click(screen.getByRole('button', { name: /guardar cambios/i }));
+    await user.click(screen.getByRole('button', { name: /^guardar$/i }));
 
     await waitFor(() =>
       expect(mockedUpdateOrganization).toHaveBeenCalledWith('org-1', {
@@ -289,7 +288,7 @@ describe('OrganizationInformationView — edición', () => {
     // El formulario se reinicia con lo guardado: ya no hay cambios pendientes.
     await waitFor(() =>
       expect(
-        screen.getByRole('button', { name: /guardar cambios/i }),
+        screen.getByRole('button', { name: /^guardar$/i }),
       ).toBeDisabled(),
     );
   });
@@ -300,7 +299,7 @@ describe('OrganizationInformationView — edición', () => {
     renderEditableView();
 
     await user.clear(await screen.findByLabelText('Domicilio'));
-    await user.click(screen.getByRole('button', { name: /guardar cambios/i }));
+    await user.click(screen.getByRole('button', { name: /^guardar$/i }));
 
     await waitFor(() =>
       expect(mockedUpdateOrganization).toHaveBeenCalledWith('org-1', {
@@ -316,7 +315,7 @@ describe('OrganizationInformationView — edición', () => {
     const taxId = await screen.findByLabelText('RFC');
     await user.clear(taxId);
     await user.type(taxId, 'xyz020202bbb');
-    await user.click(screen.getByRole('button', { name: /guardar cambios/i }));
+    await user.click(screen.getByRole('button', { name: /^guardar$/i }));
 
     await waitFor(() =>
       expect(mockedUpdateOrganization).toHaveBeenCalledWith('org-1', {
@@ -343,7 +342,7 @@ describe('OrganizationInformationView — edición', () => {
       await user.clear(field);
       await user.type(field, value);
       await user.click(
-        screen.getByRole('button', { name: /guardar cambios/i }),
+        screen.getByRole('button', { name: /^guardar$/i }),
       );
 
       expect(await screen.findByText(message)).toBeInTheDocument();
@@ -356,7 +355,7 @@ describe('OrganizationInformationView — edición', () => {
     renderEditableView();
 
     await user.clear(await screen.findByLabelText('Razón social'));
-    await user.click(screen.getByRole('button', { name: /guardar cambios/i }));
+    await user.click(screen.getByRole('button', { name: /^guardar$/i }));
 
     expect(
       await screen.findByText(/la razón social es obligatoria/i),
@@ -372,14 +371,15 @@ describe('OrganizationInformationView — edición', () => {
     const displayName = await screen.findByLabelText('Nombre de visualización');
     await user.clear(displayName);
     await user.type(displayName, 'Acme MX');
-    await user.click(screen.getByRole('button', { name: /guardar cambios/i }));
+    await user.click(screen.getByRole('button', { name: /^guardar$/i }));
 
     await waitFor(() =>
       expect(useAuthStore.getState().accountsList[0]).toMatchObject({
-        organizationDisplayName: 'Acme MX',
+        organizationDisplayName: 'ACME MX',
         organizationName: 'Acme Corp S.A. de C.V.',
       }),
     );
+    expect(mockedUpdateOrganization).toHaveBeenCalledWith('org-1', { displayName: 'ACME MX' });
   });
 
   it('si el backend rechaza el guardado, lo avisa y conserva lo capturado', async () => {
@@ -390,13 +390,13 @@ describe('OrganizationInformationView — edición', () => {
     const phone = await screen.findByLabelText('Teléfono');
     await user.clear(phone);
     await user.type(phone, '5587654321');
-    await user.click(screen.getByRole('button', { name: /guardar cambios/i }));
+    await user.click(screen.getByRole('button', { name: /^guardar$/i }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(toast.success).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Teléfono')).toHaveValue('5587654321');
     expect(
-      screen.getByRole('button', { name: /guardar cambios/i }),
+      screen.getByRole('button', { name: /^guardar$/i }),
     ).toBeEnabled();
   });
 });

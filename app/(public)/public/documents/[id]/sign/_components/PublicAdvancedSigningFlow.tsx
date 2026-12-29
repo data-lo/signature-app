@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
-import { CheckCircle2, KeyRound, Loader2 } from 'lucide-react';
+import { CheckCircle2, Signature, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -242,8 +242,9 @@ export default function PublicAdvancedSigningFlow({
             {t('guest.documentError')}
           </>} />
           <Button
+            isLoading={documentQuery.isFetching}
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={() => void documentQuery.refetch()}
           >
             {t('retry')}
@@ -275,16 +276,13 @@ export default function PublicAdvancedSigningFlow({
               </p>
               <AdvancedSignaturePreparation />
               <Button
+                isLoading={signing}
+                loadingText={t('signing')}
                 type="button"
-                disabled={signing}
                 onClick={() => setDialogOpen(true)}
               >
-                {signing ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : (
-                  <KeyRound className="size-4" aria-hidden />
-                )}
-                {signing ? t('signing') : t('sign')}
+                <Signature aria-hidden />
+                {t('sign')}
               </Button>
             </>
           ) : (

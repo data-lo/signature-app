@@ -115,7 +115,7 @@ describe('MembersManager', () => {
 
     await user.click(rowActions());
     await user.click(
-      await screen.findByRole('menuitem', { name: /editar rol/i }),
+      await screen.findByRole('menuitem', { name: /editar/i }),
     );
 
     const roleSelect = await screen.findByRole('combobox', { name: /rol/i });
@@ -190,7 +190,7 @@ describe('MembersManager', () => {
     await user.click(rowActions());
 
     expect(
-      await screen.findByRole('menuitem', { name: /editar rol/i }),
+      await screen.findByRole('menuitem', { name: /editar/i }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('menuitem', { name: /etiquetas del catálogo/i }),
@@ -221,7 +221,7 @@ describe('MembersManager', () => {
     renderManager();
 
     expect(
-      screen.getByRole('button', { name: /invitar miembro/i }),
+      screen.getByRole('button', { name: /^invitar$/i }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /agregar miembro/i }),
@@ -234,7 +234,7 @@ describe('MembersManager', () => {
     // La lista se sigue viendo: tiene permiso de lectura, que es como llegó hasta acá.
     expect(screen.getByText('miembro@empresa.com')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /invitar miembro/i }),
+      screen.queryByRole('button', { name: /^invitar$/i }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', {
@@ -254,7 +254,7 @@ describe('MembersManager', () => {
       const user = userEvent.setup();
       renderManager();
 
-      await user.click(screen.getByRole('button', { name: /invitar miembro/i }));
+      await user.click(screen.getByRole('button', { name: /^invitar$/i }));
 
       const roleSelect = await screen.findByRole('combobox', { name: /rol/i });
       await waitFor(() => expect(roleSelect).toHaveTextContent('MIEMBRO'));

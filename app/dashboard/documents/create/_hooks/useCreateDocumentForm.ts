@@ -20,12 +20,13 @@ import {
 } from './useCreateDocumentSignatures';
 import { getUploadErrorMessage } from '../_upload-errors';
 import { getInsufficientBiometricCredits } from '../_insufficient-biometric-credits';
+import type { CreatedDocumentSignatures } from '../_interfaces/create-document-signatures-response.interface';
 
 interface UseCreateDocumentFormParams {
   /** Archivo ya cargado; sin él no hay nada que enviar (ver `_section-rules.ts`). */
   file: File | null;
   /** Se ejecuta tras un envío exitoso, para limpiar la selección de archivo. */
-  onSubmitted: () => void;
+  onSubmitted: (result: { document: CreatedDocumentSignatures; requiresApproval: boolean }) => void;
   /** Abre la sección que contiene los errores cuando la validación del formulario falla. */
   onInvalid?: () => void;
 }
@@ -65,8 +66,7 @@ export function useCreateDocumentForm({
     control: form.control,
     name: 'collaborators',
   });
-  // El resumen fijo y el encabezado del acordeón de configuración muestran el tipo elegido, así
-  // que se observa acá (una sola suscripción) en vez de que cada consumidor mire el formulario.
+  // El tipo elegido permite determinar si la configuración de firma está completa.
   const signatureType = useWatch({
     control: form.control,
     name: 'signatureType',
@@ -141,9 +141,9 @@ export function useCreateDocumentForm({
         onUploadProgress: setUploadProgress,
       },
       {
-        onSuccess: () => {
+        onSuccess: (document) => {
           form.reset(CREATE_DOCUMENT_DEFAULT_VALUES);
-          onSubmitted();
+          onSubmitted({ document, requiresApproval: values.requiresApproval });
         },
       },
     );

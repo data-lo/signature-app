@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -39,6 +40,7 @@ export default function EditPreRegistrationForm({
   onCancel,
 }: EditPreRegistrationFormProps) {
   const t = useTranslations('auth.signup.edit');
+  const tc = useTranslations('common.actions');
   const updatePreRegistration = useUpdatePreRegistration();
   const {
     register,
@@ -143,25 +145,23 @@ export default function EditPreRegistrationForm({
           {...register('taxId')}
         />
 
-        <Button
-          type="submit"
-          disabled={updatePreRegistration.isPending}
-          className="w-full"
-        >
-          {updatePreRegistration.isPending
-            ? t('submitting')
-            : t('submit')}
-        </Button>
-
-        <Button
-          type="button"
-          variant="ghost"
-          className="w-full"
-          disabled={updatePreRegistration.isPending}
-          onClick={onCancel}
-        >
-          {t('cancel')}
-        </Button>
+        <ActionFooter>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={updatePreRegistration.isPending}
+            onClick={onCancel}
+          >
+            {t('cancel')}
+          </Button>
+          <Button
+            isLoading={updatePreRegistration.isPending}
+            fitLabel loadingText={tc('saving')}
+            type="submit"
+          >
+            {tc('save')}
+          </Button>
+        </ActionFooter>
       </FieldGroup>
     </Form>
   );

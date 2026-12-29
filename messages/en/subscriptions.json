@@ -35,7 +35,7 @@
     "activeUntilPeriodEnd": "Your plan will stay active until the end of the period you already paid for. It won't renew automatically and you won't be charged again.",
     "keepBenefits": "You keep everything your plan includes —and the documents you already have available— until that date. You can resume it while the period is still active.",
     "keep": "Keep my plan",
-    "confirm": "Yes, cancel"
+    "confirm": "Confirm cancellation"
   },
   "returnNotice": {
     "activeTitle": "Subscription active",
@@ -58,8 +58,14 @@
     "unitPrice": "Unit price",
     "youReceive": "You'll receive",
     "total": "Total",
-    "redirecting": "Redirecting to Stripe...",
-    "continueToPayment": "Continue to payment"
+    "redirecting": "Processing",
+    "continueToPayment": "Pay",
+    "perDocument": "per document",
+    "perBiometric": "per biometric signature",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "calculation": "{count} × {price}",
+    "balanceAfter": "Your balance after payment"
   },
   "status": {
     "ACTIVE": "Active",
@@ -73,16 +79,26 @@
     "documentsAvailable": "{count, plural, one {Document available} other {Documents available}}",
     "includedPerPeriod": "Out of {count} included per period.",
     "readyToSend": "Ready to send for signing.",
-    "biometricAvailable": "Biometric signatures available: <strong>{count}</strong>."
+    "biometricAvailable": "Biometric signatures available: <strong>{count}</strong>.",
+    "documents": "Documents",
+    "biometric": "Biometric signatures",
+    "available": "available",
+    "low": "Low balance",
+    "empty": "No balance",
+    "emptyDescription": "Purchase a package to use this type again.",
+    "documentDescription": "Ready to send for graph, FIEL, or biometric signature.",
+    "biometricDescription": "Verification with liveness detection and facial recognition.",
+    "buy": "Buy"
   },
   "card": {
     "freePlanTitle": "Free plan",
-    "freePlanDescription": "Ideal for getting started signing documents. Buy additional documents or explore other plans when you need them.",
+    "freePlanDescription": "Ideal for getting started with signing documents without a fixed monthly cost.",
     "offersError": "The purchase offers couldn't be loaded. Try again later.",
-    "purchaseNote": "Buying documents doesn't change your subscription.",
+    "purchaseNote": "Purchasing additional packages does not change your current subscription.",
     "currentPlan": "Current plan",
+    "changePlan": "Change plan",
     "seePlans": "See plans",
-    "loading": "Loading your subscription...",
+    "loading": "Loading",
     "loadError": "Your subscription status couldn't be loaded. Try again later.",
     "noSubscriptionTitle": "No active subscription",
     "noSubscriptionDescription": "You haven't purchased any service yet.",
@@ -93,14 +109,21 @@
     "activeUntil": "Your subscription will stay active until {date}. It won't renew automatically.",
     "activeUntilPeriodEnd": "Your subscription will stay active until the end of the current period. It won't renew automatically.",
     "periodUntil": "Current period until {date}.",
+    "resumeProgress": "Processing",
     "resume": "Resume subscription",
     "planName": "{name} plan",
     "yourPlan": "Your plan",
     "upToDate": "Your subscription is up to date and you can sign documents.",
     "notEnabled": "Your subscription doesn't enable document signing yet.",
     "period": "Period",
-    "cancelling": "Cancelling your subscription...",
-    "resuming": "Resuming your subscription...",
-    "updateError": "We couldn't update your subscription. Try again in a few minutes."
+    "cancelling": "Processing",
+    "resuming": "Processing",
+    "updateError": "We couldn't update your subscription. Try again in a few minutes.",
+    "freeBenefitSign": "Graph and electronic signatures",
+    "freeBenefitRecords": "NOM-151 certificates",
+    "freeBenefitPackages": "Packages on demand",
+    "includedDocuments": "{count} documents included per period",
+    "benefitApproval": "Prior approval",
+    "benefitSupport": "Priority support"
   }
 }
