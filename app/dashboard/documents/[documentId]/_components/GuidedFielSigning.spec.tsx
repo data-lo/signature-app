@@ -28,8 +28,8 @@ it('pide los archivos antes de confirmar y firma sólo al confirmar', async () =
   render(<Harness />);
   expect(screen.getByText('Revisa que el contenido sea correcto y continúa para preparar tu e.firma. Asegúrate de tener tu certificado vigente antes de avanzar.')).toBeVisible();
   expect(screen.queryByText(/pediremos tu ubicación/i)).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Firmar' }).querySelector('.lucide-signature')).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Firmar' }));
+  expect(screen.queryByRole('button', { name: 'Firmar' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Continuar' }));
   await user.click(screen.getByRole('button', { name: 'Continuar' }));
   expect(screen.getByRole('alert')).toHaveTextContent('Adjunta tu certificado, llave privada y contraseña.');
   expect(submit).not.toHaveBeenCalled();

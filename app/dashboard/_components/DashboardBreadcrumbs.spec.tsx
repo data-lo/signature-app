@@ -78,7 +78,8 @@ describe('DashboardBreadcrumbs', () => {
     it('mantiene la barra fija debajo del menú móvil', () => {
       mockUsePathname.mockReturnValue('/dashboard/documents/create');
       const { container } = renderWithProviders(<DashboardBreadcrumbs />);
-      expect(container.firstChild).toHaveClass('sticky', 'top-16', 'md:top-0', 'bg-card', 'border-b');
+      expect(container.firstChild).toHaveClass('bg-card', 'border-b');
+      expect(container.firstChild).not.toHaveClass('sticky');
     });
 
     it('en el detalle de un documento muestra "Documentos / Ver documento" con el padre enlazado al listado', () => {

@@ -120,7 +120,7 @@ export default function DashboardBreadcrumbs() {
   return (
     <div
       className={cn(
-        'sticky top-16 z-20 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-6 py-3 sm:flex-nowrap md:top-0',
+        'flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-6 py-3 sm:flex-nowrap',
       )}
     >
       {hasCrumbs && (

@@ -58,7 +58,7 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
         </div>
         <ActionFooter className="flex-wrap">
           {canReject && <Button type="button" variant="danger-ghost" onClick={onReject}>{t('rejectAction')}</Button>}
-          <Button type="button" onClick={() => setStep(2)}><Signature aria-hidden />{t('sign.sign')}</Button>
+          <Button type="button" onClick={() => setStep(2)}>{t('continue')}</Button>
         </ActionFooter>
       </>}
       {step >= 2 && <div hidden={step !== 2} className={step === 2 ? 'flex flex-col gap-4' : ''}>

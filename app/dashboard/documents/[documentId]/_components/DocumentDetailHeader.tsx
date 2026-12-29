@@ -45,7 +45,7 @@ export default function DocumentDetailHeader({ document, canDownload = true }: {
     else toast.error(t('documentDetail.header.idCopyError'));
   }
 
-  return <section className="-mx-4 min-w-0 border-b border-border bg-card px-4 py-4 md:-mx-8 md:px-8">
+  return <section className="-mx-4 min-w-0 border-b border-border bg-card px-4 py-4 md:-mx-8 md:px-8 lg:col-span-2">
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="min-w-0">
         <h1 className="sr-only">{document.fileName.replace(/\.[^.]+$/, '')}</h1>
