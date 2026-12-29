@@ -64,6 +64,7 @@ export default function CreateDocumentView({
   const t = useTranslations('documentCreate');
   const tr = useTranslate();
   const [isSentDialogOpen, setIsSentDialogOpen] = useState(false);
+  const [sentDocument, setSentDocument] = useState<{ id: string; requiresApproval: boolean } | null>(null);
   const [step, setStep] = useState(0);
   const [attemptedStep, setAttemptedStep] = useState<number | null>(null);
   const [isParticipantEditorOpen, setIsParticipantEditorOpen] = useState(false);
@@ -79,7 +80,8 @@ export default function CreateDocumentView({
     file: fileSelection.file,
     // `onSubmitted` ya significa "el envío salió bien" (limpia el archivo cargado), así que es
     // el punto natural para abrir la confirmación sin cambiar el contrato de los hooks.
-    onSubmitted: () => {
+    onSubmitted: ({ document, requiresApproval }) => {
+      setSentDocument({ id: document.id, requiresApproval });
       fileSelection.clear();
       changeStep(0);
       setIsParticipantEditorOpen(false);
@@ -261,6 +263,8 @@ export default function CreateDocumentView({
       <DocumentSentDialog
         open={isSentDialogOpen}
         onOpenChange={setIsSentDialogOpen}
+        documentId={sentDocument?.id ?? ''}
+        requiresApproval={sentDocument?.requiresApproval ?? false}
       />
     </PageContainer>
   );

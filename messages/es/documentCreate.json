@@ -50,11 +50,12 @@
   "exit": "Salir",
   "back": "Volver",
   "sent": {
-    "title": "Solicitud de firma enviada",
-    "success": "Tu solicitud de firma se envió correctamente.",
-    "next": "Los participantes recibirán una invitación para revisar y firmar el documento. Te notificaremos por correo cuando el proceso finalice.",
-    "statusPrefix": "Consulta el estado de tu solicitud en",
-    "confirm": "Entendido"
+    "approvalTitle": "Documento enviado a aprobación",
+    "approvalDescription": "Tu documento fue enviado a revisión previa. Cuando sea aprobado, los participantes recibirán la invitación para firmarlo. Te avisaremos por correo en cada avance.",
+    "signatureTitle": "Documento enviado a firma",
+    "signatureDescription": "Los participantes recibirán una invitación por correo para revisarlo y firmarlo. Te avisaremos en cuanto el proceso termine.",
+    "goToDocument": "Ir al documento",
+    "sendAnother": "Enviar otro documento"
   },
   "insufficientCredits": {
     "title": "Saldo insuficiente para firmas biométricas.",

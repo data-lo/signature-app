@@ -29,7 +29,7 @@ function SignerRow({ signer }: { signer: PlacementSigner }) {
           type="button"
           aria-label={t('selectSigner', { name: signer.label })}
           aria-pressed={active}
-          className="text-left"
+          className="h-auto px-0 text-left"
           onClick={() => startPlacement(signer.collaboratorIndex)}
         >
           <span className="shrink-0 text-xs font-medium text-muted-foreground">{signer.number}.</span>
@@ -38,12 +38,12 @@ function SignerRow({ signer }: { signer: PlacementSigner }) {
         {active ? (
           <p className="mt-1 text-sm leading-snug text-primary">{t(multiple ? 'multipleRowHint' : 'singleRowHint')}</p>
         ) : count ? (
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {t('signatureCount', { count })} ·{' '}
             {pages.map((page, index) => (
               <span key={page}>
                 {index > 0 && ', '}
-                <Button variant="ghost" size="sm" type="button" onClick={() => requestPage(page)}>{t('pageShort', { page })}</Button>
+                <Button variant="ghost" size="sm" type="button" className="h-auto px-0 text-xs underline-offset-2 hover:bg-transparent hover:underline" onClick={() => requestPage(page)}>{t('pageShort', { page })}</Button>
               </span>
             ))}
           </p>

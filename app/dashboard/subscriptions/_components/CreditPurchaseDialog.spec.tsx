@@ -140,6 +140,7 @@ describe('CreditPurchaseDialog', () => {
     ).toBeInTheDocument();
 
     expect(screen.getByText(/Paquete biométrico/)).toBeInTheDocument();
+    expect(screen.getByText(/por firma biométrica/)).toHaveTextContent('$29.90');
     expect(screen.queryByText('Documento adicional')).not.toBeInTheDocument();
     expect(summary().getByText('10 firmas biométricas')).toBeInTheDocument();
 
@@ -161,7 +162,7 @@ describe('CreditPurchaseDialog', () => {
       renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
-      expect(screen.getByText(/por paquete/)).toHaveTextContent('$39.00');
+      expect(screen.getByText(/por documento/)).toHaveTextContent('$39.00');
       expect(summary().getByText(/1 documento ×/)).toBeInTheDocument();
     });
 
@@ -170,7 +171,7 @@ describe('CreditPurchaseDialog', () => {
       await openDialog();
 
       expect(quantityInput()).toHaveValue(1);
-      expect(screen.getByText(/por paquete/)).toHaveTextContent('$39.00');
+      expect(screen.getByText(/por documento/)).toHaveTextContent('$39.00');
       expect(summary().getAllByText('$39.00')).toHaveLength(2);
       expect(summary().getByText(/1 documento ×/)).toBeInTheDocument();
     });

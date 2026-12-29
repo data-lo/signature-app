@@ -60,7 +60,8 @@
     "total": "Total",
     "redirecting": "Redirecting to Stripe...",
     "continueToPayment": "Pay",
-    "perPackage": "per package",
+    "perDocument": "per document",
+    "perBiometric": "per biometric signature",
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
     "calculation": "{count} × {price}",
@@ -85,7 +86,7 @@
     "low": "Low balance",
     "empty": "No balance",
     "emptyDescription": "Purchase a package to use this type again.",
-    "documentDescription": "Ready to send for graph or electronic signature.",
+    "documentDescription": "Ready to send for graph, FIEL, or biometric signature.",
     "biometricDescription": "Verification with liveness detection and facial recognition.",
     "buy": "Buy"
   },

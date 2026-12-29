@@ -60,7 +60,8 @@
     "total": "Total",
     "redirecting": "Redirigiendo a Stripe...",
     "continueToPayment": "Pagar",
-    "perPackage": "por paquete",
+    "perDocument": "por documento",
+    "perBiometric": "por firma biométrica",
     "decrease": "Reducir cantidad",
     "increase": "Aumentar cantidad",
     "calculation": "{count} × {price}",
@@ -85,7 +86,7 @@
     "low": "Saldo bajo",
     "empty": "Sin saldo",
     "emptyDescription": "Recarga un paquete para volver a usar este tipo de envío.",
-    "documentDescription": "Listos para enviar a firmar con Firma Grafo o e.firma.",
+    "documentDescription": "Listos para enviar a firmar con Firma Grafo, FIEL o Firma Biométrica.",
     "biometricDescription": "Verificación con prueba de vida y reconocimiento facial.",
     "buy": "Comprar"
   },

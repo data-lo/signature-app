@@ -50,11 +50,12 @@
   "exit": "Exit",
   "back": "Back",
   "sent": {
-    "title": "Signature request sent",
-    "success": "Your signature request was sent successfully.",
-    "next": "Participants will receive an invitation to review and sign the document. We'll email you when the process is complete.",
-    "statusPrefix": "Check the status of your request in",
-    "confirm": "Got it"
+    "approvalTitle": "Document sent for approval",
+    "approvalDescription": "Your document was sent for prior review. Once approved, participants will receive an invitation to sign it. We'll email you with updates at each stage.",
+    "signatureTitle": "Document sent for signature",
+    "signatureDescription": "Participants will receive an email invitation to review and sign the document. We'll let you know when the process is complete.",
+    "goToDocument": "Go to document",
+    "sendAnother": "Send another document"
   },
   "insufficientCredits": {
     "title": "Insufficient balance for biometric signatures.",

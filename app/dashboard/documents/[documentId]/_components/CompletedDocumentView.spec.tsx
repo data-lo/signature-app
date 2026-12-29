@@ -56,7 +56,7 @@ it('presenta la evidencia de cada firmante y permite descargar el documento', as
   const dialog = screen.getByRole('dialog', { name: 'Información del firmante' });
   expect(within(dialog).getByText('Ana Cepeda')).toBeVisible();
   expect(within(dialog).getByText('serie-123')).toBeVisible();
-  await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+  await user.click(within(dialog).getAllByRole('button', { name: 'Cerrar' })[0]);
   expect(screen.queryByRole('dialog', { name: 'Información del firmante' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Descargar' }));
   expect(download).toHaveBeenCalledWith('doc-1');

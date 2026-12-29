@@ -65,13 +65,17 @@ export default function CompletedDocumentView({ document, file }: Props) {
         </aside>
       </div>
       <Dialog open={Boolean(selectedSigner)} onOpenChange={(open) => { if (!open) setSelectedSignerId(null); }}>
-        <DialogContent showCloseButton={false} className="max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{t('completed.signerInformation')}</DialogTitle>
+        <DialogContent className="flex max-h-[min(85vh,42rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+          <DialogHeader className="border-b border-border px-5 py-5 sm:px-7">
+            <DialogTitle className="text-xl font-semibold">{t('completed.signerInformation')}</DialogTitle>
             <DialogDescription>{t('completed.signerEvidence', { name: selectedSigner?.name ?? '' })}</DialogDescription>
           </DialogHeader>
-          {selectedSigner && <SignerEvidenceCard key={selectedSigner.id} signer={selectedSigner} framed={false} compactSignature />}
-          <div className="flex justify-end"><Button type="button" variant="ghost" onClick={() => setSelectedSignerId(null)}>{t('close')}</Button></div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-7">
+            {selectedSigner && <SignerEvidenceCard key={selectedSigner.id} signer={selectedSigner} framed={false} compactSignature />}
+          </div>
+          <div className="flex items-center justify-end gap-3 border-t border-border bg-muted/30 px-5 py-4 sm:px-7">
+            <Button type="button" variant="secondary" onClick={() => setSelectedSignerId(null)}>{t('close')}</Button>
+          </div>
         </DialogContent>
       </Dialog>
     </PageContainer>

@@ -184,7 +184,7 @@ export default function DocumentCreditPurchaseForm({
       <div className="space-y-3">
         <div className="flex items-baseline justify-between gap-3">
           <label htmlFor="document-credit-quantity" className="font-semibold">{t('quantity')}</label>
-          <span className="font-semibold text-primary">{formatAmount(offer.amount, offer.currency, locale)} {t('perPackage')}</span>
+          <span className="font-semibold text-primary">{formatAmount(offer.amount / offer.quantity, offer.currency, locale)} {t(creditType === 'biometric' ? 'perBiometric' : 'perDocument')}</span>
         </div>
         {offer.quantity > 1 && <p className="text-sm text-muted-foreground">{offer.name} · {documentsLabel(offer.quantity, creditType === 'biometric', tr)}</p>}
         <div className="flex flex-wrap items-start gap-3">
