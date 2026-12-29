@@ -2,8 +2,10 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen } from '@/test-utils';
 import LoginForm from './login-form';
 import { useLogin } from '../_hooks/useLogin';
+import { useInvitationPreview } from '@/app/join/_hooks/useInvitationPreview';
 
 jest.mock('../_hooks/useLogin');
+jest.mock('@/app/join/_hooks/useInvitationPreview');
 
 const mockedUseLogin = useLogin as jest.Mock;
 
@@ -11,6 +13,8 @@ describe('LoginForm', () => {
   const mutate = jest.fn();
 
   beforeEach(() => {
+    sessionStorage.clear();
+    jest.mocked(useInvitationPreview).mockReturnValue({ data: undefined } as ReturnType<typeof useInvitationPreview>);
     mutate.mockReset();
     mockedUseLogin.mockReturnValue({
       mutate,
@@ -18,6 +22,15 @@ describe('LoginForm', () => {
       isError: false,
       error: null,
     });
+  });
+
+  it('muestra el aviso de invitación antes del formulario', () => {
+    jest.mocked(useInvitationPreview).mockReturnValue({ data: { organizationName: 'Datalo', status: 'PENDING' } } as ReturnType<typeof useInvitationPreview>);
+    renderWithProviders(<LoginForm />);
+    const field = screen.getByLabelText('Correo electrónico');
+    const notice = screen.getByText(/has recibido una invitación de/i).parentElement!;
+    expect(notice.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(notice).toHaveClass('bg-muted/50');
   });
 
   it('muestra errores de validación si se envía vacío', async () => {
@@ -71,7 +84,7 @@ describe('LoginForm', () => {
     renderWithProviders(<LoginForm />);
 
     expect(
-      screen.getByRole('button', { name: /iniciando sesión/i }),
+      screen.getByRole('button', { name: /procesando/i }),
     ).toBeDisabled();
   });
 });

@@ -37,7 +37,7 @@ export default function RfcForm({ onSubmit, submitting }: RfcFormProps) {
         />
       </FieldGroup>
 
-      <Button size="lg" fullWidth isLoading={submitting} loadingText={t('submitting')} type="submit">
+      <Button className="self-end" fitLabel isLoading={submitting} loadingText={t('submitting')} type="submit">
         {t('submit')}
       </Button>
     </Form>

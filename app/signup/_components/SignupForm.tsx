@@ -21,11 +21,13 @@ import { registerSchema, type RegisterFormValues } from '../_schemas';
 import { useRegister } from '../_hooks/useRegister';
 import { Form } from '@/components/form/form';
 import { formatPersonName } from '@/lib/format-person-name';
+import { setPendingOrganizationInvitation } from '@/lib/pending-organization-invitation';
+import InvitationAuthNotice from '@/app/join/_components/InvitationAuthNotice';
 
 interface SignupFormProps {
-  /** Prellenado cuando se llega desde /join con un RFC nuevo (ver Escenario 4 de la historia). */
+  /** RFC prellenado cuando llega en un enlace anterior. */
   defaultTaxId?: string;
-  /** Presente cuando se llega desde /join — une automáticamente al registrarse. */
+  /** Invitación de un enlace anterior, que se confirmará después de verificar la cuenta. */
   invitationToken?: string;
   /** Clave pública de Cloudflare Turnstile, leída en el servidor (ver `app/signup/page.tsx`). */
   turnstileSiteKey?: string;
@@ -102,6 +104,7 @@ export default function SignupForm({
   // localStorage solo existe en el cliente, así que el prellenado ocurre tras el montaje en vez
   // de en defaultValues (evita un mismatch de hidratación entre servidor y cliente).
   useEffect(() => {
+    if (invitationToken) setPendingOrganizationInvitation(invitationToken);
     const context = getPendingSignatureContext();
     if (context?.email) {
       setValue('email', context.email);
@@ -111,7 +114,7 @@ export default function SignupForm({
     if (getPublicSigningContext()) {
       setHasPendingSignature(true);
     }
-  }, [setValue]);
+  }, [setValue, invitationToken]);
 
   /**
    * Un token de Turnstile solo se puede canjear una vez: si el registro falla (por el CAPTCHA o
@@ -142,6 +145,7 @@ export default function SignupForm({
         {t('subtitle')}
       </p>
       <div className="mt-9">
+        <InvitationAuthNotice token={invitationToken} className="border-border bg-muted/50" />
         {hasPendingSignature && (
           <div className="mb-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-4 py-2 text-sm dark:bg-amber-950 dark:text-amber-300 dark:border-amber-900">
             {t('pendingSignature')}

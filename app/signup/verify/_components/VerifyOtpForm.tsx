@@ -24,6 +24,7 @@ import { verifyOtpRequest, resendOtpRequest } from '../../_requests';
 import { verifyOtpSchema, type VerifyOtpFormValues } from '../_schemas';
 import { Form } from '@/components/form/form';
 import EditPreRegistrationForm from './EditPreRegistrationForm';
+import { getPendingOrganizationInvitation, invitationPath } from '@/lib/pending-organization-invitation';
 
 type ResendState = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -69,7 +70,9 @@ export default function VerifyOtpForm() {
       setAuthToken(result.token);
       // Si se registró desde una invitación de firma, se vincula y vuelve a ese documento (o a la
       // pantalla pública si el backend no confirma la vinculación).
+      const organizationInvitation = getPendingOrganizationInvitation();
       window.location.href =
+        (organizationInvitation ? invitationPath(organizationInvitation) : null) ??
         (await resolvePublicSigningDestination()) ??
         DEFAULT_AUTHENTICATED_ROUTE;
     } catch (error) {

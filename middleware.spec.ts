@@ -17,6 +17,14 @@ function buildRequest(path: string, token?: string): NextRequest {
 }
 
 describe('middleware', () => {
+  it('exige sesión antes de mostrar la confirmación de organización', () => {
+    const response = middleware(buildRequest('/login?invitation=invite-1'));
+    expect(response.headers.get('location')).toBe('http://localhost:3001/login?returnTo=%2Fjoin%3Ftoken%3Dinvite-1');
+  });
+
+  it('permite confirmar la invitación en login con sesión', () => {
+    expect(middleware(buildRequest('/login?invitation=invite-1', 'jwt')).status).toBe(200);
+  });
   describe('/access-document (enlace de firma enviado por correo)', () => {
     // Regresión: este enlace llega desde un correo, así que lo normal es abrirlo SIN sesión. Si
     // el middleware lo desvía a /login, la página nunca renderiza y nunca guarda el contexto de

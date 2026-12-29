@@ -97,6 +97,11 @@ describe('AppSidebar — sección Gestión', () => {
     mockOrganization = false;
   });
 
+  it('no muestra el botón de ayuda', () => {
+    renderSidebar();
+    expect(screen.queryByRole('link', { name: /necesitas ayuda/i })).not.toBeInTheDocument();
+  });
+
   it('muestra las secciones bloqueadas y permite abrir Planes si la organización no tiene plan', () => {
     mockOrganization = true;
     mockLocked = true;

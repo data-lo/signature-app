@@ -13,11 +13,16 @@ import {
 } from '../../_requests';
 import { setAuthToken } from '@/lib/cookies';
 import { resolvePublicSigningDestination } from '@/lib/public-signing-context';
+import * as organizationInvitation from '@/lib/pending-organization-invitation';
 
 jest.mock('@/lib/pending-registration-context');
 jest.mock('../../_requests');
 jest.mock('@/lib/cookies');
 jest.mock('@/lib/public-signing-context');
+jest.mock('@/lib/pending-organization-invitation', () => ({
+  ...jest.requireActual('@/lib/pending-organization-invitation'),
+  invitationPath: jest.fn(jest.requireActual('@/lib/pending-organization-invitation').invitationPath),
+}));
 
 const replace = jest.fn();
 jest.mock('next/navigation', () => ({
@@ -40,6 +45,7 @@ const mockedResolvePublicSigningDestination =
 
 describe('VerifyOtpForm', () => {
   beforeEach(() => {
+    sessionStorage.clear();
     replace.mockReset();
     mockedGetPendingRegistrationContext.mockReset().mockReturnValue({
       email: 'ana@empresa.com',
@@ -119,6 +125,20 @@ describe('VerifyOtpForm', () => {
     );
     expect(mockedSetAuthToken).toHaveBeenCalledWith('jwt-1');
     expect(mockedClearPendingRegistrationContext).toHaveBeenCalled();
+  });
+
+  it('después de verificar la cuenta continúa a la invitación pendiente', async () => {
+    organizationInvitation.setPendingOrganizationInvitation('invite-1');
+    const invitationPath = jest.mocked(organizationInvitation.invitationPath);
+    invitationPath.mockClear();
+    mockedVerifyOtpRequest.mockResolvedValue({ user: { id: 'user-1' }, token: 'jwt-1' });
+    const user = userEvent.setup();
+    renderWithProviders(<VerifyOtpForm />);
+    await user.type(screen.getByLabelText(/código/i), '123456');
+    await user.click(screen.getByRole('button', { name: /^verificar$/i }));
+    await waitFor(() => expect(invitationPath).toHaveBeenCalledWith('invite-1'));
+    expect(mockedSetAuthToken).toHaveBeenCalledWith('jwt-1');
+    expect(mockedResolvePublicSigningDestination).not.toHaveBeenCalled();
   });
 
   it('si se registró desde una invitación de firma, resuelve la vinculación después de guardar el token', async () => {
