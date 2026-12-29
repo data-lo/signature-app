@@ -11,7 +11,7 @@ describe('Botones de acción', () => {
     const classes = buttonVariants({ variant }).split(' ');
     expect(classes).toEqual(expect.arrayContaining([
       'h-10', 'text-[13.5px]', 'font-button', 'rounded-md', 'cursor-pointer',
-      'focus-visible:ring-2', 'focus-visible:ring-offset-1', '[&>svg]:size-4',
+      'focus-visible:ring-2', 'focus-visible:ring-offset-1', '[&_svg]:size-4',
       'disabled:opacity-45', 'disabled:pointer-events-none', 'active:scale-[0.99]',
       variant.includes('ghost') ? 'font-medium' : 'font-semibold',
     ]));
@@ -25,7 +25,7 @@ describe('Botones de acción', () => {
   ] as const)('conserva el radio original para el tamaño %s', (size, height, font, icon) => {
     const classes = buttonVariants({ size, iconOnly: true, fullWidth: true }).split(' ');
     expect(classes).toEqual(expect.arrayContaining([
-      `h-${height}`, `w-${height}`, `text-[${font}px]`, `[&>svg]:size-${icon}`, 'rounded-md', 'px-0',
+      `h-${height}`, `w-${height}`, `text-[${font}px]`, `[&_svg]:size-${icon}`, 'rounded-md', 'px-0',
     ]));
     expect(classes).not.toContain('w-full');
   });
@@ -33,12 +33,15 @@ describe('Botones de acción', () => {
   it('bloquea el envío y sustituye el icono y la etiqueta durante la carga', async () => {
     const user = userEvent.setup();
     const onClick = jest.fn();
-    render(<Button isLoading loadingText="Guardando..." leftIcon={<Plus />} onClick={onClick}>Guardar</Button>);
-    const button = screen.getByRole('button', { name: 'Guardando...' });
+    const { rerender } = render(<Button isLoading={false} loadingText="Guardando" leftIcon={<Plus />} onClick={onClick}>Guardar</Button>);
+    expect(screen.getByText('Guardando')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Guardando')).toHaveClass('invisible');
+    rerender(<Button isLoading loadingText="Guardando" leftIcon={<Plus />} onClick={onClick}>Guardar</Button>);
+    const button = screen.getByRole('button', { name: 'Guardando' });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-busy', 'true');
-    expect(button.querySelectorAll('svg')).toHaveLength(1);
-    expect(button.querySelector('svg')).toHaveClass('animate-spin');
+    expect(screen.getByText('Guardar')).toHaveAttribute('aria-hidden', 'true');
+    expect(button.querySelector('svg.animate-spin')).toBeVisible();
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Building2, ChevronDown, Plus } from 'lucide-react';
 import {
@@ -17,6 +17,7 @@ import {
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useSwitchActiveAccount } from '@/lib/hooks/useSwitchActiveAccount';
 import type { AccountListEntry } from '@/lib/store/types/auth-store.types';
+import CreateOrganizationModal from '@/app/dashboard/organization/create/_components/CreateOrganizationModal';
 
 /**
  * Cómo se llama cada cuenta en el selector.
@@ -70,7 +71,7 @@ export function labelFor(
  */
 export default function AccountSwitcher() {
   const t = useTranslations('navigation.accountSwitcher');
-  const router = useRouter();
+  const [createOpen, setCreateOpen] = useState(false);
   const accountsList = useAuthStore((state) => state.accountsList);
   const activeAccount = useAuthStore((state) => state.activeAccount);
   const { switchActiveAccount, isSwitching } = useSwitchActiveAccount();
@@ -80,6 +81,7 @@ export default function AccountSwitcher() {
   );
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={isSwitching}
@@ -109,12 +111,14 @@ export default function AccountSwitcher() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onClick={() => router.push('/dashboard/organization/create')}
+          onClick={() => setCreateOpen(true)}
         >
           <Plus className="size-4" />
           {t('createOrganization')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <CreateOrganizationModal open={createOpen} onClose={() => setCreateOpen(false)} />
+    </>
   );
 }

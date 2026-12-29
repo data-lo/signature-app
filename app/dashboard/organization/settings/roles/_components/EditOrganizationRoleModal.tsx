@@ -115,7 +115,7 @@ export default function EditOrganizationRoleModal({
             >
               {tc('cancel')}
             </Button>
-            <Button isLoading={confirming} loadingText={tc('saving')} type="submit" disabled={!isValid}>
+            <Button isLoading={confirming} fitLabel loadingText={tc('saving')} type="submit" disabled={!isValid}>
               {tc('save')}
             </Button>
           </DialogFooter>

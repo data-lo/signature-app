@@ -5,12 +5,13 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ExternalLink, FileQuestion, UploadCloud } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { PdfLoadingPlaceholder } from '@/components/pdf/PdfDocumentStatus';
 
 // react-pdf necesita el DOM (canvas), así que igual que en el módulo de documentos se carga solo
 // en cliente. Se reutiliza el mismo visor de las pantallas de documentos en vez de duplicarlo.
 const PdfPreview = dynamic(
   () => import('@/app/dashboard/documents/_components/PdfPreview'),
-  { ssr: false },
+  { ssr: false, loading: () => <PdfLoadingPlaceholder /> },
 );
 
 /**

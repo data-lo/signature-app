@@ -9,7 +9,7 @@
     "pending": "This document's conservation certificate has not been issued yet. The document is already signed and valid; its certificate will be generated as soon as the SAT service is available again.",
     "notIssued": "This document doesn't have a conservation certificate issued by a PSC.",
     "unavailable": "We couldn't check the conservation certificate right now. The file verification is still valid; check the document's public information later.",
-    "loading": "Checking the conservation certificate…"
+    "loading": "Loading"
   },
   "info": {
     "fileName": "Document name",
@@ -83,7 +83,7 @@
     "fileHint": "For now, we only accept the final signed PDF file.",
     "metaTitle": "Verify document | Firmalo",
     "metaDescription": "Check whether a final signed PDF matches a document signed in Firmalo.",
-    "verifying": "Verifying…",
+    "verifying": "Verifying",
     "verify": "Verify"
   },
   "upload": {

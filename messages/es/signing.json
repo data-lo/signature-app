@@ -11,20 +11,20 @@
     "linkExpired": "El enlace anterior caducó por tiempo. Inténtalo nuevamente.",
     "linkRenewed": "El enlace anterior caducó por tiempo. Generamos uno nuevo: inténtalo nuevamente.",
     "sessionAbandoned": "La sesión de verificación se abandonó antes de completarse. Inicia una nueva para firmar.",
-    "loading": "Consultando la firma biométrica...",
+    "loading": "Cargando",
     "locationNotice": "Al confirmar, pediremos tu ubicación como evidencia para completar la firma.",
     "locationBlocked": "No se puede firmar sin tu ubicación: {reason}. Habilita el permiso de ubicación en tu navegador y vuelve a intentarlo.",
     "consentIdentity": "Acepto la captura de mi rostro en vivo y su comparación con mi identidad verificada para validar esta firma.",
     "consentDocument": "Acepto la captura de mi identificación oficial y mi rostro en vivo para compararlos y validar esta firma.",
     "consentEvidence": "La imagen de mi rostro se conservará como evidencia y estará disponible en Base64 en la consulta pública del documento.",
-    "requestingLocation": "Obteniendo ubicación...",
-    "preparingVerification": "Preparando verificación...",
+    "requestingLocation": "Verificando",
+    "preparingVerification": "Verificando",
     "start": "Firmar con biometría",
     "retry": "Reintentar",
     "signed": "Tu firma biométrica quedó registrada.",
-    "approved": "Verificación aprobada. Registrando tu firma...",
+    "approved": "Firmando",
     "processing": "Tu validación de identidad y prueba de vida está en proceso. Esta pantalla se actualizará en cuanto recibamos la respuesta.",
     "reopen": "¿No terminaste? Vuelve a abrir la verificación",
-    "preparingSession": "Preparando la sesión de verificación..."
+    "preparingSession": "Verificando"
   }
 }

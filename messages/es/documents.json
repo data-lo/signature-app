@@ -107,13 +107,13 @@
     "label": "Acciones de {fileName}",
     "sign": "Firmar",
     "review": "Revisar",
-    "downloading": "Descargando...",
+    "downloading": "Descargando",
     "download": "Descargar",
     "viewParticipants": "Ver participantes",
     "share": "Compartir",
-    "archiving": "Archivando...",
+    "archiving": "Procesando",
     "archive": "Archivar",
-    "restoring": "Recuperando...",
+    "restoring": "Procesando",
     "restore": "Recuperar"
   },
   "participantsDialog": {
@@ -129,7 +129,7 @@
     "title": "Participantes",
     "descriptionNamed": "Personas involucradas en “{fileName}”.",
     "description": "Personas involucradas en este documento.",
-    "loading": "Cargando participantes",
+    "loading": "Cargando",
     "loadError": "No se pudieron cargar los participantes de este documento.",
     "signers": "Firmantes",
     "witnesses": "Testigos"
@@ -161,7 +161,7 @@
   "table": {
     "empty": "No hay documentos para mostrar.",
     "label": "Tabla de documentos",
-    "loading": "Cargando documentos",
+    "loading": "Cargando",
     "pageSize": "Documentos por página",
     "firstPage": "Primera página",
     "previousPage": "Página anterior",

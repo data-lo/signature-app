@@ -762,7 +762,7 @@ describe('SubscriptionStateCard', () => {
 
       render(<SubscriptionStateCard />, { wrapper });
 
-      expect(screen.getByText(/cargando tu suscripción/i)).toBeInTheDocument();
+      expect(screen.getByRole('status', { name: 'Cargando' }).querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
     });
 
     it('avisa del fallo sin inventar un estado', async () => {

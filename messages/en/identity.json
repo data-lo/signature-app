@@ -23,7 +23,7 @@
       "needsAttention": "Needs attention",
       "locked": "Locked"
     },
-    "opening": "Opening verification...",
+    "opening": "Verifying",
     "support": "Contact support to unlock your account",
     "supportChannel": " through your organization's support channel."
   },
@@ -51,7 +51,7 @@
     "noImage": "There is no signature image available."
   },
   "view": {
-    "loading": "Loading your information...",
+    "loading": "Loading",
     "loadError": "Your identity status couldn't be loaded. Try again later.",
     "retry": "Retry"
   },

@@ -24,13 +24,21 @@ export function PdfLoadingMessage({ progress }: { progress: number | null }) {
   return (
     <p
       role="status"
-      className="mt-20 flex items-center gap-2 text-sm text-muted-foreground"
+      className="flex items-center justify-center gap-2 text-sm text-muted-foreground"
     >
       <Loader2 className="size-4 animate-spin" aria-hidden />
       {progress === null
         ? t('loading')
         : t('loadingProgress', { progress })}
     </p>
+  );
+}
+
+export function PdfLoadingPlaceholder() {
+  return (
+    <div className="flex h-full items-center justify-center bg-muted">
+      <PdfLoadingMessage progress={null} />
+    </div>
   );
 }
 

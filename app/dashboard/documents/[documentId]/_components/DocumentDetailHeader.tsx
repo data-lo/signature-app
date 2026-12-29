@@ -11,12 +11,14 @@ import { copyTextToClipboard } from '@/lib/clipboard';
 import ShareDocumentDialog from '../../_components/ShareDocumentDialog';
 import { Button } from '@/components/ui/button';
 import { useDownloadDocument } from '../../_hooks/useDownloadDocument';
+import { DocumentStatus } from '@/lib/enums/document';
 import type { DocumentDetail } from '../_requests';
 
 /** Resumen y acciones compartidos por las distintas etapas del documento. */
-export default function DocumentDetailHeader({ document, canDownload = true }: {
+export default function DocumentDetailHeader({ document, canDownload = true, completedHash }: {
   document: DocumentDetail;
   canDownload?: boolean;
+  completedHash?: string | null;
 }) {
   const t = useTranslations();
   const download = useDownloadDocument();
@@ -38,11 +40,19 @@ export default function DocumentDetailHeader({ document, canDownload = true }: {
     ? `${new Intl.DateTimeFormat(locale === 'es' ? 'es-MX' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }).format(created)} · ${new Intl.DateTimeFormat(locale === 'es' ? 'es-MX' : 'en-US', { hour: 'numeric', minute: '2-digit' }).format(created)}`
     : null;
   const shortId = document.id.length > 8 ? `${document.id.slice(0, 8)}…` : document.id;
+  const hash = document.status === DocumentStatus.Completed ? document.hash ?? completedHash : null;
 
   async function copyDocumentId() {
     const copied = await copyTextToClipboard(document.id);
     if (copied) toast.success(t('documentDetail.header.idCopied'));
     else toast.error(t('documentDetail.header.idCopyError'));
+  }
+
+  async function copyHash() {
+    if (!hash) return;
+    const copied = await copyTextToClipboard(hash);
+    if (copied) toast.success(t('documentDetail.completed.copySuccess'));
+    else toast.error(t('documentDetail.completed.copyError'));
   }
 
   return <section className="-mx-4 min-w-0 border-b border-border bg-card px-4 py-4 md:-mx-8 md:px-8 lg:col-span-2">
@@ -59,6 +69,11 @@ export default function DocumentDetailHeader({ document, canDownload = true }: {
             <span>ID: <span className="font-medium text-foreground" title={document.id}>{shortId}</span></span>
             <button type="button" aria-label={t('documentDetail.completed.copyId')} title={t('documentDetail.completed.copyId')} onClick={() => void copyDocumentId()} className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><Copy aria-hidden="true" className="size-4" /></button>
           </span>
+          {hash && <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            <span aria-hidden="true" className="mr-1">·</span>
+            <span>Hash: <span className="font-medium text-foreground" title={hash}>{hash.length > 8 ? `${hash.slice(0, 8)}…` : hash}</span></span>
+            <button type="button" aria-label={t('documentDetail.completed.copyHash')} title={t('documentDetail.completed.copyHash')} onClick={() => void copyHash()} className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><Copy aria-hidden="true" className="size-4" /></button>
+          </span>}
         </div>
       </div>
       <div className="flex flex-wrap gap-2"><Button variant="secondary" size="md" onClick={() => setShareOpen(true)}><Share2 />{t('documentDetail.share.copyPublic')}</Button>{canDownload && <Button variant="secondary" size="md" isLoading={download.isPending} loadingText={t('documentDetail.header.preparingDownload')} onClick={() => download.mutate(document.id)}><Download />{t('documentDetail.approval.download')}</Button>}</div>

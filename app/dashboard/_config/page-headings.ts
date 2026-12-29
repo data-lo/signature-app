@@ -91,10 +91,4 @@ export const DASHBOARD_PAGES = {
     description:
       'navigation.pages.roles',
   },
-  createOrganization: {
-    title: 'navigation.createOrganization',
-    href: '/dashboard/organization/create',
-    description:
-      'navigation.pages.createOrganization',
-  },
 } as const satisfies Record<string, DashboardPageHeading>;

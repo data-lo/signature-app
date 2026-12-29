@@ -5,6 +5,8 @@ import AppSidebar from './AppSidebar';
 
 let mockPathname = '/dashboard/documents';
 let mockPermissions: PermissionKey[] = [];
+let mockLocked = false;
+let mockOrganization = false;
 
 jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname,
@@ -25,13 +27,13 @@ jest.mock('@/lib/store/useAuthStore', () => ({
       billingByAccountId: {},
       activeAccount: {
         id: 'acc-1',
-        accountType: 'PERSONAL',
-        organizationId: null,
+        accountType: mockOrganization ? 'ORGANIZATION' : 'PERSONAL',
+        organizationId: mockOrganization ? 'org-1' : null,
       },
     }),
 }));
 jest.mock('@/lib/hooks/useOrganizationPlanAccess', () => ({
-  useOrganizationPlanAccess: () => 'allowed',
+  useOrganizationPlanAccess: () => mockLocked ? 'locked' : 'unlocked',
 }));
 jest.mock('@/lib/hooks/usePermissions', () => ({
   usePermissions: () => ({ authorization: { permissions: mockPermissions } }),
@@ -91,6 +93,21 @@ describe('AppSidebar — sección Gestión', () => {
   beforeEach(() => {
     mockPathname = '/dashboard/documents';
     mockPermissions = PERSONAL_PERMISSIONS;
+    mockLocked = false;
+    mockOrganization = false;
+  });
+
+  it('muestra las secciones bloqueadas y permite abrir Planes si la organización no tiene plan', () => {
+    mockOrganization = true;
+    mockLocked = true;
+    mockPathname = '/dashboard/plans';
+    renderSidebar();
+
+    expect(screen.getByRole('link', { name: 'Planes' })).toHaveAttribute('href', '/dashboard/plans');
+    expect(screen.getByRole('button', { name: 'Documentos' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Directorio' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Suscripciones' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('link', { name: 'Documentos' })).not.toBeInTheDocument();
   });
 
   it('muestra el rótulo "Gestión" con Documentos y Directorio agrupados debajo', () => {

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useBillingAccess } from '@/lib/hooks/useBillingAccess';
+import { useAuthStore } from '@/lib/store/useAuthStore';
 import { usePaymentServices } from '../_hooks/usePaymentServices';
 import { useCreateCheckoutSession } from '../_hooks/useCreateCheckoutSession';
 import { isCurrentPlan, isSubscriptionPlan } from '../_utils/current-plan';
@@ -36,6 +37,7 @@ export default function PaymentServicesView() {
    * el espejo no distingue eso de "no tiene plan".
    */
   const { data: billing, isLoading: isBillingLoading } = useBillingAccess();
+  const accountType = useAuthStore((state) => state.activeAccount?.accountType);
 
   const checkoutMutation = useCreateCheckoutSession();
 
@@ -72,6 +74,7 @@ export default function PaymentServicesView() {
    * que no corresponde— que impedirle comprar a quien no tiene ningún plan.
    */
   const hasActiveSubscription = billing?.hasActiveSubscription === true;
+  const showPackagesLink = accountType !== 'ORGANIZATION' || hasActiveSubscription;
   // Si el catálogo ofrece varias periodicidades, solo se destaca la primera.
   const recommended = services.find(isEmpresaPlan);
 
@@ -103,6 +106,6 @@ export default function PaymentServicesView() {
           onBuy={(priceId) => checkoutMutation.mutate(priceId)}
         />
       ))}
-    </div><div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"><span>{t('pricingNote')}</span><Link href="/dashboard/subscriptions" className="font-medium text-primary hover:underline">{t('packagesLink')} →</Link></div></div>
+    </div><div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"><span>{t('pricingNote')}</span>{showPackagesLink && <Link href="/dashboard/subscriptions" className="font-medium text-primary hover:underline">{t('packagesLink')} →</Link>}</div></div>
   );
 }

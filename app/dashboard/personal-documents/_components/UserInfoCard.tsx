@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { TextField } from '@/components/form/text-field';
 import type { CurrentUser } from '@/lib/api/auth';
@@ -48,6 +48,7 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
     <Card id="personal-info" className="w-full scroll-mt-6">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
+        <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid gap-5 md:grid-cols-2">
@@ -96,7 +97,7 @@ export default function UserInfoCard({ user }: UserInfoCardProps) {
             <div className="flex w-full justify-end">
               <Button
                 isLoading={updateMutation.isPending}
-                loadingText={tc('saving')}
+                fitLabel loadingText={tc('saving')}
                 type="submit"
                 aria-description={t('title')}
                 disabled={!isDirty || !isValid}

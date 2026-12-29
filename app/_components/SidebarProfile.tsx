@@ -15,6 +15,7 @@ import { useLogout } from '@/lib/hooks/useLogout';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { cn } from '@/lib/utils';
 import { labelFor } from './AccountSwitcher';
+import CreateOrganizationModal from '@/app/dashboard/organization/create/_components/CreateOrganizationModal';
 
 export default function SidebarProfile() {
   const t = useTranslations();
@@ -23,6 +24,7 @@ export default function SidebarProfile() {
   const locale = useLocale();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const { data: user } = useCurrentUser();
   const accounts = useAuthStore((state) => state.accountsList) ?? [];
@@ -37,8 +39,9 @@ export default function SidebarProfile() {
   const selectedClass = 'bg-[#f2f4f8] text-[#304f8d] dark:bg-accent dark:text-accent-foreground';
 
   return (
+    <>
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={name} title={name} render={<Button isLoading={isSwitching || logout.isPending} loadingText={isSwitching ? accountT('switching') : t('navigation.loggingOut')} variant="ghost" size="lg" fullWidth className="px-2 text-left group-data-[collapsible=icon]:px-2" />}>
+      <DropdownMenuTrigger aria-label={name} title={name} render={<Button isLoading={isSwitching || logout.isPending} loadingText={isSwitching ? accountT('switching') : t('navigation.loggingOut')} variant="ghost" size="lg" fullWidth className="px-2 text-left [&>span]:w-full [&>span>span:first-child]:w-full [&>span>span:first-child]:justify-start group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:[&>span>span:first-child]:justify-center" />}>
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#304f8d] text-sm font-semibold text-white group-data-[collapsible=icon]:size-8">{initials}</span>
         <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
           <span className="block truncate text-sm font-semibold">{name}</span>
@@ -56,7 +59,7 @@ export default function SidebarProfile() {
             </DropdownMenuItem>
           ))}
         </div>
-        <DropdownMenuItem onClick={() => router.push('/dashboard/organization/create')}>
+        <DropdownMenuItem onClick={() => setCreateOpen(true)}>
           <Plus className="size-4" />{accountT('createOrganization')}
         </DropdownMenuItem>
         <div className="my-2 h-px bg-border" />
@@ -78,5 +81,7 @@ export default function SidebarProfile() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <CreateOrganizationModal open={createOpen} onClose={() => setCreateOpen(false)} />
+    </>
   );
 }

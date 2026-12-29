@@ -5,15 +5,16 @@
       "legalNameRequired": "La razón social es obligatoria"
     },
     "title": "Datos de la organización",
+    "modalTitle": "Crear organización",
     "description": "Usaremos esta información para identificar la organización y su cuenta.",
     "displayName": "Nombre de visualización",
-    "displayNamePlaceholder": "Ej. Acme",
+    "displayNamePlaceholder": "Acme",
     "displayNameDescription": "Así aparecerá en el selector de cuentas.",
     "legalName": "Razón social",
-    "legalNamePlaceholder": "Ej. Acme Corp S.A. de C.V.",
+    "legalNamePlaceholder": "Acme Corp S.A. de C.V.",
     "legalNameDescription": "Usa el nombre legal de la organización.",
-    "creating": "Creando organización...",
-    "create": "Crear organización",
+    "creating": "Procesando",
+    "create": "Crear",
     "switchHint": "Después podrás alternar entre tu cuenta personal y la organización desde el selector de cuentas.",
     "toasts": {
       "created": "Se ha creado la organización. Elige un plan para empezar a usarla",
@@ -55,7 +56,7 @@
     "description": "Los datos con los que tu organización se identifica dentro y fuera de Firmalo.",
     "selectOrganization": "Selecciona una organización para ver su información.",
     "forbidden": "No tienes permisos para ver la información de esta organización.",
-    "loading": "Cargando la información de la organización..."
+    "loading": "Cargando"
   },
   "smartSearch": {
     "toasts": {
@@ -86,7 +87,7 @@
     "createDescription": "Agrega un nuevo permiso al catálogo de la organización.",
     "name": "Nombre",
     "namePlaceholder": "Aprobar documentos",
-    "creating": "Creando...",
+    "creating": "Procesando",
     "createAction": "Crear",
     "deleteTitle": "¿Eliminar este permiso?",
     "deleteDescription": "¿Estás seguro de que deseas eliminar \"{name}\" del catálogo? También se quitará de cualquier miembro que lo tuviera asignado.",
@@ -100,7 +101,7 @@
     "forbidden": "No tienes permisos para gestionar los permisos de esta organización.",
     "title": "Permisos",
     "description": "Administra el catálogo propio de tu organización. Son etiquetas informativas y no otorgan accesos: lo que cada persona puede hacer lo define su rol, en la pestaña Miembros.",
-    "loading": "Cargando permisos..."
+    "loading": "Cargando"
   },
   "roles": {
     "validation": {
@@ -118,7 +119,7 @@
     "name": "Nombre",
     "namePlaceholder": "Aprobador",
     "permissions": "Permisos",
-    "creating": "Creando...",
+    "creating": "Procesando",
     "createAction": "Crear",
     "editTitle": "Editar rol",
     "editDescription": "Cambia el nombre o los permisos de {name}.",
@@ -133,7 +134,7 @@
       "type": "Tipo",
       "permissions": "Permisos",
       "createdAt": "Fecha de creación",
-      "loading": "Cargando roles",
+      "loading": "Cargando",
       "createdOn": "Creado: {date}",
       "system": "Predeterminado",
       "custom": "Personalizado",

@@ -18,8 +18,8 @@
   },
   "loading": {
     "field": "Cargando {label}",
-    "options": "Cargando opciones",
-    "generic": "Cargando..."
+    "options": "Cargando",
+    "generic": "Cargando"
   },
   "password": {
     "show": "Mostrar contraseña",
@@ -55,8 +55,8 @@
   "pdf": {
     "pageError": "No se pudo mostrar la página {pageNumber}.",
     "page": "Página {pageNumber}",
-    "loading": "Cargando documento...",
-    "loadingProgress": "Cargando documento... {progress}%",
+    "loading": "Cargando",
+    "loadingProgress": "Cargando {progress}%",
     "loadError": "No se pudo cargar el documento. Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar",
     "region": "Documento",
@@ -114,11 +114,11 @@
     "retry": "Reintentar",
     "back": "Volver",
     "continue": "Continuar",
-    "processing": "Procesando...",
+    "processing": "Procesando",
     "save": "Guardar",
-    "saving": "Guardando...",
+    "saving": "Guardando",
     "delete": "Eliminar",
-    "deleting": "Eliminando..."
+    "deleting": "Eliminando"
   },
   "globalError": {
     "title": "Algo salió mal",

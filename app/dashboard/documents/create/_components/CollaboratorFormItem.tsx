@@ -205,7 +205,7 @@ export default function CollaboratorFormItem({
         >
           {t('participants.cancel')}
         </Button>
-        <Button variant="soft" type="button" leftIcon={isNew && <Plus aria-hidden />} isLoading={form.formState.isSubmitting} onClick={() => void submit()}>{isNew ? t('participants.add') : tc('save')}</Button>
+        <Button variant="soft" type="button" fitLabel={!isNew} leftIcon={isNew && <Plus aria-hidden />} isLoading={form.formState.isSubmitting} onClick={() => void submit()}>{isNew ? t('participants.add') : tc('save')}</Button>
       </ActionFooter>
     </section>
   );

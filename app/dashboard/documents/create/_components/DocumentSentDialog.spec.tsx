@@ -27,3 +27,11 @@ it('cierra la confirmación para enviar otro documento sin navegar', async () =>
   expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   expect(push).not.toHaveBeenCalled();
 });
+
+it('permite cerrar la confirmación con la X sin navegar', async () => {
+  const onOpenChange = jest.fn();
+  renderWithProviders(<DocumentSentDialog open onOpenChange={onOpenChange} documentId="doc-1" requiresApproval={false} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+  expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+  expect(push).not.toHaveBeenCalled();
+});

@@ -4,6 +4,7 @@ import { ParticipantRole, ParticipantStatus } from '@/lib/enums/document';
 import type { DocumentParticipant } from '../_requests';
 import { signerColors } from '../../create/_components/signer-colors';
 import { Button } from '@/components/ui/button';
+import { useEffect, useRef } from 'react';
 
 const STATUS_LABELS: Record<ParticipantStatus, MessageKey> = {
   [ParticipantStatus.Pending]: 'documentDetail.participantStatus.PENDING',
@@ -25,6 +26,9 @@ interface DocumentParticipantsCardProps {
   participants: DocumentParticipant[];
   signerDetailsIds?: ReadonlySet<string>;
   onSignerDetails?: (participantId: string) => void;
+  hideStatuses?: boolean;
+  highlightedSignerId?: string | null;
+  emptyMessage?: string;
 }
 
 /** Quién participa en el documento, con su rol y en qué estatus va cada uno. */
@@ -32,8 +36,15 @@ export default function DocumentParticipantsCard({
   participants,
   signerDetailsIds,
   onSignerDetails,
+  hideStatuses = false,
+  highlightedSignerId,
+  emptyMessage,
 }: DocumentParticipantsCardProps) {
   const t = useTranslations();
+  const highlightedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (highlightedSignerId) highlightedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [highlightedSignerId]);
   const groups = [
     { role: ParticipantRole.Signer, label: 'documentCreate.participants.signersHeading' },
     { role: ParticipantRole.Witness, label: 'documentCreate.participants.witnessesHeading' },
@@ -43,6 +54,7 @@ export default function DocumentParticipantsCard({
   return (
     <section aria-label={t('documentDetail.participants')} className="rounded-xl border bg-card p-5">
       <div className="space-y-5">
+        {participants.length === 0 && emptyMessage && <p className="text-sm text-muted-foreground">{emptyMessage}</p>}
         {groups.map(({ role, label }) => {
           const members = participants.filter((participant) => participant.role === role);
           if (!members.length) return null;
@@ -53,7 +65,8 @@ export default function DocumentParticipantsCard({
                 const names = participant.name.trim().split(/\s+/).filter(Boolean);
                 const initials = [names[0], names.length > 1 ? names[names.length - 1] : ''].map((part) => Array.from(part ?? '')[0] ?? '').join('').toLocaleUpperCase('es-MX');
                 const hasDetails = role === ParticipantRole.Signer && signerDetailsIds?.has(participant.id) && onSignerDetails;
-                return <div key={participant.id} data-slot="participant" className="flex flex-wrap items-center gap-3 py-4">
+                const highlighted = role === ParticipantRole.Signer && participant.id === highlightedSignerId;
+                return <div key={participant.id} ref={highlighted ? highlightedRef : undefined} data-slot="participant" data-highlighted={highlighted || undefined} className={`flex flex-wrap items-center gap-3 py-4 ${highlighted ? 'rounded-md bg-primary/5 ring-2 ring-primary/40' : ''}`}>
                   <span aria-hidden="true" style={role === ParticipantRole.Signer ? signerColors(index).surface : undefined} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground">{initials}</span>
                   <div className="min-w-0 flex-1 basis-32">
                     <p className="break-words text-sm font-semibold text-foreground">{participant.name}</p>
@@ -62,7 +75,7 @@ export default function DocumentParticipantsCard({
                     {participant.cancellationReason && <p className="mt-1 text-xs text-destructive">{participant.cancellationReason}</p>}
                   </div>
                   {hasDetails && <Button type="button" variant="ghost" size="sm" aria-label={t('documentDetail.completed.signerDetailsLabel', { name: participant.name })} onClick={() => onSignerDetails(participant.id)}>{t('documentDetail.completed.signerDetails')}</Button>}
-                  {!(hasDetails && participant.status === ParticipantStatus.Signed) && <span className={`shrink-0 rounded-sm border px-2 py-0.5 text-xs font-medium ${STATUS_CLASSES[participant.status]}`}>{t(STATUS_LABELS[participant.status])}</span>}
+                  {!hideStatuses && !(hasDetails && participant.status === ParticipantStatus.Signed) && <span className={`shrink-0 rounded-sm border px-2 py-0.5 text-xs font-medium ${STATUS_CLASSES[participant.status]}`}>{t(STATUS_LABELS[participant.status])}</span>}
                 </div>;
               })}
             </div>

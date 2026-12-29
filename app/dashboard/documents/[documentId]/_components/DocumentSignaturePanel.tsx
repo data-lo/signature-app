@@ -174,11 +174,11 @@ export default function DocumentSignaturePanel({
             <Button
               fullWidth
               isLoading={signing.isRequestingLocation || signing.isSigning}
-              loadingText={signButtonLabel(signing, tr)}
+              loadingText={t('sign.signing')}
               type="button"
               onClick={signing.onSign}
             >
-              <Signature aria-hidden />{signButtonLabel(signing, tr)}
+              <Signature aria-hidden />{signButtonLabel({ ...signing, isRequestingLocation: false, isSigning: false }, tr)}
             </Button>
           </div>
         )}

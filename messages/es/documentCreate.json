@@ -33,7 +33,7 @@
   },
   "submitHint": "Completa el documento, la configuración y las firmas pendientes para enviar.",
   "continue": "Continuar",
-  "sending": "Enviando solicitud...",
+  "sending": "Enviando",
   "submit": "Enviar",
   "reviewSummary": {
     "document": "Documento y configuración",
@@ -64,7 +64,7 @@
     "detail": "Necesitas {required, plural, one {# crédito} other {# créditos}} y tienes {available, plural, one {# disponible} other {# disponibles}}.",
     "buyCredits": "Comprar créditos"
   },
-  "loadingDocuments": "Cargando tus documentos...",
+  "loadingDocuments": "Cargando",
   "upload": {
     "idle": "Arrastra tu documento aquí o <action>da clic para seleccionar uno</action>",
     "typeNotAllowed": "El documento debe estar en formato PDF",
@@ -72,8 +72,8 @@
     "maxSizeExceeded": "El documento debe pesar menos de {maxSize}",
     "maxSize": "El tamaño máximo es '{filesize}'",
     "helpText": "El documento debe estar en formato PDF y pesar menos de {maxSize} MB.",
-    "processing": "Procesando documento...",
-    "uploading": "Subiendo documento... {percent}%",
+    "processing": "Procesando",
+    "uploading": "Subiendo",
     "progressLabel": "Avance del envío del documento",
     "tooLarge": "El documento supera el tamaño máximo permitido ({maxSize} MB). Reduce su tamaño e inténtalo de nuevo.",
     "connectionLost": "Se interrumpió la conexión mientras se enviaba el documento. Revisa tu conexión e inténtalo de nuevo.",
@@ -94,7 +94,7 @@
   },
   "approvers": {
     "none": "No hay usuarios aprobadores disponibles",
-    "loading": "Cargando usuarios aprobadores...",
+    "loading": "Cargando",
     "error": "No se pudieron cargar los usuarios aprobadores. Intenta de nuevo.",
     "forbidden": "No tienes permiso para configurar aprobaciones en esta organización.",
     "label": "¿Quién aprueba este documento?",
@@ -187,7 +187,7 @@
   "placement": {
     "removeSignature": "Eliminar firma",
     "addSignersHint": "Agrega firmantes para poder ubicar su firma en el documento.",
-    "loadingDocument": "Cargando documento...",
+    "loadingDocument": "Cargando",
     "missingFile": "Aquí verás la vista previa del documento.",
     "previewTitle": "Vista previa del documento",
     "readyCount": "{ready} de {total, plural, one {# firmante listo} other {# firmantes listos}}",
@@ -231,9 +231,9 @@
   },
   "fields": {
     "firstName": "Nombre(s)",
-    "firstNamePlaceholder": "Ej. Carlos",
+    "firstNamePlaceholder": "Carlos",
     "lastName": "Apellido",
-    "lastNamePlaceholder": "Ej. Ruiz",
+    "lastNamePlaceholder": "Ruiz",
     "email": "Correo electrónico",
     "emailPlaceholder": "carlos@empresa.com",
     "taxId": "RFC del firmante",

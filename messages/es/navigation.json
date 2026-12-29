@@ -15,7 +15,7 @@
   "createOrganization": "Crear organización",
   "documentDetail": "Detalle del documento",
   "logout": "Cerrar sesión",
-  "loggingOut": "Cerrando sesión...",
+  "loggingOut": "Procesando",
   "groups": {
     "management": "Gestión",
     "payments": "Pagos",
@@ -44,7 +44,7 @@
   "accountSwitcher": {
     "personalAccount": "Mi cuenta personal",
     "organization": "Organización",
-    "switching": "Cambiando…",
+    "switching": "Procesando",
     "account": "Cuenta",
     "switchAccount": "Cambiar de cuenta",
     "current": "Actual",
@@ -62,9 +62,10 @@
     "biometric": "{count, plural, =0 {Sin firmas biométricas disponibles} one {# firma biométrica} other {# firmas biométricas}}"
   },
   "planGuard": {
+    "lockedSection": "Disponible al contratar un plan",
     "withoutPlan": "Esta organización todavía no tiene un plan. Contrata uno para habilitar sus documentos, sus firmas y la administración de su equipo.",
     "viewPlans": "Ver planes",
-    "checking": "Verificando el plan de la cuenta"
+    "checking": "Cargando"
   },
   "authorizationUnavailable": {
     "title": "No pudimos cargar tus accesos",

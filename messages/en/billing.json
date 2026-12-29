@@ -99,7 +99,7 @@
   "view": {
     "emptyReadOnly": "This account doesn't have tax details yet. Ask whoever manages billing to enter them.",
     "forbidden": "You don't have permission to view this account's tax details.",
-    "loading": "Loading tax details...",
+    "loading": "Loading",
     "title": "Tax details",
     "description": "We issue this account's invoices with these details. All fields are required."
   }

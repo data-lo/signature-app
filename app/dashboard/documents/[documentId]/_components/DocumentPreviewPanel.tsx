@@ -3,12 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import dynamic from 'next/dynamic';
-import { Loader2 } from 'lucide-react';
+import { PdfLoadingPlaceholder } from '@/components/pdf/PdfDocumentStatus';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 const PdfPreview = dynamic(() => import('../../_components/PdfPreview'), {
   ssr: false,
+  loading: () => <PdfLoadingPlaceholder />,
 });
 
 interface DocumentPreviewPanelProps {
@@ -40,10 +41,7 @@ export default function DocumentPreviewPanel({
       <Card className="h-full overflow-hidden p-0">
         <CardContent className="h-full p-0">
           {isLoading ? (
-            <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
-              {t('loading')}
-            </div>
+            <PdfLoadingPlaceholder />
           ) : isError || !fileUrl ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
               <ErrorAlert message={t('preview.fileError')} />

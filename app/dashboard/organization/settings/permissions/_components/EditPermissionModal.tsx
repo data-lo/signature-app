@@ -87,7 +87,7 @@ export default function EditPermissionModal({
           </Button>
           <Button
             isLoading={confirming}
-            loadingText={tc('saving')}
+            fitLabel loadingText={tc('saving')}
             type="button"
             onClick={handleConfirm}
             disabled={!name.trim()}

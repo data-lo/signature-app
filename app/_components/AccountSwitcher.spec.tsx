@@ -252,14 +252,14 @@ describe('AccountSwitcher', () => {
     );
   });
 
-  it('"Crear organización" navega a /organization/create', async () => {
+  it('"Crear organización" abre el modal', async () => {
     const user = userEvent.setup();
     setActiveAccount(PERSONAL);
     renderSwitcher();
 
     await user.click(await openMenu(user));
 
-    expect(mockPush).toHaveBeenCalledWith('/dashboard/organization/create');
+    expect(await screen.findByRole('dialog', { name: 'Crear organización' })).toBeInTheDocument();
   });
 
   /**
@@ -285,7 +285,7 @@ describe('AccountSwitcher', () => {
       expect(option).not.toHaveAttribute('aria-disabled', 'true');
 
       await user.click(option);
-      expect(mockPush).toHaveBeenCalledWith('/dashboard/organization/create');
+      expect(await screen.findByRole('dialog', { name: 'Crear organización' })).toBeInTheDocument();
     });
 
     it('está disponible aunque todavía no se conozca el estado comercial', async () => {
@@ -295,7 +295,7 @@ describe('AccountSwitcher', () => {
 
       await user.click(await openMenu(user));
 
-      expect(mockPush).toHaveBeenCalledWith('/dashboard/organization/create');
+      expect(await screen.findByRole('dialog', { name: 'Crear organización' })).toBeInTheDocument();
     });
 
     it('ya no muestra el aviso "No disponible en plan Free"', async () => {

@@ -18,7 +18,7 @@
     "description": "Puede ser un problema temporal. Vuelve a intentarlo; si sigue ocurriendo, avísale al equipo de soporte.",
     "retry": "Reintentar"
   },
-  "loading": "Cargando los miembros de la organización",
+  "loading": "Cargando",
   "forbidden": "No tienes acceso a los miembros de esta organización.",
   "rolesLoadError": "No pudimos cargar los roles de la organización. Cierra la ventana y vuelve a abrirla para reintentar.",
   "empty": {
@@ -32,12 +32,12 @@
   "removeDialog": {
     "title": "¿Desactivar a este miembro?",
     "description": "¿Estás seguro de que deseas desactivar a {email} en la organización? Perderá el acceso inmediatamente.",
-    "deactivating": "Desactivando...",
+    "deactivating": "Procesando",
     "confirm": "Desactivar"
   },
   "rolePreview": {
     "emptyHint": "Selecciona un rol para ver los permisos que otorga.",
-    "loading": "Cargando permisos...",
+    "loading": "Cargando",
     "permissionsOf": "Permisos de",
     "noPermissions": "Este rol no otorga todavía ninguno de los permisos del catálogo.",
     "internalPermissions": "{count, plural, one {Además incluye # permiso interno de administración.} other {Además incluye # permisos internos de administración.}}"
@@ -54,7 +54,7 @@
     "description": "Ingresa el correo del nuevo miembro y selecciona su rol dentro de la organización.",
     "email": "Correo electrónico",
     "emailPlaceholder": "nuevo.miembro@empresa.com",
-    "sending": "Enviando...",
+    "sending": "Enviando",
     "send": "Invitar"
   },
   "table": {

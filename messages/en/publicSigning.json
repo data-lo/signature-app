@@ -59,7 +59,7 @@
     "signFailed": "The signature couldn't be recorded.",
     "verificationStartFailed": "The verification couldn't be started."
   },
-  "loadingDocument": "Loading document...",
+  "loadingDocument": "Loading",
   "completed": {
     "all": "Everyone has signed the document. You can close this page.",
     "others": "We'll notify the other signers. You can close this page."
@@ -88,12 +88,12 @@
   "code": {
     "title": "Confirm your email",
     "sendFailed": "We couldn't send the code.",
-    "sending": "Sending code...",
+    "sending": "Sending",
     "send": "Send code",
     "placeholder": "6-digit code",
     "label": "Verification code",
     "invalid": "The code isn't valid.",
-    "verifying": "Verifying...",
+    "verifying": "Verifying",
     "verify": "Verify code",
     "resend": "Resend code",
     "description": "To protect your signature, we'll send a 6-digit code to <strong>{email}</strong>. The document isn't shown without it.",
@@ -115,10 +115,10 @@
     "provisioned": "Your account isn't activated yet, so you can't sign with it yet. We'll email you when you can complete your sign-up."
   },
   "yourSignature": "Your signature",
-  "validatingInvitation": "Validating invitation...",
+  "validatingInvitation": "Verifying",
   "documentError": "Your invitation's document couldn't be loaded.",
   "retry": "Retry",
-  "signing": "Signing...",
+  "signing": "Signing",
   "sign": "Sign",
   "signDocument": "Sign document",
   "aboutToSign": "You're about to sign: {documentName}",
@@ -155,10 +155,10 @@
   },
   "entry": {
     "openFromEmail": "Open this page from the full link in the invitation email. If you came from the verification, go back to the tab where you started it.",
-    "redirectingToLogin": "Redirecting to sign in...",
-    "detectingSession": "Detecting session...",
-    "linking": "Linking your account to the invitation...",
-    "linked": "Account linked. Redirecting to your dashboard...",
+    "redirectingToLogin": "Processing",
+    "detectingSession": "Verifying",
+    "linking": "Processing",
+    "linked": "Processing",
     "continueAsGuest": "Continue without an account",
     "switchAccount": "Sign out and use another account",
     "title": "Sign this document",

@@ -1,5 +1,13 @@
 {
   "title": "Verification information",
+  "viewerUnavailable": "The document is not available to view.",
+  "pendingPreview": {
+    "title": "Preview not yet available",
+    "description": "The document is still in progress. You can view it here once all pending signatures are complete.",
+    "refresh": "Refresh view",
+    "refreshing": "Updating",
+    "refreshError": "The view could not be refreshed. Please try again."
+  },
   "notFound": {
     "title": "Document not found",
     "description": "The link isn't valid or the document no longer exists."

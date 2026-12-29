@@ -210,7 +210,7 @@ describe('VerifyDocumentView', () => {
     expect(verifyMock.mock.calls[0][0]).toBe(PDF);
     expect(screen.queryByText('Procesando el archivo…')).not.toBeInTheDocument();
     expect(verifyButton()).toBeDisabled();
-    expect(verifyButton()).toHaveTextContent('Verificando…');
+    expect(verifyButton()).toHaveTextContent('Verificando');
 
     resolve(VALID_RESULT);
 
@@ -553,7 +553,7 @@ describe('VerifyDocumentView', () => {
       const result = await verifyValidPdf();
 
       expect(
-        within(result).getByText('Consultando la constancia de conservación…'),
+        within(result).getByRole('status', { name: 'Cargando' }),
       ).toBeInTheDocument();
     });
 

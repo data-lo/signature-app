@@ -71,11 +71,12 @@
     "selectFile": "Select the file"
   },
   "view": {
-    "loading": "Loading your information...",
+    "loading": "Loading",
     "loadError": "Your information couldn't be loaded. Try again later."
   },
   "userInfo": {
     "title": "My information",
+    "description": "View your personal details and update your contact information.",
     "name": "Name",
     "email": "Email",
     "notRegistered": "Not registered",

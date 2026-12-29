@@ -161,9 +161,7 @@ describe('OrganizationInformationView', () => {
 
     renderView();
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      /cargando la información de la organización/i,
-    );
+    expect(screen.getByRole('status', { name: 'Cargando' }).querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 

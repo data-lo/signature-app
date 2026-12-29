@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { getReturnDocumentPath } from '../_return-to-document';
 import { ErrorAlert } from '@/components/ui/error-alert';
-import { Loader2 } from 'lucide-react';
+import { CardLoadingSkeleton } from '@/components/ui/card-loading-skeleton';
 import { useIdentityVerification } from '../_hooks/useIdentityVerification';
 import { useStartDiditVerification } from '../_hooks/useStartDiditVerification';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
@@ -47,9 +47,9 @@ export default function IdentitySignatureView() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
-        {t('loading')}
+      <div className="flex w-full flex-col gap-6">
+        <CardLoadingSkeleton label={t('loading')} rows={2} />
+        <div aria-hidden="true"><CardLoadingSkeleton label={t('loading')} rows={3} footer /></div>
       </div>
     );
   }

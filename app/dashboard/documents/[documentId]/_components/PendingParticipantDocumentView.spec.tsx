@@ -37,6 +37,7 @@ it('abre el modal de compartir y muestra el visor antes de los participantes', a
   renderWithProviders(<PendingParticipantDocumentView document={document} file={{ url: 'https://example.test/doc.pdf', isLoading: false, isError: false, isRetrying: false, onRetry: jest.fn() }} />);
   expect(screen.getByText('PDF').compareDocumentPosition(screen.getByRole('complementary')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.queryByText('La evidencia de firma estará disponible al finalizar el proceso.')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Copiar hash' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Compartir' }));
   const dialog = screen.getByRole('dialog', { name: 'Compartir documento' });
   expect(within(dialog).getByDisplayValue(/\/public\/documents\/doc-1$/)).toBeInTheDocument();

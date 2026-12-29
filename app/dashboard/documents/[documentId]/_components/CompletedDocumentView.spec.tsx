@@ -11,7 +11,7 @@ import CompletedDocumentView from './CompletedDocumentView';
 jest.mock('@/app/(public)/public/documents/[id]/_hooks/usePublicDocument');
 jest.mock('../../_hooks/useDownloadDocument');
 jest.mock('./DocumentPreviewPanel', () => function Preview() { return <div>Vista del PDF</div>; });
-jest.mock('@/app/(public)/public/documents/[id]/_components/AuditXmlDownload', () => ({ AuditXmlDownload: () => <button>Descargar XML de auditoría</button> }));
+jest.mock('@/app/(public)/public/documents/[id]/_components/AuditXmlDownload', () => ({ AuditXmlDownload: ({ disabled }: { disabled?: boolean }) => <button disabled={disabled}>Descargar XML de auditoría</button> }));
 jest.mock('@/app/(public)/public/documents/[id]/_components/SealDownloads', () => ({ SealDownloads: () => <button>Descargar constancia</button> }));
 
 const document: DocumentDetail = {
@@ -39,6 +39,14 @@ beforeEach(() => {
   mockDownload.mockReturnValue({ isPending: false, mutate: jest.fn() });
 });
 
+it('muestra un esqueleto de la constancia mientras consulta la evidencia', () => {
+  mockEvidence.mockReturnValue({ data: undefined, isLoading: true, isError: false });
+  render(<CompletedDocumentView document={document} file={file} />);
+  const skeleton = screen.getByRole('status', { name: 'Cargando' });
+  expect(skeleton.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(1);
+  expect(skeleton).toHaveAttribute('aria-busy', 'true');
+});
+
 it('presenta la evidencia de cada firmante y permite descargar el documento', async () => {
   const user = userEvent.setup();
   const download = jest.fn();
@@ -48,8 +56,11 @@ it('presenta la evidencia de cada firmante y permite descargar el documento', as
   expect(screen.queryByText('Todas las partes han firmado. El proceso ha finalizado.')).not.toBeInTheDocument();
   expect(screen.getByText('Vista del PDF')).toBeInTheDocument();
   expect(screen.getByText('Vista del PDF').compareDocumentPosition(screen.getByRole('complementary', { name: 'Expediente del documento' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(screen.getByText(/Certificado NOM-151 emitido el/)).toBeInTheDocument();
+  expect(screen.getByText(/^Emitida /)).toBeInTheDocument();
+  expect(screen.getByText('NOM-151')).toHaveClass('border');
   expect(screen.queryByRole('heading', { name: 'Información del documento' })).not.toBeInTheDocument();
+  expect(screen.getByText('hash-del…')).toHaveAttribute('title', 'hash-del-documento');
+  expect(screen.getByRole('button', { name: 'Copiar hash' })).toBeInTheDocument();
   expect(screen.getAllByText('Ana Cepeda')).toHaveLength(1);
   expect(screen.queryByText('Firmó')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Detalles de Ana Cepeda' }));
@@ -104,6 +115,14 @@ it('distingue la constancia pendiente y permite consultar si ya está disponible
   expect(screen.queryByText('Constancia NOM-151 disponible.')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Actualizar constancia' }));
   expect(refetch).toHaveBeenCalledTimes(1);
+});
+
+it('en un documento completado sin constancia muestra el mensaje y oculta las descargas', () => {
+  mockEvidence.mockReturnValue({ data: { ...evidence, conservationRecord: null }, isLoading: false, isError: false });
+  render(<CompletedDocumentView document={document} file={file} />);
+  expect(screen.getByText('Aún no se ha generado la constancia. Estará disponible cuando se completen todas las firmas.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Descargar XML de auditoría' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Más archivos' })).not.toBeInTheDocument();
 });
 
 it('no muestra evidencia como disponible si la respuesta pública aún no está completada', () => {

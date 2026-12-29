@@ -81,26 +81,28 @@ export default function PasswordCard() {
               {...register('currentPassword')}
             />
 
-            <PasswordInput
-              id="newPassword"
-              label={t('new')}
-              autoComplete="new-password"
-              error={errors.newPassword}
-              {...register('newPassword')}
-            />
+            <div className="grid gap-5 md:grid-cols-2">
+              <PasswordInput
+                id="newPassword"
+                label={t('new')}
+                autoComplete="new-password"
+                error={errors.newPassword}
+                {...register('newPassword')}
+              />
 
-            <PasswordInput
-              id="confirmPassword"
-              label={t('confirm')}
-              autoComplete="new-password"
-              error={errors.confirmPassword}
-              {...register('confirmPassword')}
-            />
+              <PasswordInput
+                id="confirmPassword"
+                label={t('confirm')}
+                autoComplete="new-password"
+                error={errors.confirmPassword}
+                {...register('confirmPassword')}
+              />
+            </div>
 
             <div className="flex w-full justify-end">
               <Button
                 isLoading={changeMutation.isPending}
-                loadingText={tc('saving')}
+                fitLabel loadingText={tc('saving')}
                 type="submit"
                 aria-description={t('title')}
                 disabled={!isDirty || !isValid}

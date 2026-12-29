@@ -97,7 +97,7 @@ export default function PersonalDocumentsForm() {
 
       <Button
         isLoading={uploadMutation.isPending}
-        loadingText={tc('saving')}
+        fitLabel loadingText={tc('saving')}
         type="submit"
         className="w-auto self-end"
         disabled={!isValid}

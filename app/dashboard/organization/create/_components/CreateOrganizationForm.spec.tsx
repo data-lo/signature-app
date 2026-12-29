@@ -48,46 +48,42 @@ describe('CreateOrganizationForm', () => {
     });
   });
 
-  it('mantiene el botón deshabilitado hasta llenar ambos campos obligatorios', async () => {
+  it('muestra los errores al intentar crear una organización sin datos', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<CreateOrganizationForm />);
+    renderWithProviders(<CreateOrganizationForm onClose={jest.fn()} />);
 
     const submitButton = screen.getByRole('button', {
-      name: /crear organización/i,
+      name: /^crear$/i,
     });
-    expect(submitButton).toBeDisabled();
-
-    await user.type(screen.getByLabelText(/nombre de visualización/i), 'Acme');
-    expect(submitButton).toBeDisabled();
-
-    await user.type(
-      screen.getByLabelText(/razón social/i),
-      'Acme Corp S.A. de C.V.',
-    );
     expect(submitButton).toBeEnabled();
+    expect(screen.queryByText('El nombre es obligatorio')).not.toBeInTheDocument();
+    await user.click(submitButton);
+    expect(await screen.findByText('El nombre es obligatorio')).toBeInTheDocument();
+    expect(screen.getByText('La razón social es obligatoria')).toBeInTheDocument();
+    expect(mutate).not.toHaveBeenCalled();
   });
 
   it('envía name y organizationName cuando el formulario es válido', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<CreateOrganizationForm />);
+    renderWithProviders(<CreateOrganizationForm onClose={jest.fn()} />);
 
     await fillForm(user);
     await user.click(
-      screen.getByRole('button', { name: /crear organización/i }),
+      screen.getByRole('button', { name: /^crear$/i }),
     );
 
     expect(mutate).toHaveBeenCalledWith({
       name: 'ACME',
       organizationName: 'Acme Corp S.A. de C.V.',
-    });
+    }, expect.objectContaining({ onSuccess: expect.any(Function) }));
   });
 
   it('muestra el estado de carga mientras la mutación está pendiente', () => {
     mockedUseCreateOrganization.mockReturnValue({ mutate, isPending: true });
-    renderWithProviders(<CreateOrganizationForm />);
+    renderWithProviders(<CreateOrganizationForm onClose={jest.fn()} />);
 
     expect(
-      screen.getByRole('button', { name: /creando organización/i }),
+      screen.getByRole('button', { name: /procesando/i }),
     ).toBeDisabled();
   });
 
@@ -107,11 +103,11 @@ describe('CreateOrganizationForm', () => {
           }),
         },
       });
-      renderWithProviders(<CreateOrganizationForm />);
+      renderWithProviders(<CreateOrganizationForm onClose={jest.fn()} />);
 
       await fillForm(user);
       const submitButton = screen.getByRole('button', {
-        name: /crear organización/i,
+        name: /^crear$/i,
       });
       expect(submitButton).not.toHaveAttribute('aria-disabled', 'true');
       await user.click(submitButton);
@@ -121,7 +117,7 @@ describe('CreateOrganizationForm', () => {
 
     it('envía la solicitud aunque todavía no se conozca el estado comercial', async () => {
       const user = userEvent.setup();
-      renderWithProviders(<CreateOrganizationForm />);
+      renderWithProviders(<CreateOrganizationForm onClose={jest.fn()} />);
 
       await fillForm(user);
       await user.type(screen.getByLabelText(/razón social/i), '{Enter}');
@@ -131,10 +127,10 @@ describe('CreateOrganizationForm', () => {
 
     it('ya no muestra el aviso "No disponible en plan Free"', async () => {
       const user = userEvent.setup();
-      renderWithProviders(<CreateOrganizationForm />);
+      renderWithProviders(<CreateOrganizationForm onClose={jest.fn()} />);
 
       await user.hover(
-        screen.getByRole('button', { name: /crear organización/i }),
+        screen.getByRole('button', { name: /^crear$/i }),
       );
 
       expect(
@@ -144,35 +140,25 @@ describe('CreateOrganizationForm', () => {
   });
 
   describe('diseño', () => {
-    it('agrupa los campos bajo "Datos de la organización" y conserva el aviso de cuentas', () => {
-      renderWithProviders(<CreateOrganizationForm />);
-
-      expect(screen.getByText('Datos de la organización')).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          /después podrás alternar entre tu cuenta personal y la organización/i,
-        ),
-      ).toBeInTheDocument();
-    });
-
     it.each([
       [/nombre de visualización/i, 'Así aparecerá en el selector de cuentas.'],
       [/razón social/i, 'Usa el nombre legal de la organización.'],
-    ])('marca %s como obligatorio y lo describe', (label, help) => {
-      renderWithProviders(<CreateOrganizationForm />);
+    ])('conserva %s como obligatorio sin mostrar la etiqueta ni la ayuda', (label, help) => {
+      renderWithProviders(<CreateOrganizationForm onClose={jest.fn()} />);
 
       const input = screen.getByLabelText(label);
       expect(input).toHaveAttribute('aria-required', 'true');
-      expect(input).toHaveAccessibleDescription(help);
+      expect(screen.queryByText(help)).not.toBeInTheDocument();
+      expect(screen.queryByText('Obligatorio')).not.toBeInTheDocument();
     });
 
-    it('muestra el botón primario con el icono de alta', () => {
-      renderWithProviders(<CreateOrganizationForm />);
+    it('muestra el botón Crear sin icono', () => {
+      renderWithProviders(<CreateOrganizationForm onClose={jest.fn()} />);
 
       const button = screen.getByRole('button', {
-        name: 'Crear organización',
+        name: 'Crear',
       });
-      expect(button.querySelector('svg')).not.toBeNull();
+      expect(button.querySelector('svg:not([aria-hidden="true"])')).toBeNull();
     });
   });
 });

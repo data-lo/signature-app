@@ -9,7 +9,7 @@
     "pending": "La constancia de conservación de este documento está pendiente de emitirse. El documento ya está firmado y es válido; su constancia se generará en cuanto el servicio del SAT vuelva a estar disponible.",
     "notIssued": "Este documento no cuenta con una constancia de conservación emitida por un PSC.",
     "unavailable": "No pudimos consultar la constancia de conservación en este momento. La verificación del archivo sigue siendo válida; consulta la información pública del documento más tarde.",
-    "loading": "Consultando la constancia de conservación…"
+    "loading": "Cargando"
   },
   "info": {
     "fileName": "Nombre del documento",
@@ -83,7 +83,7 @@
     "fileHint": "Por ahora, solo aceptamos el archivo PDF final firmado.",
     "metaTitle": "Verificar documento | Firmalo",
     "metaDescription": "Comprueba si un PDF final firmado corresponde a un documento firmado en Firmalo.",
-    "verifying": "Verificando…",
+    "verifying": "Verificando",
     "verify": "Verificar"
   },
   "upload": {

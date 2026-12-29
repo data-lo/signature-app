@@ -2,9 +2,10 @@ import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
+import { ModalButtonContext } from '@/components/ui/modal-button-context';
 
 const buttonStyles = cva(
   [
@@ -12,7 +13,7 @@ const buttonStyles = cva(
     'transition-all duration-150 motion-reduce:transition-none active:scale-[0.99] motion-reduce:active:scale-100',
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E4D8D]/35 focus-visible:ring-offset-1 focus-visible:ring-offset-background dark:focus-visible:ring-blue-300/70',
     'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45 data-disabled:cursor-not-allowed data-disabled:opacity-45 aria-invalid:border-destructive aria-invalid:ring-destructive/40',
-    '[&>svg]:pointer-events-none [&>svg]:shrink-0',
+    '[&_svg]:pointer-events-none [&_svg]:shrink-0',
   ],
   {
     variants: {
@@ -30,10 +31,10 @@ const buttonStyles = cva(
         danger:
           'bg-[#DC2626] text-white hover:bg-[#B91C1C] active:bg-[#991B1B] shadow-[0_1px_2px_rgba(17,24,39,0.08)] focus-visible:ring-[#DC2626]/35 dark:focus-visible:ring-red-300/70',
       },
-      size: {
-        sm: 'h-8 px-3 text-[12.5px] gap-1.5 leading-tight [&>svg]:size-3.5',
-        md: 'h-10 px-4 text-[13.5px] gap-2 leading-tight [&>svg]:size-4',
-        lg: 'h-11 px-5 text-[14px] gap-2 leading-tight [&>svg]:size-4',
+    size: {
+        sm: 'h-8 px-3 text-[12.5px] gap-1.5 leading-tight [&_svg]:size-3.5',
+        md: 'h-10 px-4 text-[13.5px] gap-2 leading-tight [&_svg]:size-4',
+        lg: 'h-11 px-5 text-[14px] gap-2 leading-tight [&_svg]:size-4',
       },
       iconOnly: { true: 'aspect-square shrink-0 px-0' },
       fullWidth: { true: 'w-full' },
@@ -62,6 +63,7 @@ type ButtonProps = ButtonPrimitive.Props & StyleProps & {
   loadingText?: ReactNode;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
+  fitLabel?: boolean;
 };
 
 function ProcessingLabel() {
@@ -79,31 +81,36 @@ function Button({
   loadingText,
   leftIcon,
   rightIcon,
+  fitLabel,
   children,
   disabled,
   title,
   ...props
 }: ButtonProps) {
+  const inModal = useContext(ModalButtonContext);
   return (
     <ButtonPrimitive
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={buttonVariants({ variant, size, iconOnly, fullWidth, className })}
+      className={buttonVariants({ variant, size, iconOnly, fullWidth, className: cn(className, inModal && !iconOnly && 'w-fit flex-none') })}
       title={title ?? (iconOnly ? props['aria-label'] : undefined)}
       {...props}
       disabled={isLoading || disabled}
       aria-busy={isLoading || props['aria-busy']}
     >
-      {isLoading ? (
-        <>
-          <Loader2 className="animate-spin" aria-hidden />
-          {!iconOnly && (loadingText ?? <ProcessingLabel />)}
-        </>
-      ) : iconOnly ? (
-        children ?? leftIcon
-      ) : (
+      {iconOnly ? (isLoading ? <Loader2 className="animate-spin" aria-hidden /> : children ?? leftIcon) : isLoading === undefined ? (
         <>{leftIcon}{children}{rightIcon}</>
+      ) : (
+        <span className="relative grid min-w-0 items-center">
+          <span aria-hidden={isLoading || undefined} className={cn('col-start-1 row-start-1 inline-flex min-w-0 items-center justify-center gap-2', isLoading && 'invisible')}>
+            {leftIcon}{children}{rightIcon}
+          </span>
+          <span aria-hidden={!isLoading || undefined} className={cn('col-start-1 row-start-1 inline-flex items-center justify-center gap-2', !isLoading && 'invisible', (fitLabel || inModal) && !isLoading && 'absolute')}>
+            <Loader2 className="animate-spin" aria-hidden />
+            {loadingText ?? <ProcessingLabel />}
+          </span>
+        </span>
       )}
     </ButtonPrimitive>
   );

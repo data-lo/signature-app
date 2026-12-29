@@ -7,6 +7,7 @@ import { ErrorAlert } from '@/components/ui/error-alert';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { File, ScanFace, Loader2 } from 'lucide-react';
+import { CardLoadingSkeleton } from '@/components/ui/card-loading-skeleton';
 import {
   Card,
   CardContent,
@@ -253,15 +254,7 @@ export default function SubscriptionStateCard() {
   const operationError = cancelMutation.error ?? resumeMutation.error;
 
   if (isPending) {
-    return (
-      <div
-        role="status"
-        className="flex items-center gap-2 text-sm text-muted-foreground"
-      >
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        {t('loading')}
-      </div>
-    );
+    return <CardLoadingSkeleton label={t('loading')} rows={4} footer />;
   }
 
   if (isError || !subscription) {

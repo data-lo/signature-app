@@ -8,6 +8,7 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { XIcon } from 'lucide-react';
+import { ModalButtonContext } from '@/components/ui/modal-button-context';
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -62,6 +63,7 @@ function DialogContent({
         )}
         {...props}
       >
+        <ModalButtonContext.Provider value>
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
@@ -80,6 +82,7 @@ function DialogContent({
             <span className="sr-only">{t('close')}</span>
           </DialogPrimitive.Close>
         )}
+        </ModalButtonContext.Provider>
       </DialogPrimitive.Popup>
     </DialogPortal>
   );

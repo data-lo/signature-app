@@ -183,7 +183,7 @@ export default function EditRoleModal({
           */}
           <Button
             isLoading={confirming}
-            loadingText={tc('saving')}
+            fitLabel loadingText={tc('saving')}
             type="button"
             onClick={handleConfirm}
             disabled={!roleId || !rolesQuery.isSuccess}

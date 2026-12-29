@@ -21,8 +21,8 @@ interface DocumentUploadProgressProps {
  *
  * @example
  * ```ts
- * uploadStatusLabel(40);  // 'Subiendo documento... 40%'
- * uploadStatusLabel(100); // 'Procesando documento...'
+ * uploadStatusLabel(40);  // 'Subiendo'
+ * uploadStatusLabel(100); // 'Procesando'
  * ```
  */
 export function uploadStatusLabel(

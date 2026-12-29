@@ -26,6 +26,7 @@ import {
  */
 export function AuditXmlDownload({ documentId, compact = false }: { documentId: string; compact?: boolean }) {
   const t = useTranslations('publicDocument');
+  const tc = useTranslations('documents.rowActions');
   const [downloading, setDownloading] = useState(false);
 
   async function handleDownload() {
@@ -53,8 +54,8 @@ export function AuditXmlDownload({ documentId, compact = false }: { documentId: 
         <Button
           isLoading={downloading}
           type="button"
-          variant="secondary"
-          size={compact ? "sm" : "md"}
+          variant={compact ? 'primary' : 'secondary'}
+          loadingText={tc('downloading')}
           onClick={handleDownload}
         >
           <Download aria-hidden />{compact ? t('downloads.auditShort') : t('downloads.audit')}

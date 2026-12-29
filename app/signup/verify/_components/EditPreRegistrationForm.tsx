@@ -156,7 +156,7 @@ export default function EditPreRegistrationForm({
           </Button>
           <Button
             isLoading={updatePreRegistration.isPending}
-            loadingText={tc('saving')}
+            fitLabel loadingText={tc('saving')}
             type="submit"
           >
             {tc('save')}

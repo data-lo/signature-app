@@ -265,7 +265,7 @@ export default function TaxDetailsForm({ taxDetails }: TaxDetailsFormProps) {
         <div className="flex w-full justify-end">
           <Button
             isLoading={saving}
-            loadingText={tc('saving')}
+            fitLabel loadingText={tc('saving')}
             type="submit"
             disabled={(exists && !isDirty)}
           >

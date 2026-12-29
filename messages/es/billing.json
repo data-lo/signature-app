@@ -99,7 +99,7 @@
   "view": {
     "emptyReadOnly": "Esta cuenta todavía no tiene datos fiscales registrados. Pide a quien administra la facturación que los capture.",
     "forbidden": "No tienes permisos para consultar los datos fiscales de esta cuenta.",
-    "loading": "Cargando los datos fiscales...",
+    "loading": "Cargando",
     "title": "Datos fiscales",
     "description": "Con estos datos emitimos las facturas de esta cuenta. Todos los campos son obligatorios."
   }

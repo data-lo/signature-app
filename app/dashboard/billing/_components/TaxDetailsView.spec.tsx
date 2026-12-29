@@ -148,9 +148,7 @@ describe('TaxDetailsView', () => {
 
       renderWithProviders(<TaxDetailsView />, { permissions: READER });
 
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'Cargando los datos fiscales...',
-      );
+      expect(screen.getByRole('status', { name: 'Cargando' }).querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
     });
 
     it('si la carga falla lo dice con un mensaje comprensible', async () => {

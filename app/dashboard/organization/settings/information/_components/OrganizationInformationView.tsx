@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { CardLoadingSkeleton } from '@/components/ui/card-loading-skeleton';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -132,7 +132,7 @@ function OrganizationInfoForm({
         <div className="flex w-full justify-end">
           <Button
             isLoading={updateMutation.isPending}
-            loadingText={tc('saving')}
+            fitLabel loadingText={tc('saving')}
             type="submit"
             disabled={!isDirty}
           >
@@ -260,15 +260,7 @@ export default function OrganizationInformationView() {
   }
 
   if (organizationQuery.isPending) {
-    return (
-      <div
-        role="status"
-        className="flex items-center gap-2 text-sm text-muted-foreground"
-      >
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        {t('loading')}
-      </div>
-    );
+    return <div className="flex w-full flex-col gap-6"><CardLoadingSkeleton label={t('loading')} rows={4} footer /><div aria-hidden="true"><CardLoadingSkeleton label={t('loading')} rows={2} /></div></div>;
   }
 
   if (organizationQuery.isError) {

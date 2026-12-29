@@ -23,7 +23,7 @@
       "needsAttention": "Requiere atención",
       "locked": "Bloqueada"
     },
-    "opening": "Abriendo verificación...",
+    "opening": "Verificando",
     "support": "Escribe a soporte para desbloquear tu cuenta",
     "supportChannel": " desde el canal de atención de tu organización."
   },
@@ -51,7 +51,7 @@
     "noImage": "No hay una imagen de firma disponible."
   },
   "view": {
-    "loading": "Cargando tu información...",
+    "loading": "Cargando",
     "loadError": "No se pudo cargar el estado de tu identidad. Intenta de nuevo más tarde.",
     "retry": "Reintentar"
   },

@@ -3,7 +3,7 @@
 import type { MessageKey, Translate } from '@/lib/i18n/global-translator';
 import { useTranslate } from '@/lib/i18n/use-translate';
 import { useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { CardLoadingSkeleton } from '@/components/ui/card-loading-skeleton';
 
 import {
   Card,
@@ -167,15 +167,7 @@ export default function TaxDetailsView() {
   }
 
   if (taxDetailsQuery.isPending) {
-    return (
-      <div
-        role="status"
-        className="flex items-center gap-2 text-sm text-muted-foreground"
-      >
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        {t('loading')}
-      </div>
-    );
+    return <CardLoadingSkeleton label={t('loading')} rows={5} footer />;
   }
 
   if (taxDetailsQuery.isError) {

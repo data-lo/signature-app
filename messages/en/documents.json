@@ -107,13 +107,13 @@
     "label": "Actions for {fileName}",
     "sign": "Sign",
     "review": "Review",
-    "downloading": "Downloading...",
+    "downloading": "Downloading",
     "download": "Download",
     "viewParticipants": "View participants",
     "share": "Share",
-    "archiving": "Archiving...",
+    "archiving": "Processing",
     "archive": "Archive",
-    "restoring": "Restoring...",
+    "restoring": "Processing",
     "restore": "Restore"
   },
   "participantsDialog": {
@@ -129,7 +129,7 @@
     "title": "Participants",
     "descriptionNamed": "People involved in “{fileName}”.",
     "description": "People involved in this document.",
-    "loading": "Loading participants",
+    "loading": "Loading",
     "loadError": "The participants of this document couldn't be loaded.",
     "signers": "Signers",
     "witnesses": "Witnesses"
@@ -161,7 +161,7 @@
   "table": {
     "empty": "No documents to show.",
     "label": "Documents table",
-    "loading": "Loading documents",
+    "loading": "Loading",
     "pageSize": "Documents per page",
     "firstPage": "First page",
     "previousPage": "Previous page",

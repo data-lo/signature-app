@@ -18,7 +18,7 @@
     "description": "It may be a temporary problem. Try again; if it keeps happening, let the support team know.",
     "retry": "Retry"
   },
-  "loading": "Loading the organization's members",
+  "loading": "Loading",
   "forbidden": "You don't have access to this organization's members.",
   "rolesLoadError": "We couldn't load the organization's roles. Close the window and open it again to retry.",
   "empty": {
@@ -32,12 +32,12 @@
   "removeDialog": {
     "title": "Deactivate this member?",
     "description": "Are you sure you want to deactivate {email} in the organization? They will lose access immediately.",
-    "deactivating": "Deactivating...",
+    "deactivating": "Processing",
     "confirm": "Deactivate"
   },
   "rolePreview": {
     "emptyHint": "Select a role to see the permissions it grants.",
-    "loading": "Loading permissions...",
+    "loading": "Loading",
     "permissionsOf": "Permissions of",
     "noPermissions": "This role doesn't grant any of the catalog permissions yet.",
     "internalPermissions": "{count, plural, one {It also includes # internal administration permission.} other {It also includes # internal administration permissions.}}"
@@ -54,7 +54,7 @@
     "description": "Enter the new member's email and select their role within the organization.",
     "email": "Email",
     "emailPlaceholder": "new.member@company.com",
-    "sending": "Sending...",
+    "sending": "Sending",
     "send": "Invite"
   },
   "table": {

@@ -33,7 +33,7 @@
   },
   "submitHint": "Complete the document, the settings and the pending signatures to send.",
   "continue": "Continue",
-  "sending": "Sending request...",
+  "sending": "Sending",
   "submit": "Send signature request",
   "reviewSummary": {
     "document": "Document and settings",
@@ -64,7 +64,7 @@
     "detail": "You need {required, plural, one {# credit} other {# credits}} and you have {available} available.",
     "buyCredits": "Buy credits"
   },
-  "loadingDocuments": "Loading your documents...",
+  "loadingDocuments": "Loading",
   "upload": {
     "idle": "Drag your document here or <action>click to select one</action>",
     "typeNotAllowed": "The document must be a PDF",
@@ -72,8 +72,8 @@
     "maxSizeExceeded": "The document must be smaller than {maxSize}",
     "maxSize": "The maximum size is '{filesize}'",
     "helpText": "The document must be a PDF smaller than {maxSize} MB.",
-    "processing": "Processing document...",
-    "uploading": "Uploading document... {percent}%",
+    "processing": "Processing",
+    "uploading": "Uploading",
     "progressLabel": "Document upload progress",
     "tooLarge": "The document exceeds the maximum allowed size ({maxSize} MB). Reduce its size and try again.",
     "connectionLost": "The connection was interrupted while sending the document. Check your connection and try again.",
@@ -94,7 +94,7 @@
   },
   "approvers": {
     "none": "No approvers available",
-    "loading": "Loading approvers...",
+    "loading": "Loading",
     "error": "The approvers couldn't be loaded. Try again.",
     "forbidden": "You don't have permission to set up approvals in this organization.",
     "label": "Approver",
@@ -187,7 +187,7 @@
   "placement": {
     "removeSignature": "Remove signature",
     "addSignersHint": "Add signers to place their signature on the document.",
-    "loadingDocument": "Loading document...",
+    "loadingDocument": "Loading",
     "missingFile": "You'll see the document preview here.",
     "previewTitle": "Document preview",
     "readyCount": "{ready} of {total, plural, one {# signer ready} other {# signers ready}}",

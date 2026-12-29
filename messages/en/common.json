@@ -18,8 +18,8 @@
   },
   "loading": {
     "field": "Loading {label}",
-    "options": "Loading options",
-    "generic": "Loading..."
+    "options": "Loading",
+    "generic": "Loading"
   },
   "password": {
     "show": "Show password",
@@ -55,8 +55,8 @@
   "pdf": {
     "pageError": "Page {pageNumber} couldn't be displayed.",
     "page": "Page {pageNumber}",
-    "loading": "Loading document...",
-    "loadingProgress": "Loading document... {progress}%",
+    "loading": "Loading",
+    "loadingProgress": "Loading {progress}%",
     "loadError": "The document couldn't be loaded. Check your connection and try again.",
     "retry": "Retry",
     "region": "Document",
@@ -114,11 +114,11 @@
     "retry": "Retry",
     "back": "Back",
     "continue": "Continue",
-    "processing": "Processing...",
+    "processing": "Processing",
     "save": "Save",
-    "saving": "Saving...",
+    "saving": "Saving",
     "delete": "Delete",
-    "deleting": "Deleting..."
+    "deleting": "Deleting"
   },
   "globalError": {
     "title": "Something went wrong",

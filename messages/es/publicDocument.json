@@ -1,5 +1,13 @@
 {
   "title": "Información de verificación",
+  "viewerUnavailable": "El documento no está disponible para visualizarse.",
+  "pendingPreview": {
+    "title": "Vista previa no disponible aún",
+    "description": "El documento sigue en proceso. Podrás visualizarlo aquí en cuanto finalicen las firmas pendientes.",
+    "refresh": "Actualizar vista",
+    "refreshing": "Actualizando",
+    "refreshError": "No se pudo actualizar la vista. Inténtalo de nuevo."
+  },
   "notFound": {
     "title": "Documento no encontrado",
     "description": "El enlace no es válido o el documento ya no existe."

@@ -131,9 +131,14 @@ export default function PdfDocumentViewer({
   };
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-muted">
-      {!loader.hasError && (renderToolbar ? renderToolbar(toolbarProps) : <DocumentViewerToolbar {...toolbarProps} fileName={fileName ?? (typeof file === 'string' ? undefined : file.name)} />)}
-      {!loader.hasError && abovePages}
+    <div className="relative flex h-full min-h-0 min-w-0 flex-col bg-muted">
+      {!loader.hasError && loader.pageSizes !== null && (renderToolbar ? renderToolbar(toolbarProps) : <DocumentViewerToolbar {...toolbarProps} fileName={fileName ?? (typeof file === 'string' ? undefined : file.name)} />)}
+      {!loader.hasError && loader.pageSizes !== null && abovePages}
+      {!loader.hasError && loader.pageSizes === null && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <PdfLoadingMessage progress={loader.progress} />
+        </div>
+      )}
       <div
         ref={scrollRef}
         role="region"
@@ -156,12 +161,12 @@ export default function PdfDocumentViewer({
               onLoadProgress={loader.handleLoadProgress}
               onLoadSuccess={loader.handleLoadSuccess}
               onLoadError={loader.handleLoadError}
-              loading={<PdfLoadingMessage progress={loader.progress} />}
+              loading={null}
               // El error se pinta arriba con su botón de reintento: el de react-pdf no lo tiene.
               error={null}
             >
               {loader.pageSizes === null ? (
-                <PdfLoadingMessage progress={loader.progress} />
+                null
               ) : (
                 loader.pageSizes.map((size, i, sizes) =>
                   renderPage({

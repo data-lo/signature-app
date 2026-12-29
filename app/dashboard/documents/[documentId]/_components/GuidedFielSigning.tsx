@@ -93,7 +93,7 @@ export default function GuidedFielSigning({ step, onStepChange: setStep, fileNam
         {locationError && <p role="alert" className="text-sm text-destructive">{t('guided.locationBlocked', { reason: locationError })}</p>}
         <ActionFooter className="flex-wrap">
           <Button type="button" variant="ghost" disabled={busy} onClick={() => setStep(2)}><ArrowLeft aria-hidden />{t('guided.backToFiel')}</Button>
-          <Button isLoading={busy} loadingText={t('processing')} type="button" onClick={() => { if (cerFile && keyFile) onSubmit({ cerFile, keyFile, password }); }}><Signature aria-hidden="true" />{t('sign.sign')}</Button>
+          <Button isLoading={busy} loadingText={t('sign.signing')} type="button" onClick={() => { if (cerFile && keyFile) onSubmit({ cerFile, keyFile, password }); }}><Signature aria-hidden="true" />{t('sign.sign')}</Button>
         </ActionFooter>
         </>}
       </>}

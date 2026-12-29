@@ -128,7 +128,7 @@ export default function PersonalDocumentsPartial({
 
       <Button
         isLoading={updateMutation.isPending}
-        loadingText={tc('saving')}
+        fitLabel loadingText={tc('saving')}
         type="button"
         className="w-auto self-end"
         disabled={

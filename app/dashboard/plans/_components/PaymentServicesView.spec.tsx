@@ -110,6 +110,19 @@ describe('PaymentServicesView', () => {
     );
   });
 
+  it.each([
+    ['PERSONAL', false, true],
+    ['ORGANIZATION', false, false],
+    ['ORGANIZATION', true, true],
+  ] as const)('muestra el enlace de paquetes para %s con suscripción activa %s: %s', async (accountType, hasActiveSubscription, visible) => {
+    useAuthStore.setState({ activeAccount: { id: 'account-1', accountType, organizationId: accountType === 'ORGANIZATION' ? 'org-1' : null, roleId: null } });
+    givenBilling({ hasActiveSubscription });
+    renderCatalog();
+
+    await screen.findByText('Plan Pro');
+    expect(Boolean(screen.queryByRole('link', { name: /documentos ocasionales/i }))).toBe(visible);
+  });
+
   it('destaca solo un plan Empresa aunque haya varias periodicidades', async () => {
     mockedGetServices.mockResolvedValue([
       { ...MENSUAL, name: 'Plan PyME Mensual' },
@@ -158,7 +171,7 @@ describe('PaymentServicesView', () => {
     await userEvent.click(botones[0]);
 
     await waitFor(() =>
-      expect(screen.getByText(/redirigiendo a stripe/i)).toBeInTheDocument(),
+      expect(screen.getByRole('button', { name: /procesando/i })).toBeInTheDocument(),
     );
     for (const boton of screen.getAllByRole('button')) {
       expect(boton).toBeDisabled();
@@ -355,7 +368,7 @@ describe('PaymentServicesView', () => {
 
     renderCatalog();
 
-    expect(screen.getByLabelText(/cargando servicios/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('Cargando')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /comprar|suscribirme/i }),
     ).not.toBeInTheDocument();

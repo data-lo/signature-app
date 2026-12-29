@@ -98,9 +98,9 @@ export default function SignatureDrawer({
 
         <Button
           isLoading={saving}
-          loadingText={tc('saving')}
+          fitLabel loadingText={tc('saving')}
           type="button"
-          className={alignActions === 'end' ? 'ml-auto' : 'flex-1'}
+          className={alignActions === 'end' ? 'ml-auto' : undefined}
           onClick={handleSave}
           disabled={!hasStroke}
         >

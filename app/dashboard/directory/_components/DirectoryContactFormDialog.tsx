@@ -141,7 +141,7 @@ export default function DirectoryContactFormDialog({
             >
               {tc('cancel')}
             </Button>
-            <Button isLoading={submitting} loadingText={tc('saving')} type="submit">
+            <Button isLoading={submitting} fitLabel loadingText={tc('saving')} type="submit">
               {tc('save')}
             </Button>
           </div>

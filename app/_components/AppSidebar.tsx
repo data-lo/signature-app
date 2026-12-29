@@ -10,6 +10,7 @@ import {
   ReceiptText,
   UserRound,
   IdCard,
+  LockKeyhole,
   UsersRound,
   UserRoundPlus,
   RotateCw,
@@ -126,11 +127,6 @@ export interface NavGroup {
   items: NavItem[];
   /** Solo visible con una cuenta activa de tipo ORGANIZATION (mismo gate que InviteMemberModal). */
   orgOnly?: boolean;
-  /**
-   * Visible también para una organización sin plan. Sólo lo lleva Pagos, que es donde se
-   * contrata: hasta que haya plan, no hay ninguna otra sección que ofrecer.
-   */
-  availableWithoutPlan?: boolean;
 }
 
 /**
@@ -237,8 +233,7 @@ export const NAV_GROUPS: NavGroup[] = [
      * Pagos y Configuración. Antes eran dos grupos sin encabezado, uno por entrada.
      *
      * Cada entrada conserva su permiso: el grupo sólo desaparece si el rol no ve ninguna de las
-     * dos. Sin `orgOnly` (las usan cuentas personales y organizaciones) y sin
-     * `availableWithoutPlan` (una organización sin plan no las ve, como antes).
+     * dos. Las usan tanto cuentas personales como organizaciones.
      */
     key: 'management',
     label: NAV_GROUP_LABELS.management,
@@ -271,7 +266,6 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     key: 'payments',
     label: NAV_GROUP_LABELS.payments,
-    availableWithoutPlan: true,
     items: [
       {
         label: DASHBOARD_PAGES.plans.title,
@@ -323,12 +317,6 @@ export const NAV_GROUPS: NavGroup[] = [
     key: 'organization',
     label: NAV_GROUP_LABELS.organization,
     orgOnly: true,
-    /**
-     * Sin `availableWithoutPlan`: una organización sin plan no ve esta sección. Estuvo visible
-     * —administrar no es usar, y el backend nunca condicionó esos endpoints al plan—, pero la
-     * regla de producto es que hasta contratar no haya más sección que Pagos. Quien crea una
-     * organización administra su equipo en cuanto la activa, no antes.
-     */
     items: [
       {
         label: DASHBOARD_PAGES.organizationInformation.title,
@@ -376,12 +364,8 @@ export const NAV_GROUPS: NavGroup[] = [
  * es tuyo?". Un grupo que se queda sin entradas visibles no se pinta — un encabezado solo, sin
  * nada debajo, sólo informa de que existe algo a lo que no se llega.
  *
- * Después siguen los dos filtros que ya había, que no hablan de permisos sino de contexto: los
- * grupos de organización sólo aparecen con una organización activa, y si esa organización todavía
- * no tiene plan queda sólo el marcado `availableWithoutPlan` —Pagos, donde lo contrata—, porque
- * el resto de rutas mandaría de vuelta a Planes. Mientras se consulta el plan
- * (`lockedWithoutPlan` en `false`) se muestra todo, para que el menú no se reacomode con cada
- * cambio de cuenta.
+ * Los grupos de organización sólo aparecen con una organización activa. Si aún no tiene plan,
+ * las entradas siguen visibles y el componente deshabilita todas salvo Planes.
  *
  * Una lista de permisos VACÍA esconde todo lo que exija alguno. Es el estado del cambio de cuenta
  * a medio hacer, y fallar cerrado es justo lo que evita enseñar por un instante el menú de la
@@ -406,7 +390,6 @@ export function visibleNavGroups(
   groups: NavGroup[],
   {
     accountType,
-    lockedWithoutPlan,
     permissions,
   }: {
     accountType: AccountKind | undefined;
@@ -416,7 +399,6 @@ export function visibleNavGroups(
 ): NavGroup[] {
   return groups
     .filter((group) => !group.orgOnly || accountType === 'ORGANIZATION')
-    .filter((group) => !lockedWithoutPlan || group.availableWithoutPlan)
     .map((group) => ({
       ...group,
       items: group.items.filter(
@@ -508,13 +490,17 @@ export default function AppSidebar() {
                 `gap-1` es el mismo espaciado que usa `SidebarMenuSub` y vale para todos los
                 grupos por igual; contraída, los íconos de `size-8` siguen cabiendo. */}
               <SidebarMenu className="gap-1">
-                {group.items.map((item) => (
+                {group.items.map((item) => {
+                  const blocked = lockedWithoutPlan && item.href !== PLANS_ROUTE;
+                  return (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
-                      className="h-10 rounded-md px-3 text-sm hover:text-sidebar-accent-foreground data-active:text-sidebar-accent-foreground [&>svg]:size-[18px] group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:hidden group-data-[collapsible=icon]:[&>svg]:size-5"
-                      isActive={item.label === activeItemLabel}
-                      tooltip={t(item.label as never)}
-                      render={
+                      className="h-10 rounded-md px-3 text-sm hover:text-sidebar-accent-foreground data-active:text-sidebar-accent-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&>svg]:size-[18px] group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:hidden group-data-[collapsible=icon]:[&>svg]:size-5"
+                      isActive={!blocked && item.label === activeItemLabel}
+                      aria-disabled={blocked || undefined}
+                      title={blocked ? t('navigation.planGuard.lockedSection') : undefined}
+                      tooltip={blocked ? `${t(item.label as never)} — ${t('navigation.planGuard.lockedSection')}` : t(item.label as never)}
+                      render={blocked ? undefined : (
                         <Link
                           href={resolveNavItemHref(
                             item,
@@ -524,13 +510,15 @@ export default function AppSidebar() {
                             item.label === activeItemLabel ? 'page' : undefined
                           }
                         />
-                      }
+                      )}
                     >
                       <item.icon />
                       <span>{t(item.label as never)}</span>
+                      {blocked && <LockKeyhole aria-hidden className="ml-auto size-4! group-data-[collapsible=icon]:hidden" />}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                ))}
+                  );
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
