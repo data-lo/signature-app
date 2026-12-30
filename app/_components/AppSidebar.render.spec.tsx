@@ -97,6 +97,20 @@ describe('AppSidebar — sección Gestión', () => {
     mockOrganization = false;
   });
 
+  it.each(['/dashboard/documents/create', '/dashboard/documents/doc-1'])(
+    'oculta completamente la barra lateral contraída en %s',
+    (pathname) => {
+      mockPathname = pathname;
+      const { container } = render(
+        <SidebarProvider defaultOpen={false}>
+          <AppSidebar />
+        </SidebarProvider>,
+      );
+
+      expect(container.querySelector('[data-slot="sidebar"]')).toHaveAttribute('data-collapsible', 'offcanvas');
+    },
+  );
+
   it('muestra el botón de ayuda con enlace a WhatsApp', () => {
     renderSidebar();
     const help = screen.getByRole('link', { name: /necesitas ayuda/i });

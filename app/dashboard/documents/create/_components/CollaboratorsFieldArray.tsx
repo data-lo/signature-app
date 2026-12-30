@@ -111,7 +111,7 @@ export default function CollaboratorsFieldArray({ control, showParticipantOption
         {showParticipantOptions && <IncludeMeAsSignerField control={control} compact disabled={!!editor} />}
       </div>
 
-      <DirectoryContactsDialog open={isDirectoryOpen} onOpenChange={setIsDirectoryOpen} onSelectSigner={(contact) => append(collaboratorFromDirectoryContact(contact, 'SIGNER'))} onSelectWitness={(contact) => append(collaboratorFromDirectoryContact(contact, 'WITNESS'))} />
+      <DirectoryContactsDialog open={isDirectoryOpen} onOpenChange={setIsDirectoryOpen} collaborators={collaborators ?? []} onSelectSigner={(contact) => append(collaboratorFromDirectoryContact(contact, 'SIGNER'))} onSelectWitness={(contact) => append(collaboratorFromDirectoryContact(contact, 'WITNESS'))} />
 
       {editor && <CollaboratorFormItem key={editor.fieldId ?? 'new'} participant={editor.participant} isNew={!editor.fieldId} signatureType={signatureType} onSave={saveParticipant} onCancel={closeEditor} />}
 

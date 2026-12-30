@@ -40,6 +40,7 @@ function renderDialog(open = true) {
     onOpenChange: jest.fn(),
     onSelectSigner: jest.fn(),
     onSelectWitness: jest.fn(),
+    collaborators: [],
   };
   renderWithProviders(<DirectoryContactsDialog open={open} {...props} />);
   return props;
@@ -78,17 +79,12 @@ beforeEach(() => {
  * Sin texto pide los recientes (`search` vacío): el orden y el tope de 15 los pone el backend.
  */
 describe('DirectoryContactsDialog', () => {
-  it('al abrirse lista los contactos recientes que devuelve el backend, con el aviso del buscador', async () => {
+  it('al abrirse lista los contactos recientes que devuelve el backend', async () => {
     renderDialog();
 
     expect(searchbox()).toHaveValue('');
     const [first] = await waitFor(recentItems);
     expect(within(first).getByText('Lucía Reciente')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Contactos agregados recientemente (hasta 15). Usa el buscador para encontrar cualquier otro.',
-      ),
-    ).toBeInTheDocument();
     expect(mockedSearch).toHaveBeenCalledTimes(1);
     expect(mockedSearch).toHaveBeenCalledWith('');
   });
@@ -222,14 +218,14 @@ describe('DirectoryContactsDialog', () => {
     );
 
     expect(props.onSelectSigner).toHaveBeenCalledWith(RECENT);
-    expect(props.onOpenChange).toHaveBeenCalledWith(false);
+    expect(props.onOpenChange).not.toHaveBeenCalled();
   });
 
   it.each([
     ['firmante', 'onSelectSigner'],
     ['testigo', 'onSelectWitness'],
   ] as const)(
-    'elegir como %s entrega el contacto y cierra el modal',
+    'elegir como %s entrega el contacto y mantiene abierto el modal',
     async (role, handler) => {
       const user = userEvent.setup();
       const props = renderDialog();
@@ -243,7 +239,7 @@ describe('DirectoryContactsDialog', () => {
       );
 
       expect(props[handler]).toHaveBeenCalledWith(ANA);
-      expect(props.onOpenChange).toHaveBeenCalledWith(false);
+      expect(props.onOpenChange).not.toHaveBeenCalled();
     },
   );
 });

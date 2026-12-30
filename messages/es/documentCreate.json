@@ -183,6 +183,8 @@
     "searchLabel": "Buscar contacto por nombre o correo",
     "searchPlaceholder": "Buscar por nombre o correo",
     "noAccount": "Sin cuenta",
+    "addedSigner": "Agregado como firmante",
+    "addedWitness": "Agregado como testigo",
     "addAsWitness": "Agregar a {name} como testigo",
     "addAsSigner": "Agregar a {name} como firmante"
   },
@@ -258,7 +260,7 @@
     "reviewerRequired": "Selecciona el usuario que aprobará el documento"
   },
   "errors": {
-    "createDocument": "Ocurrió un error al enviar el documento a firma. Intenta de nuevo.",
+    "createDocument": "No pudimos completar esta solicitud de firma. Por favor, intenta de nuevo.",
     "loadCreatedDocuments": "No se pudieron cargar tus documentos. Intenta de nuevo."
   },
   "reminders": {

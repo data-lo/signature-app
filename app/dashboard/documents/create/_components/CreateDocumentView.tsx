@@ -9,8 +9,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
-import { PageHeader } from '@/components/page-header';
-import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
+import DocumentInfoBar from '../../_components/DocumentInfoBar';
 import { buildCreateDocumentSections } from '../_section-rules';
 import { buildCreateDocumentProgress } from '../_section-progress';
 import { createDocumentSignaturesSchema, documentParticipantsSchema, isValidOptionalTaxId, SIGNATURE_POSITION_REQUIRED_TITLE } from '../_schemas';
@@ -26,9 +25,7 @@ import DocumentSignaturePlacementSection from './DocumentSignaturePlacementSecti
 import CreatedDocumentsSection from './CreatedDocumentsSection';
 import DocumentSentDialog from './DocumentSentDialog';
 import DocumentReviewSummary from './DocumentReviewSummary';
-import DocumentUploadProgress, {
-  uploadStatusLabel,
-} from './DocumentUploadProgress';
+import { uploadStatusLabel } from './DocumentUploadProgress';
 import SmartSearchCard from './SmartSearchCard';
 import InsufficientBiometricCreditsAlert from './InsufficientBiometricCreditsAlert';
 import { Form } from '@/components/form/form';
@@ -62,6 +59,7 @@ export default function CreateDocumentView({
   showCreatedDocuments = true,
 }: CreateDocumentViewProps = {}) {
   const t = useTranslations('documentCreate');
+  const tNavigation = useTranslations('navigation');
   const tr = useTranslate();
   const [isSentDialogOpen, setIsSentDialogOpen] = useState(false);
   const [sentDocument, setSentDocument] = useState<{ id: string; requiresApproval: boolean } | null>(null);
@@ -158,8 +156,13 @@ export default function CreateDocumentView({
   }
 
   return (
-    <PageContainer className="@container/document-create">
-      <PageHeader {...DASHBOARD_PAGES.documentCreate} />
+    <PageContainer className="@container/document-create pt-0 md:pt-0">
+      <DocumentInfoBar>
+        <h1 className="sr-only">{tNavigation('signatureFlow')}</h1>
+        <p className="text-sm text-muted-foreground">
+          {tNavigation('pages.documentCreate')}
+        </p>
+      </DocumentInfoBar>
 
       <SignaturePlacementProvider
         control={createDocumentForm.form.control}
@@ -178,7 +181,7 @@ export default function CreateDocumentView({
           }}
           className="mt-6 grid min-w-0 grid-cols-1 items-start gap-6 @min-[960px]/document-create:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]"
         >
-          <div className="flex min-w-0 flex-col gap-4 @min-[960px]/document-create:col-start-2 @min-[960px]/document-create:row-start-1">
+          <div className="relative flex min-w-0 flex-col gap-4 @min-[960px]/document-create:col-start-2 @min-[960px]/document-create:row-start-1 @min-[960px]/document-create:max-h-[calc(100vh-3rem)] @min-[960px]/document-create:overflow-y-auto">
             <section aria-labelledby="create-step-title" className={cn('border border-border bg-card shadow-sm', step > 0 ? 'rounded-2xl p-6 sm:p-8' : 'rounded-xl p-5 sm:p-6')}>
               <StepProgress step={step + 1} total={STEPS.length} label={t('progressLabel')} />
               <h2 id="create-step-title" className={cn('font-semibold tracking-tight text-foreground', step > 0 ? 'mt-5 text-xl leading-snug sm:text-[22px]' : 'mt-3 text-lg')}>{t(`steps.${STEPS[step]}.title`)}</h2>
@@ -230,9 +233,6 @@ export default function CreateDocumentView({
                   </Button>
                 )}
               </ActionFooter>
-              {step === REVIEW_STEP && sections.submission.isLoading && createDocumentForm.uploadProgress !== null && (
-                <DocumentUploadProgress percent={createDocumentForm.uploadProgress} />
-              )}
             </section>
           </div>
 

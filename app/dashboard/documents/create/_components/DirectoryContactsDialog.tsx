@@ -14,11 +14,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  RECENT_DIRECTORY_CONTACTS_LIMIT,
-  type DirectoryContact,
-} from '../_requests';
+import type { DirectoryContact } from '../_requests';
 import { useDirectoryContactSearch } from '../_hooks/useDirectoryContactSearch';
+import type { CollaboratorFormValues } from '../_schemas';
 
 interface DirectoryContactsDialogProps {
   open: boolean;
@@ -27,6 +25,7 @@ interface DirectoryContactsDialogProps {
   onSelectSigner: (contact: DirectoryContact) => void;
   /** El contacto elegido con el botón "Testigo" de su resultado. */
   onSelectWitness: (contact: DirectoryContact) => void;
+  collaborators: CollaboratorFormValues[];
 }
 
 /**
@@ -39,7 +38,7 @@ interface DirectoryContactsDialogProps {
  * el backend). Lo que no esté ahí se encuentra con el buscador, que consulta todo el Directorio, y
  * al borrar el texto vuelve ese listado inicial. Cerrado, no consulta nada.
  *
- * Elegir un contacto cierra el modal y lo entrega a `onSelectSigner`/`onSelectWitness`; qué
+ * Elegir un contacto lo entrega a `onSelectSigner`/`onSelectWitness`; qué
  * tarjeta se arma con él lo decide quien lo abre (`collaboratorFromDirectoryContact`). Un contacto
  * sin usuario de la plataforma se marca como "Sin cuenta": se puede elegir igual, pero se agrega
  * como captura manual porque no hay usuario al que el backend pueda resolver. El texto escrito se
@@ -55,6 +54,7 @@ interface DirectoryContactsDialogProps {
  * <DirectoryContactsDialog
  *   open={isOpen}
  *   onOpenChange={setIsOpen}
+ *   collaborators={collaborators}
  *   onSelectSigner={(contact) => append(collaboratorFromDirectoryContact(contact, 'SIGNER'))}
  *   onSelectWitness={(contact) => append(collaboratorFromDirectoryContact(contact, 'WITNESS'))}
  * />
@@ -65,8 +65,10 @@ export default function DirectoryContactsDialog({
   onOpenChange,
   onSelectSigner,
   onSelectWitness,
+  collaborators,
 }: DirectoryContactsDialogProps) {
   const t = useTranslations('documentCreate');
+  const tCommon = useTranslations('common.ui');
   const [input, setInput] = useState('');
   const { query, term } = useDirectoryContactSearch(input, open);
 
@@ -75,21 +77,16 @@ export default function DirectoryContactsDialog({
     onOpenChange(nextOpen);
   }
 
-  function select(
-    contact: DirectoryContact,
-    onSelect: (contact: DirectoryContact) => void,
-  ) {
-    onSelect(contact);
-    handleOpenChange(false);
-  }
-
   let results: ReactNode;
   if (query.isPending) {
     results = (
-      <div className="flex flex-col gap-3 py-2" aria-label={t('directory.searching')}>
-        <Skeleton className="h-5 w-48" />
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="h-5 w-44" />
+      <div
+        className="flex w-full flex-col gap-3 py-2"
+        aria-label={t('directory.searching')}
+      >
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
       </div>
     );
   } else if (query.isError) {
@@ -112,54 +109,63 @@ export default function DirectoryContactsDialog({
     );
   } else {
     results = (
-      <>
-        {!term && (
-          <p className="pb-1 text-xs text-muted-foreground">
-            {t('directory.recentHint', {
-              count: RECENT_DIRECTORY_CONTACTS_LIMIT,
-            })}
-          </p>
-        )}
-        <ul
-          className="flex flex-col"
-          aria-label={t(term ? 'directory.results' : 'directory.recentResults')}
-        >
-          {query.data.map((contact) => (
-            <DirectoryContactRow
-              key={contact.id}
-              contact={contact}
-              onSelectSigner={() => select(contact, onSelectSigner)}
-              onSelectWitness={() => select(contact, onSelectWitness)}
-            />
-          ))}
-        </ul>
-      </>
+      <ul
+        className="flex flex-col"
+        aria-label={t(term ? 'directory.results' : 'directory.recentResults')}
+      >
+        {query.data.map((contact) => (
+          <DirectoryContactRow
+            key={contact.id}
+            contact={contact}
+            addedRole={collaborators.find(
+              (collaborator) =>
+                (contact.linkedUserId && collaborator.linkedUserId === contact.linkedUserId) ||
+                collaborator.email.trim().toLowerCase() === contact.email.trim().toLowerCase(),
+            )?.collaboratorType}
+            onSelectSigner={() => onSelectSigner(contact)}
+            onSelectWitness={() => onSelectWitness(contact)}
+          />
+        ))}
+      </ul>
     );
   }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('directory.title')}</DialogTitle>
+      <DialogContent className="flex max-h-[min(85vh,42rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogHeader className="border-b border-border px-5 py-5 sm:px-7">
+          <DialogTitle className="text-xl font-semibold">
+            {t('directory.title')}
+          </DialogTitle>
           <DialogDescription>
             {t('directory.description')}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            className="pl-8"
-            type="search"
-            aria-label={t('directory.searchLabel')}
-            placeholder={t('directory.searchPlaceholder')}
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-          />
-        </div>
+        <div className="flex min-h-0 flex-col gap-4 px-5 py-6 sm:px-7">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="pl-8"
+              type="search"
+              aria-label={t('directory.searchLabel')}
+              placeholder={t('directory.searchPlaceholder')}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+            />
+          </div>
 
-        <div className="max-h-80 min-h-40 overflow-y-auto">{results}</div>
+          <div className="min-h-40 min-w-0 overflow-y-auto">{results}</div>
+        </div>
+        <div className="flex justify-end border-t border-border bg-muted/30 px-5 py-4 sm:px-7">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => handleOpenChange(false)}
+          >
+            {tCommon('close')}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -182,10 +188,12 @@ function DirectoryContactRow({
   contact,
   onSelectSigner,
   onSelectWitness,
+  addedRole,
 }: {
   contact: DirectoryContact;
   onSelectSigner: () => void;
   onSelectWitness: () => void;
+  addedRole?: CollaboratorFormValues['collaboratorType'];
 }) {
   const t = useTranslations('documentCreate');
   const fullName = `${contact.firstName} ${contact.lastName}`;
@@ -199,28 +207,38 @@ function DirectoryContactRow({
           {!contact.linkedUserId && ` · ${t('directory.noAccount')}`}
         </span>
       </div>
-      <div className="flex flex-wrap gap-2 sm:shrink-0">
-        <Button
-          size="sm"
-          type="button"
-          variant="secondary"
-          aria-label={t('directory.addAsWitness', { name: fullName })}
-          onClick={onSelectWitness}
-        >
-          <Eye />
-          {t('participants.witness')}
-        </Button>
-        <Button
-          size="sm"
-          type="button"
-          variant="soft"
-          aria-label={t('directory.addAsSigner', { name: fullName })}
-          onClick={onSelectSigner}
-        >
-          <UserPlus />
-          {t('participants.signer')}
-        </Button>
-      </div>
+      {addedRole ? (
+        <span className="text-sm text-muted-foreground" role="status">
+          {t(
+            addedRole === 'SIGNER'
+              ? 'directory.addedSigner'
+              : 'directory.addedWitness',
+          )}
+        </span>
+      ) : (
+        <div className="flex flex-wrap gap-2 sm:shrink-0">
+          <Button
+            size="sm"
+            type="button"
+            variant="secondary"
+            aria-label={t('directory.addAsWitness', { name: fullName })}
+            onClick={onSelectWitness}
+          >
+            <Eye />
+            {t('participants.witness')}
+          </Button>
+          <Button
+            size="sm"
+            type="button"
+            variant="soft"
+            aria-label={t('directory.addAsSigner', { name: fullName })}
+            onClick={onSelectSigner}
+          >
+            <UserPlus />
+            {t('participants.signer')}
+          </Button>
+        </div>
+      )}
     </li>
   );
 }

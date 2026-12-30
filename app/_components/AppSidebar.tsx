@@ -432,7 +432,7 @@ export default function AppSidebar() {
   );
 
   return (
-    <Sidebar collapsible={/^\/dashboard\/documents\/(?!create$)[^/]+$/.test(pathname) ? "offcanvas" : "icon"}>
+    <Sidebar collapsible={/^\/dashboard\/documents\/[^/]+$/.test(pathname) ? "offcanvas" : "icon"}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>

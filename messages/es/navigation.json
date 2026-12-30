@@ -24,7 +24,7 @@
   },
   "pages": {
     "documents": "Consulta y da seguimiento a los documentos que creaste o en los que participas.",
-    "documentCreate": "Carga tu documento, agrega a los participantes y envíalo a firma.",
+    "documentCreate": "Inicia un flujo de firma en pocos pasos: sube tu documento, elige el tipo de firma, agrega a los participantes, indica dónde van las firmas y envíalo.",
     "directory": "Guarda contactos para reutilizarlos al configurar firmantes o testigos.",
     "plans": "Elige el plan que mejor se adapte al volumen de documentos de tu equipo.",
     "subscriptions": "Administra tu plan actual y el saldo disponible de tu cuenta.",

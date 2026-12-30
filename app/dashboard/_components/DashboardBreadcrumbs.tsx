@@ -154,7 +154,7 @@ export default function DashboardBreadcrumbs() {
           </BreadcrumbList>
         </Breadcrumb>
       )}
-      {DOCUMENT_DETAIL_PATTERN.test(pathname) && pathname !== DASHBOARD_PAGES.documentCreate.href && <DocumentViewerToggle />}
+      {DOCUMENT_DETAIL_PATTERN.test(pathname) && <DocumentViewerToggle />}
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { useDownloadDocument } from '../../_hooks/useDownloadDocument';
 import { DocumentStatus } from '@/lib/enums/document';
 import type { DocumentDetail } from '../_requests';
+import DocumentInfoBar from '../../_components/DocumentInfoBar';
 
 /** Resumen y acciones compartidos por las distintas etapas del documento. */
 export default function DocumentDetailHeader({ document, canDownload = true, completedHash }: {
@@ -55,8 +56,8 @@ export default function DocumentDetailHeader({ document, canDownload = true, com
     else toast.error(t('documentDetail.completed.copyError'));
   }
 
-  return <section className="-mx-4 min-w-0 border-b border-border bg-card px-4 py-4 md:-mx-8 md:px-8 lg:col-span-2">
-    <div className="flex flex-wrap items-center justify-between gap-4">
+  return <DocumentInfoBar className="lg:col-span-2">
+    <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-4">
       <div className="min-w-0">
         <h1 className="sr-only">{document.fileName.replace(/\.[^.]+$/, '')}</h1>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
@@ -80,6 +81,6 @@ export default function DocumentDetailHeader({ document, canDownload = true, com
     </div>
     <ShareDocumentDialog documentId={shareOpen ? document.id : null} fileName={document.fileName} onOpenChange={setShareOpen} />
 
-  </section>;
+  </DocumentInfoBar>;
 }
 
