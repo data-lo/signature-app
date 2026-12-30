@@ -180,7 +180,7 @@ export default function DocumentCreditPurchaseForm({
       onSubmit={handleSubmit(submitPurchase)}
       className="flex flex-col gap-4"
     >
-      {errors.catalogPriceId && <FieldError>{errors.catalogPriceId.message}</FieldError>}
+      {errors.catalogPriceId && <FieldError omitFinalPeriod>{errors.catalogPriceId.message}</FieldError>}
       <div className="space-y-3">
         <div className="flex items-baseline justify-between gap-3">
           <label htmlFor="document-credit-quantity" className="font-semibold">{t('quantity')}</label>

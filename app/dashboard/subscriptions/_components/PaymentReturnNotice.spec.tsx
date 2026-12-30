@@ -203,7 +203,7 @@ describe('PaymentReturnNotice', () => {
 
       expect(await screen.findByText('Compra cancelada')).toBeInTheDocument();
       expect(
-        screen.getByText(/no se realizó ningún cargo/i),
+        screen.getByText(/no se ha aplicado ningún cargo/i),
       ).toBeInTheDocument();
     });
   });

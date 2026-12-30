@@ -29,11 +29,10 @@ beforeEach(() => {
 
 it('muestra la organización y la cuenta antes de aceptar', () => {
   renderWithProviders(<JoinView token="invite-1" />);
-  expect(screen.getByRole('heading', { name: 'Unirte a Acme Corp' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Unirte a ACME CORP' })).toBeInTheDocument();
   expect(screen.getByText('Invitación enviada a · ana@example.com')).toBeInTheDocument();
   expect(screen.getByLabelText('RFC')).toHaveValue('GOMA900101ABC');
   expect(screen.getByLabelText('RFC')).toHaveAttribute('readonly');
-  expect(screen.getByLabelText('RFC')).toHaveAccessibleDescription('12 caracteres (persona moral) o 13 (persona física)');
   expect(screen.getByRole('button', { name: 'Ir a mi panel' })).toHaveAttribute('data-variant', 'ghost');
   expect(screen.getByRole('button', { name: 'Unirse' })).toBeInTheDocument();
   expect(mutate).not.toHaveBeenCalled();

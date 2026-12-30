@@ -20,7 +20,7 @@ export default async function PlansPage() {
   return (
     <PageContainer>
       <CardPageContainer>
-      <PageHeader className="mb-8" {...DASHBOARD_PAGES.plans} eyebrow="navigation.groups.payments" />
+      <PageHeader className="mb-6" {...DASHBOARD_PAGES.plans} />
 
       <OrganizationPlanNotice />
       <PaymentServicesView />

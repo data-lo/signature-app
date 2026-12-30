@@ -22,7 +22,7 @@
   "forbidden": "No tienes acceso a los miembros de esta organización.",
   "rolesLoadError": "No pudimos cargar los roles de la organización. Cierra la ventana y vuelve a abrirla para reintentar.",
   "empty": {
-    "title": "Aún no has invitado miembros",
+    "title": "¡Aún no has invitado miembros!",
     "description": "Invita miembros a tu organización para colaborar y administrar sus permisos."
   },
   "toasts": {
@@ -58,7 +58,7 @@
     "send": "Invitar"
   },
   "table": {
-    "empty": "No hay miembros para mostrar.",
+    "empty": "¡No se han encontrado miembros para mostrar!",
     "taxIdValue": "RFC: {taxId}",
     "joinedOn": "Ingreso: {date}",
     "email": "Correo",

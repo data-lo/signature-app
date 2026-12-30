@@ -85,6 +85,7 @@ export default function InvitationCodeStep({
 
         {!sent ? (
           <Button
+            fitLabel
             isLoading={request.isPending}
             loadingText={t('code.sending')}
             type="button"
@@ -135,6 +136,7 @@ export default function InvitationCodeStep({
               {t('code.verify')}
             </Button>
             <Button
+              fitLabel
               isLoading={request.isPending}
               loadingText={t('code.sending')}
               type="button"

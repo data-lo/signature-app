@@ -33,8 +33,8 @@
     "emailPlaceholder": "nombre@empresa.com"
   },
   "table": {
-    "empty": "Todavía no hay contactos en el directorio.",
-    "noMatches": "Ningún contacto coincide con “{search}”.",
+    "empty": "¡Aún no se han agregado contactos al directorio!",
+    "noMatches": "¡No se han encontrado contactos para “{search}”!",
     "fullName": "Nombre completo",
     "email": "Correo electrónico",
     "createdAt": "Fecha de registro",

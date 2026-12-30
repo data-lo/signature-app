@@ -225,7 +225,7 @@ export default function CreateDocumentView({
                     {t('continue')}
                   </Button>
                 ) : (
-                  <Button isLoading={sections.submission.isLoading} loadingText={createDocumentForm.uploadProgress === null ? t('sending') : uploadStatusLabel(createDocumentForm.uploadProgress, tr)} key="submit" type="submit" className="ml-auto min-w-36" disabled={!sections.submission.isEnabled}>
+                  <Button fitLabel isLoading={sections.submission.isLoading} loadingText={createDocumentForm.uploadProgress === null ? t('sending') : uploadStatusLabel(createDocumentForm.uploadProgress, tr)} key="submit" type="submit" className="ml-auto" disabled={!sections.submission.isEnabled}>
                     {t('submit')}
                   </Button>
                 )}

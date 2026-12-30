@@ -54,7 +54,7 @@ export default function RolesView() {
 
   if (activeAccount?.accountType !== 'ORGANIZATION') {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         <PageHeader {...DASHBOARD_PAGES.roles} />
         <p className="text-sm text-muted-foreground">
           {t('selectOrganization')}
@@ -65,7 +65,7 @@ export default function RolesView() {
 
   if (!canReadRoles) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         <PageHeader {...DASHBOARD_PAGES.roles} />
         <p className="text-sm text-muted-foreground">
           {t('forbidden')}
@@ -93,8 +93,9 @@ export default function RolesView() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <PageHeader
+        eyebrow={DASHBOARD_PAGES.roles.eyebrow}
         title={DASHBOARD_PAGES.roles.title}
         description={DASHBOARD_PAGES.roles.description}
         actions={organizationId && canManageRoles && <CreateOrganizationRoleModal organizationId={organizationId} availablePermissions={availablePermissions} />}

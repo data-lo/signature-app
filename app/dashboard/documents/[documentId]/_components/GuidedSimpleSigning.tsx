@@ -73,7 +73,7 @@ export default function GuidedSimpleSigning({ step, onStepChange, fileName, docu
         {signing.geoBlockedReason && <ErrorAlert message={signing.geoBlockedReason === tr(GEOLOCATION_ERROR_MESSAGES['permission-denied']) ? tr(GEOLOCATION_PERMISSION_INSTRUCTION) : tr('common.geolocation.cannotSign', { reason: signing.geoBlockedReason })} />}
         {requiresVerification ? <SignatureVerificationCard {...verification} inline backAction={backAction} /> : <ActionFooter className="flex-wrap">
           {backAction}
-          <Button isLoading={busy} loadingText={signing.isRequestingLocation ? t('sign.gettingLocation') : t('sign.signing')} type="button" disabled={needsSetup} onClick={signing.onSign}>
+          <Button fitLabel isLoading={busy} loadingText={signing.isRequestingLocation ? t('sign.gettingLocation') : t('sign.signing')} type="button" disabled={needsSetup} onClick={signing.onSign}>
             <Signature aria-hidden />{t('sign.sign')}
           </Button>
         </ActionFooter>}

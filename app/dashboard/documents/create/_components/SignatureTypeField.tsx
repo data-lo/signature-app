@@ -118,7 +118,7 @@ export default function SignatureTypeField({
             );
           })}
         </div>
-        {fieldState.error && <FieldError id="signature-type-error">{fieldState.error.message}</FieldError>}
+        {fieldState.error && <FieldError omitFinalPeriod id="signature-type-error">{fieldState.error.message}</FieldError>}
       </fieldset>
       {showWarning && (
         <SigningCredentialWarning

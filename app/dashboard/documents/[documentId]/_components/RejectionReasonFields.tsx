@@ -23,7 +23,7 @@ export default function RejectionReasonFields({ value, onChange, disabled, error
       {(['dataError', 'missingInformation', 'incorrectAmount'] as const).map((reason) => <Button key={reason} type="button" variant="secondary" size="sm" disabled={disabled} onClick={() => onChange(`${t(`documentDetail.approval.reasons.${reason}`)}: `)}>{t(`documentDetail.approval.reasons.${reason}`)}</Button>)}
     </div>
     <Textarea {...registration} id={id} className="min-h-28 rounded-md bg-card px-4 text-base md:text-base" placeholder={placeholder} value={value} maxLength={300} aria-required="true" aria-invalid={Boolean(errorMessage)} aria-describedby={errorMessage ? `${id}-error` : undefined} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
-    {errorMessage && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">{translateIfKey(t, errorMessage)}</p>}
+    {errorMessage && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">{translateIfKey(t, errorMessage).replace(/\.(\s*)$/, '$1')}</p>}
     <p className="text-right text-xs text-muted-foreground" aria-live="polite">{value.length} / 300</p>
   </div>;
 }

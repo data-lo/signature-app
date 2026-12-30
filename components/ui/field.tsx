@@ -179,14 +179,20 @@ function FieldError({
   className,
   children,
   errors,
+  omitFinalPeriod = false,
   ...props
 }: React.ComponentProps<'div'> & {
   errors?: Array<{ message?: string } | undefined>;
+  omitFinalPeriod?: boolean;
 }) {
   const translateMessage = useMessageTranslator();
   const content = useMemo(() => {
+    const formatMessage = (message?: string) => {
+      const translated = translateMessage(message);
+      return omitFinalPeriod ? translated?.replace(/\.(\s*)$/, '$1') : translated;
+    };
     if (children) {
-      return typeof children === 'string' ? translateMessage(children) : children;
+      return typeof children === 'string' ? formatMessage(children) : children;
     }
 
     if (!errors?.length) {
@@ -198,7 +204,7 @@ function FieldError({
     ];
 
     if (uniqueErrors?.length == 1) {
-      return translateMessage(uniqueErrors[0]?.message);
+      return formatMessage(uniqueErrors[0]?.message);
     }
 
     return (
@@ -206,12 +212,12 @@ function FieldError({
         {uniqueErrors.map(
           (error, index) =>
             error?.message && (
-              <li key={index}>{translateMessage(error.message)}</li>
+              <li key={index}>{formatMessage(error.message)}</li>
             ),
         )}
       </ul>
     );
-  }, [children, errors, translateMessage]);
+  }, [children, errors, translateMessage, omitFinalPeriod]);
 
   if (!content) {
     return null;

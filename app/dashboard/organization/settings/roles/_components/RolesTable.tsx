@@ -106,7 +106,14 @@ export default function RolesTable({
     <div className="flex flex-col gap-3">
       <DataTableCard data-slot="roles-table-card" className="rounded-[20px] shadow-none">
         {toolbar && <DataTableToolbar>{toolbar}</DataTableToolbar>}
-        <Table aria-busy={bodyState === 'loading' || undefined}>
+        <Table
+          aria-busy={bodyState === 'loading' || undefined}
+          containerProps={{
+            role: 'region',
+            'aria-label': t('label'),
+            className: 'max-h-[min(60vh,max(12rem,calc(100dvh-20rem)))]',
+          }}
+        >
           <DataTableHeader>
             <TableHead>{t('name')}</TableHead>
             <TableHead>{t('type')}</TableHead>

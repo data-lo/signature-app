@@ -172,7 +172,7 @@ export default function DocumentSignaturePanel({
               </div>
             )}
             <Button
-              fullWidth
+              fitLabel
               isLoading={signing.isRequestingLocation || signing.isSigning}
               loadingText={t('sign.signing')}
               type="button"

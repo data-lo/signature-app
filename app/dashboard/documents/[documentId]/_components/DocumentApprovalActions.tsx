@@ -83,6 +83,7 @@ export default function DocumentApprovalActions({
           {t('rejectAction')}
         </Button>
         <Button
+          fitLabel
           isLoading={approveMutation.isPending}
           loadingText={t('approval.approving')}
           disabled={isDeciding}

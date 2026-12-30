@@ -72,7 +72,7 @@ export default function GuestAdvancedAccessCodeStep({
       </p>
 
       {!sent ? (
-        <Button isLoading={request.isPending} loadingText={t('code.sending')} type="button" onClick={sendCode}>
+        <Button fitLabel isLoading={request.isPending} loadingText={t('code.sending')} type="button" onClick={sendCode}>
           <Mail aria-hidden />
           {t('code.send')}
         </Button>
@@ -116,6 +116,7 @@ export default function GuestAdvancedAccessCodeStep({
             {t('code.verify')}
           </Button>
           <Button
+            fitLabel
             isLoading={request.isPending}
             loadingText={t('code.sending')}
             type="button"

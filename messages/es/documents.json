@@ -95,8 +95,8 @@
     "personalSpace": "Mi espacio",
     "search": "Buscar por documento o participante",
     "archivedEmpty": {
-      "noMatchesTitle": "Ningún documento archivado coincide con la búsqueda o los filtros",
-      "emptyTitle": "No tienes documentos archivados",
+      "noMatchesTitle": "¡No se han encontrado documentos archivados con esos criterios!",
+      "emptyTitle": "¡Aún no se han archivado documentos!",
       "noMatchesDescription": "Prueba con otros criterios o vuelve a tus documentos activos.",
       "emptyDescription": "Archiva un documento firmado desde su menú de acciones para encontrarlo aquí.",
       "showActive": "Ver documentos activos"
@@ -159,7 +159,7 @@
     "participant": "Participas"
   },
   "table": {
-    "empty": "No hay documentos para mostrar.",
+    "empty": "¡No se han encontrado documentos para mostrar!",
     "label": "Tabla de documentos",
     "loading": "Cargando",
     "pageSize": "Documentos por página",

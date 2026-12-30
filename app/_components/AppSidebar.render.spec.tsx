@@ -97,9 +97,12 @@ describe('AppSidebar — sección Gestión', () => {
     mockOrganization = false;
   });
 
-  it('no muestra el botón de ayuda', () => {
+  it('muestra el botón de ayuda con enlace a WhatsApp', () => {
     renderSidebar();
-    expect(screen.queryByRole('link', { name: /necesitas ayuda/i })).not.toBeInTheDocument();
+    const help = screen.getByRole('link', { name: /necesitas ayuda/i });
+    expect(help).toHaveAttribute('href', 'https://wa.me/526141034836?text=Hola%2C%20necesito%20ayuda%20en%20firmalo');
+    expect(help).toHaveAttribute('target', '_blank');
+    expect(help).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('muestra las secciones bloqueadas y permite abrir Planes si la organización no tiene plan', () => {
