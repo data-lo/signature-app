@@ -24,7 +24,7 @@
   },
   "pages": {
     "documents": "Review and track the documents you created or take part in.",
-    "documentCreate": "Upload your document, add the participants and send it for signature.",
+    "documentCreate": "Start a signature workflow in a few steps: upload your document, choose the signature type, add participants, indicate where signatures go, and send it.",
     "directory": "Save contacts to reuse them when setting up signers or witnesses.",
     "plans": "Choose the plan that best fits your team’s document volume.",
     "subscriptions": "Manage your current plan and your account balance.",

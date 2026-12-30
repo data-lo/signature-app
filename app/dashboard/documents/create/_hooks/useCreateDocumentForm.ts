@@ -18,7 +18,6 @@ import {
   useCreateDocumentSignatures,
   CREATE_DOCUMENT_ERROR_MESSAGE,
 } from './useCreateDocumentSignatures';
-import { getUploadErrorMessage } from '../_upload-errors';
 import { getInsufficientBiometricCredits } from '../_insufficient-biometric-credits';
 import type { CreatedDocumentSignatures } from '../_interfaces/create-document-signatures-response.interface';
 
@@ -193,10 +192,7 @@ export function useCreateDocumentForm({
     insufficientBiometricCredits,
     submitErrorMessage:
       createDocumentSignaturesMutation.isError && !insufficientBiometricCredits
-        ? getUploadErrorMessage(
-            createDocumentSignaturesMutation.error,
-            t(CREATE_DOCUMENT_ERROR_MESSAGE),
-          )
+        ? t(CREATE_DOCUMENT_ERROR_MESSAGE)
         : undefined,
   };
 }

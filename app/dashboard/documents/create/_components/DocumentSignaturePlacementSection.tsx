@@ -42,7 +42,7 @@ export default function DocumentSignaturePlacementSection({
       aria-busy={state.isLoading || undefined}
       aria-disabled={!state.isEnabled || undefined}
     >
-      <Card className={`${state.isEnabled && file ? 'h-[70dvh] min-h-[460px]' : 'h-48'} overflow-hidden p-0 @min-[960px]/document-create:h-[calc(100dvh-6rem)] @min-[960px]/document-create:min-h-[680px]`}>
+      <Card className="h-[75vh] overflow-hidden p-0 lg:h-[calc(100vh-3rem)]">
         <CardContent className="h-full p-0">
           {state.isLoading ? (
             <PdfLoadingPlaceholder />

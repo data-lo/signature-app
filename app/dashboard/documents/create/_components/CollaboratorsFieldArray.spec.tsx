@@ -377,9 +377,9 @@ describe('CollaboratorsFieldArray · elegir del Directorio', () => {
         name: new RegExp(`como ${role}`, 'i'),
       }),
     );
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
-    );
+    expect(await screen.findByText(`Agregado como ${role}`)).toBeVisible();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'Cerrar' }).at(-1)!);
   }
 
   it('un contacto con usuario vinculado se agrega como firmante del Directorio, en solo lectura', async () => {

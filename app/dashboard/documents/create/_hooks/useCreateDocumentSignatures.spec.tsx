@@ -4,6 +4,12 @@ import type { ReactNode } from 'react';
 import { createDocumentSignaturesRequest } from '../_requests';
 import { emptySigner } from '../_schemas';
 import { useCreateDocumentSignatures } from './useCreateDocumentSignatures';
+import toast from 'react-hot-toast';
+
+jest.mock('react-hot-toast', () => ({
+  __esModule: true,
+  default: { error: jest.fn() },
+}));
 
 jest.mock('../_requests', () => ({
   ...jest.requireActual('../_requests'),
@@ -45,6 +51,20 @@ describe('useCreateDocumentSignatures', () => {
   beforeEach(() => {
     mockedRequest.mockReset();
     mockedRequest.mockResolvedValue({ id: 'doc-1' });
+  });
+
+  it('conserva el error para mostrarlo en la pantalla sin emitir un toast', async () => {
+    const error = new Error('No se pudo enviar');
+    mockedRequest.mockRejectedValue(error);
+    const { result } = renderMutation();
+
+    act(() => {
+      result.current.mutate({ ...input, remindersEnabled: false });
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error).toBe(error);
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it.each([true, false])(

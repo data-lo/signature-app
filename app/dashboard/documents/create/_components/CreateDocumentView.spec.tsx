@@ -206,6 +206,14 @@ describe('CreateDocumentView', () => {
     useAuthStore.setState({ activeAccount: null });
   });
 
+  it('muestra la descripción en la barra superior sin el título visible', () => {
+    renderWithProviders(<CreateDocumentView />);
+
+    const description = screen.getByText('Inicia un flujo de firma en pocos pasos: sube tu documento, elige el tipo de firma, agrega a los participantes, indica dónde van las firmas y envíalo.');
+    expect(description.closest('section')).toHaveClass('border-b', 'bg-card');
+    expect(screen.getByRole('heading', { name: 'Flujo de firma', level: 1 })).toHaveClass('sr-only');
+  });
+
   describe('activación de secciones', () => {
     it('sin archivo: el envío está deshabilitado y la sección de ubicación de firmas explica qué falta', () => {
       renderWithProviders(<CreateDocumentView />);
@@ -736,7 +744,7 @@ describe('CreateDocumentView', () => {
     });
 
     /**
-     * Con documentos de varios MB la subida tarda: el botón y la barra dicen cuánto va, y al
+     * Con documentos de varios MB la subida tarda: el botón indica cuánto va, y al
      * llegar al 100% pasan a "Procesando", porque el servidor todavía guarda el archivo.
      */
     it('durante el envío muestra el avance de la subida y después que el servidor lo procesa', async () => {
@@ -769,10 +777,7 @@ describe('CreateDocumentView', () => {
       expect(
         screen.getByRole('button', { name: /subiendo documento\.\.\. 40%/i }),
       ).toBeDisabled();
-      expect(screen.getByRole('progressbar')).toHaveAttribute(
-        'aria-valuenow',
-        '40',
-      );
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
       act(() => reportProgress(100));
       expect(
@@ -1291,7 +1296,7 @@ describe('CreateDocumentView', () => {
       expect(mutate).not.toHaveBeenCalled();
     });
 
-    it('muestra el mensaje de error del backend cuando la mutación falla', () => {
+    it('muestra el mensaje de error de envío cuando la mutación falla', () => {
       mockedUseCreateDocumentSignatures.mockReturnValue({
         mutate,
         isPending: false,
@@ -1306,7 +1311,7 @@ describe('CreateDocumentView', () => {
       renderWithProviders(<CreateDocumentView />);
 
       expect(
-        screen.getByText(/ya tienes un documento con ese nombre/i),
+        screen.getByText('No pudimos completar esta solicitud de firma. Por favor, intenta de nuevo.'),
       ).toBeInTheDocument();
     });
 

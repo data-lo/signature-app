@@ -169,8 +169,10 @@
     "personal": "You'll sign this document with your personal profile."
   },
   "directory": {
-    "searchTitle": "Search your directory",
-    "searchDescription": "Type part of a contact's first name, last names or email to find them.",
+    "emptyTitle": "Your directory is empty",
+    "emptyDescription": "There are no contacts in this account's directory yet.",
+    "recentHint": "Recently added contacts (up to {count}). Use the search box to find any other contact.",
+    "recentResults": "Recent directory contacts",
     "searching": "Searching contacts",
     "error": "We couldn't search the directory. Try again.",
     "noResults": "No results",
@@ -181,6 +183,8 @@
     "searchLabel": "Search contact by name or email",
     "searchPlaceholder": "Search by name or email",
     "noAccount": "No account",
+    "addedSigner": "Added as signer",
+    "addedWitness": "Added as witness",
     "addAsWitness": "Add {name} as a witness",
     "addAsSigner": "Add {name} as a signer"
   },
@@ -256,7 +260,7 @@
     "reviewerRequired": "Select the user who will approve the document"
   },
   "errors": {
-    "createDocument": "An error occurred while sending the document for signature. Try again.",
+    "createDocument": "We couldn't complete this signature request. Please try again.",
     "loadCreatedDocuments": "Your documents couldn't be loaded. Try again."
   },
   "reminders": {

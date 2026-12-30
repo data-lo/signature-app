@@ -169,8 +169,10 @@
     "personal": "Firmarás este documento con tu perfil personal."
   },
   "directory": {
-    "searchTitle": "Busca en tu directorio",
-    "searchDescription": "Escribe parte del nombre, los apellidos o el correo de un contacto para encontrarlo.",
+    "emptyTitle": "Tu directorio está vacío",
+    "emptyDescription": "Todavía no hay contactos en el directorio de esta cuenta.",
+    "recentHint": "Contactos agregados recientemente (hasta {count}). Usa el buscador para encontrar cualquier otro.",
+    "recentResults": "Contactos recientes del directorio",
     "searching": "Buscando contactos",
     "error": "No pudimos consultar el directorio. Inténtalo de nuevo.",
     "noResults": "Sin resultados",
@@ -181,6 +183,8 @@
     "searchLabel": "Buscar contacto por nombre o correo",
     "searchPlaceholder": "Buscar por nombre o correo",
     "noAccount": "Sin cuenta",
+    "addedSigner": "Agregado como firmante",
+    "addedWitness": "Agregado como testigo",
     "addAsWitness": "Agregar a {name} como testigo",
     "addAsSigner": "Agregar a {name} como firmante"
   },
@@ -256,7 +260,7 @@
     "reviewerRequired": "Selecciona el usuario que aprobará el documento"
   },
   "errors": {
-    "createDocument": "Ocurrió un error al enviar el documento a firma. Intenta de nuevo.",
+    "createDocument": "No pudimos completar esta solicitud de firma. Por favor, intenta de nuevo.",
     "loadCreatedDocuments": "No se pudieron cargar tus documentos. Intenta de nuevo."
   },
   "reminders": {

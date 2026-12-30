@@ -15,6 +15,7 @@ const mockedUseDocumentDetail = useDocumentDetail as jest.Mock;
 
 describe('DashboardBreadcrumbs', () => {
   beforeEach(() => {
+    mockToggleSidebar.mockClear();
     mockedUseDocumentDetail.mockReturnValue({ data: undefined });
   });
 
@@ -110,8 +111,9 @@ describe('DashboardBreadcrumbs', () => {
       expect(screen.getByText(label)).toHaveAttribute('aria-current', 'page');
     });
 
-    it('permite ampliar el visor desde el encabezado', () => {
-      mockUsePathname.mockReturnValue('/dashboard/documents/doc-1');
+    it.each(['/dashboard/documents/doc-1', '/dashboard/documents/create'])(
+      'permite ampliar el visor desde el encabezado en %s', (pathname) => {
+      mockUsePathname.mockReturnValue(pathname);
       renderWithProviders(<DashboardBreadcrumbs />);
       fireEvent.click(screen.getByRole('button', { name: 'Ampliar visor' }));
       expect(mockToggleSidebar).toHaveBeenCalled();
