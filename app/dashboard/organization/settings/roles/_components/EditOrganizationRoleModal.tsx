@@ -23,6 +23,7 @@ import {
   type SaveOrganizationRoleFormValues,
 } from '../_schemas';
 import PermissionCheckboxList from './PermissionCheckboxList';
+import { ROLE_DIALOG_CLASSES } from './role-dialog-layout';
 
 interface EditOrganizationRoleModalProps {
   role: OrganizationRole | null;
@@ -73,40 +74,42 @@ export default function EditOrganizationRoleModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent className={ROLE_DIALOG_CLASSES.content}>
+        <DialogHeader className={ROLE_DIALOG_CLASSES.header}>
           <DialogTitle>{t('editTitle')}</DialogTitle>
           <DialogDescription>
             {t('editDescription', { name: role?.name ?? '' })}
           </DialogDescription>
         </DialogHeader>
 
-        <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <FieldGroup>
-            <TextField
-              id="edit-role-name"
-              label={t('name')}
-              error={errors.name}
-              {...register('name')}
-            />
-
-            <Field>
-              <FieldLabel>{t('permissions')}</FieldLabel>
-              <Controller
-                control={control}
-                name="permissionKeys"
-                render={({ field }) => (
-                  <PermissionCheckboxList
-                    availablePermissions={availablePermissions}
-                    selectedKeys={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
+        <Form onSubmit={handleSubmit(onSubmit)} className={ROLE_DIALOG_CLASSES.form}>
+          <div data-slot="role-dialog-body" className={ROLE_DIALOG_CLASSES.body}>
+            <FieldGroup>
+              <TextField
+                id="edit-role-name"
+                label={t('name')}
+                error={errors.name}
+                {...register('name')}
               />
-            </Field>
-          </FieldGroup>
 
-          <DialogFooter>
+              <Field>
+                <FieldLabel>{t('permissions')}</FieldLabel>
+                <Controller
+                  control={control}
+                  name="permissionKeys"
+                  render={({ field }) => (
+                    <PermissionCheckboxList
+                      availablePermissions={availablePermissions}
+                      selectedKeys={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+              </Field>
+            </FieldGroup>
+          </div>
+
+          <DialogFooter className={ROLE_DIALOG_CLASSES.footer}>
             <Button
               type="button"
               variant="ghost"
