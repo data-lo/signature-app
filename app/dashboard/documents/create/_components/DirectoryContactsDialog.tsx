@@ -14,7 +14,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { DirectoryContact } from '../_requests';
+import {
+  RECENT_DIRECTORY_CONTACTS_LIMIT,
+  type DirectoryContact,
+} from '../_requests';
 import { useDirectoryContactSearch } from '../_hooks/useDirectoryContactSearch';
 
 interface DirectoryContactsDialogProps {
@@ -30,6 +33,11 @@ interface DirectoryContactsDialogProps {
  * Modal del Directorio en el paso de participantes: busca por nombre, apellidos o correo en el
  * Directorio de la cuenta activa (`GET /api/v1/directory-contacts?search=`) y, por cada contacto,
  * ofrece sumarlo como firmante o como testigo.
+ *
+ * Al abrirse, con el buscador vacío, lista los 15 contactos creados más recientemente, del más
+ * nuevo al más antiguo (`GET /api/v1/directory-contacts` sin `search`; el orden y el tope los pone
+ * el backend). Lo que no esté ahí se encuentra con el buscador, que consulta todo el Directorio, y
+ * al borrar el texto vuelve ese listado inicial. Cerrado, no consulta nada.
  *
  * Elegir un contacto cierra el modal y lo entrega a `onSelectSigner`/`onSelectWitness`; qué
  * tarjeta se arma con él lo decide quien lo abre (`collaboratorFromDirectoryContact`). Un contacto
@@ -60,7 +68,7 @@ export default function DirectoryContactsDialog({
 }: DirectoryContactsDialogProps) {
   const t = useTranslations('documentCreate');
   const [input, setInput] = useState('');
-  const { query, term } = useDirectoryContactSearch(input);
+  const { query, term } = useDirectoryContactSearch(input, open);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) setInput('');
@@ -76,15 +84,7 @@ export default function DirectoryContactsDialog({
   }
 
   let results: ReactNode;
-  if (!term) {
-    results = (
-      <DirectoryEmptyState
-        icon={<BookUser className="size-6" />}
-        title={t('directory.searchTitle')}
-        description={t('directory.searchDescription')}
-      />
-    );
-  } else if (query.isPending) {
+  if (query.isPending) {
     results = (
       <div className="flex flex-col gap-3 py-2" aria-label={t('directory.searching')}>
         <Skeleton className="h-5 w-48" />
@@ -97,25 +97,43 @@ export default function DirectoryContactsDialog({
       <ErrorAlert message={t('directory.error')} />
     );
   } else if (query.data.length === 0) {
-    results = (
+    results = term ? (
       <DirectoryEmptyState
         icon={<SearchX className="size-6" />}
         title={t('directory.noResults')}
         description={t('directory.noResultsDescription')}
       />
+    ) : (
+      <DirectoryEmptyState
+        icon={<BookUser className="size-6" />}
+        title={t('directory.emptyTitle')}
+        description={t('directory.emptyDescription')}
+      />
     );
   } else {
     results = (
-      <ul className="flex flex-col" aria-label={t('directory.results')}>
-        {query.data.map((contact) => (
-          <DirectoryContactRow
-            key={contact.id}
-            contact={contact}
-            onSelectSigner={() => select(contact, onSelectSigner)}
-            onSelectWitness={() => select(contact, onSelectWitness)}
-          />
-        ))}
-      </ul>
+      <>
+        {!term && (
+          <p className="pb-1 text-xs text-muted-foreground">
+            {t('directory.recentHint', {
+              count: RECENT_DIRECTORY_CONTACTS_LIMIT,
+            })}
+          </p>
+        )}
+        <ul
+          className="flex flex-col"
+          aria-label={t(term ? 'directory.results' : 'directory.recentResults')}
+        >
+          {query.data.map((contact) => (
+            <DirectoryContactRow
+              key={contact.id}
+              contact={contact}
+              onSelectSigner={() => select(contact, onSelectSigner)}
+              onSelectWitness={() => select(contact, onSelectWitness)}
+            />
+          ))}
+        </ul>
+      </>
     );
   }
 
@@ -208,7 +226,7 @@ function DirectoryContactRow({
 }
 
 /**
- * Estado sin contenido del área de resultados (sin búsqueda iniciada o sin coincidencias).
+ * Estado sin contenido del área de resultados (Directorio vacío o búsqueda sin coincidencias).
  *
  * @param props - Icono, título y texto de apoyo.
  * @returns El bloque centrado del estado vacío.
