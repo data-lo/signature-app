@@ -223,6 +223,7 @@ export default function SessionSimpleSignatureFlow({
             </div>
           )}
           <Button
+            fitLabel
             isLoading={signing}
             loadingText={t('signing')}
             type="button"

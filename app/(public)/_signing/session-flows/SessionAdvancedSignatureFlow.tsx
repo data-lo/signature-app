@@ -155,6 +155,7 @@ export default function SessionAdvancedSignatureFlow({
           </p>
           <AdvancedSignaturePreparation certificateChecks={certificateChecks} />
           <Button
+            fitLabel
             isLoading={signing}
             loadingText={t('signing')}
             type="button"

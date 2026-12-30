@@ -44,6 +44,7 @@ export default function MembersEmptyState({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        eyebrow={DASHBOARD_PAGES.members.eyebrow}
         title={DASHBOARD_PAGES.members.title}
         description={DASHBOARD_PAGES.members.description}
         actions={canManage && <InviteMemberModal organizationId={organizationId} />}
@@ -54,7 +55,7 @@ export default function MembersEmptyState({
         <Users className="size-10 text-muted-foreground" aria-hidden />
 
         <div className="flex max-w-md flex-col gap-1">
-          <h2 className="font-heading text-xl font-medium text-foreground">
+          <h2 className="font-heading text-sm font-medium text-foreground">
             {t('title')}
           </h2>
           <p className="text-sm text-muted-foreground">

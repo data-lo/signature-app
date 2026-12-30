@@ -85,6 +85,7 @@ export function FormFieldShell({
         </FieldDescription>
       )}
       <FieldError
+        omitFinalPeriod
         id={fieldErrorId(id)}
         errors={errorMessage ? [{ message: errorMessage }] : undefined}
       />
@@ -127,6 +128,7 @@ export function FormToggleShell({
         </FieldDescription>
       )}
       <FieldError
+        omitFinalPeriod
         id={fieldErrorId(id)}
         errors={errorMessage ? [{ message: errorMessage }] : undefined}
       />

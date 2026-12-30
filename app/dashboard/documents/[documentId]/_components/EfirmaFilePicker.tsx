@@ -80,7 +80,7 @@ export default function EfirmaFilePicker({
         }}
       />
       {extensionError && (
-        <FieldError>{extensionError}</FieldError>
+        <FieldError omitFinalPeriod>{extensionError}</FieldError>
       )}
     </div>
   );

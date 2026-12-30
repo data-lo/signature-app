@@ -71,6 +71,7 @@ export default function SignatureVerificationCard({
           <Button
             variant="secondary"
             className="shrink-0"
+            fitLabel
             isLoading={isRequestingCode}
             loadingText={t('verification.sending')}
             disabled={isVerifyingCode}
@@ -84,6 +85,7 @@ export default function SignatureVerificationCard({
         {backAction}
         {codeRequested ? (
           <Button
+            fitLabel
             isLoading={isVerifyingCode}
             loadingText={t('verification.verifying')}
             disabled={!codeInput || isRequestingCode}
@@ -94,6 +96,7 @@ export default function SignatureVerificationCard({
           </Button>
         ) : (
           <Button
+            fitLabel
             isLoading={isRequestingCode}
             loadingText={t('verification.sending')}
             onClick={onRequestCode}

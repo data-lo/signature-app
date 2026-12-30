@@ -68,7 +68,7 @@ export function DataTableStateRow({
       <TableCell
         colSpan={columnCount}
         className={cn(
-          'h-24 text-center whitespace-normal text-muted-foreground',
+          'h-24 text-center text-sm whitespace-normal text-muted-foreground',
           className,
         )}
       >

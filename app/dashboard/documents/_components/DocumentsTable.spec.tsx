@@ -577,7 +577,7 @@ describe('DocumentsTable', () => {
       renderWithProviders(<DocumentsTable documents={[]} />);
 
       const cell = screen.getByRole('cell', {
-        name: 'No hay documentos para mostrar.',
+        name: '¡No se han encontrado documentos para mostrar!',
       });
       expect(cell).toHaveAttribute('colspan', String(ALL_DOCUMENT_COLUMNS.length + 1));
     });
@@ -593,7 +593,7 @@ describe('DocumentsTable', () => {
         document.querySelectorAll('[data-slot="documents-loading-row"]'),
       ).toHaveLength(5);
       expect(
-        screen.queryByText('No hay documentos para mostrar.'),
+        screen.queryByText('¡No se han encontrado documentos para mostrar!'),
       ).not.toBeInTheDocument();
     });
 
@@ -1509,7 +1509,7 @@ describe('DocumentsTable', () => {
       for (const name of ['Documento', 'Última actividad']) {
         expect(
           within(header(name)).getByRole('button', { name }),
-        ).toHaveClass('normal-case', 'h-8');
+        ).toHaveClass('uppercase', 'h-8');
         expect(header(name)).toHaveAttribute('aria-sort', 'none');
       }
     });

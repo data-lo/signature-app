@@ -65,8 +65,8 @@ export default function PermissionsView() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title={t('title')} description={t('description')} />
+    <div className="flex flex-col gap-6">
+      <PageHeader eyebrow="navigation.groups.organization" title={t('title')} description={t('description')} />
 
       <DataTableCard className="rounded-[20px] shadow-none">
       <DataTableToolbar><CreatePermissionModal organizationId={organizationId as string} /></DataTableToolbar>

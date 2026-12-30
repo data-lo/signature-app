@@ -147,7 +147,7 @@ export default function MembersManager({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {/*
         Un solo camino de alta: "Invitar miembro". Tenga o no cuenta la persona, recibe un enlace
         y se une identificándose con su RFC en `/join`. El alta directa ("Agregar miembro") se
@@ -155,6 +155,7 @@ export default function MembersManager({
         quedaba fuera.
       */}
       <PageHeader
+        eyebrow={DASHBOARD_PAGES.members.eyebrow}
         title={DASHBOARD_PAGES.members.title}
         description={DASHBOARD_PAGES.members.description}
         actions={canManage && <InviteMemberModal organizationId={organizationId} />}

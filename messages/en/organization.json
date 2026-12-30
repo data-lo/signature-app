@@ -129,6 +129,7 @@
       "includes": "Includes {requirements}; it's checked automatically."
     },
     "table": {
+      "label": "Roles and permissions table",
       "empty": "There are no roles to show.",
       "name": "Name",
       "type": "Type",

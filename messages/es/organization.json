@@ -129,7 +129,8 @@
       "includes": "Incluye {requirements}; se marca automáticamente."
     },
     "table": {
-      "empty": "No hay roles para mostrar.",
+      "label": "Tabla de roles y permisos",
+      "empty": "¡No se han encontrado roles para mostrar!",
       "name": "Nombre",
       "type": "Tipo",
       "permissions": "Permisos",

@@ -321,6 +321,7 @@ function SortableHeader({
       variant="ghost"
       size="sm"
       type="button"
+      className="uppercase"
       onClick={onToggle}
     >
       {children}

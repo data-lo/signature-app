@@ -45,6 +45,9 @@ import {
 import { NAV_GROUP_LABELS } from '@/app/dashboard/_config/nav-groups';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import SidebarProfile from './SidebarProfile';
+import { SUPPORT_WHATSAPP_CONTACT } from '@/app/_config/support-contact.config';
+import { buildWhatsAppUrl } from '@/lib/whatsapp-url';
+import { WhatsAppIcon } from '@/components/whatsapp-contact-button';
 import { useKnownBillingAccess } from '@/lib/hooks/useBillingAccess';
 
 /** Nombre de la marca: texto visible, tooltip y nombre accesible del enlace de inicio. */
@@ -538,6 +541,25 @@ export default function AppSidebar() {
             </div>
           </div>
         )}
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              className="h-10 rounded-md px-3 text-sm text-[#505660] hover:bg-emerald-50 hover:text-emerald-700 dark:text-[#a6afbd] dark:hover:bg-emerald-950 dark:hover:text-emerald-300 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:hidden group-data-[collapsible=icon]:[&>svg]:size-5"
+              tooltip={t('navigation.supportTooltip')}
+              render={
+                <a
+                  href={buildWhatsAppUrl(SUPPORT_WHATSAPP_CONTACT.baseUrl, SUPPORT_WHATSAPP_CONTACT.phoneNumber, SUPPORT_WHATSAPP_CONTACT.message) ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t('navigation.supportTooltip')}
+                />
+              }
+            >
+              <WhatsAppIcon className="text-emerald-600 dark:text-emerald-400" />
+              <span>{t('navigation.support')}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <SidebarProfile />
       </SidebarFooter>
       <SidebarRail />

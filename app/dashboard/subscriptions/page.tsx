@@ -24,7 +24,7 @@ export default async function SubscriptionsPage() {
     <PageContainer>
       <CardPageContainer>
       <div className="flex flex-col gap-6">
-        <PageHeader {...DASHBOARD_PAGES.subscriptions} eyebrow="navigation.groups.payments" />
+        <PageHeader {...DASHBOARD_PAGES.subscriptions} />
 
         <Suspense fallback={null}>
           <PaymentReturnNotice />

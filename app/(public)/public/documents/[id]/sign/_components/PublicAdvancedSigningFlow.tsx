@@ -276,6 +276,7 @@ export default function PublicAdvancedSigningFlow({
               </p>
               <AdvancedSignaturePreparation />
               <Button
+                fitLabel
                 isLoading={signing}
                 loadingText={t('signing')}
                 type="button"

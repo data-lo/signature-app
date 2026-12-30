@@ -140,7 +140,7 @@ export default function AdvancedSignatureDialog({
             >
               {t('cancel')}
             </Button>
-            <Button isLoading={confirming} loadingText={t('fiel.validatingAndSigning')} type="submit">
+            <Button fitLabel isLoading={confirming} loadingText={t('fiel.validatingAndSigning')} type="submit">
               <Signature aria-hidden />
               {t('fiel.signDocument')}
             </Button>

@@ -190,9 +190,9 @@ export default function DirectoryView() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <PageHeader
-        className="mb-5"
+        eyebrow={DASHBOARD_PAGES.directory.eyebrow}
         title={DASHBOARD_PAGES.directory.title}
         description={DASHBOARD_PAGES.directory.description}
         actions={canCreate && <Button onClick={() => setFormDialog({ open: true, contact: null })}><Plus />{t('create')}</Button>}
