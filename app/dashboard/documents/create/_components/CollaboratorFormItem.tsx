@@ -21,6 +21,7 @@ import {
   collaboratorSchema,
   emptySigner,
   emptyWitness,
+  isContactCollaborator,
   isSelfSigner,
   isValidOptionalTaxId,
   normalizeTaxId,
@@ -70,19 +71,19 @@ export default function CollaboratorFormItem({
     mode: 'onChange',
   });
   const role = useWatch({ control: form.control, name: 'collaboratorType' });
-  const isReadOnly = isSelfSigner(participant) || participant.source === 'DIRECTORY';
+  const isReadOnly = isSelfSigner(participant) || isContactCollaborator(participant);
   const showTaxId = role === 'SIGNER' && signatureType === 'ADVANCED';
 
   function changeRole(next: CollaboratorFormValues['collaboratorType']) {
     if (role === next) return;
     setRestrictTaxId(false);
-    const { firstName, lastName, email, addToDirectory } = form.getValues();
+    const { firstName, lastName, email, addToContacts } = form.getValues();
     form.reset({
       ...(next === 'SIGNER' ? emptySigner() : emptyWitness()),
       firstName,
       lastName,
       email,
-      addToDirectory,
+      addToContacts,
     });
   }
 

@@ -10,15 +10,16 @@ import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import CollaboratorFormItem from './CollaboratorFormItem';
 import CollaboratorRow from './CollaboratorRow';
-import DirectoryContactsDialog from './DirectoryContactsDialog';
+import ContactsDialog from './ContactsDialog';
 import SortableCollaboratorItem, { type DragHandleProps } from './SortableCollaboratorItem';
 import IncludeMeAsSignerField from './IncludeMeAsSignerField';
 import RequiresOrderField from './RequiresOrderField';
 import { signerIndexAt } from './signer-colors';
 import { resolveSelfSignerSync } from '../_mappers/self-signer.mapper';
 import {
-  collaboratorFromDirectoryContact,
+  collaboratorFromContact,
   emptySigner,
+  isContactCollaborator,
   isSelfSigner,
   type CollaboratorFormValues,
   type CreateDocumentSignaturesFormValues,
@@ -41,7 +42,7 @@ export default function CollaboratorsFieldArray({ control, showParticipantOption
   const collaborators = useWatch({ control, name: 'collaborators' });
   const requiresOrder = useWatch({ control, name: 'requiresOrder' });
   const signatureType = useWatch({ control, name: 'signatureType' });
-  const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
+  const [isContactsOpen, setIsContactsOpen] = useState(false);
   const [editor, setEditor] = useState<ParticipantEditor | null>(null);
   const { field: includeMeAsSigner } = useController({ control, name: 'includeMeAsSigner' });
   const currentUser = useCurrentUser().data;
@@ -92,7 +93,7 @@ export default function CollaboratorsFieldArray({ control, showParticipantOption
 
   function renderRow(row: (typeof rows)[number], orderIndex?: number, dragHandleProps?: DragHandleProps) {
     const { participant, index, id } = row;
-    const canEdit = (!isSelfSigner(participant) && participant.source !== 'DIRECTORY') || (signatureType === 'ADVANCED' && participant.collaboratorType === 'SIGNER');
+    const canEdit = (!isSelfSigner(participant) && !isContactCollaborator(participant)) || (signatureType === 'ADVANCED' && participant.collaboratorType === 'SIGNER');
     const signerIndex = participant.collaboratorType === 'SIGNER' ? signerIndexAt(rows.map((item) => item.participant), index) : undefined;
     return <CollaboratorRow key={id} participant={participant} orderIndex={orderIndex} signerIndex={signerIndex} dragHandleProps={dragHandleProps} canEdit={canEdit} actionsDisabled={!!editor} onEdit={() => openEditor(participant, id)} onRemove={() => handleRemove(index)} />;
   }
@@ -101,8 +102,8 @@ export default function CollaboratorsFieldArray({ control, showParticipantOption
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="secondary" disabled={!!editor} onClick={() => setIsDirectoryOpen(true)}>
-            <BookUser aria-hidden />{t('participants.directory')}
+          <Button type="button" variant="secondary" disabled={!!editor} onClick={() => setIsContactsOpen(true)}>
+            <BookUser aria-hidden />{t('participants.contacts')}
           </Button>
           <Button type="button" variant="soft" disabled={!!editor} onClick={() => openEditor(emptySigner())}>
             <Plus aria-hidden="true" />{t('participants.add')}
@@ -111,7 +112,7 @@ export default function CollaboratorsFieldArray({ control, showParticipantOption
         {showParticipantOptions && <IncludeMeAsSignerField control={control} compact disabled={!!editor} />}
       </div>
 
-      <DirectoryContactsDialog open={isDirectoryOpen} onOpenChange={setIsDirectoryOpen} collaborators={collaborators ?? []} onSelectSigner={(contact) => append(collaboratorFromDirectoryContact(contact, 'SIGNER'))} onSelectWitness={(contact) => append(collaboratorFromDirectoryContact(contact, 'WITNESS'))} />
+      <ContactsDialog open={isContactsOpen} onOpenChange={setIsContactsOpen} collaborators={collaborators ?? []} onSelectSigner={(contact) => append(collaboratorFromContact(contact, 'SIGNER'))} onSelectWitness={(contact) => append(collaboratorFromContact(contact, 'WITNESS'))} />
 
       {editor && <CollaboratorFormItem key={editor.fieldId ?? 'new'} participant={editor.participant} isNew={!editor.fieldId} signatureType={signatureType} onSave={saveParticipant} onCancel={closeEditor} />}
 

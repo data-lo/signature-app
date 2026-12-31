@@ -10,7 +10,7 @@ import {
 } from '../_schemas';
 import {
   searchDirectoryContactsRequest,
-  type DirectoryContact,
+  type Contact,
 } from '../_requests';
 
 jest.mock('@/lib/hooks/useCurrentUser');
@@ -19,7 +19,7 @@ jest.mock('../_requests', () => ({
   searchDirectoryContactsRequest: jest.fn(),
 }));
 
-const mockedSearchDirectory = searchDirectoryContactsRequest as jest.Mock;
+const mockedSearchContacts = searchDirectoryContactsRequest as jest.Mock;
 
 const mockedUseCurrentUser = useCurrentUser as jest.MockedFunction<
   typeof useCurrentUser
@@ -269,28 +269,27 @@ describe('CollaboratorsFieldArray · "Incluirme como firmante"', () => {
 });
 
 /**
- * Historia "Crear componentes UI para selección y alta de contactos desde Directorio": sólo
- * interfaz. El botón abre el modal y cada tarjeta capturada a mano trae su checkbox.
+ * El botón Contactos abre el modal de selección.
  */
-describe('CollaboratorsFieldArray · Directorio', () => {
-  const addToDirectoryCheckboxes = () =>
-    screen.queryAllByRole('checkbox', { name: /guardar en directorio/i });
+describe('CollaboratorsFieldArray · Contactos', () => {
+  const addToContactsCheckboxes = () =>
+    screen.queryAllByRole('checkbox', { name: /(guardar|agregar) (en|a) contactos/i });
 
-  it('muestra el botón Directorio junto a Agregar', () => {
+  it('muestra el botón Contactos junto a Agregar', () => {
     renderWithProviders(<Harness signerCount={0} requiresOrder={false} />);
 
-    for (const name of ['Agregar', 'Directorio']) {
+    for (const name of ['Agregar', 'Contactos']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
   });
 
-  it('al hacer clic en Directorio abre el modal', async () => {
+  it('al hacer clic en Contactos abre el modal', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness signerCount={0} requiresOrder={false} />);
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Directorio' }));
+    await user.click(screen.getByRole('button', { name: 'Contactos' }));
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(
@@ -298,13 +297,13 @@ describe('CollaboratorsFieldArray · Directorio', () => {
     ).toBeInTheDocument();
   });
 
-  it('agrega y edita un testigo sin mostrar la casilla de guardar en directorio', async () => {
+  it('agrega y edita un testigo sin mostrar la casilla de agregar a contactos', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness signerCount={1} requiresOrder={false} />);
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
     const editor = screen.getByRole('region', { name: 'Agregar participante' });
     await user.click(within(editor).getByRole('button', { name: 'Testigo' }));
-    expect(addToDirectoryCheckboxes()).toHaveLength(0);
+    expect(addToContactsCheckboxes()).toHaveLength(0);
     await user.type(within(editor).getByLabelText(/nombre\(s\)/i), 'Ana');
     await user.type(within(editor).getByLabelText(/apellido/i), 'García');
     await user.type(within(editor).getByLabelText(/correo electrónico/i), 'ana@correo.com');
@@ -314,7 +313,7 @@ describe('CollaboratorsFieldArray · Directorio', () => {
     const witnesses = screen.getByRole('region', { name: 'Testigos (1)' });
     expect(within(witnesses).getByText('Ana García')).toBeVisible();
     await user.click(within(witnesses).getByRole('button', { name: 'Editar' }));
-    expect(addToDirectoryCheckboxes()).toHaveLength(0);
+    expect(addToContactsCheckboxes()).toHaveLength(0);
     expect(screen.queryByLabelText(/función o relación/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     await user.click(within(witnesses).getByRole('button', { name: 'Eliminar' }));
@@ -342,16 +341,15 @@ describe('CollaboratorsFieldArray · Directorio', () => {
     await user.click(includeMeCheckbox());
 
     await waitFor(() => expect(selfCards()).toHaveLength(1));
-    expect(addToDirectoryCheckboxes()).toHaveLength(0);
+    expect(addToContactsCheckboxes()).toHaveLength(0);
   });
 });
 
 /**
- * Historia "Enviar colaboradores desde Directorio mediante usuario vinculado al crear un
- * documento": elegir un contacto en el modal agrega su tarjeta.
+ * Elegir un contacto en el modal agrega su tarjeta, siempre con origen `CONTACTS`.
  */
-describe('CollaboratorsFieldArray · elegir del Directorio', () => {
-  const ANA: DirectoryContact = {
+describe('CollaboratorsFieldArray · elegir de contactos', () => {
+  const ANA: Contact = {
     id: 'contact-1',
     firstName: 'Ana',
     lastName: 'García',
@@ -359,15 +357,15 @@ describe('CollaboratorsFieldArray · elegir del Directorio', () => {
     linkedUserId: 'user-ana',
   };
 
-  async function pickFromDirectory(
-    contact: DirectoryContact,
+  async function pickFromContacts(
+    contact: Contact,
     role: 'firmante' | 'testigo',
   ) {
-    mockedSearchDirectory.mockResolvedValue([contact]);
+    mockedSearchContacts.mockResolvedValue([contact]);
     const user = userEvent.setup();
     renderWithProviders(<Harness signerCount={0} requiresOrder={false} />);
 
-    await user.click(screen.getByRole('button', { name: 'Directorio' }));
+    await user.click(screen.getByRole('button', { name: 'Contactos' }));
     await user.type(
       await screen.findByRole('searchbox', { name: /buscar contacto/i }),
       'ana',
@@ -382,29 +380,29 @@ describe('CollaboratorsFieldArray · elegir del Directorio', () => {
     await user.click(screen.getAllByRole('button', { name: 'Cerrar' }).at(-1)!);
   }
 
-  it('un contacto con usuario vinculado se agrega como firmante del Directorio, en solo lectura', async () => {
-    await pickFromDirectory(ANA, 'firmante');
+  it('un contacto con cuenta se agrega como firmante de contactos, en solo lectura', async () => {
+    await pickFromContacts(ANA, 'firmante');
 
     const group = screen.getByRole('region', { name: 'Firmantes (1)' });
     expect(within(group).getByText('Ana García')).toBeVisible();
-    expect(within(group).getByText('Directorio')).toBeVisible();
+    expect(within(group).getByText('Contactos')).toBeVisible();
     expect(within(group).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
-  it('como testigo del Directorio no pide RFC', async () => {
-    await pickFromDirectory(ANA, 'testigo');
+  it('como testigo de contactos no pide RFC', async () => {
+    await pickFromContacts(ANA, 'testigo');
     const group = screen.getByRole('region', { name: 'Testigos (1)' });
     expect(group).toHaveTextContent('Ana García');
     expect(screen.queryByLabelText(/rfc/i)).not.toBeInTheDocument();
     expect(within(group).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
-  it('un contacto sin usuario vinculado se agrega como captura manual editable', async () => {
-    await pickFromDirectory({ ...ANA, linkedUserId: null }, 'testigo');
+  it('un contacto sin cuenta conserva su origen y también queda en solo lectura', async () => {
+    await pickFromContacts({ ...ANA, linkedUserId: null }, 'testigo');
     const group = screen.getByRole('region', { name: 'Testigos (1)' });
-    expect(within(group).queryByText('Directorio')).not.toBeInTheDocument();
-    await userEvent.setup().click(within(group).getByRole('button', { name: 'Editar' }));
-    expect(screen.getByDisplayValue('Ana')).toBeEnabled();
-    expect(screen.queryByRole('checkbox', { name: /guardar en directorio/i })).not.toBeInTheDocument();
+    expect(within(group).getByText('Ana García')).toBeVisible();
+    expect(within(group).getByText('ana@example.com')).toBeVisible();
+    expect(within(group).getByText('Contactos')).toBeVisible();
+    expect(within(group).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 });

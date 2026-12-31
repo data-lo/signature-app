@@ -1,10 +1,15 @@
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
-import DirectoryContactsDialog from './DirectoryContactsDialog';
+import ContactsDialog from './ContactsDialog';
 import {
   searchDirectoryContactsRequest,
-  type DirectoryContact,
+  type Contact,
 } from '../_requests';
+import {
+  collaboratorFromContact,
+  emptyWitness,
+  type CollaboratorFormValues,
+} from '../_schemas';
 
 jest.mock('../_requests', () => ({
   ...jest.requireActual('../_requests'),
@@ -13,21 +18,21 @@ jest.mock('../_requests', () => ({
 
 const mockedSearch = searchDirectoryContactsRequest as jest.Mock;
 
-const ANA: DirectoryContact = {
+const ANA: Contact = {
   id: 'contact-1',
   firstName: 'Ana',
   lastName: 'García López',
   email: 'ana.garcia@example.com',
   linkedUserId: 'user-ana',
 };
-const EXTERNAL: DirectoryContact = {
+const EXTERNAL: Contact = {
   id: 'contact-2',
   firstName: 'Carlos',
   lastName: 'Hernández',
   email: 'carlos@externo.mx',
   linkedUserId: null,
 };
-const RECENT: DirectoryContact = {
+const RECENT: Contact = {
   id: 'contact-3',
   firstName: 'Lucía',
   lastName: 'Reciente',
@@ -35,19 +40,19 @@ const RECENT: DirectoryContact = {
   linkedUserId: 'user-lucia',
 };
 
-function renderDialog(open = true) {
+function renderDialog(open = true, collaborators: CollaboratorFormValues[] = []) {
   const props = {
     onOpenChange: jest.fn(),
     onSelectSigner: jest.fn(),
     onSelectWitness: jest.fn(),
-    collaborators: [],
+    collaborators,
   };
-  renderWithProviders(<DirectoryContactsDialog open={open} {...props} />);
+  renderWithProviders(<ContactsDialog open={open} {...props} />);
   return props;
 }
 
 /** Responde los recientes sin texto y `matches` con texto, como el backend. */
-function mockDirectory(matches: DirectoryContact[] | Error) {
+function mockContacts(matches: Contact[] | Error) {
   mockedSearch.mockImplementation(async (search: string) => {
     if (search === '') return [RECENT];
     if (matches instanceof Error) throw matches;
@@ -60,25 +65,25 @@ const searchbox = () =>
 
 const resultItems = () =>
   within(
-    screen.getByRole('list', { name: /resultados del directorio/i }),
+    screen.getByRole('list', { name: /resultados de contactos/i }),
   ).getAllByRole('listitem');
 
 const recentItems = () =>
   within(
-    screen.getByRole('list', { name: /contactos recientes del directorio/i }),
+    screen.getByRole('list', { name: /contactos recientes/i }),
   ).getAllByRole('listitem');
 
 beforeEach(() => {
   mockedSearch.mockReset();
-  mockDirectory([ANA, EXTERNAL]);
+  mockContacts([ANA, EXTERNAL]);
 });
 
 /**
- * El modal consulta el Directorio de la cuenta activa (`GET /directory-contacts?search=`) y entrega
+ * El modal consulta los contactos de la cuenta activa (`GET /directory-contacts?search=`) y entrega
  * el contacto elegido; qué tarjeta se arma con él se prueba en `CollaboratorsFieldArray.spec.tsx`.
  * Sin texto pide los recientes (`search` vacío): el orden y el tope de 15 los pone el backend.
  */
-describe('DirectoryContactsDialog', () => {
+describe('ContactsDialog', () => {
   it('al abrirse lista los contactos recientes que devuelve el backend', async () => {
     renderDialog();
 
@@ -89,18 +94,18 @@ describe('DirectoryContactsDialog', () => {
     expect(mockedSearch).toHaveBeenCalledWith('');
   });
 
-  it('cerrado no consulta el Directorio', () => {
+  it('cerrado no consulta los contactos', () => {
     renderDialog(false);
 
     expect(mockedSearch).not.toHaveBeenCalled();
   });
 
-  it('con el Directorio vacío lo dice en vez de listar', async () => {
+  it('sin contactos lo dice en vez de listar', async () => {
     mockedSearch.mockResolvedValue([]);
     renderDialog();
 
     expect(
-      await screen.findByText('Tu directorio está vacío'),
+      await screen.findByText('No tienes contactos'),
     ).toBeInTheDocument();
   });
 
@@ -115,7 +120,7 @@ describe('DirectoryContactsDialog', () => {
   });
 
   it('busca por nombre completo con una sola consulta tras la pausa entre teclas', async () => {
-    mockDirectory([ANA]);
+    mockContacts([ANA]);
     const user = userEvent.setup();
     renderDialog();
     await waitFor(recentItems);
@@ -185,8 +190,28 @@ describe('DirectoryContactsDialog', () => {
     expect(within(second).getByText(/sin cuenta/i)).toBeInTheDocument();
   });
 
+  it.each([
+    [
+      'el mismo contacto, aunque su correo haya cambiado',
+      collaboratorFromContact({ ...RECENT, email: 'otra@example.com' }, 'SIGNER'),
+      'Agregado como firmante',
+    ],
+    [
+      'un participante manual con el mismo correo',
+      { ...emptyWitness(), email: ' LUCIA@example.com ' },
+      'Agregado como testigo',
+    ],
+  ])('no permite agregar dos veces: %s', async (_case, added, label) => {
+    renderDialog(true, [added]);
+
+    const [first] = await waitFor(recentItems);
+
+    expect(within(first).getByText(label)).toBeInTheDocument();
+    expect(within(first).queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('sin coincidencias muestra el estado vacío', async () => {
-    mockDirectory([]);
+    mockContacts([]);
     const user = userEvent.setup();
     renderDialog();
 
@@ -196,7 +221,7 @@ describe('DirectoryContactsDialog', () => {
   });
 
   it('si la búsqueda falla, lo dice dentro del modal', async () => {
-    mockDirectory(new Error('500'));
+    mockContacts(new Error('500'));
     const user = userEvent.setup();
     renderDialog();
     await waitFor(recentItems);
@@ -204,7 +229,7 @@ describe('DirectoryContactsDialog', () => {
     await user.type(searchbox(), 'ana');
 
     expect(
-      await screen.findByText(/no pudimos consultar el directorio/i),
+      await screen.findByText(/no pudimos consultar tus contactos/i),
     ).toBeInTheDocument();
   });
 

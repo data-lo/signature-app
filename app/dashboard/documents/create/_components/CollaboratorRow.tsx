@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { isSelfSigner, type CollaboratorFormValues } from '../_schemas';
+import { isContactCollaborator, isSelfSigner, type CollaboratorFormValues } from '../_schemas';
 import CollaboratorAvatar from './CollaboratorAvatar';
 import type { DragHandleProps } from './SortableCollaboratorItem';
 
@@ -37,7 +37,7 @@ export default function CollaboratorRow({ participant, orderIndex, signerIndex, 
         <div className="flex flex-wrap items-center gap-2">
           <span className="break-words text-sm font-semibold text-foreground">{fullName}</span>
           {isSelf && <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{t('you')}</span>}
-          {participant.source === 'DIRECTORY' && <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{t('directory')}</span>}
+          {isContactCollaborator(participant) && <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{t('contacts')}</span>}
         </div>
         <p className="mt-0.5 break-all text-sm text-muted-foreground">{participant.email}</p>
       </div>

@@ -4,12 +4,13 @@ import {
   toCollaboratorPayloads,
 } from './collaborator-payload.mapper';
 import {
-  collaboratorFromDirectoryContact,
+  collaboratorFromContact,
   emptySigner,
   emptyWitness,
   type CollaboratorFormValues,
   type SignerFormValues,
 } from '../_schemas';
+import type { Contact } from '../_requests';
 import type {
   CollaboratorPayload,
   ManualCollaboratorPayload,
@@ -98,18 +99,18 @@ describe('toCollaboratorPayload', () => {
       },
     );
 
-    it('también viaja para un firmante del Directorio', () => {
+    it('también viaja para un firmante de contactos', () => {
       const payload = toCollaboratorPayload(
         {
           ...withTaxId('PEAJ800101ABC'),
-          source: 'DIRECTORY',
-          linkedUserId: 'user-1',
+          source: 'CONTACTS',
+          contactId: 'contact-1',
         } as CollaboratorFormValues,
         'ADVANCED',
       );
 
       expect(payload).toMatchObject({
-        source: 'DIRECTORY',
+        source: 'CONTACTS',
         signerTaxId: 'PEAJ800101ABC',
       });
     });
@@ -208,20 +209,19 @@ describe('toCollaboratorPayloads', () => {
 });
 
 /**
- * Historia "Enviar colaboradores desde Directorio mediante usuario vinculado al crear un
- * documento": el payload distingue el origen con `source`.
+ * El payload distingue el origen con `source` y lleva sólo la identidad que le corresponde.
  */
 describe('toCollaboratorPayload · origen', () => {
   const ANA = {
+    id: 'contact-ana',
     firstName: 'Ana',
     lastName: 'García',
     email: 'ana@example.com',
-    linkedUserId: 'user-ana',
   };
 
-  it('un firmante manual manda sus datos, source MANUAL y addToDirectory', () => {
+  it('un firmante manual manda sus datos, source MANUAL y addToContacts', () => {
     const payload = toCollaboratorPayload(
-      signer({ addToDirectory: true }),
+      signer({ addToContacts: true }),
       'SIMPLE',
     );
 
@@ -230,21 +230,21 @@ describe('toCollaboratorPayload · origen', () => {
       firstName: 'Juan',
       lastName: 'Pérez',
       email: 'juan.perez@mail.com',
-      addToDirectory: true,
+      addToContacts: true,
     });
   });
 
-  it('sin la casilla tocada, un manual manda addToDirectory en false, no lo omite', () => {
+  it('sin la casilla tocada, un manual manda addToContacts en false, no lo omite', () => {
     const withoutFlag = signer();
-    delete withoutFlag.addToDirectory;
+    delete withoutFlag.addToContacts;
     const payload = manual(toCollaboratorPayload(withoutFlag, 'SIMPLE'));
 
-    expect(payload.addToDirectory).toBe(false);
+    expect(payload.addToContacts).toBe(false);
   });
 
-  it('un firmante del Directorio manda sólo linkedUserId y los datos de su firma', () => {
-    const fromDirectory = {
-      ...(collaboratorFromDirectoryContact(ANA, 'SIGNER') as SignerFormValues),
+  it('un firmante de contactos manda sólo contactId y los datos de su firma', () => {
+    const fromContacts = {
+      ...(collaboratorFromContact(ANA, 'SIGNER') as SignerFormValues),
       signatures: [
         {
           id: 'sig-1',
@@ -257,11 +257,11 @@ describe('toCollaboratorPayload · origen', () => {
       ],
     };
 
-    const payload = toCollaboratorPayload(fromDirectory, 'ADVANCED', 3, false);
+    const payload = toCollaboratorPayload(fromContacts, 'ADVANCED', 3, false);
 
     expect(payload).toEqual({
-      source: 'DIRECTORY',
-      linkedUserId: 'user-ana',
+      source: 'CONTACTS',
+      contactId: 'contact-ana',
       collaboratorType: 'SIGNER',
       signatures: [
         {
@@ -278,41 +278,39 @@ describe('toCollaboratorPayload · origen', () => {
     });
   });
 
-  it('un testigo del Directorio no manda nombre, apellido, correo, taxId ni addToDirectory', () => {
+  it('un testigo de contactos no manda nombre, apellido, correo, taxId ni addToContacts', () => {
     const payload = toCollaboratorPayload(
-      collaboratorFromDirectoryContact(ANA, 'WITNESS'),
+      collaboratorFromContact(ANA, 'WITNESS'),
       'SIMPLE',
       1,
     );
 
     expect(payload).toEqual({
-      source: 'DIRECTORY',
-      linkedUserId: 'user-ana',
+      source: 'CONTACTS',
+      contactId: 'contact-ana',
       collaboratorType: 'WITNESS',
       orderIndex: 1,
     });
   });
 
-  it('un contacto del Directorio sin usuario vinculado viaja como MANUAL con sus datos', () => {
+  it('un contacto sin cuenta conserva el origen CONTACTS', () => {
+    const external: Contact = { ...ANA, linkedUserId: null };
     const payload = toCollaboratorPayload(
-      collaboratorFromDirectoryContact(
-        { ...ANA, linkedUserId: null },
-        'WITNESS',
-      ),
+      collaboratorFromContact(external, 'WITNESS'),
       'SIMPLE',
     );
 
-    expect(payload).toMatchObject({
-      source: 'MANUAL',
-      firstName: 'Ana',
-      email: 'ana@example.com',
-      addToDirectory: false,
+    expect(payload).toEqual({
+      source: 'CONTACTS',
+      contactId: 'contact-ana',
+      collaboratorType: 'WITNESS',
+      orderIndex: 0,
     });
   });
 
-  it('en firma SIMPLE, un firmante del Directorio también lleva 2FA forzado', () => {
+  it('en firma SIMPLE, un firmante de contactos también lleva 2FA forzado', () => {
     const payload = toCollaboratorPayload(
-      collaboratorFromDirectoryContact(ANA, 'SIGNER'),
+      collaboratorFromContact(ANA, 'SIGNER'),
       'SIMPLE',
       0,
       false,
