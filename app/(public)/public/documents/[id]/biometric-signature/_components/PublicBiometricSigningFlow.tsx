@@ -1,5 +1,9 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { GEOLOCATION_UNKNOWN_REASON } from '@/lib/hooks/geolocation-error-messages';
+import { translate } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -19,8 +23,7 @@ import {
 import GuestAccessCodeStep from './GuestAccessCodeStep';
 import SigningDocumentWorkspace from '@/app/(public)/_signing/SigningDocumentWorkspace';
 
-const EXPIRED_ACCESS_NOTICE =
-  'Tu acceso venció. Solicita un nuevo código para continuar con la firma.';
+const EXPIRED_ACCESS_NOTICE: MessageKey = 'publicSigning.guest.accessExpired';
 
 interface PublicBiometricSigningFlowProps {
   documentId: string;
@@ -52,6 +55,7 @@ export default function PublicBiometricSigningFlow({
   onSigned,
   onError,
 }: PublicBiometricSigningFlowProps) {
+  const t = useTranslations('publicSigning');
   const { access, loaded, save, clear } = useGuestAccess(documentId);
   const [notice, setNotice] = useState<string | null>(null);
   const [geoBlockedReason, setGeoBlockedReason] = useState<string | null>(null);
@@ -71,17 +75,17 @@ export default function PublicBiometricSigningFlow({
   useEffect(() => {
     if (!accessExpired) return;
     clear();
-    setNotice(EXPIRED_ACCESS_NOTICE);
+    setNotice(translate(EXPIRED_ACCESS_NOTICE));
   }, [accessExpired, clear]);
 
   async function handleStart() {
     const { coords, error } = await requestLocation();
     if (error || !coords) {
-      const reason = error
-        ? GEOLOCATION_ERROR_MESSAGES[error]
-        : 'no se pudo determinar tu ubicación';
+      const reason = translate(
+        error ? GEOLOCATION_ERROR_MESSAGES[error] : GEOLOCATION_UNKNOWN_REASON,
+      );
       setGeoBlockedReason(reason);
-      toast.error(`No se puede firmar sin tu ubicación: ${reason}.`);
+      toast.error(translate('common.geolocation.cannotSign', { reason }));
       return;
     }
     setGeoBlockedReason(null);
@@ -117,13 +121,11 @@ export default function PublicBiometricSigningFlow({
       return (
         <Card className="mx-auto w-full max-w-md">
           <CardHeader>
-            <CardTitle>Enlace inválido</CardTitle>
+            <CardTitle>{t('guest.invalidLink')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              Abre esta página desde el enlace del correo de invitación. Si
-              vienes de la verificación, regresa a la pestaña en la que la
-              iniciaste.
+              {t('guest.invalidLinkDescription')}
             </p>
           </CardContent>
         </Card>
@@ -133,7 +135,7 @@ export default function PublicBiometricSigningFlow({
     return (
       <Card className="mx-auto w-full max-w-md">
         <CardHeader>
-          <CardTitle>Firma con biometría</CardTitle>
+          <CardTitle>{t('guest.biometricTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <GuestAccessCodeStep
@@ -158,7 +160,7 @@ export default function PublicBiometricSigningFlow({
         className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        Cargando documento...
+        {t('loadingDocument')}
       </p>
     );
   }
@@ -169,7 +171,7 @@ export default function PublicBiometricSigningFlow({
       <Card className="mx-auto w-full max-w-md">
         <CardContent className="pt-6">
           <ErrorAlert message={<>
-            No se pudo cargar el documento de esta invitación.
+            {t('guest.documentError')}
           </>} />
         </CardContent>
       </Card>
@@ -200,15 +202,14 @@ export default function PublicBiometricSigningFlow({
             />
           ) : (
             <p className="text-sm text-muted-foreground">
-              Este documento no tiene una firma pendiente para ti en este
-              momento.
+              {t('errors.SIGNING_NOT_AVAILABLE')}
             </p>
           )}
           {signed && (
             <p className="text-sm text-muted-foreground">
               {session?.documentCompleted
-                ? 'El documento quedó firmado por todos. Puedes cerrar esta página.'
-                : 'Avisaremos a los demás firmantes. Puedes cerrar esta página.'}
+                ? t('completed.all')
+                : t('completed.others')}
             </p>
           )}
         </CardContent>

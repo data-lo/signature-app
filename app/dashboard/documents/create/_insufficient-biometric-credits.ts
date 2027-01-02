@@ -1,3 +1,4 @@
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
 import { AxiosError } from 'axios';
 
 /** Código estable con el que el backend responde el 402 por falta de créditos biométricos. */
@@ -5,12 +6,12 @@ export const INSUFFICIENT_BIOMETRIC_CREDITS_CODE =
   'INSUFFICIENT_BIOMETRIC_CREDITS';
 
 /** Título del aviso, el mismo texto que el `message` del backend. */
-export const INSUFFICIENT_BIOMETRIC_CREDITS_TITLE =
-  'Saldo insuficiente para firmas biométricas.';
+export const INSUFFICIENT_BIOMETRIC_CREDITS_TITLE: MessageKey =
+  'documentCreate.insufficientCredits.title';
 
 /** Qué se puede hacer para enviar el documento. */
-export const INSUFFICIENT_BIOMETRIC_CREDITS_HINT =
-  'Quita firmantes biométricos, cambia el tipo de firma o compra más créditos. Tu documento y su configuración se conservan.';
+export const INSUFFICIENT_BIOMETRIC_CREDITS_HINT: MessageKey =
+  'documentCreate.insufficientCredits.hint';
 
 /** Números del 402 biométrico; `null` si el backend no los mandó. */
 export interface InsufficientBiometricCredits {
@@ -67,6 +68,7 @@ export function getInsufficientBiometricCredits(
  * Frase con lo que falta, con el plural correcto.
  *
  * @param credits - Créditos requeridos y disponibles.
+ * @param t - Traductor con el que se resuelven los textos; por omisión, el global (`translate`).
  * @returns La frase; una genérica si el backend no mandó los números.
  *
  * @example
@@ -77,18 +79,14 @@ export function getInsufficientBiometricCredits(
  * // 'Necesitas 1 crédito y tienes 0 disponibles.'
  * ```
  */
-export function insufficientBiometricCreditsMessage({
-  required,
-  available,
-}: InsufficientBiometricCredits): string {
+export function insufficientBiometricCreditsMessage(
+  { required, available }: InsufficientBiometricCredits,
+  t: Translate = translate,
+): string {
   if (required === null || available === null) {
-    return 'No tienes créditos biométricos suficientes para todos los firmantes biométricos.';
+    return t('documentCreate.insufficientCredits.unknown');
   }
-
-  const requiredLabel = required === 1 ? '1 crédito' : `${required} créditos`;
-  const availableLabel =
-    available === 1 ? '1 disponible' : `${available} disponibles`;
-  return `Necesitas ${requiredLabel} y tienes ${availableLabel}.`;
+  return t('documentCreate.insufficientCredits.detail', { required, available });
 }
 
 /**

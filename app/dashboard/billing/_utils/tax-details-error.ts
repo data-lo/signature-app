@@ -1,22 +1,22 @@
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { isAxiosError } from 'axios';
 
 import type { TaxDetailsField } from '../_schemas';
 
 /** Error genérico al guardar, cuando el backend no da un motivo que se pueda mostrar. */
-export const TAX_DETAILS_SAVE_ERROR_MESSAGE =
-  'No pudimos guardar tus datos fiscales. Intenta de nuevo en un momento.';
+export const TAX_DETAILS_SAVE_ERROR_MESSAGE: MessageKey =
+  'billing.errors.save';
 
 /** Mensaje cuando un `POST` choca con datos que ya existían (otro miembro los capturó). */
-export const TAX_DETAILS_CONFLICT_MESSAGE =
-  'Esta cuenta ya tiene datos fiscales registrados. Recargamos la información para que puedas editarla.';
+export const TAX_DETAILS_CONFLICT_MESSAGE: MessageKey =
+  'billing.errors.conflict';
 
 /** Mensaje cuando un `PUT` ya no encuentra los datos (se borraron entre la carga y el guardado). */
-export const TAX_DETAILS_GONE_MESSAGE =
-  'Los datos fiscales de esta cuenta ya no existen. Recargamos la pantalla para que puedas capturarlos.';
+export const TAX_DETAILS_GONE_MESSAGE: MessageKey = 'billing.errors.gone';
 
 /** Mensaje cuando el backend responde 403 al guardar. */
-export const TAX_DETAILS_FORBIDDEN_MESSAGE =
-  'No tienes permiso para modificar los datos fiscales de esta cuenta.';
+export const TAX_DETAILS_FORBIDDEN_MESSAGE: MessageKey =
+  'billing.errors.forbiddenUpdate';
 
 /**
  * Qué campo menciona cada mensaje del backend. Se revisan en orden: "uso de CFDI … régimen fiscal
@@ -91,13 +91,13 @@ export function resolveTaxDetailsSaveError(
   const status = isAxiosError(error) ? (error.response?.status ?? null) : null;
 
   if (status === 409) {
-    return { status, fieldErrors: {}, message: TAX_DETAILS_CONFLICT_MESSAGE };
+    return { status, fieldErrors: {}, message: translate(TAX_DETAILS_CONFLICT_MESSAGE) };
   }
   if (status === 404) {
-    return { status, fieldErrors: {}, message: TAX_DETAILS_GONE_MESSAGE };
+    return { status, fieldErrors: {}, message: translate(TAX_DETAILS_GONE_MESSAGE) };
   }
   if (status === 403) {
-    return { status, fieldErrors: {}, message: TAX_DETAILS_FORBIDDEN_MESSAGE };
+    return { status, fieldErrors: {}, message: translate(TAX_DETAILS_FORBIDDEN_MESSAGE) };
   }
 
   const messages = readBackendMessages(error);
@@ -105,7 +105,7 @@ export function resolveTaxDetailsSaveError(
     return {
       status,
       fieldErrors: {},
-      message: TAX_DETAILS_SAVE_ERROR_MESSAGE,
+      message: translate(TAX_DETAILS_SAVE_ERROR_MESSAGE),
     };
   }
 
@@ -126,7 +126,6 @@ export function resolveTaxDetailsSaveError(
     status,
     fieldErrors,
     message:
-      unmatched[0] ??
-      'Revisa los campos marcados: el servicio rechazó algunos datos.',
+      unmatched[0] ?? translate('billing.errors.checkFields'),
   };
 }

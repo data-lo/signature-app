@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +25,7 @@ import {
   type SaveOrganizationRoleFormValues,
 } from '../_schemas';
 import PermissionCheckboxList from './PermissionCheckboxList';
+import { ROLE_DIALOG_CLASSES } from './role-dialog-layout';
 
 interface CreateOrganizationRoleModalProps {
   organizationId: string;
@@ -35,6 +37,8 @@ export default function CreateOrganizationRoleModal({
   organizationId,
   availablePermissions,
 }: CreateOrganizationRoleModalProps) {
+  const t = useTranslations('organization.roles');
+  const tc = useTranslations('common.actions');
   const [open, setOpen] = useState(false);
   const createRoleMutation = useCreateOrganizationRole(organizationId);
 
@@ -67,54 +71,55 @@ export default function CreateOrganizationRoleModal({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button />}>
         <Plus className="size-4" />
-        Crear rol
+        {t('create')}
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Crear rol personalizado</DialogTitle>
+      <DialogContent className={ROLE_DIALOG_CLASSES.content}>
+        <DialogHeader className={ROLE_DIALOG_CLASSES.header}>
+          <DialogTitle>{t('createTitle')}</DialogTitle>
           <DialogDescription>
-            Nombra el rol y elige los permisos que otorga dentro de tu
-            organización.
+            {t('createDescription')}
           </DialogDescription>
         </DialogHeader>
 
-        <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <FieldGroup>
-            <TextField
-              id="role-name"
-              label="Nombre"
-              placeholder="Aprobador"
-              error={errors.name}
-              {...register('name')}
-            />
-
-            <Field>
-              <FieldLabel>Permisos</FieldLabel>
-              <Controller
-                control={control}
-                name="permissionKeys"
-                render={({ field }) => (
-                  <PermissionCheckboxList
-                    availablePermissions={availablePermissions}
-                    selectedKeys={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
+        <Form onSubmit={handleSubmit(onSubmit)} className={ROLE_DIALOG_CLASSES.form}>
+          <div data-slot="role-dialog-body" className={ROLE_DIALOG_CLASSES.body}>
+            <FieldGroup>
+              <TextField
+                id="role-name"
+                label={t('name')}
+                placeholder={t('namePlaceholder')}
+                error={errors.name}
+                {...register('name')}
               />
-            </Field>
-          </FieldGroup>
 
-          <DialogFooter>
+              <Field>
+                <FieldLabel>{t('permissions')}</FieldLabel>
+                <Controller
+                  control={control}
+                  name="permissionKeys"
+                  render={({ field }) => (
+                    <PermissionCheckboxList
+                      availablePermissions={availablePermissions}
+                      selectedKeys={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+              </Field>
+            </FieldGroup>
+          </div>
+
+          <DialogFooter className={ROLE_DIALOG_CLASSES.footer}>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => handleOpenChange(false)}
               disabled={createRoleMutation.isPending}
             >
-              Cancelar
+              {tc('cancel')}
             </Button>
-            <Button type="submit" disabled={!isValid || createRoleMutation.isPending}>
-              {createRoleMutation.isPending ? 'Creando...' : 'Crear'}
+            <Button isLoading={createRoleMutation.isPending} loadingText={t('creating')} type="submit" disabled={!isValid}>
+              {t('createAction')}
             </Button>
           </DialogFooter>
         </Form>

@@ -45,34 +45,32 @@ interface CollaboratorPayloadBase {
 }
 
 /**
- * Colaborador elegido del Directorio con usuario vinculado: sólo viaja `linkedUserId`. Nombre,
- * apellido y correo los resuelve el backend desde ese usuario, y `addToDirectory` no aplica.
+ * Colaborador elegido de contactos, tenga o no cuenta en la plataforma: sólo viaja `contactId`.
+ * Nombre, apellido y correo los resuelve el backend, y `addToContacts` no aplica.
  */
-export interface DirectoryCollaboratorPayload extends CollaboratorPayloadBase {
-  source: 'DIRECTORY';
-  linkedUserId: string;
+export interface ContactCollaboratorPayload extends CollaboratorPayloadBase {
+  source: 'CONTACTS';
+  contactId: string;
 }
 
 /**
- * Colaborador capturado a mano (o elegido del Directorio sin usuario vinculado): viajan sus datos
- * completos y si debe quedar en el Directorio.
+ * Colaborador capturado a mano: viajan sus datos completos y si debe agregarse a contactos.
  */
 export interface ManualCollaboratorPayload extends CollaboratorPayloadBase {
   source: 'MANUAL';
   firstName: string;
   lastName: string;
   email: string;
-  addToDirectory: boolean;
+  addToContacts: boolean;
 }
 
 /**
  * Forma exacta que espera el backend por cada colaborador (campo `collaborators`), diferenciada
- * por `source` (historia "Enviar colaboradores desde Directorio mediante usuario vinculado al
- * crear un documento"). Sin `signatureType`: lo define el documento entero
+ * por `source`. Sin `signatureType`: lo define el documento entero
  * (`DocumentDataPayload.signatureType`).
  */
 export type CollaboratorPayload =
-  DirectoryCollaboratorPayload | ManualCollaboratorPayload;
+  ContactCollaboratorPayload | ManualCollaboratorPayload;
 
 /** Campo `documentData` del multipart (serializado como JSON dentro de un campo de texto). */
 export interface DocumentDataPayload {
@@ -101,6 +99,11 @@ export interface DocumentDataPayload {
    * que no ofrecen la opción.
    */
   isIndexable: boolean;
+  /**
+   * Si los firmantes reciben recordatorios diarios (ver `RemindersEnabledField`). Se manda
+   * siempre, `true` o `false`: el backend sólo acepta booleanos y guarda `false` si falta.
+   */
+  remindersEnabled: boolean;
 }
 
 /**
@@ -140,6 +143,8 @@ export interface CreateDocumentSignaturesInput {
    * porque esta entrada refleja el contrato de la mutación, no la forma del formulario.
    */
   isIndexable: boolean;
+  /** Casilla "Enviar recordatorios diarios a los firmantes" (ver `RemindersEnabledField`). */
+  remindersEnabled: boolean;
   /** Avance de la subida del archivo (ver `UploadProgressCallback`). */
   onUploadProgress?: UploadProgressCallback;
 }

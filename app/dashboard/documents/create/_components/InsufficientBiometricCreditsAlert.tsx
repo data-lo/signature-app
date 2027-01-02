@@ -1,3 +1,5 @@
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { ErrorAlert } from '@/components/ui/error-alert';
@@ -34,26 +36,28 @@ export interface InsufficientBiometricCreditsAlertProps {
 export default function InsufficientBiometricCreditsAlert({
   credits,
 }: InsufficientBiometricCreditsAlertProps) {
+  const t = useTranslations('documentCreate');
+  const tr = useTranslate();
   if (!credits) {
     return null;
   }
 
   return (
     <ErrorAlert
-      title={INSUFFICIENT_BIOMETRIC_CREDITS_TITLE}
+      title={tr(INSUFFICIENT_BIOMETRIC_CREDITS_TITLE)}
       message={
         <>
           <span className="block">
-            {insufficientBiometricCreditsMessage(credits)}
+            {insufficientBiometricCreditsMessage(credits, tr)}
           </span>
-          <span className="block">{INSUFFICIENT_BIOMETRIC_CREDITS_HINT}</span>
+          <span className="block">{tr(INSUFFICIENT_BIOMETRIC_CREDITS_HINT)}</span>
           <Link
             href={BUY_CREDITS_HREF}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-1 inline-block font-medium underline underline-offset-4"
           >
-            Comprar créditos
+            {t('insufficientCredits.buyCredits')}
           </Link>
         </>
       }

@@ -1,3 +1,4 @@
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
 import type { TaxPersonType } from '../_interfaces/tax-details.interface';
 
 /**
@@ -30,6 +31,33 @@ export interface SatInvoiceUsage {
 const NATURAL: TaxPersonType = 'NATURAL_PERSON';
 const LEGAL: TaxPersonType = 'LEGAL_PERSON';
 const BOTH: readonly TaxPersonType[] = [NATURAL, LEGAL];
+
+/** Catálogo del SAT cuya descripción se traduce. */
+export type SatCatalog = 'taxRegimes' | 'invoiceUsages';
+
+/**
+ * Descripción de una clave del SAT en el idioma elegido. El catálogo conserva el texto oficial en
+ * español; las traducciones viven en `billing.satCatalog.<catálogo>.<clave>`.
+ *
+ * @param catalog - Catálogo de la clave: regímenes fiscales o usos de CFDI.
+ * @param code - Clave del catálogo, por ejemplo `'601'` o `'G03'`.
+ * @param t - Traductor; por omisión, el global.
+ * @returns La descripción traducida.
+ *
+ * @throws Nunca lanza: una clave fuera del catálogo devuelve la propia clave de mensaje.
+ *
+ * @example
+ * ```ts
+ * satCatalogDescription('invoiceUsages', 'G03'); // 'Gastos en general' (es) | 'General expenses' (en)
+ * ```
+ */
+export function satCatalogDescription(
+  catalog: SatCatalog,
+  code: string,
+  t: Translate = translate,
+): string {
+  return t(`billing.satCatalog.${catalog}.${code}` as MessageKey);
+}
 
 /** `c_RegimenFiscal`, vigente para CFDI 4.0. */
 export const SAT_TAX_REGIMES: readonly SatTaxRegime[] = [

@@ -1,4 +1,5 @@
-import { BookUser } from 'lucide-react';
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
+import { UsersRound } from 'lucide-react';
 import {
   NAV_GROUPS,
   isRouteWithin,
@@ -7,6 +8,9 @@ import {
 } from './AppSidebar';
 import { DOCUMENTS_SECTIONS } from '@/app/dashboard/documents/_config/sections';
 import type { PermissionKey } from '@/lib/authorization/authorization.types';
+
+/** Texto en español de una clave de navegación, como lo pinta el menú. */
+const tr = (key: string | undefined) => (key ? translate(key as MessageKey) : key);
 
 /**
  * Todos los permisos del catálogo. Las pruebas de contexto —tipo de cuenta y plan— se hacen con
@@ -76,7 +80,7 @@ function visibleItemLabels(
   return (
     visibleNavGroups(NAV_GROUPS, { permissions: ALL_PERMISSIONS, ...options })
       .find((group) => group.key === groupKey)
-      ?.items.map((item) => item.label) ?? []
+      ?.items.map((item) => tr(item.label)) ?? []
   );
 }
 
@@ -93,25 +97,16 @@ describe('visibleNavGroups', () => {
     ).toEqual(['management', 'payments', 'settings', 'organization']);
   });
 
-  /**
-   * Sólo Pagos, que es donde contrata. Ni lo operativo —documentos y firmas— ni la
-   * administración de la organización: la guarda mandaría las dos de vuelta a Planes, y una
-   * entrada de menú que rebota es peor que no estar.
-   *
-   * Organización estuvo visible sin plan; esta prueba fija la regla nueva para que reponer
-   * `availableWithoutPlan` en ese grupo no pase inadvertido.
-   */
-  it('a una organización sin plan sólo le muestra Pagos', () => {
+  it('mantiene visibles los grupos de una organización sin plan', () => {
     expect(
       visibleKeys({ accountType: 'ORGANIZATION', lockedWithoutPlan: true }),
-    ).toEqual(['payments']);
+    ).toEqual(['management', 'payments', 'settings', 'organization']);
   });
 
-  /** Al activar el plan la sección vuelve: es el mismo menú, sin el recorte. */
-  it('al contratar un plan, la organización recupera su sección', () => {
+  it('mantiene los mismos grupos al contratar un plan', () => {
     expect(
       visibleKeys({ accountType: 'ORGANIZATION', lockedWithoutPlan: true }),
-    ).not.toContain('organization');
+    ).toContain('organization');
     expect(
       visibleKeys({ accountType: 'ORGANIZATION', lockedWithoutPlan: false }),
     ).toContain('organization');
@@ -125,8 +120,8 @@ const management = () =>
 describe('sección Gestión', () => {
   it('es el primer grupo, con el rótulo "Gestión", y agrupa Documentos y Directorio en ese orden', () => {
     expect(NAV_GROUPS[0]).toBe(management());
-    expect(management().label).toBe('Gestión');
-    expect(management().items.map((item) => item.label)).toEqual([
+    expect(tr(management().label)).toBe('Gestión');
+    expect(management().items.map((item) => tr(item.label))).toEqual([
       'Documentos',
       'Directorio',
     ]);
@@ -137,8 +132,8 @@ describe('sección Gestión', () => {
     expect(
       NAV_GROUPS.map((group) => [
         group.key,
-        group.label,
-        group.items.map((item) => item.label),
+        tr(group.label),
+        group.items.map((item) => tr(item.label)),
       ]),
     ).toEqual([
       ['management', 'Gestión', ['Documentos', 'Directorio']],
@@ -266,9 +261,9 @@ describe('entrada Directorio', () => {
     const item = management().items[1];
 
     expect(item).toMatchObject({
-      label: 'Directorio',
+      label: 'navigation.directory',
       href: '/dashboard/directory',
-      icon: BookUser,
+      icon: UsersRound,
     });
     expect(item.isActive('/dashboard/directory')).toBe(true);
     expect(item.isActive('/dashboard/documents')).toBe(false);
@@ -284,7 +279,7 @@ describe('grupo de organización', () => {
       permissions: permissions ?? ALL_PERMISSIONS,
     })
       .find((group) => group.key === 'organization')!
-      .items.map((item) => item.label);
+      .items.map((item) => tr(item.label));
   }
 
   /**
@@ -407,14 +402,14 @@ describe('resolveActiveNavItemLabel', () => {
         '/dashboard/personal-documents/identity',
         null,
       ),
-    ).toBe('Identidad y firma');
+    ).toBe('navigation.identity');
     expect(
       resolveActiveNavItemLabel(
         NAV_GROUPS,
         '/dashboard/personal-documents',
         null,
       ),
-    ).toBe('Información personal');
+    ).toBe('navigation.personalInformation');
   });
 
   it('una ruta anidada sin entrada propia enciende a su padre', () => {
@@ -424,14 +419,14 @@ describe('resolveActiveNavItemLabel', () => {
         '/dashboard/documents/create',
         null,
       ),
-    ).toBe('Documentos');
+    ).toBe('navigation.documents');
     expect(
       resolveActiveNavItemLabel(
         NAV_GROUPS,
         '/dashboard/organizations/org-1/members',
         'org-1',
       ),
-    ).toBe('Administrar miembros');
+    ).toBe('navigation.members');
   });
 
   it('devuelve null fuera del menú', () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
@@ -12,16 +13,16 @@ import { organizationQueryKey } from '@/lib/hooks/useOrganization';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 
 /** Confirmación al encender la indexación. */
-export const DOCUMENT_INDEXING_ENABLED_MESSAGE =
-  'Indexación de documentos activada';
+export const DOCUMENT_INDEXING_ENABLED_MESSAGE: MessageKey =
+  'organization.smartSearch.toasts.enabled';
 
 /** Confirmación al apagar la indexación. */
-export const DOCUMENT_INDEXING_DISABLED_MESSAGE =
-  'Indexación de documentos desactivada';
+export const DOCUMENT_INDEXING_DISABLED_MESSAGE: MessageKey =
+  'organization.smartSearch.toasts.disabled';
 
 /** Error genérico cuando el backend no da un motivo que se pueda mostrar. */
-export const DOCUMENT_INDEXING_ERROR_MESSAGE =
-  'No pudimos guardar la configuración de búsqueda inteligente. Intenta de nuevo.';
+export const DOCUMENT_INDEXING_ERROR_MESSAGE: MessageKey =
+  'organization.smartSearch.toasts.error';
 
 /**
  * Guarda el interruptor "Habilitar indexación de documentos" de una organización.
@@ -67,13 +68,17 @@ export function useUpdateDocumentIndexing(organizationId: string) {
         organization.indexDocuments,
       );
       toast.success(
-        organization.indexDocuments
-          ? DOCUMENT_INDEXING_ENABLED_MESSAGE
-          : DOCUMENT_INDEXING_DISABLED_MESSAGE,
+        translate(
+          organization.indexDocuments
+            ? DOCUMENT_INDEXING_ENABLED_MESSAGE
+            : DOCUMENT_INDEXING_DISABLED_MESSAGE,
+        ),
       );
     },
     onError: (error) => {
-      toast.error(getErrorMessage(error, DOCUMENT_INDEXING_ERROR_MESSAGE));
+      toast.error(
+        getErrorMessage(error, translate(DOCUMENT_INDEXING_ERROR_MESSAGE)),
+      );
     },
   });
 }

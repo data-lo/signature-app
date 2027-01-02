@@ -36,8 +36,16 @@ describe('createOrganizationSchema', () => {
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.name).toBe('Acme');
+      expect(result.data.name).toBe('ACME');
       expect(result.data.organizationName).toBe('Acme Corp S.A. de C.V.');
     }
+  });
+
+  it('normaliza el nombre de visualización sin modificar la razón social', () => {
+    const result = createOrganizationSchema.parse({
+      name: '  compañía ñandú  ',
+      organizationName: 'Compañía Ñandú S.A.',
+    });
+    expect(result).toEqual({ name: 'COMPAÑÍA ÑANDÚ', organizationName: 'Compañía Ñandú S.A.' });
   });
 });

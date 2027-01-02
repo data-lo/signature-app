@@ -1,15 +1,21 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import { BiometricSignatureStatus } from '@/lib/enums/document';
 import type { BiometricSignatureSession } from '@/lib/biometric-signature';
 import BiometricSignaturePanel, {
-  BIOMETRIC_LINK_EXPIRED_MESSAGE,
-  BIOMETRIC_LINK_RENEWED_MESSAGE,
-  BIOMETRIC_VALIDATION_FAILED_MESSAGE,
+  BIOMETRIC_LINK_EXPIRED_MESSAGE as BIOMETRIC_LINK_EXPIRED_MESSAGE_KEY,
+  BIOMETRIC_LINK_RENEWED_MESSAGE as BIOMETRIC_LINK_RENEWED_MESSAGE_KEY,
+  BIOMETRIC_VALIDATION_FAILED_MESSAGE as BIOMETRIC_VALIDATION_FAILED_MESSAGE_KEY,
   isLinkExpiredByTime,
   toBiometricSignatureViewKind,
   type BiometricSigningProps,
 } from './BiometricSignaturePanel';
+
+
+const BIOMETRIC_LINK_EXPIRED_MESSAGE = translate(BIOMETRIC_LINK_EXPIRED_MESSAGE_KEY);
+const BIOMETRIC_LINK_RENEWED_MESSAGE = translate(BIOMETRIC_LINK_RENEWED_MESSAGE_KEY);
+const BIOMETRIC_VALIDATION_FAILED_MESSAGE = translate(BIOMETRIC_VALIDATION_FAILED_MESSAGE_KEY);
 
 function session(
   overrides: Partial<BiometricSignatureSession> = {},
@@ -80,6 +86,17 @@ describe('BiometricSignaturePanel', () => {
     await userEvent.click(button);
 
     expect(props.onStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('en el flujo guiado muestra Firmar con el icono de firma', async () => {
+    const user = userEvent.setup();
+    const onStart = jest.fn();
+    render(<BiometricSignaturePanel session={null} isLoading={false} geoBlockedReason={null} isRequestingLocation={false} isStarting={false} onStart={onStart} verificationScope="identity" signatureButton />);
+    const button = screen.getByRole('button', { name: 'Firmar' });
+    expect(button.querySelector('.lucide-signature')).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: /acepto/i }));
+    await user.click(button);
+    expect(onStart).toHaveBeenCalledTimes(1);
   });
 
   it('explica qué se compara según el tipo de firmante', () => {

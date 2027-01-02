@@ -1,11 +1,13 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ExternalLink, Loader2, PenLine, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Loader2, Signature, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SignaturePad, {
   type SignaturePadHandle,
@@ -76,6 +78,7 @@ export default function SessionSimpleSignatureFlow({
   onSuccess,
   onError,
 }: SignatureFlowProps) {
+  const t = useTranslations('publicSigning');
   const details = session.sessionDetails;
   const credential = details?.credentialStatus ?? null;
   const needsSignatureImage =
@@ -111,7 +114,7 @@ export default function SessionSimpleSignatureFlow({
     onSuccess: ({ url }) => window.location.assign(url),
     onError: (error) =>
       toast.error(
-        signingErrorMessage(error, 'No se pudo iniciar la verificación.'),
+        signingErrorMessage(error, t('errors.verificationStartFailed')),
       ),
   });
   const sign = useMutation({
@@ -128,7 +131,7 @@ export default function SessionSimpleSignatureFlow({
     if (needsSignatureImage) {
       signatureImage = (await padRef.current?.toPngBlob()) ?? undefined;
       if (!signatureImage) {
-        toast.error('Dibuja tu firma antes de firmar.');
+        toast.error(t('simple.drawFirst'));
         return;
       }
     }
@@ -145,7 +148,7 @@ export default function SessionSimpleSignatureFlow({
         },
         onError: (error) => {
           toast.error(
-            signingErrorMessage(error, 'No se pudo registrar la firma.'),
+            signingErrorMessage(error, t('errors.signFailed')),
           );
           // La identidad cambió desde que se cargó la sesión: se vuelve a su paso.
           if (signingErrorCode(error)?.startsWith('IDENTITY_')) {
@@ -176,10 +179,10 @@ export default function SessionSimpleSignatureFlow({
   }
 
   if (documentQuery.isLoading)
-    return <SigningPending text="Cargando documento..." />;
+    return <SigningPending text={t('loadingDocument')} />;
   if (!documentQuery.data) {
     return (
-      <SigningDocumentError onRetry={() => void documentQuery.refetch()} />
+      <SigningDocumentError retrying={documentQuery.isFetching} onRetry={() => void documentQuery.refetch()} />
     );
   }
 
@@ -195,42 +198,40 @@ export default function SessionSimpleSignatureFlow({
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-xs text-emerald-700 dark:text-emerald-400">
-            Correo e identidad confirmados.
+            {t('simple.emailAndIdentityConfirmed')}
           </p>
           {needsSignatureImage && (
             <div className="flex flex-col gap-2">
               <p className="text-sm text-muted-foreground">
-                Dibuja tu firma. Se usará en este documento.
+                {t('simple.drawHint')}
               </p>
               <SignaturePad
                 ref={padRef}
                 height={160}
                 disabled={signing}
                 onStrokeChange={setHasStroke}
-                ariaLabel="Área para dibujar tu firma"
+                ariaLabel={t('simple.padLabel')}
               />
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
                 disabled={signing || !hasStroke}
                 onClick={() => padRef.current?.clear()}
               >
-                Borrar firma
+                {t('simple.clear')}
               </Button>
             </div>
           )}
           <Button
+            fitLabel
+            isLoading={signing}
+            loadingText={t('signing')}
             type="button"
-            disabled={signing || (needsSignatureImage && !hasStroke)}
+            disabled={(needsSignatureImage && !hasStroke)}
             onClick={() => void handleSign()}
           >
-            {signing ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <PenLine className="size-4" aria-hidden />
-            )}
-            {signing ? 'Firmando...' : 'Firmar documento'}
+            <Signature aria-hidden />
+            {t('signDocument')}
           </Button>
         </CardContent>
       </Card>
@@ -263,6 +264,8 @@ function IdentityVerificationStep({
   starting: boolean;
   onStart: () => void;
 }) {
+  const t = useTranslations('publicSigning');
+  const tr = useTranslate();
   const rejected =
     identity?.errorCode === 'IDENTITY_VERIFICATION_REJECTED' ||
     legacyCredential === SigningCredentialStatus.IdentityVerificationFailed ||
@@ -280,20 +283,18 @@ function IdentityVerificationStep({
     body = (
       <ErrorAlert message={<>
         {
-          SIGNING_ERROR_MESSAGES[
+          tr(SIGNING_ERROR_MESSAGES[
             mismatch
               ? 'IDENTITY_DATA_MISMATCH'
               : 'IDENTITY_VERIFICATION_REJECTED'
-          ]
+          ])
         }
       </>} />
     );
   } else if (inReview) {
     body = (
       <p role="status" className="text-sm text-muted-foreground">
-        Tu verificación de identidad está en revisión. Esta página se
-        actualizará sola cuando termine; también puedes volver a abrir tu
-        invitación más tarde.
+        {t('identity.inReview')}
       </p>
     );
   } else if (inProgress) {
@@ -304,16 +305,16 @@ function IdentityVerificationStep({
           className="flex items-center gap-2 text-sm text-muted-foreground"
         >
           <Loader2 className="size-4 animate-spin" aria-hidden />
-          Esperando el resultado de tu verificación de identidad...
+          {t('identity.waiting')}
         </p>
         {identity?.resumeUrl && (
-          <a
+          <ButtonLink
             href={identity.resumeUrl}
-            className={buttonVariants({ variant: 'outline' })}
+            variant="secondary"
           >
             <ExternalLink className="size-4" aria-hidden />
-            Continuar verificación
-          </a>
+            {t('identity.resume')}
+          </ButtonLink>
         )}
       </>
     );
@@ -322,18 +323,11 @@ function IdentityVerificationStep({
       <>
         <p className="text-sm text-muted-foreground">
           {identity?.status === 'EXPIRED'
-            ? 'Tu verificación anterior no se completó a tiempo. Vuelve a intentarlo: '
-            : 'Antes de firmar '}
-          confirmaremos tu identidad con una identificación oficial y una prueba
-          de vida. Al terminar volverás a esta página.
+            ? t('identity.expiredIntro')
+            : t('identity.intro')}
         </p>
-        <Button type="button" disabled={starting} onClick={onStart}>
-          {starting ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : (
-            <ShieldCheck className="size-4" aria-hidden />
-          )}
-          Verificar identidad
+        <Button isLoading={starting} type="button" onClick={onStart}>
+          <ShieldCheck aria-hidden />{t('identity.verify')}
         </Button>
       </>
     );
@@ -342,11 +336,11 @@ function IdentityVerificationStep({
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader>
-        <CardTitle>Verifica tu identidad</CardTitle>
+        <CardTitle>{t('identity.title')}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="text-xs text-emerald-700 dark:text-emerald-400">
-          Correo confirmado.
+          {t('emailConfirmed')}
         </p>
         {body}
       </CardContent>

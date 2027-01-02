@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import EmailRequestStep from './EmailRequestStep';
 import SecurityCodeStep from './SecurityCodeStep';
 import NewPasswordStep from './NewPasswordStep';
@@ -16,6 +17,7 @@ type Step = 'email' | 'otp' | 'reset';
  * pública) y no necesita puentear estado entre páginas vía localStorage.
  */
 export default function ForgotPasswordWizard() {
+  const t = useTranslations('auth.forgotPassword');
   const router = useRouter();
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
@@ -50,7 +52,7 @@ export default function ForgotPasswordWizard() {
       )}
       <p className="mt-8 text-center text-base text-[#68717c]">
         <Link href="/login" className="text-[#3a5895] underline-offset-2 hover:text-[#2a407a] hover:underline focus-visible:underline">
-          Volver a iniciar sesión
+          {t('backToLogin')}
         </Link>
       </p>
     </div>

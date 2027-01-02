@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
@@ -7,12 +8,10 @@ import { getErrorMessage } from '@/lib/error-handler';
 import { archiveDocumentRequest } from '../_requests';
 
 /** Lo que se le dice a quien el backend no deja archivar. Dice qué hacer, no qué falló por dentro. */
-export const ARCHIVE_FORBIDDEN_MESSAGE =
-  'No tienes permiso para archivar este documento. Si lo necesitas, pide a un administrador de la organización que revise tu rol.';
+export const ARCHIVE_FORBIDDEN_MESSAGE = 'documents.archive.forbidden';
 
 /** Mensaje genérico cuando el backend no manda uno propio. */
-export const ARCHIVE_GENERIC_ERROR_MESSAGE =
-  'Ocurrió un error al archivar el documento. Intenta de nuevo.';
+export const ARCHIVE_GENERIC_ERROR_MESSAGE = 'documents.archive.error';
 
 /**
  * Traduce el rechazo de `POST /document/:id/archive` al mensaje que ve el usuario.
@@ -32,10 +31,10 @@ export const ARCHIVE_GENERIC_ERROR_MESSAGE =
  */
 export function archiveErrorMessage(error: unknown): string {
   if (isAxiosError(error) && error.response?.status === 403) {
-    return ARCHIVE_FORBIDDEN_MESSAGE;
+    return translate(ARCHIVE_FORBIDDEN_MESSAGE);
   }
 
-  return getErrorMessage(error, ARCHIVE_GENERIC_ERROR_MESSAGE);
+  return getErrorMessage(error, translate(ARCHIVE_GENERIC_ERROR_MESSAGE));
 }
 
 /**
@@ -61,7 +60,7 @@ export function useArchiveCompletedDocument() {
     mutationFn: (documentId: string) => archiveDocumentRequest(documentId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['documents'] });
-      toast.success('Documento archivado');
+      toast.success(translate('documents.archive.success'));
     },
     onError: (error) => {
       toast.error(archiveErrorMessage(error));

@@ -61,3 +61,75 @@ if (typeof Element !== 'undefined') {
 if (typeof document !== 'undefined') {
   document.elementFromPoint ??= () => null;
 }
+
+/**
+ * Los componentes traducen con `useTranslations`, que exige un `NextIntlClientProvider` arriba.
+ * En vez de envolver a mano cada `render` de las ~200 suites, `render` y `renderHook` de Testing
+ * Library se doblan aquí para montar siempre el provider en español —el idioma por omisión—, y
+ * componerlo con el `wrapper` que la prueba ya pase (QueryClient, etc.). Así las aserciones por
+ * texto siguen comprobando los mensajes reales de `messages/es`.
+ *
+ * Una prueba que quiera otro idioma envuelve su árbol con su propio `NextIntlClientProvider`: el
+ * más interno gana.
+ */
+jest.mock('@testing-library/react', () => {
+  const actual = jest.requireActual('@testing-library/react');
+  const React = jest.requireActual('react');
+  const { NextIntlClientProvider } = jest.requireActual('next-intl');
+  const { MESSAGES } = jest.requireActual('@/i18n/messages');
+
+  type WrapperProps = { children: React.ReactNode };
+  type Options = { wrapper?: React.ComponentType<WrapperProps> } & Record<string, unknown>;
+
+  const withIntl = (options: Options = {}) => {
+    const Inner = options.wrapper;
+    const Wrapper = ({ children }: WrapperProps) =>
+      React.createElement(
+        NextIntlClientProvider,
+        { locale: 'es', messages: MESSAGES.es, timeZone: 'America/Mexico_City' },
+        Inner ? React.createElement(Inner, null, children) : children,
+      );
+    return { ...options, wrapper: Wrapper };
+  };
+
+  return {
+    ...actual,
+    render: (ui: React.ReactElement, options?: Options) =>
+      actual.render(ui, withIntl(options)),
+    renderHook: (callback: (props: unknown) => unknown, options?: Options) =>
+      actual.renderHook(callback, withIntl(options)),
+  };
+});
+
+/**
+ * El código fuera de React (callbacks de React Query, `getErrorMessage`) traduce con el traductor
+ * global que en la aplicación registra `TranslatorBridge`. En las pruebas no hay puente montado,
+ * así que se registra aquí el traductor en español.
+ */
+{
+  const { createTranslator } = jest.requireActual('next-intl');
+  const { MESSAGES } = jest.requireActual('@/i18n/messages');
+  const { setGlobalTranslator } = jest.requireActual('@/lib/i18n/global-translator');
+  setGlobalTranslator(createTranslator({ locale: 'es', messages: MESSAGES.es }), 'es');
+}
+
+/**
+ * Los componentes de servidor y las acciones de servidor traducen con `getTranslations` de
+ * `next-intl/server`, que fuera de Next lanza ("not supported in Client Components"). En las
+ * pruebas se resuelve contra los mensajes en español, igual que el resto.
+ */
+jest.mock('next-intl/server', () => {
+  const { createTranslator } = jest.requireActual('next-intl');
+  const { MESSAGES } = jest.requireActual('@/i18n/messages');
+  const translatorFor = (namespace?: string | { namespace?: string }) =>
+    createTranslator({
+      locale: 'es',
+      messages: MESSAGES.es,
+      namespace: typeof namespace === 'string' ? namespace : namespace?.namespace,
+    });
+  return {
+    getTranslations: async (namespace?: string | { namespace?: string }) =>
+      translatorFor(namespace),
+    getLocale: async () => 'es',
+  };
+});

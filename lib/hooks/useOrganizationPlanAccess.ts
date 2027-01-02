@@ -8,7 +8,7 @@ import { useAuthStore } from '@/lib/store/useAuthStore';
  * En qué punto está el acceso de la cuenta activa a las rutas operativas.
  *
  * - `loading`: todavía no se sabe —no hay cuenta activa o su estado comercial no ha llegado—.
- * - `locked`: es una organización sin plan; sólo puede abrir Planes y Suscripciones.
+ * - `locked`: es una organización sin plan; puede abrir Planes.
  * - `unlocked`: puede abrir las rutas, y cada acción la sigue decidiendo `actions`.
  */
 export type OrganizationPlanAccess = 'loading' | 'locked' | 'unlocked';

@@ -1,8 +1,9 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, LogIn } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { buildLoginPath } from '@/lib/auth-redirect';
@@ -54,6 +55,7 @@ export function accountDocumentPath(documentId: string): string {
 export default function AccountSigningLogin({
   documentId,
 }: AccountSigningLoginProps) {
+  const t = useTranslations('publicSigning');
   const router = useRouter();
   const [redirecting, setRedirecting] = useState(false);
   const hasSession = Boolean(getAuthToken());
@@ -68,24 +70,19 @@ export default function AccountSigningLogin({
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader>
-        <CardTitle>Inicia sesión para firmar</CardTitle>
+        <CardTitle>{t('account.loginTitle')}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p role="status" className="text-sm text-muted-foreground">
-          Esta invitación está vinculada a tu cuenta de Firmalo. Inicia sesión
-          para revisar y firmar el documento.
+          {t('account.loginDescription')}
         </p>
         <Button
+          size="lg"
+          isLoading={redirecting}
           type="button"
-          disabled={redirecting}
           onClick={continueToDocument}
         >
-          {redirecting ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : (
-            <LogIn className="size-4" aria-hidden />
-          )}
-          {hasSession ? 'Ir al documento' : 'Iniciar sesión'}
+          {hasSession ? t('account.goToDocument') : t('account.signIn')}
         </Button>
       </CardContent>
     </Card>

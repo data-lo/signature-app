@@ -1,3 +1,6 @@
+import type { AppLocale } from '@/i18n/config';
+import { permissionDescription } from '@/lib/i18n/permission-labels';
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
 import type { RolePermission } from '@/lib/api/organization-roles';
 
 /**
@@ -5,9 +8,9 @@ import type { RolePermission } from '@/lib/api/organization-roles';
  * opciones hermanas. Las de `BILLING.*` vienen del servidor como textos largos y parecidos; quien
  * arma un rol necesita leer de un vistazo cuál sólo consulta y cuál administra.
  */
-export const PERMISSION_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
-  'BILLING.READ': 'Consultar facturación',
-  'BILLING.MANAGE': 'Administrar facturación',
+export const PERMISSION_LABEL_OVERRIDES: Readonly<Record<string, MessageKey>> = {
+  'BILLING.READ': 'permissions.overrides.BILLING_READ',
+  'BILLING.MANAGE': 'permissions.overrides.BILLING_MANAGE',
 };
 
 /**
@@ -34,14 +37,21 @@ export interface PermissionToggleResult {
  * que manda el catálogo del servidor.
  *
  * @param permission - Permiso del catálogo estático.
+ * @param locale - Idioma de la interfaz; por omisión, español.
+ * @param t - Traductor; por omisión, el global.
  * @returns Texto a mostrar junto al checkbox.
  * @throws Nunca lanza.
  * @example
  * permissionLabelOf({ key: 'BILLING.READ', description: 'CONSULTAR PLAN…' } as RolePermission);
  * // → 'Consultar facturación'
  */
-export function permissionLabelOf(permission: RolePermission): string {
-  return PERMISSION_LABEL_OVERRIDES[permission.key] ?? permission.description;
+export function permissionLabelOf(
+  permission: RolePermission,
+  locale: AppLocale = 'es',
+  t: Translate = translate,
+): string {
+  const override = PERMISSION_LABEL_OVERRIDES[permission.key];
+  return override ? t(override) : permissionDescription(permission, locale, t);
 }
 
 /**

@@ -1,0 +1,58 @@
+{
+  "validation": {
+    "firstNameRequired": "Ingresa el nombre del contacto.",
+    "firstNameTooLong": "El nombre admite hasta 100 caracteres.",
+    "lastNameRequired": "Ingresa el apellido del contacto.",
+    "lastNameTooLong": "El apellido admite hasta 100 caracteres.",
+    "emailRequired": "Ingresa el correo electrónico del contacto.",
+    "emailTooLong": "El correo admite hasta 254 caracteres.",
+    "emailInvalid": "Ingresa un correo electrónico válido."
+  },
+  "toasts": {
+    "created": "Se ha creado el contacto",
+    "createError": "Ocurrió un error al crear el contacto. Intenta de nuevo.",
+    "updated": "Se ha actualizado el contacto",
+    "updateError": "Ocurrió un error al actualizar el contacto. Intenta de nuevo.",
+    "deleted": "Se ha eliminado el contacto",
+    "deleteError": "Ocurrió un error al eliminar el contacto. Intenta de nuevo."
+  },
+  "deleteDialog": {
+    "title": "¿Eliminar este contacto?",
+    "description": "{name} ({email}) dejará de aparecer en tu directorio. Podrás volver a agregarlo más adelante."
+  },
+  "formDialog": {
+    "createTitle": "Agregar contacto",
+    "editTitle": "Actualizar contacto",
+    "editDescription": "Cambia los datos de {name}.",
+    "createDescription": "Guarda un contacto para reutilizarlo como firmante o testigo.",
+    "firstName": "Nombre",
+    "firstNamePlaceholder": "Juan",
+    "lastName": "Apellido",
+    "lastNamePlaceholder": "Cepeda",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "nombre@empresa.com"
+  },
+  "table": {
+    "empty": "¡Aún no se han agregado contactos al directorio!",
+    "noMatches": "¡No se han encontrado contactos para “{search}”!",
+    "fullName": "Nombre completo",
+    "email": "Correo electrónico",
+    "createdAt": "Fecha de registro",
+    "loading": "Cargando",
+    "rowActions": "Acciones de {name}",
+    "edit": "Editar",
+    "pageSize": "Contactos por página",
+    "firstPage": "Primera página",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "lastPage": "Última página",
+    "ofPages": "de {lastPage}"
+  },
+  "view": {
+    "loadError": "No pudimos cargar el directorio. Vuelve a intentarlo en un momento.",
+    "forbidden": "No tienes permisos para ver el directorio de esta cuenta.",
+    "create": "Agregar",
+    "searchLabel": "Buscar contactos por nombre o correo",
+    "searchPlaceholder": "Buscar por nombre o correo"
+  }
+}

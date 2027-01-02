@@ -6,6 +6,7 @@ import PdfDocumentViewer from '@/components/pdf/PdfDocumentViewer';
 
 interface PublicPdfViewerProps {
   file: string;
+  fileName?: string;
   /**
    * Capa opcional sobre cada página (p. ej. dónde va la firma, ver `SignaturePositionsLayer`). Se
    * dibuja dentro de un contenedor `relative` del tamaño de la página, así que sus porcentajes
@@ -30,11 +31,13 @@ interface PublicPdfViewerProps {
  */
 export default function PublicPdfViewer({
   file,
+  fileName,
   renderPageOverlay,
 }: PublicPdfViewerProps) {
   return (
     <PdfDocumentViewer
       file={file}
+      fileName={fileName}
       renderPage={({ pageNumber, size, pageWidth, scrollRootRef }) => (
         <div key={pageNumber} className="relative shadow-xl">
           <LazyPdfPage

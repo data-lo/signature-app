@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -12,11 +13,18 @@ import {
   type PublicDocumentView,
 } from '../../public/documents/[id]/_requests';
 import {
-  CONSERVATION_NOT_ISSUED_MESSAGE,
-  CONSERVATION_PENDING_MESSAGE,
+  CONSERVATION_NOT_ISSUED_MESSAGE as CONSERVATION_NOT_ISSUED_MESSAGE_KEY,
+  CONSERVATION_PENDING_MESSAGE as CONSERVATION_PENDING_MESSAGE_KEY,
 } from '@/app/(public)/_components/ConservationRecordSection';
-import { CONSERVATION_UNAVAILABLE_MESSAGE } from './VerifiedDocumentDetails';
+import { CONSERVATION_UNAVAILABLE_MESSAGE as CONSERVATION_UNAVAILABLE_MESSAGE_KEY } from './VerifiedDocumentDetails';
 
+const CONSERVATION_NOT_ISSUED_MESSAGE = translate(CONSERVATION_NOT_ISSUED_MESSAGE_KEY);
+const CONSERVATION_PENDING_MESSAGE = translate(CONSERVATION_PENDING_MESSAGE_KEY);
+const CONSERVATION_UNAVAILABLE_MESSAGE = translate(CONSERVATION_UNAVAILABLE_MESSAGE_KEY);
+
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: jest.fn(), push: jest.fn(), replace: jest.fn() }),
+}));
 jest.mock('../_requests', () => ({ verifyDocumentRequest: jest.fn() }));
 jest.mock('../../public/documents/[id]/_requests', () => ({
   getPublicDocumentRequest: jest.fn(),
@@ -31,6 +39,7 @@ const PDF = new File(['%PDF-1.7'], 'contrato-final.pdf', {
 const DOCX = new File(['PK'], 'contrato.docx', {
   type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 });
+let mockFilePondId = 0;
 
 /**
  * FilePond necesita APIs que jsdom no tiene: se reemplaza por botones que disparan sus callbacks
@@ -40,12 +49,13 @@ const DOCX = new File(['PK'], 'contrato.docx', {
 jest.mock('react-filepond', () => ({
   registerPlugin: jest.fn(),
   FilePond: (props: {
-    onupdatefiles: (items: { status: number; file: File }[]) => void;
+    onupdatefiles: (items: { id: string; status: number; file: File }[]) => void;
     onaddfile: (error: unknown, item: unknown) => void;
   }) => {
     const add = (file: File) => {
-      props.onupdatefiles([{ status: FileStatus.LOADING, file }]);
-      props.onupdatefiles([{ status: FileStatus.IDLE, file }]);
+      const id = String(++mockFilePondId);
+      props.onupdatefiles([{ id, status: FileStatus.LOADING, file }]);
+      props.onupdatefiles([{ id, status: FileStatus.IDLE, file }]);
       props.onaddfile(null, { file });
     };
     return (
@@ -200,7 +210,7 @@ describe('VerifyDocumentView', () => {
     expect(verifyMock.mock.calls[0][0]).toBe(PDF);
     expect(screen.queryByText('Procesando el archivo…')).not.toBeInTheDocument();
     expect(verifyButton()).toBeDisabled();
-    expect(verifyButton()).toHaveTextContent('Verificando…');
+    expect(verifyButton()).toHaveTextContent('Verificando');
 
     resolve(VALID_RESULT);
 
@@ -543,7 +553,7 @@ describe('VerifyDocumentView', () => {
       const result = await verifyValidPdf();
 
       expect(
-        within(result).getByText('Consultando la constancia de conservación…'),
+        within(result).getByRole('status', { name: 'Cargando' }),
       ).toBeInTheDocument();
     });
 

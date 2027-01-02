@@ -1,8 +1,11 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AdvancedSignaturePreparation, {
-  FIEL_SECURITY_MESSAGE,
-} from './AdvancedSignaturePreparation';
+  FIEL_SECURITY_MESSAGE as FIEL_SECURITY_MESSAGE_KEY,
+} from './AdvancedSignaturePreparation';
+
+const FIEL_SECURITY_MESSAGE = translate(FIEL_SECURITY_MESSAGE_KEY);
 
 describe('AdvancedSignaturePreparation', () => {
   it('muestra los textos de FIEL, los requisitos y el mensaje de seguridad', () => {

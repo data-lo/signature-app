@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -23,7 +24,7 @@ export function useUpdateOrganizationPermission(organizationId: string | null) {
         changes,
       ),
     onSuccess: () => {
-      toast.success('Permiso actualizado correctamente');
+      toast.success(translate('organization.permissions.toasts.updated'));
       queryClient.invalidateQueries({
         queryKey: ['organizationPermissions', organizationId],
       });
@@ -36,7 +37,7 @@ export function useUpdateOrganizationPermission(organizationId: string | null) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al actualizar el permiso. Intenta de nuevo.',
+          translate('organization.permissions.toasts.updateError'),
         ),
       );
     },

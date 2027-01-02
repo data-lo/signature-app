@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DocumentView } from '@/lib/enums/document';
 import { DOCUMENT_INBOX_TABS, DOCUMENT_VIEW_LABELS } from '../_config/filters';
@@ -14,7 +15,7 @@ interface DocumentsViewTabsProps {
 }
 
 /**
- * Pestañas de la bandeja: Todos, Pendientes de mi firma, Pendientes y Completados.
+ * Pestañas de la bandeja: Todos, Por atender, En proceso y Completados.
  *
  * Cada pestaña es un `view` del endpoint (ver `DOCUMENT_INBOX_TABS`): cambiarla vuelve a pedir la
  * lista con la búsqueda y los filtros que ya estaban, así que se combinan en vez de reemplazarse.
@@ -43,28 +44,29 @@ export default function DocumentsViewTabs({
   onChange,
   controlsId,
 }: DocumentsViewTabsProps) {
+  const t = useTranslations();
   return (
     <Tabs
       value={value}
       onValueChange={(next) => {
         if (next !== value) onChange(next as DocumentView);
       }}
-      className="mb-5 border-b border-border"
+      className="mb-6 border-b border-border"
     >
       <div className="-mb-px overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <TabsList
           variant="line"
-          aria-label="Vistas de documentos"
-          className="h-auto gap-7 p-0 group-data-horizontal/tabs:!h-auto sm:gap-8"
+          aria-label={t('documents.views.label')}
+          className="h-auto gap-6 p-0 group-data-horizontal/tabs:!h-auto"
         >
           {DOCUMENT_INBOX_TABS.map((view) => (
             <TabsTrigger
               key={view}
               value={view}
               aria-controls={controlsId}
-              className="h-auto flex-none rounded-none px-0 pt-2 pb-4 text-base font-normal text-muted-foreground after:!bottom-0 after:h-[2px] after:bg-primary hover:text-foreground data-active:font-semibold data-active:text-primary"
+              className="h-auto flex-none rounded-none px-0 pt-2 pb-4 text-sm font-medium text-muted-foreground after:!bottom-0 after:h-[2px] after:bg-primary hover:text-foreground data-active:font-semibold data-active:text-primary dark:data-active:text-blue-300"
             >
-              {DOCUMENT_VIEW_LABELS[view]}
+              {t(DOCUMENT_VIEW_LABELS[view])}
             </TabsTrigger>
           ))}
         </TabsList>

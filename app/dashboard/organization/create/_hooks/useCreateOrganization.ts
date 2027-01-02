@@ -1,5 +1,6 @@
 'use client';
 
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -19,8 +20,8 @@ import { toAccountListEntry } from '@/lib/store/accounts-list.slice';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 
 /** Lo que se le dice a quien acaba de crear una organización, que nace sin plan. */
-export const ORGANIZATION_CREATED_MESSAGE =
-  'Organización creada. Elige un plan para empezar a usarla.';
+export const ORGANIZATION_CREATED_MESSAGE: MessageKey =
+  'organization.create.toasts.created';
 
 /**
  * Lo que se le dice cuando la organización se creó pero no se pudo dejar activa.
@@ -29,8 +30,8 @@ export const ORGANIZATION_CREATED_MESSAGE =
  * primera el usuario vuelve a crearla y acaba con dos, y sin la segunda se queda mirando un
  * formulario sin saber qué hacer.
  */
-export const ORGANIZATION_NOT_ACTIVATED_MESSAGE =
-  'La organización se creó, pero no se pudo activar. Elígela en el selector de cuentas para continuar.';
+export const ORGANIZATION_NOT_ACTIVATED_MESSAGE: MessageKey =
+  'organization.create.toasts.notActivated';
 
 /**
  * Deja cargado el estado comercial de la organización nueva antes de enseñar Planes.
@@ -91,8 +92,8 @@ async function prefetchBillingAccess(
  *    cliente, cookie y servidor.
  * 5. **Se navega a Planes**, lo único que una organización sin plan puede hacer.
  *
- * **Si algo de los pasos 2 o 3 falla no se navega.** El usuario se queda en el formulario —una
- * ruta que siempre puede abrir, con o sin plan— con un mensaje que dice qué pasó y cómo seguir.
+ * **Si algo de los pasos 2 o 3 falla no se navega.** Se muestra un mensaje que explica qué pasó
+ * y cómo seleccionar la organización creada desde el selector de cuentas.
  * No queda una cuenta activa a medias: la cuenta del store la escribe el propio cambio de cuenta
  * a partir del contexto del servidor, así que o cambian las dos o no cambia ninguna.
  *
@@ -123,7 +124,7 @@ export function useCreateOrganization() {
       const switched = await switchActiveAccount(toAccountListEntry(account));
 
       if (!switched.ok) {
-        toast.error(ORGANIZATION_NOT_ACTIVATED_MESSAGE);
+        toast.error(translate(ORGANIZATION_NOT_ACTIVATED_MESSAGE));
         return;
       }
 
@@ -139,14 +140,14 @@ export function useCreateOrganization() {
 
       await prefetchBillingAccess(queryClient, account.id);
 
-      toast.success(ORGANIZATION_CREATED_MESSAGE);
+      toast.success(translate(ORGANIZATION_CREATED_MESSAGE));
       router.push(PLANS_ROUTE);
     },
     onError: (error) => {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al crear la organización. Intenta de nuevo.',
+          translate('organization.create.toasts.createError'),
         ),
       );
     },

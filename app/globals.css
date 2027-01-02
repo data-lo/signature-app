@@ -33,8 +33,10 @@
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-hover: color-mix(in srgb, var(--secondary) 90%, black);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: color-mix(in srgb, var(--primary) 82%, black);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -52,7 +54,7 @@
 }
 
 :root {
-  --background: #f7f5f2;
+  --background: #f3f4f6;
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -76,16 +78,14 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: #f7f5f2;
+  --sidebar: #ffffff;
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary: #304f8d;
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  /* Un escalón más oscuro que el fondo cálido de la sidebar: con el gris neutro de antes
-     (oklch(0.97 0 0) ≈ #f5f5f5) el ítem activo y el hover quedaban indistinguibles de #f7f5f2. */
-  --sidebar-accent: #ebe6df;
-  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-accent: #f2f4f8;
+  --sidebar-accent-foreground: #304f8d;
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-ring: #3a5895;
 }
 
 .dark {
@@ -112,22 +112,35 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #1b1e25;
+  --sidebar-foreground: #e8ebf1;
+  --sidebar-primary: #a8bde8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2c3546;
+  --sidebar-accent-foreground: #d4e1ff;
+  --sidebar-border: #353a45;
+  --sidebar-ring: #a8bde8;
+}
+
+@layer components {
+  .font-button {
+    font-family: var(--font-inter, Inter), system-ui, -apple-system, sans-serif;
+  }
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  /* Mantiene estable el ancho de la retícula al aparecer la barra de desplazamiento. */
+  html:has(#document-create-preview) {
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-background text-foreground font-sans;
+  }
+  :where(button, [role='button'], input[type='button'], input[type='submit'], input[type='reset']):not(:disabled):not([aria-disabled='true']):not([data-disabled]) {
+    cursor: pointer;
   }
 }
 

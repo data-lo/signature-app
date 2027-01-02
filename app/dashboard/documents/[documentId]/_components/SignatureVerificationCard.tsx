@@ -1,10 +1,11 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { ActionFooter } from '@/components/ui/action-footer';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Mail, Signature } from 'lucide-react';
-import { UNDELIVERED_CODE_MESSAGE } from '../_hooks/useRequestVerificationCode';
 
 export interface SignatureVerificationProps {
   /** true una vez emitido el primer código: cambia el botón por el campo del código. */
@@ -23,6 +24,7 @@ export interface SignatureVerificationProps {
   onVerifyCode: () => void;
   /** Integra los controles en el panel existente, sin una tarjeta adicional. */
   inline?: boolean;
+  backAction?: React.ReactNode;
   /** En FIEL el código se verifica antes de confirmar; no firma el documento. */
   verificationOnly?: boolean;
 }
@@ -38,61 +40,71 @@ export default function SignatureVerificationCard({
   onRequestCode,
   onVerifyCode,
   inline = false,
+  backAction,
   verificationOnly = false,
 }: SignatureVerificationProps) {
+  const t = useTranslations('documentDetail');
   return (
     <div className={inline ? 'flex flex-col gap-3' : 'flex flex-col gap-2 rounded-lg border border-border p-4'}>
       {inline ? <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
         <Mail aria-hidden="true" />
-        <AlertDescription className="text-amber-900 dark:text-amber-200">{codeEmailDelivered === false || (codeRequested && codeEmailDelivered === null) ? 'Para autorizar tu firma, necesitas un código de seguridad por correo electrónico.' : codeRequested ? 'Ingresa el código de seguridad enviado a tu correo electrónico para autorizar tu firma.' : 'Para autorizar tu firma, enviaremos un código de seguridad a tu correo electrónico.'}</AlertDescription>
+        <AlertDescription className="text-amber-900 dark:text-amber-200">{codeEmailDelivered === false || (codeRequested && codeEmailDelivered === null) ? t('verification.needCode') : codeRequested ? t('verification.enterCode') : t('verification.willSend')}</AlertDescription>
       </Alert> : <>
-        <p className="text-sm font-medium text-foreground">Autoriza tu firma con código de validación</p>
-        <p className="text-sm text-muted-foreground">Te enviaremos un código para validar tu firma</p>
+        <p className="text-sm font-medium text-foreground">{t('verification.authorizeTitle')}</p>
+        <p className="text-sm text-muted-foreground">{t('verification.authorizeDescription')}</p>
       </>}
       {codeEmailDelivered === false && (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-          {UNDELIVERED_CODE_MESSAGE}
+          {t('verification.undelivered')}
         </p>
       )}
-      {!codeRequested ? (
-        <Button
-          type="button"
-          className={inline ? 'h-11 w-full text-base font-semibold' : 'w-full'}
-          disabled={isRequestingCode}
-          onClick={onRequestCode}
-        >
-          {isRequestingCode ? 'Enviando código...' : inline ? 'Enviar código' : 'Validar mi firma'}
-        </Button>
-      ) : (
-        <>
+      {codeRequested && (
+        <div className="flex flex-wrap items-center gap-2">
           <Input
             inputMode="numeric"
-            aria-label="Código de verificación"
-            className={inline ? 'h-11 text-base' : undefined}
-            placeholder="Código de verificación"
+            aria-label={t('verification.codeLabel')}
+            className="h-10 min-w-32 flex-1 text-base"
+            placeholder={t('verification.codeLabel')}
             value={codeInput}
             onChange={(e) => onCodeInputChange(e.target.value)}
           />
           <Button
-            type="button"
-            className={inline ? 'h-11 w-full text-base font-semibold' : 'w-full'}
-            disabled={isVerifyingCode || !codeInput}
+            variant="secondary"
+            className="shrink-0"
+            fitLabel
+            isLoading={isRequestingCode}
+            loadingText={t('verification.sending')}
+            disabled={isVerifyingCode}
+            onClick={onRequestCode}
+          >
+            {t('verification.resend')}
+          </Button>
+        </div>
+      )}
+      <ActionFooter className="flex-wrap">
+        {backAction}
+        {codeRequested ? (
+          <Button
+            fitLabel
+            isLoading={isVerifyingCode}
+            loadingText={t('verification.verifying')}
+            disabled={!codeInput || isRequestingCode}
             onClick={onVerifyCode}
           >
             {inline && !verificationOnly && <Signature aria-hidden="true" />}
-            {isVerifyingCode ? 'Verificando...' : inline && !verificationOnly ? 'Firmar' : 'Verificar código'}
+            {inline && !verificationOnly ? t('sign.sign') : t('verification.verify')}
           </Button>
+        ) : (
           <Button
-            type="button"
-            variant={inline ? 'outline' : 'ghost'}
-            className={inline ? 'h-11 w-full' : undefined}
-            disabled={isRequestingCode}
+            fitLabel
+            isLoading={isRequestingCode}
+            loadingText={t('verification.sending')}
             onClick={onRequestCode}
           >
-            Reenviar código
+            {t('verification.send')}
           </Button>
-        </>
-      )}
+        )}
+      </ActionFooter>
     </div>
   );
 }

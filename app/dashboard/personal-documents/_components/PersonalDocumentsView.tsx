@@ -1,33 +1,33 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
-import { Loader2 } from 'lucide-react';
+import { CardLoadingSkeleton } from '@/components/ui/card-loading-skeleton';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import UserInfoCard from './UserInfoCard';
 import PasswordCard from './PasswordCard';
 
 export default function PersonalDocumentsView() {
+  const t = useTranslations('personalDocuments.view');
   const { data: user, isLoading, isError } = useCurrentUser();
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
-        Cargando tu información...
+      <div className="flex w-full flex-col gap-6">
+        <CardLoadingSkeleton label={t('loading')} rows={4} footer />
+        <div aria-hidden="true"><CardLoadingSkeleton label={t('loading')} rows={2} /></div>
       </div>
     );
   }
 
   if (isError || !user) {
     return (
-      <ErrorAlert message={<>
-        No se pudo cargar tu información. Intenta de nuevo más tarde.
-      </>} />
+      <ErrorAlert message={t('loadError')} />
     );
   }
 
   return (
-    <div className="flex w-full flex-col items-start gap-6">
+    <div className="flex w-full flex-col items-center gap-6">
       <UserInfoCard user={user} />
       <PasswordCard />
     </div>

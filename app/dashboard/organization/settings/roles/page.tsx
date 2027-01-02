@@ -1,4 +1,5 @@
 import { assertPagePermission } from '@/lib/authorization/assert-page-permission.server';
+import CardPageContainer from '@/app/dashboard/_components/CardPageContainer';
 import RolesView from './_components/RolesView';
 
 /**
@@ -11,5 +12,5 @@ import RolesView from './_components/RolesView';
 export default async function OrganizationRolesPage() {
   await assertPagePermission('ROLE.READ');
 
-  return <RolesView />;
+  return <CardPageContainer><RolesView /></CardPageContainer>;
 }

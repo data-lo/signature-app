@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, type AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
@@ -14,15 +15,22 @@ import {
 } from '../_requests';
 import type { TaxDetails } from '../_interfaces/tax-details.interface';
 import {
-  TAX_DETAILS_CREATED_MESSAGE,
-  TAX_DETAILS_UPDATED_MESSAGE,
+  TAX_DETAILS_CREATED_MESSAGE as TAX_DETAILS_CREATED_MESSAGE_KEY,
+  TAX_DETAILS_UPDATED_MESSAGE as TAX_DETAILS_UPDATED_MESSAGE_KEY,
 } from '../_hooks/useSaveTaxDetails';
-import { TAX_DETAILS_CONFLICT_MESSAGE } from '../_utils/tax-details-error';
+import { TAX_DETAILS_CONFLICT_MESSAGE as TAX_DETAILS_CONFLICT_MESSAGE_KEY } from '../_utils/tax-details-error';
 import TaxDetailsView, {
-  TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE,
-  TAX_DETAILS_FORBIDDEN_MESSAGE,
-  TAX_DETAILS_LOAD_ERROR_MESSAGE,
-} from './TaxDetailsView';
+  TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE as TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE_KEY,
+  TAX_DETAILS_FORBIDDEN_MESSAGE as TAX_DETAILS_FORBIDDEN_MESSAGE_KEY,
+  TAX_DETAILS_LOAD_ERROR_MESSAGE as TAX_DETAILS_LOAD_ERROR_MESSAGE_KEY,
+} from './TaxDetailsView';
+
+const TAX_DETAILS_CREATED_MESSAGE = translate(TAX_DETAILS_CREATED_MESSAGE_KEY);
+const TAX_DETAILS_UPDATED_MESSAGE = translate(TAX_DETAILS_UPDATED_MESSAGE_KEY);
+const TAX_DETAILS_CONFLICT_MESSAGE = translate(TAX_DETAILS_CONFLICT_MESSAGE_KEY);
+const TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE = translate(TAX_DETAILS_EMPTY_READ_ONLY_MESSAGE_KEY);
+const TAX_DETAILS_FORBIDDEN_MESSAGE = translate(TAX_DETAILS_FORBIDDEN_MESSAGE_KEY);
+const TAX_DETAILS_LOAD_ERROR_MESSAGE = translate(TAX_DETAILS_LOAD_ERROR_MESSAGE_KEY);
 
 jest.mock('../_requests');
 jest.mock('react-hot-toast', () => ({
@@ -140,9 +148,7 @@ describe('TaxDetailsView', () => {
 
       renderWithProviders(<TaxDetailsView />, { permissions: READER });
 
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'Cargando los datos fiscales...',
-      );
+      expect(screen.getByRole('status', { name: 'Cargando' }).querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
     });
 
     it('si la carga falla lo dice con un mensaje comprensible', async () => {
@@ -203,13 +209,11 @@ describe('TaxDetailsView', () => {
       expect(
         await screen.findByRole('combobox', { name: /régimen fiscal/i }),
       ).toBeDisabled();
-      expect(
-        screen.getAllByText('Elige primero el tipo de persona.'),
-      ).toHaveLength(2);
+      expect(screen.queryByText('Elige primero el tipo de persona.')).not.toBeInTheDocument();
 
       await fillLegalPerson(user);
       await user.click(
-        screen.getByRole('button', { name: 'Guardar datos fiscales' }),
+        screen.getByRole('button', { name: 'Guardar' }),
       );
 
       await waitFor(() =>
@@ -236,7 +240,7 @@ describe('TaxDetailsView', () => {
       await user.type(screen.getByLabelText(/^rfc/i), 'LOPA800101AB1');
       await user.type(screen.getByLabelText(/código postal fiscal/i), '066');
       await user.click(
-        screen.getByRole('button', { name: 'Guardar datos fiscales' }),
+        screen.getByRole('button', { name: 'Guardar' }),
       );
 
       expect(
@@ -294,7 +298,7 @@ describe('TaxDetailsView', () => {
         /razón social \/ nombre legal/i,
       );
       expect(legalName).toHaveValue('ACME SA DE CV');
-      const submit = screen.getByRole('button', { name: 'Guardar cambios' });
+      const submit = screen.getByRole('button', { name: 'Guardar' });
       expect(submit).toBeDisabled();
 
       await user.clear(legalName);
@@ -330,7 +334,7 @@ describe('TaxDetailsView', () => {
         /razón social \/ nombre legal/i,
       );
       await user.type(legalName, ' 2');
-      await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
       expect(
         await screen.findByText(
@@ -353,10 +357,10 @@ describe('TaxDetailsView', () => {
 
       renderWithProviders(<TaxDetailsView />, { permissions: MANAGER });
 
-      await screen.findByRole('button', { name: 'Guardar datos fiscales' });
+      await screen.findByRole('button', { name: 'Guardar' });
       await fillLegalPerson(user);
       await user.click(
-        screen.getByRole('button', { name: 'Guardar datos fiscales' }),
+        screen.getByRole('button', { name: 'Guardar' }),
       );
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -364,8 +368,8 @@ describe('TaxDetailsView', () => {
       );
       await waitFor(() => expect(mockedGet).toHaveBeenCalledTimes(2));
       expect(
-        await screen.findByRole('button', { name: 'Guardar cambios' }),
-      ).toBeInTheDocument();
+        await screen.findByRole('button', { name: 'Guardar' }),
+      ).toBeDisabled();
     });
   });
 });

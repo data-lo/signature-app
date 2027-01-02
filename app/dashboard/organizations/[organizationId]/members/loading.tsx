@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
 import { SectionLoading } from '@/components/ui/section-loading';
 
@@ -17,10 +18,11 @@ import { SectionLoading } from '@/components/ui/section-loading';
  * // /dashboard/organizations/org-1/members
  * ```
  */
-export default function OrganizationMembersLoading() {
+export default async function OrganizationMembersLoading() {
+  const t = await getTranslations('members');
   return (
     <PageContainer>
-      <SectionLoading label="Cargando los miembros de la organización" />
+      <SectionLoading label={t('loading')} />
     </PageContainer>
   );
 }

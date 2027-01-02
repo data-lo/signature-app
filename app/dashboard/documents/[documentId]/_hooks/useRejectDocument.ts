@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -14,7 +15,7 @@ export function useRejectDocument(documentId: string) {
   return useMutation({
     mutationFn: (reason: string) => rejectDocumentRequest(documentId, reason),
     onSuccess: () => {
-      toast.success('Documento rechazado correctamente');
+      toast.success(translate('documentDetail.toasts.rejectedSuccessfully'));
       queryClient.invalidateQueries({
         queryKey: ['documentDetail', documentId],
       });
@@ -31,7 +32,7 @@ export function useRejectDocument(documentId: string) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al rechazar el documento. Intenta de nuevo.',
+          translate('documentDetail.errors.reject'),
         ),
       );
     },

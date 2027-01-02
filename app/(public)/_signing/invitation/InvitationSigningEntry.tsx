@@ -88,6 +88,7 @@ export default function InvitationSigningEntry({
     return (
       <SigningSessionStatusView
         kind={status}
+        retrying={openQuery.isFetching}
         // Un token del portal ya canjeado no se puede reintentar; el del correo sí.
         onRetry={
           source.kind === 'EMAIL' ? () => void openQuery.refetch() : undefined

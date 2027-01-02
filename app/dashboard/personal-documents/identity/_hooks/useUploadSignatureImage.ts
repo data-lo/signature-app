@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -21,7 +22,7 @@ export function useUploadSignatureImage() {
     mutationFn: (signatureFile: File) =>
       uploadPersonalDocumentsRequest({ signatureFile }),
     onSuccess: () => {
-      toast.success('Tu firma se guardó correctamente');
+      toast.success(translate('identity.toasts.signatureSaved'));
       queryClient.invalidateQueries({
         queryKey: IDENTITY_VERIFICATION_QUERY_KEY,
       });
@@ -37,7 +38,7 @@ export function useUploadSignatureImage() {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al guardar tu firma. Intenta de nuevo.',
+          translate('identity.toasts.signatureSaveError'),
         ),
       );
     },

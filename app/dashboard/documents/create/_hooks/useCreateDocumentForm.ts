@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,14 +18,14 @@ import {
   useCreateDocumentSignatures,
   CREATE_DOCUMENT_ERROR_MESSAGE,
 } from './useCreateDocumentSignatures';
-import { getUploadErrorMessage } from '../_upload-errors';
 import { getInsufficientBiometricCredits } from '../_insufficient-biometric-credits';
+import type { CreatedDocumentSignatures } from '../_interfaces/create-document-signatures-response.interface';
 
 interface UseCreateDocumentFormParams {
   /** Archivo ya cargado; sin él no hay nada que enviar (ver `_section-rules.ts`). */
   file: File | null;
   /** Se ejecuta tras un envío exitoso, para limpiar la selección de archivo. */
-  onSubmitted: () => void;
+  onSubmitted: (result: { document: CreatedDocumentSignatures; requiresApproval: boolean }) => void;
   /** Abre la sección que contiene los errores cuando la validación del formulario falla. */
   onInvalid?: () => void;
 }
@@ -44,6 +45,7 @@ export function useCreateDocumentForm({
   onSubmitted,
   onInvalid,
 }: UseCreateDocumentFormParams) {
+  const t = useTranslate();
   const currentUserQuery = useCurrentUser();
   const createDocumentSignaturesMutation = useCreateDocumentSignatures();
   const isDocumentIndexingEnabled = useDocumentIndexingEnabled();
@@ -63,8 +65,7 @@ export function useCreateDocumentForm({
     control: form.control,
     name: 'collaborators',
   });
-  // El resumen fijo y el encabezado del acordeón de configuración muestran el tipo elegido, así
-  // que se observa acá (una sola suscripción) en vez de que cada consumidor mire el formulario.
+  // El tipo elegido permite determinar si la configuración de firma está completa.
   const signatureType = useWatch({
     control: form.control,
     name: 'signatureType',
@@ -129,6 +130,8 @@ export function useCreateDocumentForm({
         // `SmartSearchCard`), pero el formulario la conserva marcada por omisión: se manda `false`
         // para no pedir algo que la organización no permite.
         isIndexable: isDocumentIndexingEnabled && values.isIndexable,
+        // Sin relación con la indexación: se envía tal cual la dejó el autor.
+        remindersEnabled: values.remindersEnabled,
         // Sin composición extra: desde la historia "Crear y eliminar automáticamente el
         // participante Usuario firmante", el creador que marcó "Incluirme como firmante" ya es
         // una tarjeta más dentro de `collaborators` (la agrega `CollaboratorsFieldArray`), así que
@@ -137,9 +140,9 @@ export function useCreateDocumentForm({
         onUploadProgress: setUploadProgress,
       },
       {
-        onSuccess: () => {
+        onSuccess: (document) => {
           form.reset(CREATE_DOCUMENT_DEFAULT_VALUES);
-          onSubmitted();
+          onSubmitted({ document, requiresApproval: values.requiresApproval });
         },
       },
     );
@@ -163,7 +166,7 @@ export function useCreateDocumentForm({
     /** Cuántos testigos hay hoy en el formulario (solo informativo: alimenta el resumen). */
     witnessCount: countWitnesses(collaborators),
     /** Firmantes a los que todavía les falta colocar su firma en el PDF, por nombre. */
-    signersWithoutPosition: signersWithoutPosition(collaborators),
+    signersWithoutPosition: signersWithoutPosition(collaborators, t),
     /**
      * Si la organización activa deja mandar documentos a Búsqueda Inteligente (ver
      * `useDocumentIndexingEnabled`). Apagado, la casilla no se ofrece y se envía `false`.
@@ -189,10 +192,7 @@ export function useCreateDocumentForm({
     insufficientBiometricCredits,
     submitErrorMessage:
       createDocumentSignaturesMutation.isError && !insufficientBiometricCredits
-        ? getUploadErrorMessage(
-            createDocumentSignaturesMutation.error,
-            CREATE_DOCUMENT_ERROR_MESSAGE,
-          )
+        ? t(CREATE_DOCUMENT_ERROR_MESSAGE)
         : undefined,
   };
 }

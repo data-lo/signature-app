@@ -16,7 +16,7 @@ import { hasAnyPermission } from './permissions';
  */
 export const DASHBOARD_NAVIGATION = {
   documents: {
-    label: 'Documentos',
+    label: 'navigation.documents',
     href: '/dashboard/documents',
     anyPermissions: ['DOCUMENT.READ_OWN', 'DOCUMENT.READ_ORGANIZATION'],
   },
@@ -26,43 +26,43 @@ export const DASHBOARD_NAVIGATION = {
    * organización la entrada aparece sólo si el rol del miembro trae `DIRECTORY.READ`.
    */
   directory: {
-    label: 'Directorio',
+    label: 'navigation.directory',
     href: '/dashboard/directory',
     anyPermissions: ['DIRECTORY.READ'],
   },
   plans: {
-    label: 'Planes',
+    label: 'navigation.plans',
     href: '/dashboard/plans',
     anyPermissions: ['BILLING.READ'],
   },
   subscriptions: {
-    label: 'Suscripciones',
+    label: 'navigation.subscriptions',
     href: '/dashboard/subscriptions',
     anyPermissions: ['BILLING.READ'],
   },
   /** Datos fiscales de la cuenta activa: consultar con `BILLING.READ`, editar con `BILLING.MANAGE`. */
   billing: {
-    label: 'Facturación',
+    label: 'navigation.billing',
     href: '/dashboard/billing',
     anyPermissions: ['BILLING.READ'],
   },
   organizationInformation: {
-    label: 'Información de la organización',
+    label: 'navigation.organizationInformation',
     href: '/dashboard/organization/settings/information',
     anyPermissions: ['ORGANIZATION.READ'],
   },
   members: {
-    label: 'Administrar miembros',
+    label: 'navigation.members',
     href: '/dashboard/organizations',
     anyPermissions: ['MEMBER.READ'],
   },
   roles: {
-    label: 'Roles y permisos',
+    label: 'navigation.roles',
     href: '/dashboard/organization/settings/roles',
     anyPermissions: ['ROLE.READ'],
   },
   organizationPermissions: {
-    label: 'Permisos de la organización',
+    label: 'navigation.organizationPermissions',
     href: '/dashboard/organization/settings/permissions',
     anyPermissions: ['ORGANIZATION.READ'],
   },

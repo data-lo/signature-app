@@ -1,11 +1,14 @@
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { DocumentStatus, ParticipantStatus } from '@/lib/enums/document';
 
-const MY_STATUS_MESSAGES: Record<ParticipantStatus, string> = {
-  [ParticipantStatus.Approved]: 'Ya aprobaste este documento.',
-  [ParticipantStatus.Signed]: 'Ya firmaste este documento.',
-  [ParticipantStatus.Rejected]: 'Ya rechazaste este documento.',
-  [ParticipantStatus.Pending]: 'Aún no es tu turno para firmar este documento.',
-  [ParticipantStatus.Notified]: 'Te notificamos sobre este documento.',
+const MY_STATUS_MESSAGES: Record<ParticipantStatus, MessageKey> = {
+  [ParticipantStatus.Approved]: 'documentDetail.myStatus.APPROVED',
+  [ParticipantStatus.Signed]: 'documentDetail.myStatus.SIGNED',
+  [ParticipantStatus.Rejected]: 'documentDetail.myStatus.REJECTED',
+  [ParticipantStatus.Pending]: 'documentDetail.myStatus.PENDING',
+  [ParticipantStatus.Notified]: 'documentDetail.myStatus.NOTIFIED',
 };
 
 interface DocumentStatusNoticesProps {
@@ -23,25 +26,26 @@ export default function DocumentStatusNotices({
   canSign,
   canConfirmCancellation,
 }: DocumentStatusNoticesProps) {
+  const t = useTranslations('documentDetail');
+  const tr = useTranslate();
   return (
     <>
       {!canSign && myStatus && (
         <p className="text-sm text-muted-foreground">
-          {MY_STATUS_MESSAGES[myStatus]}
+          {tr(MY_STATUS_MESSAGES[myStatus])}
         </p>
       )}
 
       {documentStatus === DocumentStatus.CancellationPending &&
         !canConfirmCancellation && (
           <p className="text-sm text-muted-foreground">
-            Se solicitó la cancelación de este documento. Está pendiente de
-            confirmación por los firmantes.
+            {t('notices.cancellationRequested')}
           </p>
         )}
 
       {documentStatus === DocumentStatus.Cancelled && (
         <p className="text-sm text-muted-foreground">
-          Este documento fue cancelado.
+          {t('notices.cancelled')}
         </p>
       )}
     </>

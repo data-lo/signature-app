@@ -27,6 +27,7 @@ const baseRequest = {
     isSequential: true,
     signatureType: 'SIMPLE' as const,
     isIndexable: true,
+    remindersEnabled: false,
   },
   collaborators: [],
   requiresDifferentSignatures: 'SIMPLE' as const,
@@ -76,6 +77,50 @@ describe('createDocumentSignaturesRequest', () => {
     expect((formData as FormData).get('file')).toBeInstanceOf(File);
   });
 
+  it.each([true, false])(
+    'serializa remindersEnabled=%s como booleano JSON dentro de documentData',
+    async (remindersEnabled) => {
+      await createDocumentSignaturesRequest({
+        ...baseRequest,
+        documentData: { ...baseRequest.documentData, remindersEnabled },
+      });
+
+      const formData = mockedPost.mock.calls[0][1] as FormData;
+      const raw = formData.get('documentData') as string;
+      expect(JSON.parse(raw)).toEqual(
+        expect.objectContaining({ remindersEnabled }),
+      );
+      expect(raw).toContain(`"remindersEnabled":${remindersEnabled}`);
+    },
+  );
+
+  it('serializa cada participante con la identidad de su origen', async () => {
+    const collaborators = [
+      {
+        source: 'CONTACTS' as const,
+        contactId: '550e8400-e29b-41d4-a716-446655440001',
+        collaboratorType: 'SIGNER' as const,
+        orderIndex: 0,
+      },
+      {
+        source: 'MANUAL' as const,
+        firstName: 'Ana',
+        lastName: 'Pérez',
+        email: 'ana@example.com',
+        addToContacts: true,
+        collaboratorType: 'WITNESS' as const,
+        orderIndex: 1,
+      },
+    ];
+
+    await createDocumentSignaturesRequest({ ...baseRequest, collaborators });
+
+    const formData = mockedPost.mock.calls[0][1] as FormData;
+    expect(JSON.parse(formData.get('collaborators') as string)).toEqual(
+      collaborators,
+    );
+  });
+
   /**
    * Historia "Medir rendimiento y fallos de carga de documentos": la carga se mide con una sola
    * señal al terminar, contra un cliente real del SDK (sin red) con la limpieza de producción.
@@ -120,7 +165,7 @@ describe('createDocumentSignaturesRequest', () => {
           firstName: 'Ana',
           lastName: 'López',
           email: 'ana@example.com',
-          addToDirectory: false,
+          addToContacts: false,
           orderIndex: 0,
         },
       ],
@@ -199,4 +244,18 @@ describe('searchDirectoryContactsRequest', () => {
       params: { search: 'Ana García' },
     });
   });
+
+  it.each(['', '   '])(
+    'sin texto (%p) no manda `search`: el backend responde los recientes',
+    async (search) => {
+      mockedGet.mockResolvedValue({
+        data: { success: true, message: 'ok', data: [] },
+      });
+
+      await expect(searchDirectoryContactsRequest(search)).resolves.toEqual([]);
+      expect(mockedGet).toHaveBeenCalledWith('/api/v1/directory-contacts', {
+        params: {},
+      });
+    },
+  );
 });

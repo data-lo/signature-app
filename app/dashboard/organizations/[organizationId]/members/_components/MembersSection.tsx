@@ -1,5 +1,7 @@
+import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
+import CardPageContainer from '@/app/dashboard/_components/CardPageContainer';
 import { PageHeader } from '@/components/page-header';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
 import { BackendRequestError } from '@/lib/server/backend-request';
@@ -38,6 +40,7 @@ interface MembersSectionProps {
 export default async function MembersSection({
   organizationId,
 }: MembersSectionProps) {
+  const t = await getTranslations('members');
   let members: OrganizationMember[];
 
   try {
@@ -51,11 +54,13 @@ export default async function MembersSection({
 
     if (error instanceof BackendRequestError && error.status === 403) {
       return (
-        <PageContainer className="flex flex-col gap-4">
-          <PageHeader {...DASHBOARD_PAGES.members} />
-          <p className="text-sm text-muted-foreground">
-            No tienes acceso a los miembros de esta organización.
-          </p>
+        <PageContainer>
+          <CardPageContainer className="flex flex-col gap-6">
+            <PageHeader {...DASHBOARD_PAGES.members} />
+            <p className="text-sm text-muted-foreground">
+              {t('forbidden')}
+            </p>
+          </CardPageContainer>
         </PageContainer>
       );
     }
@@ -65,15 +70,17 @@ export default async function MembersSection({
   }
 
   return (
-    <PageContainer className="flex flex-col gap-6">
-      {members.length === 0 ? (
-        <MembersEmptyState organizationId={organizationId} />
-      ) : (
-        <MembersManager
-          organizationId={organizationId}
-          members={members}
-        />
-      )}
+    <PageContainer>
+      <CardPageContainer>
+        {members.length === 0 ? (
+          <MembersEmptyState organizationId={organizationId} />
+        ) : (
+          <MembersManager
+            organizationId={organizationId}
+            members={members}
+          />
+        )}
+      </CardPageContainer>
     </PageContainer>
   );
 }

@@ -25,13 +25,19 @@ export interface DocumentDetail {
   fileName: string;
   fileType: string;
   totalPages: number;
+  /** Hash del documento, si el servicio de detalle lo proporciona. */
+  hash?: string | null;
   status: DocumentStatus;
   creator: string;
+  /** Correo del creador, cuando lo incluya el servicio de detalle. */
+  creatorEmail?: string | null;
   secureUrl: string;
   expiresIn: number;
   participants: DocumentParticipant[];
   myRole: ParticipantRole | null;
   myStatus: ParticipantStatus | null;
+  /** Tipo de firma del documento, cuando el servicio lo incluye en el detalle. */
+  signatureType?: SignatureType | null;
   mySignatureType: SignatureType | null;
   canSign: boolean;
   canReject: boolean;

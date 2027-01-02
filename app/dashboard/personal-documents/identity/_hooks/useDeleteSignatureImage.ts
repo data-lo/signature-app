@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -20,7 +21,7 @@ export function useDeleteSignatureImage() {
     mutationFn: (signatureId: string) =>
       deleteSignatureFileRequest(signatureId),
     onSuccess: () => {
-      toast.success('Firma eliminada correctamente');
+      toast.success(translate('identity.toasts.signatureDeleted'));
       queryClient.invalidateQueries({
         queryKey: IDENTITY_VERIFICATION_QUERY_KEY,
       });
@@ -31,7 +32,7 @@ export function useDeleteSignatureImage() {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al eliminar tu firma. Intenta de nuevo.',
+          translate('identity.toasts.signatureDeleteError'),
         ),
       );
     },

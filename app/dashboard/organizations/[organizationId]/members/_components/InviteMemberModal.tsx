@@ -1,10 +1,11 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { UserPlus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import {
@@ -45,7 +46,7 @@ interface InviteMemberModalProps {
  * Los roles son los de la ORGANIZACIÓN (`GET /organizations/:organizationId/roles`: los de
  * sistema más los propios), no sólo los de sistema: así se puede invitar con un rol
  * personalizado. Se piden al abrir el modal y no antes, y OWNER nunca se ofrece. Mientras cargan
- * —o si fallan— el envío queda deshabilitado: sin roles no hay rol válido que mandar.
+ * —o si fallan— no se envía la invitación hasta que se recuperen los roles.
  *
  * @param props - Organización activa, para revalidar su sección al terminar.
  * @returns El botón de invitar con su formulario en un modal.
@@ -59,6 +60,8 @@ interface InviteMemberModalProps {
 export default function InviteMemberModal({
   organizationId,
 }: InviteMemberModalProps) {
+  const t = useTranslations('members.invite');
+  const tc = useTranslations('common.actions');
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -70,7 +73,6 @@ export default function InviteMemberModal({
     handleSubmit,
     reset,
     setValue,
-    formState: { isValid },
   } = useForm<InviteMemberFormValues>({
     resolver: zodResolver(inviteMemberSchema),
     mode: 'onChange',
@@ -108,7 +110,7 @@ export default function InviteMemberModal({
   }
 
   function onSubmit(values: InviteMemberFormValues) {
-    // El botón ya está deshabilitado sin roles; esto cubre también el envío con Enter.
+    // No se envía una invitación mientras no se conozcan los roles de la organización.
     if (!rolesReady) return;
 
     startTransition(async () => {
@@ -123,7 +125,7 @@ export default function InviteMemberModal({
         return;
       }
 
-      toast.success('Invitación enviada correctamente');
+      toast.success(t('sent'));
       handleOpenChange(false);
       router.refresh();
     });
@@ -131,16 +133,15 @@ export default function InviteMemberModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" />}>
-        <UserPlus className="size-4" />
-        Invitar miembro
+      <DialogTrigger render={<Button />}>
+        <Plus className="size-4" />
+        {t('send')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invitar miembro</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
-            Ingresa el correo del nuevo miembro y selecciona su rol dentro de la
-            organización.
+            {t('description')}
           </DialogDescription>
         </DialogHeader>
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -149,10 +150,10 @@ export default function InviteMemberModal({
               control={control}
               name="email"
               id="invite-email"
-              label="Correo electrónico"
+              label={t('email')}
               type="email"
-              placeholder="nuevo.miembro@empresa.com"
               required
+              showRequiredIndicator={false}
             />
 
             <InviteMemberRoleSelect
@@ -164,17 +165,18 @@ export default function InviteMemberModal({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => handleOpenChange(false)}
               disabled={isPending}
             >
-              Cancelar
+              {tc('cancel')}
             </Button>
             <Button
+              isLoading={isPending}
+              loadingText={t('sending')}
               type="submit"
-              disabled={!rolesReady || !isValid || isPending}
             >
-              {isPending ? 'Enviando...' : 'Enviar invitación'}
+              {t('send')}
             </Button>
           </DialogFooter>
         </Form>

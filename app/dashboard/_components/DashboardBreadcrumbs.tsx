@@ -1,7 +1,13 @@
 'use client';
 
 import { Fragment } from 'react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useSidebar } from '@/components/ui/sidebar';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+
+import { translateIfKey } from '@/lib/i18n/translate-if-key';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,9 +18,8 @@ import {
 } from '@/components/ui/breadcrumb';
 import { cn } from '@/lib/utils';
 import { useDocumentDetail } from '../documents/[documentId]/_hooks/useDocumentDetail';
-import { NAV_GROUP_LABELS } from '../_config/nav-groups';
+import { DocumentStatus, ParticipantRole, ParticipantStatus } from '@/lib/enums/document';
 import { DASHBOARD_PAGES } from '../_config/page-headings';
-import DocumentsAvailability from './DocumentsAvailability';
 
 interface Crumb {
   label: string;
@@ -29,50 +34,29 @@ const DOCUMENTS_PARENT_CRUMB: Crumb = {
   href: DASHBOARD_PAGES.documents.href,
 };
 
-/**
- * Breadcrumbs de las páginas de detalle o subordinadas, y SÓLO de ellas.
- *
- * **Las páginas principales no están, a propósito**: Documentos, Directorio, Planes,
- * Suscripciones, Información personal, Información de la organización, Roles y permisos, Crear
- * organización y Permisos. Ya las ubica su entrada resaltada en el menú lateral, y su encabezado
- * dice cómo se llaman; un breadcrumb de un nivel ("Documentos") o encabezado por un agrupador
- * ("Pagos / Planes") sólo repetía eso. El breadcrumb aparece cuando hay un camino que recorrer:
- * una página padre a la que volver.
- *
- * Los nombres salen de `DASHBOARD_PAGES`, la misma fuente del menú lateral y de los títulos de
- * cada pantalla. Los agrupadores (Configuración, Organización) salen de `NAV_GROUP_LABELS` y van
- * sin `href`: agrupan pantallas en el menú pero no tienen una propia a la que llevar.
- */
+/** Jerarquía de las páginas subordinadas. */
 const SUBPAGE_CRUMBS: Record<string, Crumb[]> = {
   [DASHBOARD_PAGES.documentCreate.href]: [
     DOCUMENTS_PARENT_CRUMB,
     { label: DASHBOARD_PAGES.documentCreate.title },
   ],
-  [DASHBOARD_PAGES.identity.href]: [
-    { label: NAV_GROUP_LABELS.settings },
-    {
-      label: DASHBOARD_PAGES.personalInformation.title,
-      href: DASHBOARD_PAGES.personalInformation.href,
-    },
-    { label: DASHBOARD_PAGES.identity.title },
-  ],
+
 };
 
 const DOCUMENT_DETAIL_PATTERN = /^\/dashboard\/documents\/([^/]+)$/;
 
-/**
- * Administrar miembros, cuya ruta lleva el `organizationId`. No puede entrar en el mapa estático
- * por eso mismo, y no hace falta resolver el nombre de la organización: el nivel que se muestra
- * es la sección, no la organización.
- */
-const ORGANIZATION_MEMBERS_PATTERN =
-  /^\/dashboard\/organizations\/[^/]+\/members$/;
+const ROOT_PATHS = new Set([
+  ...Object.values(DASHBOARD_PAGES)
+    .filter((page) => 'href' in page && !(page.href in SUBPAGE_CRUMBS))
+    .map((page) => ('href' in page ? page.href : '')),
+  '/dashboard/organization/settings/permissions',
+]);
 
 /**
  * Jerarquía de breadcrumbs de una ruta del dashboard.
  *
  * @param pathname - Ruta actual.
- * @returns Los niveles, del más general al actual; vacío en una página principal.
+ * @returns Los niveles, del más general al actual; vacío para rutas desconocidas.
  * @throws Nunca lanza.
  *
  * @example
@@ -96,27 +80,23 @@ function useCrumbs(pathname: string): Crumb[] {
   if (documentId) {
     return [
       DOCUMENTS_PARENT_CRUMB,
-      { label: document?.fileName ?? 'Detalle del documento' },
-    ];
-  }
-
-  if (ORGANIZATION_MEMBERS_PATTERN.test(pathname)) {
-    return [
-      { label: NAV_GROUP_LABELS.organization },
-      { label: DASHBOARD_PAGES.members.title },
+      { label: document ? (document.status === DocumentStatus.PendingApproval && document.myRole === ParticipantRole.Reviewer && document.myStatus === ParticipantStatus.Pending ? 'documentDetail.breadcrumb.approve' : document.canSign ? 'documentDetail.breadcrumb.sign' : 'documentDetail.breadcrumb.view') : 'navigation.documentDetail' },
     ];
   }
 
   return subpageCrumbs ?? [];
 }
 
+function DocumentViewerToggle() {
+  const t = useTranslations('documentDetail.approval');
+  const { open, toggleSidebar } = useSidebar();
+  return <Button type="button" variant="ghost" size="sm" className="ml-auto hidden md:inline-flex" onClick={toggleSidebar} aria-expanded={open}>
+    {open ? <PanelLeftClose /> : <PanelLeftOpen />}{t(open ? 'expand' : 'collapse')}
+  </Button>;
+}
+
 /**
- * Barra superior del dashboard: breadcrumbs a la izquierda —sólo en páginas de detalle o
- * subordinadas— y el saldo de documentos a la derecha.
- *
- * **La barra se dibuja siempre**, también en las páginas principales, donde no hay breadcrumb:
- * el saldo no depende de la jerarquía de la ruta y no puede irse con
- * ella. Sin breadcrumb, el saldo queda alineado a la derecha.
+ * Barra superior del dashboard con la ubicación actual.
  *
  * @returns La barra.
  * @throws Nunca lanza.
@@ -127,20 +107,20 @@ function useCrumbs(pathname: string): Crumb[] {
  * ```
  */
 export default function DashboardBreadcrumbs() {
+  const t = useTranslations();
   const pathname = usePathname();
-  const crumbs = useCrumbs(pathname);
+  const crumbs = useCrumbs(pathname).map((crumb) => ({
+    ...crumb,
+    label: translateIfKey(t, crumb.label),
+  }));
   const hasCrumbs = crumbs.length > 0;
 
+  if (ROOT_PATHS.has(pathname) || !hasCrumbs) return null;
+
   return (
-    /* La fila se envuelve en móvil en vez de recortarse: con `flex-wrap` los saldos
-       bajan a una segunda línea y nada desborda. En pantallas `sm` y mayores se fuerza una sola
-       línea (`sm:flex-nowrap`) y quien cede espacio es el breadcrumb, que trunca su último
-       nivel. `min-h-10` y no `h-10`: un breadcrumb de tres niveles no cabe en una línea de
-       teléfono, y con altura fija la segunda línea se montaba sobre el contenido. */
     <div
       className={cn(
-        'flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-6 py-3 sm:flex-nowrap',
-        hasCrumbs ? 'justify-between' : 'justify-end',
+        'flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-6 py-3 sm:flex-nowrap',
       )}
     >
       {hasCrumbs && (
@@ -174,8 +154,7 @@ export default function DashboardBreadcrumbs() {
           </BreadcrumbList>
         </Breadcrumb>
       )}
-
-      <DocumentsAvailability />
+      {DOCUMENT_DETAIL_PATTERN.test(pathname) && <DocumentViewerToggle />}
     </div>
   );
 }

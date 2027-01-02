@@ -1,3 +1,5 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { Info, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
@@ -11,7 +13,7 @@ type ParticipationSource = Pick<DocumentDetail, 'status'>;
 /** Aviso de la certificación de un documento firmado por todos. */
 interface CertificationNotice {
   tone: 'success' | 'info' | 'warning';
-  message: string;
+  message: MessageKey;
 }
 
 /**
@@ -35,19 +37,19 @@ export function certificationNotice(
     case DocumentStatus.Completed:
       return {
         tone: 'success',
-        message: 'Todas las partes han firmado. El proceso ha finalizado.',
+        message: 'documentDetail.certification.completed',
       };
     case DocumentStatus.CertificationPending:
       return {
         tone: 'info',
         message:
-          'Todas las partes han completado su firma. El documento se encuentra en proceso de certificación y no requiere acciones adicionales.',
+          'documentDetail.certification.pending',
       };
     case DocumentStatus.CertificationFailed:
       return {
         tone: 'warning',
         message:
-          'Todas las partes han firmado, pero hubo una pausa en la certificación. El documento firmado sigue disponible y nuestro equipo ya está revisando el caso.',
+          'documentDetail.certification.failed',
       };
     default:
       return null;
@@ -79,6 +81,7 @@ export default function DocumentStatusSummary({
 }: {
   document: ParticipationSource;
 }) {
+  const t = useTranslations();
   const notice = isFullySignedDocumentStatus(document.status)
     ? certificationNotice(document.status)
     : null;
@@ -90,19 +93,19 @@ export default function DocumentStatusSummary({
       {notice.tone === 'info' ? (
         <Alert role="status" className={`${NOTICE_CLASSES.info} has-[>svg]:gap-x-2`}>
           <Info aria-hidden="true" />
-          <AlertDescription className="text-sky-900 dark:text-sky-200">{notice.message}</AlertDescription>
+          <AlertDescription className="text-sky-900 dark:text-sky-200">{t(notice.message)}</AlertDescription>
         </Alert>
       ) : notice.tone === 'warning' ? (
         <Alert role="status" className={`${NOTICE_CLASSES.warning} has-[>svg]:gap-x-2`}>
           <TriangleAlert aria-hidden="true" />
-          <AlertDescription className="text-amber-900 dark:text-amber-200">{notice.message}</AlertDescription>
+          <AlertDescription className="text-amber-900 dark:text-amber-200">{t(notice.message)}</AlertDescription>
         </Alert>
       ) : (
         <p
           role="status"
           className={`rounded-lg border px-4 py-3 text-sm ${NOTICE_CLASSES[notice.tone]}`}
         >
-          {notice.message}
+          {t(notice.message)}
         </p>
       )}
     </div>

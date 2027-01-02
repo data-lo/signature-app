@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { useForm, useWatch, type Control } from 'react-hook-form';
@@ -9,10 +10,14 @@ import {
 } from '../_requests';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
 import ApproverUserField, {
-  APPROVERS_ERROR_MESSAGE,
-  APPROVERS_FORBIDDEN_MESSAGE,
-  NO_APPROVERS_MESSAGE,
-} from './ApproverUserField';
+  APPROVERS_ERROR_MESSAGE as APPROVERS_ERROR_MESSAGE_KEY,
+  APPROVERS_FORBIDDEN_MESSAGE as APPROVERS_FORBIDDEN_MESSAGE_KEY,
+  NO_APPROVERS_MESSAGE as NO_APPROVERS_MESSAGE_KEY,
+} from './ApproverUserField';
+
+const APPROVERS_ERROR_MESSAGE = translate(APPROVERS_ERROR_MESSAGE_KEY);
+const APPROVERS_FORBIDDEN_MESSAGE = translate(APPROVERS_FORBIDDEN_MESSAGE_KEY);
+const NO_APPROVERS_MESSAGE = translate(NO_APPROVERS_MESSAGE_KEY);
 
 jest.mock('../_requests', () => ({
   ...jest.requireActual('../_requests'),
@@ -133,8 +138,11 @@ describe('ApproverUserField', () => {
 
     renderWithProviders(<Harness />);
     const combobox = await screen.findByRole('combobox', {
-      name: /usuario aprobador/i,
+      name: '¿Quién aprueba este documento?',
     });
+
+    expect(screen.getByText('¿Quién aprueba este documento?')).toHaveTextContent(/^¿Quién aprueba este documento\?$/);
+    expect(combobox).toHaveAttribute('aria-required', 'true');
 
     combobox.focus();
     await user.keyboard('{Enter}');
@@ -163,7 +171,7 @@ describe('ApproverUserField', () => {
 
     renderWithProviders(<Harness />);
     const combobox = await screen.findByRole('combobox', {
-      name: /usuario aprobador/i,
+      name: '¿Quién aprueba este documento?',
     });
 
     expect(screen.getByText('sin aprobador')).toBeInTheDocument();
@@ -205,7 +213,7 @@ describe('ApproverUserField', () => {
     await user.click(screen.getByRole('button', { name: /reintentar/i }));
 
     expect(
-      await screen.findByRole('combobox', { name: /usuario aprobador/i }),
+      await screen.findByRole('combobox', { name: '¿Quién aprueba este documento?' }),
     ).toBeInTheDocument();
   });
 });

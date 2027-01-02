@@ -1,8 +1,11 @@
+import { translate } from '@/lib/i18n/global-translator';
 import {
   buildCreateDocumentProgress,
-  PENDING_LABEL,
+  PENDING_LABEL as PENDING_LABEL_KEY,
   type CreateDocumentProgressParams,
-} from './_section-progress';
+} from './_section-progress';
+
+const PENDING_LABEL = translate(PENDING_LABEL_KEY);
 
 function params(
   overrides: Partial<CreateDocumentProgressParams> = {},
@@ -145,35 +148,6 @@ describe('buildCreateDocumentProgress', () => {
       expect(progress.participants.collapsedSummary).toBe(
         '1 firmante · 2 testigos',
       );
-    });
-  });
-
-  describe('resumen fijo', () => {
-    it('muestra "Pendiente" en cada dato que todavía no existe', () => {
-      const progress = buildCreateDocumentProgress(params());
-
-      expect(progress.summary).toEqual({
-        documentName: PENDING_LABEL,
-        pageCount: PENDING_LABEL,
-        signatureType: PENDING_LABEL,
-        signerCount: PENDING_LABEL,
-        // Cero testigos es un dato conocido, no información faltante.
-        witnessCount: '0 testigos',
-      });
-    });
-
-    it('refleja el documento, la configuración y los participantes ya elegidos', () => {
-      const progress = buildCreateDocumentProgress(
-        completeParams({ signatureType: 'ADVANCED', signerCount: 2, witnessCount: 1 }),
-      );
-
-      expect(progress.summary).toEqual({
-        documentName: 'contrato.pdf',
-        pageCount: '3 páginas',
-        signatureType: 'Firma Electrónica Avanzada (e.firma)',
-        signerCount: '2 firmantes',
-        witnessCount: '1 testigo',
-      });
     });
   });
 

@@ -1,3 +1,4 @@
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { z } from 'zod';
 
 /**
@@ -67,7 +68,7 @@ export const ACCEPTED_VERIFICATION_MIME_TYPES = ['application/pdf'];
 
 /** Comprueba la extensión, el MIME informado y el tamaño del archivo. */
 export const verificationFileSchema = z
-  .instanceof(File, { message: 'Selecciona el PDF final firmado.' })
+  .instanceof(File, { message: 'verification.validation.fileRequired' })
   .refine(
     (file) => {
       const name = file.name.toLowerCase();
@@ -78,12 +79,12 @@ export const verificationFileSchema = z
       return hasValidExtension && hasValidType;
     },
     {
-      message: 'Solo se acepta el PDF final firmado (.pdf).',
+      message: 'verification.validation.pdfOnly',
     },
   )
-  .refine((file) => file.size > 0, { message: 'El archivo está vacío.' })
+  .refine((file) => file.size > 0, { message: 'verification.validation.empty' })
   .refine((file) => file.size <= MAX_VERIFICATION_FILE_SIZE, {
-    message: 'El archivo debe pesar menos de 50 MB.',
+    message: 'verification.validation.tooLarge',
   });
 
 /**
@@ -100,5 +101,6 @@ export const verificationFileSchema = z
 export function validateVerificationFile(file: File | null): string | null {
   if (!file) return null;
   const result = verificationFileSchema.safeParse(file);
-  return result.success ? null : (result.error.issues[0]?.message ?? null);
+  const message = result.success ? undefined : result.error.issues[0]?.message;
+  return message ? translate(message as MessageKey) : null;
 }

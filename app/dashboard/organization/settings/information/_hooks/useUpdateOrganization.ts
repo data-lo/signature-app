@@ -1,5 +1,6 @@
 'use client';
 
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
@@ -13,12 +14,12 @@ import { organizationQueryKey } from '@/lib/hooks/useOrganization';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 
 /** Confirmación que se muestra al guardar. */
-export const ORGANIZATION_UPDATED_MESSAGE =
-  'Información de la organización actualizada correctamente';
+export const ORGANIZATION_UPDATED_MESSAGE: MessageKey =
+  'organization.information.toasts.updated';
 
 /** Error genérico cuando el backend no da un motivo que se pueda mostrar. */
-export const ORGANIZATION_UPDATE_ERROR_MESSAGE =
-  'No pudimos guardar la información de la organización. Intenta de nuevo.';
+export const ORGANIZATION_UPDATE_ERROR_MESSAGE: MessageKey =
+  'organization.information.toasts.updateError';
 
 /**
  * Guarda "Información de la organización" y deja la pantalla mostrando lo guardado.
@@ -60,10 +61,12 @@ export function useUpdateOrganization(organizationId: string) {
         name: organization.name,
         displayName: organization.displayName,
       });
-      toast.success(ORGANIZATION_UPDATED_MESSAGE);
+      toast.success(translate(ORGANIZATION_UPDATED_MESSAGE));
     },
     onError: (error) => {
-      toast.error(getErrorMessage(error, ORGANIZATION_UPDATE_ERROR_MESSAGE));
+      toast.error(
+        getErrorMessage(error, translate(ORGANIZATION_UPDATE_ERROR_MESSAGE)),
+      );
     },
   });
 }

@@ -1,3 +1,5 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useLocale, useTranslations } from 'next-intl';
 import { formatLongDateTime } from '@/lib/format-datetime';
 
 import { InfoRow, VerificationSection } from './VerificationLayout';
@@ -18,13 +20,14 @@ export interface IntegrityTsaCertificate {
 }
 
 /** Título de la sección, el mismo en las dos pantallas públicas. */
-export const CONSERVATION_RECORD_TITLE = 'Constancia de conservación (NOM-151)';
+export const CONSERVATION_RECORD_TITLE: MessageKey =
+  'verification.conservation.title';
 
 /** Textos de los estados sin constancia, compartidos con las pruebas de ambas pantallas. */
-export const CONSERVATION_PENDING_MESSAGE =
-  'La constancia de conservación de este documento está pendiente de emitirse. El documento ya está firmado y es válido; su constancia se generará en cuanto el servicio del SAT vuelva a estar disponible.';
-export const CONSERVATION_NOT_ISSUED_MESSAGE =
-  'Este documento no cuenta con una constancia de conservación emitida por un PSC.';
+export const CONSERVATION_PENDING_MESSAGE: MessageKey =
+  'verification.conservation.pending';
+export const CONSERVATION_NOT_ISSUED_MESSAGE: MessageKey =
+  'verification.conservation.notIssued';
 
 /**
  * Sección «Constancia de conservación (NOM-151)» de las pantallas públicas: la vista pública de
@@ -66,49 +69,51 @@ export function ConservationRecordSection({
   sealingPending: boolean;
   integrityTsaCertificate: IntegrityTsaCertificate | null;
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
   return (
-    <VerificationSection title={CONSERVATION_RECORD_TITLE}>
+    <VerificationSection title={t(CONSERVATION_RECORD_TITLE)}>
       {conservationRecord ? (
         <div className="flex flex-col">
           <InfoRow
-            label="Certificado (TSA)"
+            label={t('verification.conservation.tsaCertificate')}
             value={conservationRecord.tsaCertificate}
             mono
           />
           <InfoRow
-            label="Número de Serie"
+            label={t('verification.conservation.serialNumber')}
             value={conservationRecord.serialNumber}
             mono
           />
           <InfoRow
-            label="Emitido"
+            label={t('verification.conservation.issued')}
             value={
               conservationRecord.issuedAt
-                ? formatLongDateTime(conservationRecord.issuedAt)
+                ? formatLongDateTime(conservationRecord.issuedAt, locale)
                 : null
             }
           />
         </div>
       ) : sealingPending ? (
         <p className="text-sm text-muted-foreground">
-          {CONSERVATION_PENDING_MESSAGE}
+          {t(CONSERVATION_PENDING_MESSAGE)}
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">
-          {CONSERVATION_NOT_ISSUED_MESSAGE}
+          {t(CONSERVATION_NOT_ISSUED_MESSAGE)}
         </p>
       )}
 
       {integrityTsaCertificate && (
         <div className="mt-3 flex flex-col border-t border-border pt-3">
           <InfoRow
-            label="Serie del certificado (TSA)"
+            label={t('verification.conservation.tsaSerial')}
             value={integrityTsaCertificate.serialNumber}
             mono
           />
           <InfoRow
-            label="Emisión del certificado (TSA)"
-            value={formatLongDateTime(integrityTsaCertificate.issuedAt)}
+            label={t('verification.conservation.tsaIssued')}
+            value={formatLongDateTime(integrityTsaCertificate.issuedAt, locale)}
           />
         </div>
       )}

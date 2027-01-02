@@ -1,19 +1,20 @@
+import { translate, type Translate } from '@/lib/i18n/global-translator';
 import { z } from 'zod';
 import { signaturePositionSchema } from './signature-position.schema';
 
 const firstNameField = z
   .string()
   .trim()
-  .min(1, { message: 'Ingresa el nombre del participante.' });
+  .min(1, { message: 'documentCreate.validation.firstName' });
 const lastNameField = z
   .string()
   .trim()
-  .min(1, { message: 'Ingresa el apellido del participante.' });
+  .min(1, { message: 'documentCreate.validation.lastName' });
 const emailField = z
   .string()
   .trim()
-  .min(1, { message: 'Ingresa el correo electrónico del participante.' })
-  .email({ message: 'Ingresa un correo electrónico válido.' });
+  .min(1, { message: 'documentCreate.validation.email' })
+  .email({ message: 'documentCreate.validation.emailInvalid' });
 /** Forma de un RFC de persona física (13) o moral (12), ya normalizado. */
 const TAX_ID_PATTERN = /^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/;
 
@@ -54,24 +55,24 @@ export function isValidOptionalTaxId(value: string): boolean {
 }
 
 /**
- * Origen de la identidad del colaborador (historia "Enviar colaboradores desde Directorio
- * mediante usuario vinculado al crear un documento"). `MANUAL`: capturado en la tarjeta.
- * `DIRECTORY`: elegido del Directorio, con usuario vinculado; su nombre, apellido y correo se
- * muestran en solo lectura y el backend los resuelve desde `linkedUserId`.
+ * Origen de la identidad del colaborador. `MANUAL`: capturado en la tarjeta. `CONTACTS`: elegido
+ * de los contactos de la cuenta activa, tenga o no cuenta en la plataforma; su nombre, apellido y
+ * correo se guardan sólo para mostrarse, en solo lectura, y el backend los resuelve desde
+ * `contactId`.
  *
- * Los tres campos son opcionales —ausentes valen `MANUAL`, sin usuario y sin agregar al
- * Directorio— en vez de llevar `.default()`, por la misma razón que `signatures`: un `.default()`
+ * Los tres campos son opcionales —ausentes valen `MANUAL`, sin contacto y sin agregar a
+ * contactos— en vez de llevar `.default()`, por la misma razón que `signatures`: un `.default()`
  * separa el tipo de entrada del de salida y rompe la inferencia de `zodResolver`.
  */
-export const collaboratorSourceSchema = z.enum(['MANUAL', 'DIRECTORY']);
+export const collaboratorSourceSchema = z.enum(['MANUAL', 'CONTACTS']);
 export type CollaboratorSource = z.infer<typeof collaboratorSourceSchema>;
 
-const directoryFields = {
+const originFields = {
   source: collaboratorSourceSchema.optional(),
-  /** `users.id` del usuario vinculado al contacto. Sólo con `source: 'DIRECTORY'`. */
-  linkedUserId: z.string().optional(),
-  /** Casilla "Agregar al directorio" de la tarjeta. Sólo cuenta para `MANUAL`. */
-  addToDirectory: z.boolean().optional(),
+  /** Identificador del contacto elegido. Sólo con `source: 'CONTACTS'`. */
+  contactId: z.string().optional(),
+  /** Si el participante debe agregarse a contactos. Sólo cuenta para `MANUAL`. */
+  addToContacts: z.boolean().optional(),
 };
 
 /**
@@ -99,7 +100,7 @@ export const signerSchema = z.object({
   // contra `CreateDocumentSignaturesFormValues`. Todo lugar que arma un SignerFormValues
   // (`emptySigner`, `buildSelfSigner`) ya manda `signatures` explícito.
   signatures: z.array(signaturePositionSchema),
-  ...directoryFields,
+  ...originFields,
   // Marca al firmante que representa al usuario en sesión, agregado por "Incluirme como
   // firmante". Es lo que permite ubicarlo para quitarlo al desmarcar y no duplicarlo si la opción
   // se marca más de una vez (ver `_mappers/self-signer.mapper.ts`). No viaja al backend: el
@@ -117,7 +118,7 @@ export const witnessSchema = z.object({
   firstName: firstNameField,
   lastName: lastNameField,
   email: emailField,
-  ...directoryFields,
+  ...originFields,
 });
 
 /** Firmantes y testigos viven en un solo arreglo, diferenciados por `collaboratorType`. */
@@ -139,7 +140,7 @@ export function emptySigner(): SignerFormValues {
     signatures: [],
     isSelf: false,
     source: 'MANUAL',
-    addToDirectory: false,
+    addToContacts: false,
   };
 }
 
@@ -150,26 +151,23 @@ export function emptyWitness(): WitnessFormValues {
     lastName: '',
     email: '',
     source: 'MANUAL',
-    addToDirectory: false,
+    addToContacts: false,
   };
 }
 
-/** Lo que el modal del Directorio necesita de un contacto para convertirlo en colaborador. */
-export interface DirectoryContactSelection {
+/** Lo que hace falta de un contacto para convertirlo en colaborador. */
+export interface ContactSelection {
+  id: string;
   firstName: string;
   lastName: string;
   email: string;
-  /** `null` si el contacto no tiene usuario de la plataforma vinculado. */
-  linkedUserId: string | null;
 }
 
 /**
- * Convierte un contacto elegido en el Directorio en la tarjeta de firmante o testigo.
+ * Convierte un contacto elegido en la tarjeta de firmante o testigo.
  *
- * Con usuario vinculado nace como `DIRECTORY`: la tarjeta muestra su nombre y correo en solo
- * lectura y al enviar sólo viaja `linkedUserId`. Sin usuario vinculado no hay a quién resolver
- * en el backend, así que nace como `MANUAL` con los datos del contacto ya capturados (editables)
- * y sin "Agregar al directorio", porque ya está en él.
+ * Siempre nace como `CONTACTS`, tenga o no cuenta en la plataforma: eso lo determina el backend.
+ * La tarjeta muestra su nombre y correo en solo lectura y al enviar sólo viaja `contactId`.
  *
  * @param contact - Contacto elegido.
  * @param collaboratorType - Si se agrega como firmante o como testigo.
@@ -179,24 +177,23 @@ export interface DirectoryContactSelection {
  *
  * @example
  * ```ts
- * collaboratorFromDirectoryContact(
- *   { firstName: 'Ana', lastName: 'García', email: 'ana@example.com', linkedUserId: 'user-1' },
+ * collaboratorFromContact(
+ *   { id: 'contact-1', firstName: 'Ana', lastName: 'García', email: 'ana@example.com' },
  *   'SIGNER',
- * ); // { collaboratorType: 'SIGNER', source: 'DIRECTORY', linkedUserId: 'user-1', … }
+ * ); // { collaboratorType: 'SIGNER', source: 'CONTACTS', contactId: 'contact-1', … }
  * ```
  */
-export function collaboratorFromDirectoryContact(
-  contact: DirectoryContactSelection,
+export function collaboratorFromContact(
+  contact: ContactSelection,
   collaboratorType: CollaboratorFormValues['collaboratorType'],
 ): CollaboratorFormValues {
   const identity = {
     firstName: contact.firstName,
     lastName: contact.lastName,
     email: contact.email,
-    addToDirectory: false,
-    ...(contact.linkedUserId
-      ? { source: 'DIRECTORY' as const, linkedUserId: contact.linkedUserId }
-      : { source: 'MANUAL' as const }),
+    addToContacts: false,
+    source: 'CONTACTS' as const,
+    contactId: contact.id,
   };
 
   return collaboratorType === 'SIGNER'
@@ -205,23 +202,23 @@ export function collaboratorFromDirectoryContact(
 }
 
 /**
- * Es un colaborador elegido del Directorio con usuario vinculado: su identidad la resuelve el
- * backend y en pantalla no se edita.
+ * Es un colaborador elegido de contactos: su identidad la resuelve el backend y en pantalla no se
+ * edita.
  *
  * @param collaborator - Colaborador del formulario.
- * @returns `true` sólo con `source: 'DIRECTORY'`.
+ * @returns `true` sólo con `source: 'CONTACTS'`.
  *
  * @throws Nada.
  *
  * @example
  * ```ts
- * isDirectoryCollaborator({ ...emptySigner(), source: 'DIRECTORY' }); // true
+ * isContactCollaborator({ ...emptySigner(), source: 'CONTACTS' }); // true
  * ```
  */
-export function isDirectoryCollaborator(
+export function isContactCollaborator(
   collaborator: Pick<CollaboratorFormValues, 'source'>,
 ): boolean {
-  return collaborator.source === 'DIRECTORY';
+  return collaborator.source === 'CONTACTS';
 }
 
 /** Único criterio de "cuántos firmantes hay" — lo consultan las reglas de sección y la UI. */
@@ -234,10 +231,30 @@ export function countSigners(collaborators: CollaboratorFormValues[]): number {
 /**
  * Nombre con el que se identifica a un firmante en los mensajes de la pantalla: su nombre
  * completo, o su correo si todavía no lo capturó, o su posición en la lista si no tiene ninguno.
+ *
+ * @param signer - Firmante del formulario.
+ * @param signerNumber - Posición (1-based) del firmante entre los firmantes.
+ * @param t - Traductor con el que se resuelve el texto de respaldo ("Firmante 2" / "Signer 2").
+ * @returns El nombre completo, el correo o el texto de respaldo, en ese orden.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * signerLabel(emptySigner(), 2, translate); // 'Firmante 2'
+ * ```
  */
-function signerLabel(signer: SignerFormValues, signerNumber: number): string {
+function signerLabel(
+  signer: SignerFormValues,
+  signerNumber: number,
+  t: Translate,
+): string {
   const fullName = `${signer.firstName} ${signer.lastName}`.trim();
-  return fullName || signer.email.trim() || `Firmante ${signerNumber}`;
+  return (
+    fullName ||
+    signer.email.trim() ||
+    t('documentCreate.signerFallback', { number: signerNumber })
+  );
 }
 
 /**
@@ -246,6 +263,7 @@ function signerLabel(signer: SignerFormValues, signerNumber: number): string {
  * bloquea el envío) y la pantalla (que dice a quién le falta).
  *
  * @param collaborators - Colaboradores del formulario.
+ * @param t - Traductor con el que se resuelven los textos; por omisión, el global (`translate`).
  * @returns Los nombres de los firmantes sin posición; vacío si a nadie le falta.
  *
  * @example
@@ -255,18 +273,19 @@ function signerLabel(signer: SignerFormValues, signerNumber: number): string {
  */
 export function signersWithoutPosition(
   collaborators: CollaboratorFormValues[],
+  t: Translate = translate,
 ): string[] {
   return collaborators
     .filter(
       (collaborator): collaborator is SignerFormValues =>
         collaborator.collaboratorType === 'SIGNER',
     )
-    .map((signer, index) => ({ signer, label: signerLabel(signer, index + 1) }))
+    .map((signer, index) => ({ signer, label: signerLabel(signer, index + 1, t) }))
     .filter(({ signer }) => signer.signatures.length === 0)
     .map(({ label }) => label);
 }
 
-/** Contraparte de `countSigners` para el resumen de la solicitud (ver `_section-progress.ts`). */
+/** Cuenta los participantes que son testigos. */
 export function countWitnesses(
   collaborators: CollaboratorFormValues[],
 ): number {

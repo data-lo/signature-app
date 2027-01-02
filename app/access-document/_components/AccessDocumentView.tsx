@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -41,6 +42,7 @@ export default function AccessDocumentView({
   collaboratorId,
   email,
 }: AccessDocumentViewProps) {
+  const t = useTranslations('auth.accessDocument');
   const router = useRouter();
   const isValidLink = Boolean(documentId && collaboratorId);
 
@@ -102,12 +104,11 @@ export default function AccessDocumentView({
     return (
       <Card className="max-w-md w-full">
         <CardHeader>
-          <CardTitle>Enlace inválido</CardTitle>
+          <CardTitle>{t('invalidTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Este enlace para firmar un documento no es válido. Verifica que
-            copiaste la URL completa desde tu correo.
+            {t('invalidDescription')}
           </p>
         </CardContent>
       </Card>
@@ -117,7 +118,7 @@ export default function AccessDocumentView({
   return (
     <Card className="max-w-md w-full">
       <CardContent className="pt-6">
-        <p className="text-sm text-muted-foreground">Redirigiendo...</p>
+        <p className="text-sm text-muted-foreground">{t('redirecting')}</p>
       </CardContent>
     </Card>
   );

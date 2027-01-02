@@ -1,9 +1,11 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
 import { startDiditVerificationRequest } from '../_requests';
+import { getReturnDocumentPath } from '../_return-to-document';
 import { IDENTITY_VERIFICATION_QUERY_KEY } from './useIdentityVerification';
 
 /**
@@ -16,7 +18,11 @@ export function useStartDiditVerification() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => startDiditVerificationRequest(IDENTITY_RETURN_PATH),
+    mutationFn: () => {
+      const returnTo = getReturnDocumentPath(window.location.search);
+      const returnPath = returnTo ? `${IDENTITY_RETURN_PATH}?returnTo=${encodeURIComponent(returnTo)}` : IDENTITY_RETURN_PATH;
+      return startDiditVerificationRequest(returnPath);
+    },
     onSuccess: () => {
       /**
        * No se navega a Didit automáticamente: la pantalla pasa a mostrar el código QR, que es el
@@ -32,7 +38,7 @@ export function useStartDiditVerification() {
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo iniciar la verificación de identidad. Intenta de nuevo.',
+          translate('identity.toasts.startError'),
         ),
       );
     },

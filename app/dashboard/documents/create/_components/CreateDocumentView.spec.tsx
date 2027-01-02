@@ -1,7 +1,8 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { act, fireEvent } from '@testing-library/react';
-import { renderWithProviders, screen, waitFor } from '@/test-utils';
+import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
 import CreateDocumentView from './CreateDocumentView';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { useDocuments } from '../../_hooks/useDocuments';
@@ -9,9 +10,14 @@ import { useCreateDocumentSignatures } from '../_hooks/useCreateDocumentSignatur
 import { useDocumentsCount } from '@/app/_components/DocumentsCountContext';
 import { getDocumentApproversRequest } from '../_requests';
 import { useAuthStore } from '@/lib/store/useAuthStore';
-import { MISSING_FILE_MESSAGE } from '../_section-rules';
-import { NO_APPROVERS_MESSAGE } from './ApproverUserField';
-import { SMART_SEARCH_UNAVAILABLE_MESSAGE } from './SmartSearchCard';
+import { MISSING_FILE_MESSAGE as MISSING_FILE_MESSAGE_KEY } from '../_section-rules';
+import { NO_APPROVERS_MESSAGE as NO_APPROVERS_MESSAGE_KEY } from './ApproverUserField';
+import { SMART_SEARCH_UNAVAILABLE_MESSAGE as SMART_SEARCH_UNAVAILABLE_MESSAGE_KEY } from './SmartSearchCard';
+
+
+const MISSING_FILE_MESSAGE = translate(MISSING_FILE_MESSAGE_KEY);
+const NO_APPROVERS_MESSAGE = translate(NO_APPROVERS_MESSAGE_KEY);
+const SMART_SEARCH_UNAVAILABLE_MESSAGE = translate(SMART_SEARCH_UNAVAILABLE_MESSAGE_KEY);
 
 const mockPush = jest.fn();
 jest.mock('next/navigation', () => ({
@@ -60,55 +66,23 @@ jest.mock('./DocumentFilePicker', () => ({
     </>
   ),
 }));
-/**
- * El panel real arrastra firmas sobre un PDF renderizado (react-pdf + dnd-kit), que jsdom no
- * puede dibujar. Se reemplaza por un botón que hace lo mismo que soltar una firma: escribe una
- * posición en `collaborators.{i}.signatures` de cada firmante que todavía no tenga ninguna. Desde
- * la historia "Hacer obligatorias las coordenadas de posición de firma" sin ese paso no se puede
- * enviar.
- */
+/** El PDF necesita canvas. El botón de prueba usa la misma colocación que una página real. */
 jest.mock('./SignaturePlacementField', () => ({
   __esModule: true,
-  default: ({
-    getValues,
-    setValue,
-    highlightedSigner,
-  }: {
-    getValues: (name: 'collaborators') => Array<{
-      collaboratorType: string;
-      signatures?: unknown[];
-    }>;
-    setValue: (name: string, value: unknown) => void;
-    highlightedSigner?: number | null;
-  }) => (
-    <>
-      <div data-highlighted={highlightedSigner ?? 'none'}>Panel de ubicación de firmas</div>
-      <button
-        type="button"
-        onClick={() =>
-          getValues('collaborators').forEach((collaborator, index) => {
-            if (
-              collaborator.collaboratorType === 'SIGNER' &&
-              collaborator.signatures?.length === 0
-            ) {
-              setValue(`collaborators.${index}.signatures`, [
-                {
-                  id: `sig-${index}`,
-                  page: 1,
-                  xRatio: 0.1,
-                  yRatio: 0.1 + index * 0.1,
-                  widthRatio: 0.2,
-                  heightRatio: 0.08,
-                },
-              ]);
-            }
-          })
-        }
-      >
-        Colocar firmas de prueba
-      </button>
-    </>
-  ),
+  default: function MockSignaturePlacementField({ editable = true }: { editable?: boolean }) {
+    const { useSignaturePlacement } = jest.requireActual<typeof import('./SignaturePlacementProvider')>('./SignaturePlacementProvider');
+    const placement = useSignaturePlacement();
+    return (
+      <>
+        <div>Panel de ubicación de firmas</div>
+        {editable && placement.activePlacement && (
+          <button type="button" onClick={() => placement.placeAtPoint(placement.activePlacement!.signer.number, (0.1 + 160 / 595.28 / 2) * 1000, (0.1 + 46.5 / 841.89 / 2) * 1000, { left: 0, top: 0, width: 1000, height: 1000 }, { width: 595.28, height: 841.89 })}>
+            Colocar firmas de prueba
+          </button>
+        )}
+      </>
+    );
+  },
 }));
 
 const mockedUseCurrentUser = useCurrentUser as jest.Mock;
@@ -128,21 +102,23 @@ async function openSection(
   user: ReturnType<typeof userEvent.setup>,
   name: RegExp,
 ) {
-  const target = name.test('cargar documento') ? 1 : name.test('configurar firma') ? 2 : 3;
-  for (let attempts = 0; attempts < 4; attempts++) {
-    const current = Number(screen.getByText(/PASO \d DE 4/).textContent?.match(/PASO (\d)/)?.[1]);
+  const target = name.test('cargar documento') ? 1 : name.test('configurar firma') ? 2 : name.test('ubicar firmas') ? 4 : 3;
+  for (let attempts = 0; attempts < 5; attempts++) {
+    const current = Number(screen.getByText(/PASO \d DE 5/).textContent?.match(/PASO (\d)/)?.[1]);
     if (current === target) return;
-    await user.click(screen.getByRole('button', { name: current < target ? 'Continuar' : 'Volver' }));
+    await user.click(screen.getByRole('button', { name: current < target ? /^Continuar/ : 'Volver' }));
   }
 
 }
 
 async function addSigner(user: ReturnType<typeof userEvent.setup>) {
   await openSection(user, /añadir participantes/i);
-  await user.click(screen.getByRole('button', { name: /firmante/i }));
-  await user.type(screen.getByLabelText(/nombre\(s\)/i), 'Juan');
-  await user.type(screen.getByLabelText(/apellido/i), 'Pérez');
-  await user.type(screen.getByLabelText(/^email/i), 'juan.perez@mail.com');
+  await user.click(screen.getByRole('button', { name: 'Agregar' }));
+  const editor = screen.getByRole('region', { name: 'Agregar participante' });
+  await user.type(within(editor).getByLabelText(/nombre\(s\)/i), 'Juan');
+  await user.type(within(editor).getByLabelText(/apellido/i), 'Pérez');
+  await user.type(within(editor).getByLabelText(/correo electrónico/i), 'juan.perez@mail.com');
+  await user.click(within(editor).getByRole('button', { name: 'Agregar' }));
 }
 
 /** Selecciona el tipo de firma en el grupo de opciones. */
@@ -155,19 +131,22 @@ async function selectSignatureType(
 }
 
 /** Coloca la firma de cada firmante que todavía no la tenga (ver el mock del panel). */
-function placeSignatures(user: ReturnType<typeof userEvent.setup>) {
-  return user.click(
-    screen.getByRole('button', { name: /colocar firmas de prueba/i }),
-  );
+async function placeSignatures(user: ReturnType<typeof userEvent.setup>) {
+  await openSection(user, /ubicar firmas/i);
+  let next = screen.queryByRole('button', { name: /colocar firmas de prueba/i });
+  while (next) {
+    await user.click(next);
+    next = screen.queryByRole('button', { name: /colocar firmas de prueba/i });
+  }
 }
 
 function goToReview() {
-  if (!screen.queryByText('PASO 4 DE 4')) fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  if (screen.queryByText('PASO 4 DE 5')) fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 }
 
 function sendButton() {
   goToReview();
-  return screen.getByRole('button', { name: /enviar solicitud de firma/i });
+  return screen.getByRole('button', { name: translate('documentCreate.submit') });
 }
 
 /** La casilla de la card de Búsqueda Inteligente, que acompaña al botón de enviar. */
@@ -225,6 +204,14 @@ describe('CreateDocumentView', () => {
      * único que declara una.
      */
     useAuthStore.setState({ activeAccount: null });
+  });
+
+  it('muestra la descripción en la barra superior sin el título visible', () => {
+    renderWithProviders(<CreateDocumentView />);
+
+    const description = screen.getByText('Inicia un flujo de firma en pocos pasos: sube tu documento, elige el tipo de firma, agrega a los participantes, indica dónde van las firmas y envíalo.');
+    expect(description.closest('section')).toHaveClass('border-b', 'bg-card');
+    expect(screen.getByRole('heading', { name: 'Flujo de firma', level: 1 })).toHaveClass('sr-only');
   });
 
   describe('activación de secciones', () => {
@@ -291,7 +278,7 @@ describe('CreateDocumentView', () => {
 
       expect(screen.getByLabelText(/nombre\(s\)/i)).toBeEnabled();
       expect(
-        screen.getByRole('checkbox', { name: /incluirme como firmante/i }),
+        screen.getByRole('checkbox', { name: /incluirme/i }),
       ).toBeEnabled();
     });
 
@@ -312,83 +299,111 @@ describe('CreateDocumentView', () => {
   });
 
   describe('flujo guiado', () => {
-    it('bloquea el avance y los saltos hasta completar cada paso', async () => {
+    it('mantiene el visor visible en todos los pasos y debajo del formulario con una columna', async () => {
       const user = userEvent.setup();
       renderWithProviders(<CreateDocumentView />);
 
-      const continueButton = () => screen.getByRole('button', { name: 'Continuar' });
-      expect(continueButton()).toBeEnabled();
-      await user.click(continueButton());
-      expect(screen.getByRole('alert')).toHaveTextContent('Carga un documento para continuar.');
-      expect(screen.getByRole('alert').compareDocumentPosition(continueButton()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(screen.getByText('PASO 1 DE 4')).toBeVisible();
-      expect(screen.getByRole('heading', { name: 'Vista previa del documento' })).toBeVisible();
+      const preview = document.getElementById('document-create-preview')!;
+      const form = preview.closest('form');
+      const layout = form?.className;
+      const stepSection = screen.getByRole('region', { name: 'Carga el documento' });
+      expect(form).toHaveClass('grid-cols-1', '@min-[960px]/document-create:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]');
+      expect(stepSection.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(preview).toBeVisible();
 
       await selectFile(user);
-      expect(continueButton()).toBeEnabled();
-      await user.click(continueButton());
-      await user.click(continueButton());
-      expect(screen.getAllByRole('alert')).toHaveLength(1);
-      expect(screen.getByRole('alert')).toHaveTextContent('Selecciona el tipo de firma para continuar.');
-      expect(screen.getByRole('alert').compareDocumentPosition(continueButton()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(screen.getByText('PASO 2 DE 4')).toBeVisible();
-
       await selectSignatureType(user, /firma grafo/i);
-      expect(continueButton()).toBeEnabled();
-      await user.click(continueButton());
-      await user.click(continueButton());
-      expect(screen.getAllByRole('alert').some((alert) => alert.textContent?.includes('Completa los datos de los participantes'))).toBe(true);
-      expect(screen.getByText(/Completa los datos de los participantes/).compareDocumentPosition(continueButton()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(screen.getByText('PASO 3 DE 4')).toBeVisible();
+      expect(preview).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Ver documento' })).not.toBeInTheDocument();
 
-      await user.click(screen.getByRole('button', { name: /^firmante$/i }));
-      expect(screen.getByText('PASO 3 DE 4')).toBeVisible();
-      await user.type(screen.getByLabelText(/nombre\(s\)/i), 'Juan');
-      await user.type(screen.getByLabelText(/apellido/i), 'Pérez');
-      await user.type(screen.getByLabelText(/^email/i), 'juan.perez@mail.com');
-      expect(screen.getByText('PASO 3 DE 4')).toBeVisible();
+      await addSigner(user);
+      expect(preview).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByText('PASO 4 DE 5')).toBeVisible();
+      expect(form?.className).toBe(layout);
+      expect(preview).toBeVisible();
+
       await placeSignatures(user);
-      expect(continueButton()).toBeEnabled();
-      const advanceButton = continueButton();
-      await user.click(advanceButton);
-      expect(screen.getByText('PASO 4 DE 4')).toBeVisible();
-      expect(mutate).not.toHaveBeenCalled();
-      const submitButton = screen.getByRole('button', { name: /enviar solicitud de firma/i });
-      expect(submitButton).not.toBe(advanceButton);
-      await user.click(submitButton);
-      expect(mutate).toHaveBeenCalledTimes(1);
-      await user.click(screen.getByRole('button', { name: 'Volver' }));
-      expect(screen.getByText('PASO 3 DE 4')).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByText('PASO 5 DE 5')).toBeVisible();
+      expect(preview).toBeVisible();
+      expect(document.getElementById('document-create-preview')).toBe(preview);
     });
 
-    it('permite navegar entre pasos conservando los datos y el resumen', async () => {
+    it('bloquea el avance hasta completar cada uno de los cinco pasos', async () => {
       const user = userEvent.setup();
       renderWithProviders(<CreateDocumentView />);
-      expect(screen.getByText('PASO 1 DE 4')).toBeVisible();
-      expect(screen.queryByRole('navigation', { name: /pasos de la solicitud/i })).not.toBeInTheDocument();
-      expect(screen.getByText(MISSING_FILE_MESSAGE).compareDocumentPosition(screen.getByText('PASO 1 DE 4')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const next = () => screen.getByRole('button', { name: /^Continuar/ });
+      await user.click(next());
+      expect(screen.getByRole('alert')).toHaveTextContent('Carga un documento para continuar.');
+      expect(screen.getByText('PASO 1 DE 5')).toBeVisible();
+      await selectFile(user);
+      await user.click(next());
+      await user.click(next());
+      expect(screen.getByRole('alert')).toHaveTextContent('Selecciona el tipo de firma para continuar.');
+      await selectSignatureType(user, /firma grafo/i);
+      await user.click(next());
+      expect(screen.getByText('PASO 3 DE 5')).toBeVisible();
+      expect(screen.getByText('¿Quiénes firmarán este documento?')).toBeVisible();
+      expect(screen.getByText('Agrega al menos un firmante para continuar.')).toBeVisible();
+      expect(next()).toHaveTextContent(/^Continuar$/);
+      expect(next().querySelector('svg')).not.toBeInTheDocument();
+      await user.click(next());
+      expect(screen.getByRole('alert')).toHaveTextContent('Agrega al menos un firmante para continuar.');
+      await addSigner(user);
+      expect(screen.getByRole('region', { name: 'Firmantes (1)' })).toHaveTextContent('Juan Pérez');
+      expect(screen.queryByRole('button', { name: /colocar firmas de prueba/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /ubicar firma de/i })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Agregar' }));
+      await user.click(next());
+      expect(screen.getByText('Guarda o cancela los cambios del participante para continuar.')).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+      await user.click(next());
+      expect(screen.getByText('PASO 4 DE 5')).toBeVisible();
+      expect(next()).toBeDisabled();
+      await placeSignatures(user);
+      expect(next()).toBeEnabled();
+      await user.click(next());
+      expect(screen.getByText('PASO 5 DE 5')).toBeVisible();
+      expect(screen.queryByRole('button', { name: /colocar firmas de prueba/i })).not.toBeInTheDocument();
+      expect(mutate).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: translate('documentCreate.submit') }));
+      expect(mutate).toHaveBeenCalledTimes(1);
+    });
+
+    it('conserva los participantes y sus posiciones al volver desde la revisión', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<CreateDocumentView />);
       await selectFile(user);
       await selectSignatureType(user, /firma grafo/i);
-      expect(screen.getByText('PASO 2 DE 4')).toBeVisible();
       await addSigner(user);
-      expect(screen.getByText('PASO 3 DE 4')).toBeVisible();
-      expect(screen.getByText(/arrastra el nombre de cada firmante/i)).toBeVisible();
-      expect(screen.getByText('Firma sin ubicar')).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByText('PASO 4 DE 5')).toBeVisible();
+      expect(screen.getByText(/haz clic en cualquier firmante/i)).toBeVisible();
       const scrollIntoView = jest.fn();
       const preview = screen.getByText('Panel de ubicación de firmas').closest('.scroll-mt-4');
-      expect(preview).not.toBeNull();
       Object.defineProperty(preview, 'scrollIntoView', { value: scrollIntoView, configurable: true });
-      await user.click(screen.getByRole('button', { name: /ubicar firma/i }));
+      await user.click(screen.getByRole('button', { name: 'Colocando firma de Juan Pérez' }));
       expect(scrollIntoView).toHaveBeenCalled();
-      expect(screen.getByText('Panel de ubicación de firmas')).toHaveAttribute('data-highlighted', '0');
+      expect(screen.getByText('Haz clic en el documento para ubicarla')).toBeVisible();
       await placeSignatures(user);
-      expect(screen.getByText('Firma ubicada')).toBeVisible();
       await user.click(screen.getByRole('button', { name: 'Continuar' }));
-      expect(screen.getByText('PASO 4 DE 4')).toBeVisible();
-      expect(sendButton()).toBeEnabled();
-      expect(screen.getByRole('region', { name: /resumen de la solicitud/i })).toHaveTextContent('contrato.pdf');
+      expect(screen.getByText('PASO 5 DE 5')).toBeVisible();
+      expect(screen.getByRole('button', { name: translate('documentCreate.submit') })).toBeEnabled();
       await user.click(screen.getByRole('button', { name: 'Volver' }));
-      expect(screen.getByLabelText(/nombre\(s\)/i)).toHaveValue('Juan');
+      expect(screen.getByRole('button', { name: 'Agregar otra firma de Juan Pérez' })).toBeVisible();
+      expect(screen.getByText('1 de 1 firmante listo')).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Volver' }));
+      expect(screen.getByRole('region', { name: 'Firmantes (1)' })).toHaveTextContent('Juan Pérez');
+      await user.click(screen.getByRole('button', { name: 'Editar' }));
+      const name = screen.getByLabelText(/nombre\(s\)/i);
+      expect(name).toHaveValue('Juan');
+      await user.clear(name);
+      await user.type(name, 'Carlos');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+      await waitFor(() => expect(screen.getByRole('region', { name: 'Firmantes (1)' })).toHaveTextContent('Carlos Pérez'));
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByRole('button', { name: 'Agregar otra firma de Carlos Pérez' })).toBeVisible();
     });
   });
 
@@ -495,10 +510,10 @@ describe('CreateDocumentView', () => {
               signatures: [
                 expect.objectContaining({
                   page: 1,
-                  xRatio: 0.1,
-                  yRatio: 0.1,
-                  widthRatio: 0.2,
-                  heightRatio: 0.08,
+                  xRatio: expect.closeTo(0.1),
+                  yRatio: expect.closeTo(0.1),
+                  widthRatio: expect.closeTo(160 / 595.28),
+                  heightRatio: expect.closeTo(46.5 / 841.89),
                 }),
               ],
             }),
@@ -585,7 +600,7 @@ describe('CreateDocumentView', () => {
       await selectFile(user);
       await openSection(user, /añadir participantes/i);
       await user.click(
-        screen.getByRole('checkbox', { name: /incluirme como firmante/i }),
+        screen.getByRole('checkbox', { name: /incluirme/i }),
       );
       await selectSignatureType(user, /firma grafo/i);
 
@@ -729,7 +744,7 @@ describe('CreateDocumentView', () => {
     });
 
     /**
-     * Con documentos de varios MB la subida tarda: el botón y la barra dicen cuánto va, y al
+     * Con documentos de varios MB la subida tarda: el botón indica cuánto va, y al
      * llegar al 100% pasan a "Procesando", porque el servidor todavía guarda el archivo.
      */
     it('durante el envío muestra el avance de la subida y después que el servidor lo procesa', async () => {
@@ -762,10 +777,7 @@ describe('CreateDocumentView', () => {
       expect(
         screen.getByRole('button', { name: /subiendo documento\.\.\. 40%/i }),
       ).toBeDisabled();
-      expect(screen.getByRole('progressbar')).toHaveAttribute(
-        'aria-valuenow',
-        '40',
-      );
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
       act(() => reportProgress(100));
       expect(
@@ -845,7 +857,7 @@ describe('CreateDocumentView', () => {
 
       await openSection(user, /añadir participantes/i);
       expect(screen.getByLabelText(/nombre\(s\)/i)).toHaveValue('Juan');
-      expect(screen.getByLabelText(/^email/i)).toHaveValue(
+      expect(screen.getByLabelText(/correo electrónico/i)).toHaveValue(
         'juan.perez@mail.com',
       );
 
@@ -893,12 +905,12 @@ describe('CreateDocumentView', () => {
       const user = userEvent.setup();
       renderWithProviders(<CreateDocumentView />);
 
+      await selectFile(user);
+      await selectSignatureType(user, /firma grafo/i);
+      expect(screen.getByRole('checkbox', { name: /código de seguridad/i })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: /código de seguridad/i })).toHaveAttribute('aria-disabled', 'true');
       await addSigner(user);
-      // Con firma simple: sin RFC y sin control de 2FA (se fuerza a true de forma oculta).
       expect(screen.queryByLabelText(/^rfc/i)).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('checkbox', { name: /código de seguridad/i }),
-      ).not.toBeInTheDocument();
 
       await selectSignatureType(user, /firma electrónica avanzada/i);
       await openSection(user, /configurar firma/i);
@@ -908,7 +920,10 @@ describe('CreateDocumentView', () => {
       ).toBeInTheDocument();
 
       await openSection(user, /añadir participantes/i);
-      expect(screen.getByLabelText(/^rfc \(opcional\)/i)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Editar' }));
+      expect(screen.queryByLabelText(/^rfc del firmante/i)).not.toBeInTheDocument();
+      await user.click(screen.getByRole('checkbox', { name: 'Restringir' }));
+      expect(screen.getByLabelText(/^rfc del firmante/i)).toBeInTheDocument();
     });
 
     it('envía normalizado el RFC capturado para un firmante FIEL', async () => {
@@ -916,13 +931,13 @@ describe('CreateDocumentView', () => {
       renderWithProviders(<CreateDocumentView />);
 
       await selectFile(user);
-      await addSigner(user);
       await selectSignatureType(user, /firma electrónica avanzada/i);
-      await openSection(user, /añadir participantes/i);
-      await user.type(
-        screen.getByLabelText(/^rfc \(opcional\)/i),
-        'peaj800101abc',
-      );
+      await addSigner(user);
+      await user.click(screen.getByRole('button', { name: 'Editar' }));
+      await user.click(screen.getByRole('checkbox', { name: 'Restringir' }));
+      await user.type(screen.getByLabelText(/^rfc del firmante/i), 'peaj800101abc');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+      await waitFor(() => expect(screen.queryByRole('region', { name: 'Editar participante' })).not.toBeInTheDocument());
 
       await submitRequest(user);
 
@@ -943,10 +958,12 @@ describe('CreateDocumentView', () => {
       const user = userEvent.setup();
       renderWithProviders(<CreateDocumentView />);
 
-      await addSigner(user);
+      await selectFile(user);
       await selectSignatureType(user, /firma electrónica avanzada/i);
-      await openSection(user, /añadir participantes/i);
-      await user.type(screen.getByLabelText(/^rfc \(opcional\)/i), 'ABC');
+      await addSigner(user);
+      await user.click(screen.getByRole('button', { name: 'Editar' }));
+      await user.click(screen.getByRole('checkbox', { name: 'Restringir' }));
+      await user.type(screen.getByLabelText(/^rfc del firmante/i), 'ABC');
 
       expect(
         await screen.findByText(/ingresa un rfc válido/i),
@@ -960,7 +977,7 @@ describe('CreateDocumentView', () => {
       await openSection(user, /añadir participantes/i);
       await user.click(screen.getByRole('button', { name: /testigo/i }));
 
-      expect(screen.getAllByLabelText(/^email/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByLabelText(/correo electrónico/i).length).toBeGreaterThan(0);
       expect(screen.queryByLabelText(/rfc/i)).not.toBeInTheDocument();
     });
 
@@ -979,7 +996,7 @@ describe('CreateDocumentView', () => {
       await user.type(viewerInputs[viewerInputs.length - 1], 'Ana');
       const lastNames = screen.getAllByLabelText(/apellido/i);
       await user.type(lastNames[lastNames.length - 1], 'Ruiz');
-      const emails = screen.getAllByLabelText(/^email/i);
+      const emails = screen.getAllByLabelText(/correo electrónico/i);
       await user.type(emails[emails.length - 1], 'ana.ruiz@mail.com');
       await selectSignatureType(user, /firma grafo/i);
 
@@ -1279,7 +1296,7 @@ describe('CreateDocumentView', () => {
       expect(mutate).not.toHaveBeenCalled();
     });
 
-    it('muestra el mensaje de error del backend cuando la mutación falla', () => {
+    it('muestra el mensaje de error de envío cuando la mutación falla', () => {
       mockedUseCreateDocumentSignatures.mockReturnValue({
         mutate,
         isPending: false,
@@ -1294,7 +1311,7 @@ describe('CreateDocumentView', () => {
       renderWithProviders(<CreateDocumentView />);
 
       expect(
-        screen.getByText(/ya tienes un documento con ese nombre/i),
+        screen.getByText('No pudimos completar esta solicitud de firma. Por favor, intenta de nuevo.'),
       ).toBeInTheDocument();
     });
 
@@ -1332,7 +1349,7 @@ describe('CreateDocumentView', () => {
     async function requireApproval(user: ReturnType<typeof userEvent.setup>) {
       await openSection(user, /configurar firma/i);
       await user.click(
-        screen.getByRole('checkbox', { name: /requiere aprobación/i }),
+        screen.getByRole('checkbox', { name: /solicitar aprobación previa/i }),
       );
     }
 
@@ -1347,16 +1364,41 @@ describe('CreateDocumentView', () => {
       });
     });
 
-    it('sin marcar la opción no consulta a los aprobadores', async () => {
+    it('agrupa las opciones de envío tras los tipos de firma y consulta aprobadores al solicitar aprobación', async () => {
       const user = userEvent.setup();
+      mockedGetApprovers.mockResolvedValue([approverMember()]);
       renderWithProviders(<CreateDocumentView />);
 
+      await selectFile(user);
       await openSection(user, /configurar firma/i);
 
-      expect(
-        screen.getByRole('checkbox', { name: /requiere aprobación/i }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: '¿Cómo deben firmar los participantes?' })).toBeVisible();
+      expect(screen.getByText('Elige un tipo de firma para todo el documento.')).toBeVisible();
+      const signatureGroup = screen.getByRole('group', { name: 'Tipo de firma' });
+      expect(signatureGroup.querySelector('legend')).toHaveClass('sr-only');
+      const divider = screen.getByRole('separator');
+      const options = screen.getByRole('region', { name: 'Seguridad y envío' });
+      expect(signatureGroup.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(divider.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const back = screen.getByRole('button', { name: 'Volver' });
+      const next = screen.getByRole('button', { name: 'Continuar' });
+      expect(back.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const security = within(options).getByRole('checkbox', { name: 'Solicitar código de seguridad' });
+      await user.click(screen.getByRole('radio', { name: 'Firma Grafo' }));
+      expect(security).toBeChecked();
+      expect(security).toHaveAttribute('aria-disabled', 'true');
+      const approval = within(options).getByRole('checkbox', { name: 'Solicitar aprobación previa' });
+      const reminders = within(options).getByRole('checkbox', { name: 'Enviar recordatorios diarios' });
+      expect(approval).not.toBeChecked();
+      expect(reminders).not.toBeChecked();
       expect(mockedGetApprovers).not.toHaveBeenCalled();
+
+      await user.click(approval);
+      const approver = await within(options).findByRole('combobox', { name: '¿Quién aprueba este documento?' });
+      expect(approver.compareDocumentPosition(reminders) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(mockedGetApprovers).toHaveBeenCalled();
+      await user.click(reminders);
+      expect(reminders).toBeChecked();
     });
 
     it('al marcarla, consulta y prepara el envío con el aprobador elegido', async () => {
@@ -1378,7 +1420,7 @@ describe('CreateDocumentView', () => {
       ).toBeDisabled();
 
       await openSection(user, /configurar firma/i);
-      screen.getByRole('combobox', { name: /usuario aprobador/i }).focus();
+      screen.getByRole('combobox', { name: '¿Quién aprueba este documento?' }).focus();
       await user.keyboard('{Enter}');
       await user.click(
         await screen.findByRole('option', { name: /ana@empresa\.com/i }),

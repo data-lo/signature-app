@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -29,7 +30,7 @@ export function useUpdatePersonalInformation() {
   return useMutation({
     mutationFn: updatePersonalInformationRequest,
     onSuccess: () => {
-      toast.success('Información de contacto actualizada correctamente');
+      toast.success(translate('personalDocuments.toasts.contactUpdated'));
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
       queryClient.invalidateQueries({ queryKey: ['onboardingProfile'] });
       useAuthStore.getState().setPersonalConfigured(true);
@@ -38,7 +39,7 @@ export function useUpdatePersonalInformation() {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al actualizar tu información de contacto. Intenta de nuevo.',
+          translate('personalDocuments.toasts.contactUpdateError'),
         ),
       );
     },

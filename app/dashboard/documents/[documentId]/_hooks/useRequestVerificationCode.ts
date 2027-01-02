@@ -1,12 +1,13 @@
 'use client';
 
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
 import { requestVerificationCodeRequest } from '../_requests';
 
-export const UNDELIVERED_CODE_MESSAGE =
-  'El código quedó generado, pero no pudimos enviarte el correo. Intenta reenviarlo o pide apoyo a quien te compartió el documento.';
+export const UNDELIVERED_CODE_MESSAGE: MessageKey =
+  'documentDetail.verification.undelivered';
 
 /**
  * El código se emite aunque el correo no salga (ver `requestVerificationCodeRequest`): en ese
@@ -21,9 +22,9 @@ export function useRequestVerificationCode(documentId: string) {
     mutationFn: () => requestVerificationCodeRequest(documentId),
     onSuccess: (data) => {
       if (data.emailDelivered) {
-        toast.success('Código de verificación enviado a tu correo');
+        toast.success(translate('documentDetail.toasts.codeSent'));
       } else {
-        toast(UNDELIVERED_CODE_MESSAGE, { icon: '⚠️' });
+        toast(translate(UNDELIVERED_CODE_MESSAGE), { icon: '⚠️' });
       }
       queryClient.invalidateQueries({
         queryKey: ['documentDetail', documentId],
@@ -33,7 +34,7 @@ export function useRequestVerificationCode(documentId: string) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al solicitar el código de verificación. Intenta de nuevo.',
+          translate('documentDetail.errors.requestCode'),
         ),
       );
     },

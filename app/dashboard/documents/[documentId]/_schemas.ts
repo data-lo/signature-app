@@ -4,7 +4,7 @@ export const rejectDocumentSchema = z.object({
   reason: z
     .string()
     .trim()
-    .min(5, { message: 'Describe con más detalle el motivo del rechazo' }),
+    .min(5, { message: 'documentDetail.validation.rejectionReasonTooShort' }),
 });
 
 export type RejectDocumentFormValues = z.infer<typeof rejectDocumentSchema>;
@@ -17,7 +17,7 @@ export type RejectDocumentFormValues = z.infer<typeof rejectDocumentSchema>;
 export const advancedSignatureSchema = z.object({
   password: z
     .string()
-    .min(1, { message: 'La contraseña de FIEL es requerida' }),
+    .min(1, { message: 'documentDetail.validation.fielPasswordRequired' }),
 });
 
 export type AdvancedSignatureFormValues = z.infer<

@@ -120,48 +120,61 @@ export async function getDocumentApproversRequest(): Promise<
 }
 
 /**
- * Un contacto del Directorio de la cuenta activa, tal como lo publica
- * `GET /api/v1/directory-contacts`.
+ * Un contacto de la cuenta activa, tal como lo publica `GET /api/v1/directory-contacts`.
  */
-export interface DirectoryContact {
+export interface Contact {
+  /** Lo que viaja como `contactId` al elegirlo como participante. */
   id: string;
   firstName: string;
   lastName: string;
   /** Normalizado por el backend (recortado y en minúsculas). */
   email: string;
   /**
-   * Usuario de la plataforma vinculado; es lo que viaja como `linkedUserId` al elegirlo como
-   * colaborador. `null` si el contacto es externo: entonces se agrega como captura manual.
+   * Usuario de la plataforma vinculado, o `null` si no hay ninguno. Sólo informa en pantalla: no
+   * viaja al crear el flujo ni cambia el origen del participante.
    */
   linkedUserId: string | null;
 }
 
 /**
- * Busca contactos del Directorio de la cuenta activa (la del `X-Account-Id` que agrega
+ * Contactos que el backend devuelve sin texto que buscar: los creados más recientemente. Es el
+ * listado inicial del modal de contactos; el número lo fija el backend y aquí sólo se documenta.
+ */
+export const RECENT_DIRECTORY_CONTACTS_LIMIT = 15;
+
+/**
+ * Busca contactos de la cuenta activa (la del `X-Account-Id` que agrega
  * `apiClient`) por fragmento del nombre, los apellidos, el nombre completo o el correo, sin
- * distinguir mayúsculas.
+ * distinguir mayúsculas; sin texto, pide los contactos creados más recientemente.
  *
- * Usa `search`; el backend todavía acepta `email` como alias obsoleto, pero un backend anterior a
- * este contrato sólo entiende `email` y responde 400 a `search`: el backend se despliega primero.
+ * Con texto, el backend busca en TODOS los contactos (no sólo entre los recientes) y ordena por
+ * apellido y nombre. Sin texto (vacío o sólo espacios) no se manda `search` y el backend responde
+ * los 15 contactos creados más recientemente, del más nuevo al más antiguo. Un backend anterior a
+ * ese contrato responde 400 sin `search`: el backend se despliega primero.
  *
- * @param search - Fragmento del nombre o del correo; el backend lo exige no vacío.
- * @returns Los contactos vigentes que coinciden (hasta 25), por apellido y nombre.
+ * @param search - Fragmento del nombre o del correo; vacío pide los recientes.
+ * @returns Los contactos vigentes que coinciden (hasta 25), o los 15 más recientes sin texto.
  *
- * @throws {AxiosError} 400 si el fragmento está vacío; 403 si la cuenta activa no es del usuario.
+ * @throws {AxiosError} 403 si la cuenta activa no es del usuario; 400 si el texto pasa de 200
+ *   caracteres.
  *
  * @example
  * ```ts
  * const contacts = await searchDirectoryContactsRequest('ana garcía');
+ * const recent = await searchDirectoryContactsRequest('');
  * ```
  */
 export async function searchDirectoryContactsRequest(
   search: string,
-): Promise<DirectoryContact[]> {
+): Promise<Contact[]> {
+  const trimmedSearch = search.trim();
   const { data } = await apiClient.get<{
     success: boolean;
     message: string;
-    data: DirectoryContact[];
-  }>('/api/v1/directory-contacts', { params: { search } });
+    data: Contact[];
+  }>('/api/v1/directory-contacts', {
+    params: trimmedSearch ? { search: trimmedSearch } : {},
+  });
 
   return data.data;
 }

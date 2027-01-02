@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import PublicBiometricSigningFlow from '@/app/(public)/public/documents/[id]/biometric-signature/_components/PublicBiometricSigningFlow';
 import AccountSigningAccess from '../AccountSigningAccess';
 import SigningSessionStatusView from '../SigningSessionStatusView';
@@ -24,11 +25,12 @@ export default function BiometricSignatureFlow({
   onSuccess,
   onError,
 }: SignatureFlowProps) {
+  const t = useTranslations('publicSigning');
   if (!session.signer.guestSigningAllowed) {
     return (
       <AccountSigningAccess
         session={session}
-        description="Esta invitación está vinculada a tu cuenta. Inicia sesión para verificar tu identidad y firmar desde tu panel."
+        description={t('account.biometricDescription')}
       />
     );
   }

@@ -1,5 +1,6 @@
 import PermissionsView from './_components/PermissionsView';
+import CardPageContainer from '@/app/dashboard/_components/CardPageContainer';
 
 export default function OrganizationPermissionsPage() {
-  return <PermissionsView />;
+  return <CardPageContainer><PermissionsView /></CardPageContainer>;
 }

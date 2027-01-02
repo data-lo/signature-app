@@ -6,6 +6,7 @@ import { createDocumentCreditCheckoutRequest } from '../_requests';
 import type { CreditOffer } from '../_interfaces/credit-offer.interface';
 import CreditPurchaseDialog from './CreditPurchaseDialog';
 import { CREDIT_PURCHASE_TEXTS } from '../_utils/purchase-labels';
+import { translate } from '@/lib/i18n/global-translator';
 
 jest.mock('../_requests');
 
@@ -36,7 +37,6 @@ const biometricTrigger = () =>
   screen.getByRole('button', { name: /comprar firmas biométricas/i });
 
 /** El paquete que se va a comprar, tal como lo pinta el formulario. */
-const offerSummary = () => within(screen.getByLabelText('Paquete a comprar'));
 
 /** «Comprar documentos» con la oferta de Free ya cargada: el caso de casi todas las pruebas. */
 function DocumentPurchase() {
@@ -53,7 +53,7 @@ const triggerButton = () =>
   screen.getByRole('button', { name: /comprar documentos/i });
 
 const payButton = () =>
-  screen.getByRole('button', { name: /continuar al pago/i });
+  screen.getByRole('button', { name: /pagar/i });
 
 const quantityInput = () =>
   screen.getByRole('spinbutton', { name: /cantidad/i });
@@ -72,7 +72,7 @@ const summary = () => within(screen.getByLabelText('Resumen de la compra'));
 async function openDialog(): Promise<void> {
   await waitFor(() => expect(triggerButton()).not.toBeDisabled());
   await userEvent.click(triggerButton());
-  await screen.findByRole('button', { name: /continuar al pago/i });
+  await screen.findByRole('button', { name: /pagar/i });
 }
 
 /**
@@ -92,6 +92,23 @@ function setQuantity(value: string): void {
 }
 
 describe('CreditPurchaseDialog', () => {
+  it('actualiza el saldo estimado al elegir una cantidad de paquetes biométricos', async () => {
+    renderWithProviders(<CreditPurchaseDialog creditType="biometric" offer={BIOMETRIC_OFFER} status="ready" available={2} />);
+    await userEvent.click(biometricTrigger());
+    await userEvent.click(screen.getByRole('button', { name: '5' }));
+    expect(quantityInput()).toHaveValue(5);
+    expect(summary().getByText('50 firmas biométricas')).toBeInTheDocument();
+    expect(summary().getByText('52')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reducir cantidad' }));
+    expect(quantityInput()).toHaveValue(4);
+    expect(summary().getByText('42')).toBeInTheDocument();
+  });
+
+  it.each([0, 5])('mantiene la compra secundaria con saldo %i', (available) => {
+    renderWithProviders(<CreditPurchaseDialog creditType="document" offer={SINGLE_DOCUMENT_OFFER} status="ready" compact available={available} />);
+    expect(screen.getByRole('button', { name: /comprar documentos/i })).toHaveAttribute('data-variant', 'soft');
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     useAuthStore.setState({
@@ -119,10 +136,11 @@ describe('CreditPurchaseDialog', () => {
       screen.getByRole('heading', { name: 'Comprar firmas biométricas' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(CREDIT_PURCHASE_TEXTS.biometric.dialogDescription),
+      screen.getByText(translate(CREDIT_PURCHASE_TEXTS.biometric.dialogDescription)),
     ).toBeInTheDocument();
 
-    expect(offerSummary().getByText('Paquete biométrico')).toBeInTheDocument();
+    expect(screen.getByText(/Paquete biométrico/)).toBeInTheDocument();
+    expect(screen.getByText(/por firma biométrica/)).toHaveTextContent('$29.90');
     expect(screen.queryByText('Documento adicional')).not.toBeInTheDocument();
     expect(summary().getByText('10 firmas biométricas')).toBeInTheDocument();
 
@@ -144,11 +162,8 @@ describe('CreditPurchaseDialog', () => {
       renderWithProviders(<DocumentPurchase />);
       await openDialog();
 
-      expect(
-        offerSummary().getByText('Documento adicional'),
-      ).toBeInTheDocument();
-      expect(offerSummary().getByText('1 documento')).toBeInTheDocument();
-      expect(offerSummary().getByText('$39.00')).toBeInTheDocument();
+      expect(screen.getByText(/por documento/)).toHaveTextContent('$39.00');
+      expect(summary().getByText(/1 documento ×/)).toBeInTheDocument();
     });
 
     it('arranca con una unidad y muestra precio unitario, cantidad y total', async () => {
@@ -156,9 +171,9 @@ describe('CreditPurchaseDialog', () => {
       await openDialog();
 
       expect(quantityInput()).toHaveValue(1);
-      expect(summary().getByText('Precio unitario')).toBeInTheDocument();
+      expect(screen.getByText(/por documento/)).toHaveTextContent('$39.00');
       expect(summary().getAllByText('$39.00')).toHaveLength(2);
-      expect(summary().getByText('1')).toBeInTheDocument();
+      expect(summary().getByText(/1 documento ×/)).toBeInTheDocument();
     });
 
     /** Hay una sola oferta por tipo: no hay nada que elegir y comprar es un clic. */
@@ -185,9 +200,8 @@ describe('CreditPurchaseDialog', () => {
       await userEvent.clear(quantityInput());
       await userEvent.type(quantityInput(), '5');
 
-      expect(summary().getByText('5')).toBeInTheDocument();
-      expect(summary().getByText('5 documentos')).toBeInTheDocument();
-      expect(summary().getByText('$195.00')).toBeInTheDocument();
+      expect(summary().getByText(/5 documentos ×/)).toBeInTheDocument();
+      expect(summary().getAllByText('$195.00')).toHaveLength(2);
     });
 
     /** Criterio explícito: el submit manda SÓLO los dos campos, con la cantidad ya numérica. */
@@ -213,7 +227,7 @@ describe('CreditPurchaseDialog', () => {
 
       setQuantity('100');
 
-      expect(summary().getByText('$3,900.00')).toBeInTheDocument();
+      expect(summary().getAllByText('$3,900.00')).toHaveLength(2);
       await userEvent.click(payButton());
       await waitFor(() =>
         expect(mockedCheckout.mock.calls[0][0]).toStrictEqual({
@@ -344,7 +358,7 @@ describe('CreditPurchaseDialog', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(
         'No pudimos abrir el pago. Intenta de nuevo en unos minutos.',
       );
-      expect(screen.getByText('Documento adicional')).toBeInTheDocument();
+      expect(summary().getByText(/1 documento ×/)).toBeInTheDocument();
 
       await userEvent.click(payButton());
       await waitFor(() => expect(mockedCheckout).toHaveBeenCalledTimes(2));
@@ -370,7 +384,7 @@ describe('CreditPurchaseDialog', () => {
         expect(screen.getByRole('button', { name })).toBeDisabled();
         expect(
           screen.queryByText(
-            CREDIT_PURCHASE_TEXTS[creditType].unavailableMessage,
+            translate(CREDIT_PURCHASE_TEXTS[creditType].unavailableMessage),
           ),
         ).not.toBeInTheDocument();
       },
@@ -380,12 +394,12 @@ describe('CreditPurchaseDialog', () => {
       [
         'document',
         /comprar documentos/i,
-        'No se pueden comprar documentos para este plan',
+        translate(CREDIT_PURCHASE_TEXTS.document.unavailableMessage),
       ],
       [
         'biometric',
         /comprar firmas biométricas/i,
-        'No se pueden comprar firmas biométricas para este plan',
+        translate(CREDIT_PURCHASE_TEXTS.biometric.unavailableMessage),
       ],
     ] as const)(
       '%s: sin oferta queda deshabilitado con su advertencia específica',
@@ -408,7 +422,7 @@ describe('CreditPurchaseDialog', () => {
 
         await userEvent.click(button);
         expect(
-          screen.queryByRole('button', { name: /continuar al pago/i }),
+          screen.queryByRole('button', { name: /pagar/i }),
         ).not.toBeInTheDocument();
         expect(mockedCheckout).not.toHaveBeenCalled();
       },
@@ -426,7 +440,7 @@ describe('CreditPurchaseDialog', () => {
 
       expect(triggerButton()).toBeDisabled();
       expect(
-        screen.queryByText(CREDIT_PURCHASE_TEXTS.document.unavailableMessage),
+        screen.queryByText(translate(CREDIT_PURCHASE_TEXTS.document.unavailableMessage)),
       ).not.toBeInTheDocument();
     });
 
@@ -440,9 +454,9 @@ describe('CreditPurchaseDialog', () => {
         screen.getByRole('heading', { name: 'Comprar documentos' }),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(CREDIT_PURCHASE_TEXTS.document.dialogDescription),
+        screen.getByText(translate(CREDIT_PURCHASE_TEXTS.document.dialogDescription)),
       ).toBeInTheDocument();
-      expect(summary().getByText('1 documento')).toBeInTheDocument();
+      expect(summary().getByText(/1 documento ×/)).toBeInTheDocument();
     });
   });
 
@@ -489,7 +503,7 @@ describe('CreditPurchaseDialog', () => {
       setQuantity('3');
 
       expect(summary().getByText('30 firmas biométricas')).toBeInTheDocument();
-      expect(summary().getByText('$897.00')).toBeInTheDocument();
+      expect(summary().getAllByText('$897.00')).toHaveLength(2);
     });
   });
 });

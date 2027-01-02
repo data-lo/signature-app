@@ -18,6 +18,7 @@ import { resendOtpRequest } from '@/app/signup/_requests';
 import { loginRequest } from '../_requests';
 import type { LoginFormValues } from '../_schemas';
 import { logSafeError } from '@/lib/observability/safe-log';
+import { getPendingOrganizationInvitation, invitationPath } from '@/lib/pending-organization-invitation';
 
 export function useLogin() {
   const router = useRouter();
@@ -29,6 +30,12 @@ export function useLogin() {
       // Cada sesión abre Documentos en "Todos": se descarta la pestaña que haya quedado de una
       // sesión que terminó sin cerrar (token vencido, navegador cerrado).
       clearDocumentsViewPreferences();
+
+      const organizationInvitation = getPendingOrganizationInvitation();
+      if (organizationInvitation) {
+        window.location.href = invitationPath(organizationInvitation);
+        return;
+      }
 
       // Ver historia "Notificación por Email para Firma Simple y Vinculación de Cuenta": si el
       // usuario llegó desde /access-document y tuvo que iniciar sesión (Casos B/C — Registro

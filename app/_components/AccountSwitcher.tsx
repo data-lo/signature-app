@@ -1,7 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { Building2, ChevronDown, Loader2, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Building2, ChevronDown, Plus } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,6 +17,7 @@ import {
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useSwitchActiveAccount } from '@/lib/hooks/useSwitchActiveAccount';
 import type { AccountListEntry } from '@/lib/store/types/auth-store.types';
+import CreateOrganizationModal from '@/app/dashboard/organization/create/_components/CreateOrganizationModal';
 
 /**
  * Cómo se llama cada cuenta en el selector.
@@ -26,14 +30,27 @@ import type { AccountListEntry } from '@/lib/store/types/auth-store.types';
  * Una cuenta personal no tiene nombre que elegir: es una sola por usuario y se llama igual para
  * todos.
  */
-function labelFor(account: AccountListEntry): string {
-  if (account.accountType !== 'ORGANIZATION') return 'Mi cuenta personal';
-
-  return (
-    account.organizationDisplayName ??
-    account.organizationName ??
-    'Organización'
-  );
+/**
+ * Nombre visible de una cuenta en el selector.
+ *
+ * @param account - Cuenta del catálogo.
+ * @param t - Traductor de `navigation.accountSwitcher`.
+ * @returns "Mi cuenta personal" para la personal; el nombre de la organización en otro caso.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * labelFor(account, t); // 'Acme S.A. de C.V.'
+ * ```
+ */
+export function labelFor(
+  account: AccountListEntry,
+  t: ReturnType<typeof useTranslations<'navigation.accountSwitcher'>>,
+): string {
+  if (account.accountType !== 'ORGANIZATION') return t('personalAccount');
+  const name = account.organizationDisplayName ?? account.organizationName;
+  return name ? name.toUpperCase() : t('organization');
 }
 
 /**
@@ -53,7 +70,8 @@ function labelFor(account: AccountListEntry): string {
  * plan.
  */
 export default function AccountSwitcher() {
-  const router = useRouter();
+  const t = useTranslations('navigation.accountSwitcher');
+  const [createOpen, setCreateOpen] = useState(false);
   const accountsList = useAuthStore((state) => state.accountsList);
   const activeAccount = useAuthStore((state) => state.activeAccount);
   const { switchActiveAccount, isSwitching } = useSwitchActiveAccount();
@@ -63,36 +81,29 @@ export default function AccountSwitcher() {
   );
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={isSwitching}
-        className="flex items-center gap-1 outline-none hover:text-foreground disabled:opacity-60"
+        render={<Button variant="ghost" isLoading={isSwitching} loadingText={t('switching')} />}
       >
-        {isSwitching ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <Building2 className="size-3.5" />
-        )}
-        {isSwitching
-          ? 'Cambiando…'
-          : activeEntry
-            ? labelFor(activeEntry)
-            : 'Cuenta'}
-        <ChevronDown className="size-3.5" />
+        <Building2 aria-hidden />
+        {activeEntry ? labelFor(activeEntry, t) : t('account')}
+        <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Cambiar de cuenta</DropdownMenuLabel>
+          <DropdownMenuLabel>{t('switchAccount')}</DropdownMenuLabel>
           {accountsList.map((account) => (
             <DropdownMenuItem
               key={account.id}
               disabled={isSwitching}
               onClick={() => void switchActiveAccount(account)}
             >
-              {labelFor(account)}
+              {labelFor(account, t)}
               {account.id === activeAccount?.id && (
                 <span className="ml-auto text-xs text-muted-foreground">
-                  Actual
+                  {t('current')}
                 </span>
               )}
             </DropdownMenuItem>
@@ -100,12 +111,14 @@ export default function AccountSwitcher() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onClick={() => router.push('/dashboard/organization/create')}
+          onClick={() => setCreateOpen(true)}
         >
           <Plus className="size-4" />
-          Crear organización
+          {t('createOrganization')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <CreateOrganizationModal open={createOpen} onClose={() => setCreateOpen(false)} />
+    </>
   );
 }

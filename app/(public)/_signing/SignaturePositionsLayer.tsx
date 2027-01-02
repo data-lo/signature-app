@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { SignaturePosition } from './signing-session';
 
 interface SignaturePositionsLayerProps {
@@ -26,6 +27,7 @@ export default function SignaturePositionsLayer({
   positions,
   pageNumber,
 }: SignaturePositionsLayerProps) {
+  const t = useTranslations('publicSigning');
   const onPage = positions.filter((position) => position.page === pageNumber);
   if (onPage.length === 0) return null;
 
@@ -46,7 +48,7 @@ export default function SignaturePositionsLayer({
           }}
         >
           <span className="m-0.5 rounded-sm bg-primary px-1 text-[10px] font-medium leading-4 text-primary-foreground">
-            Tu firma
+            {t('yourSignature')}
           </span>
         </div>
       ))}

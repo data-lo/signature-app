@@ -1,5 +1,6 @@
 'use client';
 
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { useMutation } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 
@@ -18,31 +19,27 @@ export interface VerificationFailure {
 
 const FAILURES: Record<
   VerificationFailureKind,
-  Omit<VerificationFailure, 'kind'>
+  { title: MessageKey; message: MessageKey }
 > = {
   FORMAT: {
-    title: 'No pudimos leer el archivo',
-    message:
-      'El archivo no es un PDF final firmado de Firmalo o está dañado. Revisa que sea el archivo que descargaste y vuelve a intentarlo.',
+    title: 'verification.failures.FORMAT.title',
+    message: 'verification.failures.FORMAT.message',
   },
   NOT_FOUND: {
-    title: 'No encontramos evidencia para este archivo',
-    message:
-      'No hay ningún documento firmado en Firmalo que corresponda a este archivo.',
+    title: 'verification.failures.NOT_FOUND.title',
+    message: 'verification.failures.NOT_FOUND.message',
   },
   TOO_LARGE: {
-    title: 'El archivo es demasiado grande',
-    message: 'El archivo supera el tamaño máximo permitido para la consulta.',
+    title: 'verification.failures.TOO_LARGE.title',
+    message: 'verification.failures.TOO_LARGE.message',
   },
   NETWORK: {
-    title: 'No pudimos conectar con el servicio',
-    message:
-      'Revisa tu conexión a internet e inténtalo de nuevo. Tu archivo no se envió.',
+    title: 'verification.failures.NETWORK.title',
+    message: 'verification.failures.NETWORK.message',
   },
   UNKNOWN: {
-    title: 'No pudimos verificar el archivo',
-    message:
-      'Ocurrió un error al procesar la consulta. Inténtalo de nuevo más tarde.',
+    title: 'verification.failures.UNKNOWN.title',
+    message: 'verification.failures.UNKNOWN.message',
   },
 };
 
@@ -62,7 +59,8 @@ const FAILURES: Record<
  */
 export function toVerificationFailure(error: unknown): VerificationFailure {
   const kind = classifyFailure(error);
-  return { kind, ...FAILURES[kind] };
+  const { title, message } = FAILURES[kind];
+  return { kind, title: translate(title), message: translate(message) };
 }
 
 function classifyFailure(error: unknown): VerificationFailureKind {

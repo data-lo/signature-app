@@ -19,7 +19,7 @@ describe('registerSchema', () => {
     expect(result.error?.issues).toEqual([
       expect.objectContaining({
         path: ['acceptedTerms'],
-        message: 'Debes aceptar los términos y condiciones para crear tu cuenta',
+        message: 'auth.validation.termsRequired',
       }),
     ]);
   });

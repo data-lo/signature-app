@@ -5,6 +5,8 @@ import AppSidebar from './AppSidebar';
 
 let mockPathname = '/dashboard/documents';
 let mockPermissions: PermissionKey[] = [];
+let mockLocked = false;
+let mockOrganization = false;
 
 jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname,
@@ -21,22 +23,23 @@ jest.mock('@/lib/hooks/useCurrentUser', () => ({
 jest.mock('@/lib/store/useAuthStore', () => ({
   useAuthStore: (selector: (state: unknown) => unknown) =>
     selector({
+      accountsList: [],
+      billingByAccountId: {},
       activeAccount: {
         id: 'acc-1',
-        accountType: 'PERSONAL',
-        organizationId: null,
+        accountType: mockOrganization ? 'ORGANIZATION' : 'PERSONAL',
+        organizationId: mockOrganization ? 'org-1' : null,
       },
     }),
 }));
 jest.mock('@/lib/hooks/useOrganizationPlanAccess', () => ({
-  useOrganizationPlanAccess: () => 'allowed',
+  useOrganizationPlanAccess: () => mockLocked ? 'locked' : 'unlocked',
 }));
 jest.mock('@/lib/hooks/usePermissions', () => ({
   usePermissions: () => ({ authorization: { permissions: mockPermissions } }),
 }));
-jest.mock('./AccountSwitcher', () => ({
-  __esModule: true,
-  default: () => null,
+jest.mock('@/lib/hooks/useSwitchActiveAccount', () => ({
+  useSwitchActiveAccount: () => ({ switchActiveAccount: jest.fn(), isSwitching: false }),
 }));
 jest.mock('@/components/theme-toggle', () => ({ ThemeToggle: () => null }));
 
@@ -90,6 +93,43 @@ describe('AppSidebar — sección Gestión', () => {
   beforeEach(() => {
     mockPathname = '/dashboard/documents';
     mockPermissions = PERSONAL_PERMISSIONS;
+    mockLocked = false;
+    mockOrganization = false;
+  });
+
+  it.each(['/dashboard/documents/create', '/dashboard/documents/doc-1'])(
+    'oculta completamente la barra lateral contraída en %s',
+    (pathname) => {
+      mockPathname = pathname;
+      const { container } = render(
+        <SidebarProvider defaultOpen={false}>
+          <AppSidebar />
+        </SidebarProvider>,
+      );
+
+      expect(container.querySelector('[data-slot="sidebar"]')).toHaveAttribute('data-collapsible', 'offcanvas');
+    },
+  );
+
+  it('muestra el botón de ayuda con enlace a WhatsApp', () => {
+    renderSidebar();
+    const help = screen.getByRole('link', { name: /necesitas ayuda/i });
+    expect(help).toHaveAttribute('href', 'https://wa.me/526141034836?text=Hola%2C%20necesito%20ayuda%20en%20firmalo');
+    expect(help).toHaveAttribute('target', '_blank');
+    expect(help).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('muestra las secciones bloqueadas y permite abrir Planes si la organización no tiene plan', () => {
+    mockOrganization = true;
+    mockLocked = true;
+    mockPathname = '/dashboard/plans';
+    renderSidebar();
+
+    expect(screen.getByRole('link', { name: 'Planes' })).toHaveAttribute('href', '/dashboard/plans');
+    expect(screen.getByRole('button', { name: 'Documentos' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Directorio' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Suscripciones' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('link', { name: 'Documentos' })).not.toBeInTheDocument();
   });
 
   it('muestra el rótulo "Gestión" con Documentos y Directorio agrupados debajo', () => {
@@ -280,12 +320,12 @@ describe('AppSidebar — desplazamiento de las entradas', () => {
     );
   });
 
-  it('"Cerrar sesión" queda fuera del área que se desplaza', () => {
+  it('el perfil queda fuera del área que se desplaza', () => {
     const { container } = renderSidebar();
 
     const content = container.querySelector('[data-slot="sidebar-content"]')!;
-    const logout = screen.getByRole('button', { name: /cerrar sesión/i });
-    expect(content).not.toContainElement(logout);
-    expect(logout.closest('[data-slot="sidebar-footer"]')).not.toBeNull();
+    const profile = screen.getByRole('button', { name: 'Ana López' });
+    expect(content).not.toContainElement(profile);
+    expect(profile.closest('[data-slot="sidebar-footer"]')).not.toBeNull();
   });
 });

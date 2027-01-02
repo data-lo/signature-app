@@ -1,10 +1,11 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { useState, type ComponentProps } from 'react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
 import DocumentsTableBase, {
   documentDetailHref,
   documentRowIndex,
-  EMPTY_DOCUMENTS_MESSAGE,
+  EMPTY_DOCUMENTS_MESSAGE as EMPTY_DOCUMENTS_MESSAGE_KEY,
   type DocumentListItem,
 } from './DocumentsTable';
 import {
@@ -23,6 +24,9 @@ import {
   SignatureType,
 } from '@/lib/enums/document';
 
+
+const EMPTY_DOCUMENTS_MESSAGE = translate(EMPTY_DOCUMENTS_MESSAGE_KEY);
+
 jest.mock('../_hooks/useDownloadDocument');
 jest.mock('../_hooks/useArchiveCompletedDocument');
 jest.mock('../[documentId]/_hooks/useDocumentDetail');
@@ -40,7 +44,7 @@ const ALL_DOCUMENT_COLUMNS = DOCUMENT_COLUMNS.map((column) => column.id);
 
 /**
  * La tabla con TODAS las columnas visibles salvo que la prueba pida otras. La vista
- * predeterminada (Documento, Creado por, Estado, Última actividad) tiene sus propias pruebas en
+ * predeterminada (Documento, Estado, Última actividad) tiene sus propias pruebas en
  * "vista predeterminada de la bandeja"; el resto de este archivo ejercita también las columnas
  * opcionales (#, Participación, fechas, Tipo de firma).
  */
@@ -152,7 +156,6 @@ describe('DocumentsTable', () => {
       const names = [
         'Índice',
         'Documento',
-        'Creado por',
         'Participación',
         'Estado',
         'Última actividad',
@@ -197,26 +200,12 @@ describe('DocumentsTable', () => {
       expect(dataCell('Estado')).toHaveTextContent('Rechazado');
     });
 
-    it('muestra el RFC del creador debajo de su nombre cuando está disponible', () => {
+    it('muestra el creador solo en Documento incluso con todas las columnas activas', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
-      expect(screen.getByText('Creador Uno')).toBeInTheDocument();
-      expect(screen.getByText('RFC: CRUN850315HN2')).toHaveClass('text-muted-foreground');
-    });
-
-    it('omite el RFC (sin dejar hueco ni rótulo suelto) si el creador todavía no lo registró', () => {
-      renderWithProviders(
-        <DocumentsTable documents={[buildDoc({ creatorTaxId: null })]} />,
-      );
-
-      expect(screen.getByText('Creador Uno')).toBeInTheDocument();
-      expect(screen.queryByText(/RFC:/)).not.toBeInTheDocument();
-    });
-
-    it('muestra el nombre de quien creó el documento en "Creado por"', () => {
-      renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
-
-      expect(dataCell('Creado por')).toHaveTextContent('Creador Uno');
+      expect(screen.queryByRole('columnheader', { name: 'Creado por' })).not.toBeInTheDocument();
+      expect(dataCell('Documento')).toHaveTextContent('Creador Uno');
+      expect(screen.getAllByText('Creador Uno')).toHaveLength(1);
     });
   });
 
@@ -229,7 +218,6 @@ describe('DocumentsTable', () => {
     const ALL_COLUMNS: DocumentColumnId[] = [
       'index',
       'document',
-      'creator',
       'participation',
       'status',
       'lastActivityAt',
@@ -253,19 +241,19 @@ describe('DocumentsTable', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} visibleColumns={DEFAULT_VISIBLE_DOCUMENT_COLUMNS} />);
 
       const { columns, minWidth } = grid();
-      expect(minWidth).toBe('1292px');
+      expect(minWidth).toBe('976px');
       expect(columns).toContainEqual(['document', '360px']);
-      expect(columns).toContainEqual(['creator', 'calc(25% - 155px)']);
-      expect(columns).toContainEqual(['actions', '88px']);
+      expect(columns).toContainEqual(['status', 'calc(50% - 224px)']);
+      expect(columns).toContainEqual(['actions', '152px']);
     });
 
     it.each([
-      ['todas las columnas', ALL_COLUMNS, '1628px'],
-      ['pocas columnas', ['document'], '448px'],
+      ['todas las columnas', ALL_COLUMNS, '1568px'],
+      ['pocas columnas', ['document'], '512px'],
       [
         'columnas intermedias',
         ['index', 'document', 'status', 'signedAt'],
-        '1020px',
+        '992px',
       ],
     ] as [string, DocumentColumnId[], string][])(
       'con %s, el colgroup conserva fijo el ancho de Documento',
@@ -288,7 +276,7 @@ describe('DocumentsTable', () => {
           'actions',
         ]);
         expect(columns).toContainEqual(['document', '360px']);
-        expect(columns[columns.length - 1]).toEqual(['actions', visibleColumns.length === 1 ? '' : '88px']);
+        expect(columns[columns.length - 1]).toEqual(['actions', visibleColumns.length === 1 ? '' : '152px']);
       },
     );
 
@@ -320,7 +308,7 @@ describe('DocumentsTable', () => {
       const table = screen.getByRole('table');
 
       await user.click(toggle);
-      expect(grid().minWidth).toBe('1248px');
+      expect(grid().minWidth).toBe('1304px');
       expect(grid().columns.map(([id]) => id)).not.toContain('status');
 
       await user.click(toggle);
@@ -563,7 +551,7 @@ describe('DocumentsTable', () => {
     it('la tabla y la paginación van dentro de una tarjeta con fondo de tarjeta', () => {
       renderWithProviders(<DocumentsTable documents={[buildDoc()]} />);
 
-      expect(card()).toHaveClass('bg-card', 'border', 'rounded-xl');
+      expect(card()).toHaveClass('bg-card', 'border', 'rounded-[20px]');
       expect(card()).toContainElement(screen.getByRole('table'));
       expect(card()).toContainElement(
         document.querySelector<HTMLElement>(
@@ -581,7 +569,7 @@ describe('DocumentsTable', () => {
 
       const rows = screen.getAllByRole('row').slice(1);
       expect(rows).toHaveLength(2);
-      expect(rows[0]).toHaveClass('hover:bg-muted');
+      expect(rows[0]).toHaveClass('hover:bg-[#fafbfc]');
       expect(screen.getByRole('table')).not.toHaveAttribute('aria-busy');
     });
 
@@ -589,10 +577,9 @@ describe('DocumentsTable', () => {
       renderWithProviders(<DocumentsTable documents={[]} />);
 
       const cell = screen.getByRole('cell', {
-        name: 'No hay documentos para mostrar.',
+        name: '¡No se han encontrado documentos para mostrar!',
       });
-      // Las nueve columnas, contando "Índice", "Última actividad" y la de acciones.
-      expect(cell).toHaveAttribute('colspan', '9');
+      expect(cell).toHaveAttribute('colspan', String(ALL_DOCUMENT_COLUMNS.length + 1));
     });
 
     it('cargando, muestra el esqueleto, marca la tabla como ocupada y lo anuncia', () => {
@@ -606,7 +593,7 @@ describe('DocumentsTable', () => {
         document.querySelectorAll('[data-slot="documents-loading-row"]'),
       ).toHaveLength(5);
       expect(
-        screen.queryByText('No hay documentos para mostrar.'),
+        screen.queryByText('¡No se han encontrado documentos para mostrar!'),
       ).not.toBeInTheDocument();
     });
 
@@ -786,6 +773,40 @@ describe('DocumentsTable', () => {
      * `buildDoc()` construye un documento ya firmado por todos, así que su menú incluye
      * "Archivar"; ver el `describe('archivar')` para cuándo aparece y cuándo no.
      */
+    it.each([
+      DocumentStatus.Completed,
+      DocumentStatus.CertificationPending,
+    ])('permite descargar directamente cuando el documento está firmado (%s)', async (status) => {
+      const user = userEvent.setup();
+      renderWithProviders(<DocumentsTable documents={[buildDoc({ status })]} />);
+
+      await user.click(screen.getByRole('button', { name: 'Descargar: contrato.pdf' }));
+      expect(downloadMutate).toHaveBeenCalledWith('doc-1');
+    });
+
+    it('no muestra descarga directa si está pendiente de aprobación', () => {
+      renderWithProviders(<DocumentsTable documents={[buildDoc({ status: DocumentStatus.PendingApproval })]} />);
+
+      expect(screen.queryByRole('button', { name: 'Descargar: contrato.pdf' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Acciones de contrato.pdf' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Ver' })).not.toBeInTheDocument();
+    });
+
+    it('ofrece aprobar solamente al revisor con decisión pendiente', () => {
+      mockedUseDocumentDetail.mockReturnValue({ data: {
+        status: DocumentStatus.PendingApproval,
+        myRole: ParticipantRole.Reviewer,
+        myStatus: ParticipantStatus.Pending,
+      } });
+      renderWithProviders(<DocumentsTable documents={[buildDoc({ status: DocumentStatus.PendingApproval })]} />);
+      expect(screen.getByRole('button', { name: 'Aprobar' })).toHaveAttribute('href', '/dashboard/documents/doc-1');
+    });
+
+    it('no ofrece ver cuando el documento espera a otras personas', () => {
+      renderWithProviders(<DocumentsTable documents={[buildDoc({ status: DocumentStatus.PendingSignature, participation: DocumentParticipation.CreatedByMe })]} />);
+      expect(screen.queryByRole('button', { name: 'Ver' })).not.toBeInTheDocument();
+    });
+
     it('concentra Descargar, Ver participantes, Compartir y Archivar en el menú de tres puntos', async () => {
       const user = userEvent.setup();
       renderWithProviders(
@@ -1155,7 +1176,7 @@ describe('DocumentsTable', () => {
       ).not.toBeInTheDocument();
     });
 
-    it.each(['Creado por', 'Estado', 'Última actividad'])(
+    it.each(['Estado', 'Última actividad'])(
       'la columna %s no contiene un camino al detalle',
       (header) => {
         renderWithProviders(
@@ -1232,17 +1253,17 @@ describe('DocumentsTable', () => {
         />,
       );
 
-      expect(dataCell('Documento')).toHaveTextContent('Simple');
+      expect(dataCell('Documento')).toHaveTextContent('Simple · Creador Uno');
     });
 
-    it('muestra "E.Firma" para un documento de firma avanzada', () => {
+    it('muestra "FIEL" para un documento de firma avanzada', () => {
       renderWithProviders(
         <DocumentsTable
           documents={[buildDoc({ signatureType: SignatureType.Fiel })]}
         />,
       );
 
-      expect(dataCell('Documento')).toHaveTextContent('E.Firma');
+      expect(dataCell('Documento')).toHaveTextContent('FIEL · Creador Uno');
     });
 
     it('no inventa un tipo cuando el documento no tiene uno registrado', () => {
@@ -1250,7 +1271,8 @@ describe('DocumentsTable', () => {
         <DocumentsTable documents={[buildDoc({ signatureType: null })]} />,
       );
 
-      expect(dataCell('Documento')).not.toHaveTextContent(/Simple|E\.Firma|Biométrica/);
+      expect(dataCell('Documento')).toHaveTextContent('Creador Uno');
+      expect(dataCell('Documento')).not.toHaveTextContent(/Simple|FIEL|Biométrica|·/);
     });
 
     // Criterio "la nueva columna no afecta la visualización, filtros ni acciones existentes".
@@ -1263,7 +1285,7 @@ describe('DocumentsTable', () => {
 
       const [row] = screen.getAllByRole('row').slice(1);
       expect(within(row).getByText('contrato.pdf')).toBeInTheDocument();
-      expect(within(row).getByText('Creador Uno')).toBeInTheDocument();
+      expect(within(dataCell('Documento')).getByText('Creador Uno')).toBeInTheDocument();
       expect(within(row).getByText('Completado')).toBeInTheDocument();
       expect(
         within(row).getByRole('button', { name: 'Acciones de contrato.pdf' }),
@@ -1325,6 +1347,8 @@ describe('DocumentsTable', () => {
         /enlace público del documento/i,
       );
       expect(link).toHaveValue(expectedUrl);
+      expect(screen.getByRole('link', { name: 'Abrir vista pública' })).toHaveAttribute('href', expectedUrl);
+      expect(screen.getByText('Solo lectura')).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: /copiar enlace/i }));
 
@@ -1369,7 +1393,7 @@ describe('DocumentsTable', () => {
       for (const element of [documentHead, documentCell]) {
         expect(element).not.toHaveClass('sm:sticky');
       }
-      expect(row).toHaveClass('bg-card', 'hover:bg-muted', 'has-aria-expanded:bg-muted');
+      expect(row).toHaveClass('bg-card', 'hover:bg-[#fafbfc]', 'has-aria-expanded:bg-[#fafbfc]');
     });
 
     it('las columnas que no son "#" ni "Documento" se desplazan', () => {
@@ -1445,7 +1469,7 @@ describe('DocumentsTable', () => {
       return screen
         .getAllByRole('row')
         .slice(1)
-        .map((row) => within(row).getAllByRole('cell')[1].textContent!.trim());
+        .map((row) => within(row).getByRole('link').textContent!.trim());
     }
 
     function ControlledSortTable({
@@ -1485,7 +1509,7 @@ describe('DocumentsTable', () => {
       for (const name of ['Documento', 'Última actividad']) {
         expect(
           within(header(name)).getByRole('button', { name }),
-        ).toBeInTheDocument();
+        ).toHaveClass('uppercase', 'h-8');
         expect(header(name)).toHaveAttribute('aria-sort', 'none');
       }
     });
@@ -1574,25 +1598,33 @@ describe('DocumentsTable', () => {
         .map((columnHeader) => columnHeader.textContent?.trim());
       expect(names).toEqual([
         'Documento',
-        'Creado por',
         'Estado',
         'Última actividad',
-        'Fecha de firma',
-        '',
+        'Acciones',
       ]);
       expect(
         screen.getByRole('columnheader', { name: 'Acciones' }),
       ).toBeInTheDocument();
     });
 
-    it('el tipo se lee bajo el nombre', () => {
+    it('ofrece revisar la observación desde la fila y conserva la descarga en el menú', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <DocumentsTableBase documents={[buildDoc({ id: 'doc-9', status: DocumentStatus.CertificationFailed })]} />,
+      );
+      expect(screen.getByRole('button', { name: 'Revisar' })).toHaveAttribute('href', '/dashboard/documents/doc-9');
+      expect(screen.queryByRole('button', { name: /^Descargar:/ })).not.toBeInTheDocument();
+      expect(within(await openRowMenu(user)).getByRole('menuitem', { name: 'Descargar' })).toBeInTheDocument();
+    });
+
+    it('el tipo y el creador se leen bajo el nombre', () => {
       renderWithProviders(
         <DocumentsTableBase
           documents={[buildDoc({ signatureType: SignatureType.BIOMETRIC })]}
         />,
       );
 
-      expect(within(dataCell('Documento')).getByText('Biométrica')).toBeInTheDocument();
+      expect(dataCell('Documento')).toHaveTextContent('Biométrica · Creador Uno');
     });
 
     it('no ofrece una columna separada de tipo de firma', () => {
@@ -1600,7 +1632,7 @@ describe('DocumentsTable', () => {
         <DocumentsTable documents={[buildDoc({ signatureType: SignatureType.Fiel })]} />,
       );
 
-      expect(within(dataCell('Documento')).getByText('E.Firma')).toBeInTheDocument();
+      expect(within(dataCell('Documento')).getByText('FIEL')).toBeInTheDocument();
       expect(screen.queryByRole('columnheader', { name: 'Tipo de firma' })).not.toBeInTheDocument();
     });
   });
@@ -1689,9 +1721,8 @@ describe('DocumentsTable', () => {
     });
   });
 
-  /** "Firmar" en el menú sólo cuando la firma pendiente es del usuario. */
   describe('menú según estado y participación', () => {
-    it('ofrece "Firmar" (al detalle) cuando falta la firma del usuario', async () => {
+    it('ofrece "Firmar" en la fila sin repetirlo en el menú', async () => {
       const user = userEvent.setup();
       renderWithProviders(
         <DocumentsTable
@@ -1706,10 +1737,11 @@ describe('DocumentsTable', () => {
         />,
       );
 
+      expect(screen.getByRole('button', { name: 'Firmar' })).toHaveAttribute('href', '/dashboard/documents/doc-7');
       const menu = await openRowMenu(user);
       expect(
-        within(menu).getByRole('menuitem', { name: /^firmar$/i }),
-      ).toHaveAttribute('href', '/dashboard/documents/doc-7');
+        within(menu).queryByRole('menuitem', { name: /^firmar$/i }),
+      ).not.toBeInTheDocument();
     });
 
     it.each([
@@ -1722,6 +1754,7 @@ describe('DocumentsTable', () => {
         <DocumentsTable documents={[buildDoc({ status, participation })]} />,
       );
 
+      expect(screen.queryByRole('button', { name: 'Firmar' })).not.toBeInTheDocument();
       const menu = await openRowMenu(user);
       expect(
         within(menu).queryByRole('menuitem', { name: /^firmar$/i }),

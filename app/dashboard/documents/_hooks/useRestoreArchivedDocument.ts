@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
@@ -7,16 +8,13 @@ import { getErrorMessage } from '@/lib/error-handler';
 import { restoreArchivedDocumentRequest } from '../_requests';
 
 /** Confirmación al recuperar: dice dónde quedó el documento. */
-export const RESTORE_SUCCESS_MESSAGE =
-  'Documento recuperado. Ya aparece de nuevo en tu listado.';
+export const RESTORE_SUCCESS_MESSAGE = 'documents.restore.success';
 
 /** Lo que se le dice a quien el backend no deja recuperar. Dice qué hacer, no qué falló por dentro. */
-export const RESTORE_FORBIDDEN_MESSAGE =
-  'No tienes permiso para recuperar este documento. Si lo necesitas, pide a un administrador de la organización que revise tu rol.';
+export const RESTORE_FORBIDDEN_MESSAGE = 'documents.restore.forbidden';
 
 /** Mensaje genérico cuando el backend no manda uno propio. */
-export const RESTORE_GENERIC_ERROR_MESSAGE =
-  'Ocurrió un error al recuperar el documento. Intenta de nuevo.';
+export const RESTORE_GENERIC_ERROR_MESSAGE = 'documents.restore.error';
 
 /**
  * Traduce el rechazo de `DELETE /document/:id/archive` al mensaje que ve el usuario.
@@ -34,10 +32,10 @@ export const RESTORE_GENERIC_ERROR_MESSAGE =
  */
 export function restoreErrorMessage(error: unknown): string {
   if (isAxiosError(error) && error.response?.status === 403) {
-    return RESTORE_FORBIDDEN_MESSAGE;
+    return translate(RESTORE_FORBIDDEN_MESSAGE);
   }
 
-  return getErrorMessage(error, RESTORE_GENERIC_ERROR_MESSAGE);
+  return getErrorMessage(error, translate(RESTORE_GENERIC_ERROR_MESSAGE));
 }
 
 /**
@@ -64,7 +62,7 @@ export function useRestoreArchivedDocument() {
       restoreArchivedDocumentRequest(documentId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['documents'] });
-      toast.success(RESTORE_SUCCESS_MESSAGE);
+      toast.success(translate(RESTORE_SUCCESS_MESSAGE));
     },
     onError: (error) => {
       toast.error(restoreErrorMessage(error));

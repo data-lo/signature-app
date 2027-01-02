@@ -9,6 +9,7 @@ export interface DashboardPageHeading {
   description: string;
   /** Ruta fija de la pantalla, si la tiene (Administrar miembros depende de la organización). */
   href?: string;
+  eyebrow?: string;
 }
 
 /**
@@ -31,70 +32,73 @@ export const DASHBOARD_PAGES = {
     title: DOCUMENTS_SECTIONS.list.label,
     href: DOCUMENTS_SECTIONS.list.href,
     description:
-      'Consulta y da seguimiento a los documentos que creaste o en los que participas.',
+      'navigation.pages.documents',
   },
   documentCreate: {
-    title: DOCUMENTS_SECTIONS.create.label,
+    title: 'navigation.signatureFlow',
     href: DOCUMENTS_SECTIONS.create.href,
     description:
-      'Carga tu documento, agrega a los participantes y envíalo a firma.',
+      'navigation.pages.documentCreate',
   },
   directory: {
+    eyebrow: 'navigation.groups.management',
     title: DASHBOARD_NAVIGATION.directory.label,
     href: DASHBOARD_NAVIGATION.directory.href,
     description:
-      'Guarda contactos para reutilizarlos al configurar firmantes o testigos.',
+      'navigation.pages.directory',
   },
   plans: {
+    eyebrow: 'navigation.groups.payments',
     title: DASHBOARD_NAVIGATION.plans.label,
     href: DASHBOARD_NAVIGATION.plans.href,
     description:
-      'Elige el servicio que mejor se ajuste a tus necesidades de firma de documentos.',
+      'navigation.pages.plans',
   },
   subscriptions: {
+    eyebrow: 'navigation.groups.payments',
     title: DASHBOARD_NAVIGATION.subscriptions.label,
     href: DASHBOARD_NAVIGATION.subscriptions.href,
     description:
-      'Consulta el estado de tu plan, lo que incluye y los documentos que te quedan.',
+      'navigation.pages.subscriptions',
   },
   billing: {
+    eyebrow: 'navigation.groups.payments',
     title: DASHBOARD_NAVIGATION.billing.label,
     href: DASHBOARD_NAVIGATION.billing.href,
     description:
-      'Consulta y actualiza los datos fiscales con los que se emiten las facturas de esta cuenta.',
+      'navigation.pages.billing',
   },
   personalInformation: {
-    title: 'Información personal',
+    eyebrow: 'navigation.groups.settings',
+    title: 'navigation.personalInformation',
     href: '/dashboard/personal-documents',
-    description: 'Revisa los datos de tu cuenta y cambia tu contraseña.',
+    description: 'navigation.pages.personalInformation',
   },
   identity: {
-    title: 'Identidad y firma',
+    eyebrow: 'navigation.groups.settings',
+    title: 'navigation.identity',
     href: '/dashboard/personal-documents/identity',
     description:
-      'Verifica tu identidad y registra tu firma para firmar documentos de manera simple.',
+      'navigation.pages.identity',
   },
   organizationInformation: {
+    eyebrow: 'navigation.groups.organization',
     title: DASHBOARD_NAVIGATION.organizationInformation.label,
     href: DASHBOARD_NAVIGATION.organizationInformation.href,
     description:
-      'Consulta y actualiza los datos con los que tu organización se identifica dentro y fuera de Firmalo.',
+      'navigation.pages.organizationInformation',
   },
   members: {
+    eyebrow: 'navigation.groups.organization',
     title: DASHBOARD_NAVIGATION.members.label,
     description:
-      'Administra los miembros de tu organización, sus roles y su acceso. Los permisos de cada persona son los de su rol.',
+      'navigation.pages.members',
   },
   roles: {
+    eyebrow: 'navigation.groups.organization',
     title: DASHBOARD_NAVIGATION.roles.label,
     href: DASHBOARD_NAVIGATION.roles.href,
     description:
-      'Administra los roles de tu organización. Los roles personalizados sólo usan los permisos técnicos del catálogo.',
-  },
-  createOrganization: {
-    title: 'Crear organización',
-    href: '/dashboard/organization/create',
-    description:
-      'Crea un espacio de trabajo para colaborar con tu equipo y gestionar sus documentos.',
+      'navigation.pages.roles',
   },
 } as const satisfies Record<string, DashboardPageHeading>;

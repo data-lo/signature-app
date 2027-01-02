@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import AccountSigningAccess from '../AccountSigningAccess';
 import type { SignatureFlowProps } from './types';
 
@@ -21,10 +22,11 @@ import type { SignatureFlowProps } from './types';
  * ```
  */
 export default function SimpleSignatureFlow({ session }: SignatureFlowProps) {
+  const t = useTranslations('publicSigning');
   return (
     <AccountSigningAccess
       session={session}
-      description="La firma simple usa la firma registrada en tu cuenta. Inicia sesión (o crea tu cuenta) para verificar tu correo y tu identidad y firmar el documento."
+      description={t('account.simpleDescription')}
     />
   );
 }

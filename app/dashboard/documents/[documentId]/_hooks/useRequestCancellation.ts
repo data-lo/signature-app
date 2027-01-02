@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -11,7 +12,7 @@ export function useRequestCancellation(documentId: string) {
   return useMutation({
     mutationFn: () => requestCancellationRequest(documentId),
     onSuccess: () => {
-      toast.success('Solicitud de cancelación enviada correctamente');
+      toast.success(translate('documentDetail.toasts.cancellationRequested'));
       queryClient.invalidateQueries({
         queryKey: ['documentDetail', documentId],
       });
@@ -21,7 +22,7 @@ export function useRequestCancellation(documentId: string) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al solicitar la cancelación. Intenta de nuevo.',
+          translate('documentDetail.errors.requestCancellation'),
         ),
       );
     },

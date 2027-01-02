@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 
 import { renderWithProviders, screen, waitFor, within } from '@/test-utils';
@@ -10,11 +11,14 @@ import {
   updateDirectoryContactRequest,
   type DirectoryContact,
 } from '../_requests';
-import DirectoryView, { DIRECTORY_LOAD_ERROR_MESSAGE } from './DirectoryView';
+import DirectoryView, { DIRECTORY_LOAD_ERROR_MESSAGE as DIRECTORY_LOAD_ERROR_MESSAGE_KEY } from './DirectoryView';
 import {
-  EMPTY_DIRECTORY_MESSAGE,
+  EMPTY_DIRECTORY_MESSAGE as EMPTY_DIRECTORY_MESSAGE_KEY,
   noDirectoryMatchesMessage,
-} from './DirectoryContactsTable';
+} from './DirectoryContactsTable';
+
+const EMPTY_DIRECTORY_MESSAGE = translate(EMPTY_DIRECTORY_MESSAGE_KEY);
+const DIRECTORY_LOAD_ERROR_MESSAGE = translate(DIRECTORY_LOAD_ERROR_MESSAGE_KEY);
 
 jest.mock('../_requests');
 
@@ -148,7 +152,7 @@ describe('DirectoryView', () => {
     await screen.findByText('Ana García');
 
     expect(
-      screen.queryByRole('button', { name: /crear contacto/i }),
+      screen.queryByRole('button', { name: /^agregar$/i }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /acciones de/i }),
@@ -162,7 +166,7 @@ describe('DirectoryView', () => {
     await openRowActions(user, 'Ana García');
 
     expect(
-      await screen.findByRole('menuitem', { name: /actualizar/i }),
+      await screen.findByRole('menuitem', { name: /editar/i }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('menuitem', { name: /eliminar/i }),
@@ -175,7 +179,7 @@ describe('DirectoryView', () => {
     renderView(ALL_DIRECTORY_PERMISSIONS);
 
     await user.click(
-      await screen.findByRole('button', { name: /crear contacto/i }),
+      await screen.findByRole('button', { name: /^agregar$/i }),
     );
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText('Nombre'), ' Marta ');
@@ -185,7 +189,7 @@ describe('DirectoryView', () => {
       'marta@example.com',
     );
     await user.click(
-      within(dialog).getByRole('button', { name: 'Crear contacto' }),
+      within(dialog).getByRole('button', { name: 'Guardar' }),
     );
 
     await waitFor(() =>
@@ -201,12 +205,24 @@ describe('DirectoryView', () => {
     );
   });
 
+  it('muestra los errores al intentar guardar un contacto vacío', async () => {
+    const user = userEvent.setup();
+    renderView(ALL_DIRECTORY_PERMISSIONS);
+    await user.click(await screen.findByRole('button', { name: /^agregar$/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    expect(await within(dialog).findByText('Ingresa el nombre del contacto.')).toBeVisible();
+    expect(within(dialog).getByText('Ingresa el apellido del contacto.')).toBeVisible();
+    expect(within(dialog).getByText('Ingresa el correo electrónico del contacto.')).toBeVisible();
+    expect(mockedCreate).not.toHaveBeenCalled();
+  });
+
   it('no envía el alta con un correo inválido', async () => {
     const user = userEvent.setup();
     renderView(ALL_DIRECTORY_PERMISSIONS);
 
     await user.click(
-      await screen.findByRole('button', { name: /crear contacto/i }),
+      await screen.findByRole('button', { name: /^agregar$/i }),
     );
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText('Nombre'), 'Marta');
@@ -219,20 +235,18 @@ describe('DirectoryView', () => {
     expect(
       await within(dialog).findByText('Ingresa un correo electrónico válido.'),
     ).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole('button', { name: 'Crear contacto' }),
-    ).toBeDisabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
-  it('"Actualizar" abre el mismo modal con los datos del contacto y guarda los cambios', async () => {
+  it('"Editar" abre el mismo modal con los datos del contacto y guarda los cambios', async () => {
     const user = userEvent.setup();
     mockedUpdate.mockResolvedValue({ ...CONTACTS[0], lastName: 'López' });
     renderView(ALL_DIRECTORY_PERMISSIONS);
 
     await openRowActions(user, 'Ana García');
     await user.click(
-      await screen.findByRole('menuitem', { name: /actualizar/i }),
+      await screen.findByRole('menuitem', { name: /editar/i }),
     );
 
     const dialog = await screen.findByRole('dialog');
@@ -245,7 +259,7 @@ describe('DirectoryView', () => {
     await user.clear(lastName);
     await user.type(lastName, 'López');
     await user.click(
-      within(dialog).getByRole('button', { name: 'Guardar cambios' }),
+      within(dialog).getByRole('button', { name: 'Guardar' }),
     );
 
     await waitFor(() =>

@@ -4,8 +4,8 @@ import { formatPersonName } from '@/lib/format-person-name';
 export const verifyOtpSchema = z.object({
   code: z
     .string()
-    .length(6, 'El código debe tener 6 dígitos')
-    .regex(/^\d+$/, 'El código solo debe contener números'),
+    .length(6, 'auth.validation.codeLength')
+    .regex(/^\d+$/, 'auth.validation.codeDigits'),
 });
 
 export type VerifyOtpFormValues = z.infer<typeof verifyOtpSchema>;
@@ -39,22 +39,22 @@ const optionalPersonName = (message: string) =>
 export const editPreRegistrationSchema = z.object({
   email: z
     .string()
-    .min(1, 'El correo es obligatorio')
-    .email('Correo electrónico inválido'),
+    .min(1, 'auth.validation.emailRequired')
+    .email('auth.validation.emailInvalid'),
   password: z
     .string()
-    .min(1, 'Escribe la contraseña que elegiste al registrarte'),
-  firstName: optionalPersonName('El nombre es obligatorio'),
-  lastName: optionalPersonName('El apellido es obligatorio'),
+    .min(1, 'auth.validation.registrationPasswordRequired'),
+  firstName: optionalPersonName('auth.validation.firstNameRequired'),
+  lastName: optionalPersonName('auth.validation.lastNameRequired'),
   nationalId: optionalText(
-    z.string().length(18, 'El CURP debe tener 18 caracteres'),
+    z.string().length(18, 'auth.validation.nationalIdLength'),
   ),
   taxId: optionalText(
     z
       .string()
-      .min(12, 'El RFC debe tener 12 o 13 caracteres')
-      .max(13, 'El RFC debe tener 12 o 13 caracteres')
-      .regex(/^[A-Za-z0-9]+$/, 'El RFC solo debe contener letras y números'),
+      .min(12, 'auth.validation.taxIdLength')
+      .max(13, 'auth.validation.taxIdLength')
+      .regex(/^[A-Za-z0-9]+$/, 'auth.validation.taxIdAlphanumeric'),
   ),
 });
 

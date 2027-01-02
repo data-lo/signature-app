@@ -111,6 +111,7 @@ export async function restoreArchivedDocumentRequest(
 }
 
 export interface GetDocumentsParams {
+  id?: string;
   filters?: DocumentsFilters;
   /** Orden elegido en la tabla; `null` o ausente deja el orden por omisión del backend. */
   sort?: DocumentsSort | null;
@@ -132,6 +133,7 @@ export interface GetDocumentsParams {
  * además es la única forma de que nadie pueda pedir la bandeja ajena escribiendo otro correo.
  */
 export async function getDocumentsRequest({
+  id,
   filters = DEFAULT_DOCUMENTS_FILTERS,
   sort = null,
   page = 1,
@@ -139,6 +141,7 @@ export async function getDocumentsRequest({
 }: GetDocumentsParams): Promise<DocumentsResult> {
   const { data } = await apiClient.get<DocumentsResult>('/api/v1/document', {
     params: {
+      ...(id ? { id } : {}),
       ...buildDocumentsQueryParams(filters),
       // El orden se resuelve en el servidor, antes de paginar (ver `../_config/sorting`).
       ...buildDocumentsSortParams(sort),

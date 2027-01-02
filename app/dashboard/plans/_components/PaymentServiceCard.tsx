@@ -1,11 +1,15 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { Check, Loader2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Card, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/lib/hooks/usePermissions';
+import { cn } from '@/lib/utils';
 import {
   Tooltip,
   TooltipContent,
@@ -19,10 +23,11 @@ import {
 import type { PaymentService } from '../_interfaces/payment-service.interface';
 
 /** Lo que se le dice a quien intenta contratar teniendo ya un plan. */
-export const ACTIVE_SUBSCRIPTION_TOOLTIP = 'Tienes un plan activo';
+export const ACTIVE_SUBSCRIPTION_TOOLTIP: MessageKey = 'plans.card.activePlanTooltip';
 
 interface PaymentServiceCardProps {
   service: PaymentService;
+  featured?: boolean;
   /** `true` sólo en la tarjeta cuya compra se está abriendo. */
   isSubmitting: boolean;
   /** `true` mientras cualquier compra está en curso: evita abrir dos sesiones a la vez. */
@@ -59,10 +64,13 @@ interface PaymentServiceCardProps {
 export function PlanDescriptions({
   descriptions,
   headingId,
+  featured = false,
 }: {
+  featured?: boolean;
   descriptions?: readonly string[];
   headingId: string;
 }) {
+  const t = useTranslations('plans.card');
   if (!descriptions?.length) {
     return null;
   }
@@ -71,11 +79,11 @@ export function PlanDescriptions({
     <section className="flex flex-col gap-4 border-t pt-6">
       <h3
         id={headingId}
-        className="text-xs font-medium tracking-wider text-muted-foreground uppercase"
+        className={cn("text-xs font-medium tracking-wider uppercase", featured ? "text-primary" : "text-muted-foreground")}
       >
-        Incluye
+        {t('includes')}
       </h3>
-      <ul aria-labelledby={headingId} className="flex flex-col gap-3 text-sm">
+      <ul aria-labelledby={headingId} className="flex flex-col gap-4 text-base">
         {descriptions.map((description, index) => (
           // El backend garantiza que no hay repetidos; el índice conserva la identidad si se
           // reordena la lista.
@@ -84,7 +92,7 @@ export function PlanDescriptions({
             className="flex items-start gap-3 text-foreground"
           >
             <Check
-              className="mt-0.5 size-4 shrink-0 text-foreground"
+              className={cn("mt-0.5 size-5 shrink-0", featured ? "text-primary" : "text-emerald-600")}
               aria-hidden
             />
             <span>{description}</span>
@@ -95,29 +103,36 @@ export function PlanDescriptions({
   );
 }
 
+export function isEmpresaPlan(service: PaymentService) {
+  return Boolean(service.interval) && (
+    service.planType?.trim().toLowerCase() === 'empresa' ||
+    /^plan\s+empresa\b/i.test(service.name.trim())
+  );
+}
+
 export default function PaymentServiceCard({
   service,
+  featured = isEmpresaPlan(service),
   isSubmitting,
   isAnySubmitting,
   isCurrentPlan = false,
   isBlockedByActiveSubscription = false,
   onBuy,
 }: PaymentServiceCardProps) {
-  const interval = formatInterval(service.interval, service.intervalCount);
+  const t = useTranslations('plans.card');
+  const tr = useTranslate();
+  const locale = useLocale();
+  const interval = formatInterval(service.interval, service.intervalCount, tr);
   const { can } = usePermissions();
   const headingId = useId();
 
   const boton = (
     <Button
+      fullWidth
+      isLoading={isSubmitting}
+      loadingText={t('redirecting')}
       type="button"
-      variant="brand"
-      /**
-       * El bloqueo NO usa `disabled:opacity-50` de la variante porque no usa `disabled` (ver
-       * abajo): se replica el atenuado sobre `aria-disabled` para que un botón que no se puede
-       * pulsar tampoco parezca pulsable. Se omite `pointer-events-none` a propósito — es lo que
-       * mataría el hover del que depende el tooltip.
-       */
-      className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+      variant={featured ? 'primary' : 'soft'}
       /**
        * Se deshabilitan todas las tarjetas mientras una compra está en curso: el navegador
        * ya está por irse a Stripe, y un segundo clic abriría otra sesión que nadie va a
@@ -139,16 +154,7 @@ export default function PaymentServiceCard({
         onBuy(service.priceId);
       }}
     >
-      {isSubmitting ? (
-        <>
-          <Loader2 className="size-4 animate-spin" />
-          Redirigiendo a Stripe...
-        </>
-      ) : service.interval ? (
-        'Comprar plan'
-      ) : (
-        'Comprar'
-      )}
+      {service.interval ? t('subscribePlan') : t('buy')}
     </Button>
   );
 
@@ -162,18 +168,14 @@ export default function PaymentServiceCard({
   return (
     <Card
       data-testid="payment-service-card"
-      className="row-span-4 grid grid-rows-subgrid gap-0 py-0"
+      className={cn("row-span-4 grid grid-rows-subgrid gap-0 rounded-2xl border py-0 shadow-sm", featured && "border-primary ring-1 ring-primary")}
     >
       <header className="flex flex-col gap-3 px-8 pt-8">
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-xs font-medium tracking-wider text-primary uppercase">
-            {formatPlanCadence(service.interval, service.intervalCount)}
-          </p>
-          {isCurrentPlan ? <Badge variant="success">Plan actual</Badge> : null}
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-heading text-2xl font-semibold text-foreground">{service.name}</h2>
+          <div className="flex flex-wrap gap-2">{featured && <Badge variant="outline" className="rounded-full border-primary/20 bg-primary/5 px-3 py-1 text-primary dark:bg-primary/15">{t('recommended')}</Badge>}{isCurrentPlan && <Badge variant="success">{t('currentPlan')}</Badge>}</div>
         </div>
-        <h2 className="font-heading text-2xl leading-snug font-medium text-foreground">
-          {service.name}
-        </h2>
+        {!service.interval && <p className="text-xs font-medium text-muted-foreground">{formatPlanCadence(service.interval, service.intervalCount, tr)}</p>}
         {service.description ? (
           <CardDescription className="text-base">
             {service.description}
@@ -190,11 +192,11 @@ export default function PaymentServiceCard({
       </header>
 
       <p className="flex flex-wrap items-baseline gap-x-2 px-8 py-6">
-        <span className="font-heading text-4xl font-medium text-foreground">
-          {formatAmount(service.unitAmount, service.currency)}
+        <span className="font-heading text-5xl font-semibold tracking-tight text-foreground">
+          {formatAmount(service.unitAmount, service.currency, locale)}
         </span>
         {interval ? (
-          <span className="text-sm text-muted-foreground">{interval}</span>
+          <span className="text-base text-muted-foreground">{interval}</span>
         ) : null}
       </p>
 
@@ -202,6 +204,7 @@ export default function PaymentServiceCard({
         <PlanDescriptions
           headingId={headingId}
           descriptions={service.descriptions}
+          featured={featured}
         />
       </div>
 
@@ -212,7 +215,7 @@ export default function PaymentServiceCard({
        * fila se conserva vacía para no descuadrar el subgrid.
        */}
       {can('BILLING.MANAGE') ? (
-        <CardFooter className="px-8 py-6">
+        <CardFooter className="mx-8 border-t bg-transparent px-0 py-6">
           {isBlockedByActiveSubscription ? (
             <Tooltip>
               <TooltipTrigger
@@ -224,7 +227,7 @@ export default function PaymentServiceCard({
                 className="w-full"
                 render={boton}
               />
-              <TooltipContent>{ACTIVE_SUBSCRIPTION_TOOLTIP}</TooltipContent>
+              <TooltipContent>{tr(ACTIVE_SUBSCRIPTION_TOOLTIP)}</TooltipContent>
             </Tooltip>
           ) : (
             boton

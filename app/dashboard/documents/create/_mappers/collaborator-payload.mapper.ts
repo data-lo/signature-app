@@ -1,5 +1,5 @@
 import {
-  isDirectoryCollaborator,
+  isContactCollaborator,
   normalizeTaxId,
   type CollaboratorFormValues,
   type DocumentSignatureType,
@@ -51,23 +51,22 @@ export function toCollaboratorPayload(
   requiresTwoFactorAuth = true,
 ): CollaboratorPayload {
   /**
-   * Un colaborador del Directorio NO manda nombre, apellido, correo ni `addToDirectory` (historia
-   * "Enviar colaboradores desde Directorio mediante usuario vinculado al crear un documento"): el
-   * backend los resuelve desde `linkedUserId` y no confiaría en los que mandáramos. Uno manual sí
-   * los manda, con `addToDirectory` siempre explícito.
+   * Un colaborador de contactos NO manda nombre, apellido, correo ni `addToContacts`: el backend
+   * los resuelve desde `contactId` y rechaza los que mandáramos. Uno manual sí los manda, con
+   * `addToContacts` siempre explícito.
    */
   const identity =
-    isDirectoryCollaborator(collaborator) && collaborator.linkedUserId
+    isContactCollaborator(collaborator)
       ? {
-          source: 'DIRECTORY' as const,
-          linkedUserId: collaborator.linkedUserId,
+          source: 'CONTACTS' as const,
+          contactId: collaborator.contactId ?? '',
         }
       : {
           source: 'MANUAL' as const,
           firstName: collaborator.firstName,
           lastName: collaborator.lastName,
           email: collaborator.email,
-          addToDirectory: collaborator.addToDirectory ?? false,
+          addToContacts: collaborator.addToContacts ?? false,
         };
 
   if (collaborator.collaboratorType === 'WITNESS') {

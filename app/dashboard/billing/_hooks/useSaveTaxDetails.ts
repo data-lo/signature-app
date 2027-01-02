@@ -1,5 +1,6 @@
 'use client';
 
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
@@ -12,12 +13,10 @@ import { createTaxDetailsRequest, updateTaxDetailsRequest } from '../_requests';
 import { taxDetailsQueryKey } from './useTaxDetails';
 
 /** Confirmación al capturar los datos por primera vez. */
-export const TAX_DETAILS_CREATED_MESSAGE =
-  'Datos fiscales guardados correctamente';
+export const TAX_DETAILS_CREATED_MESSAGE: MessageKey = 'billing.toasts.created';
 
 /** Confirmación al actualizar los datos existentes. */
-export const TAX_DETAILS_UPDATED_MESSAGE =
-  'Datos fiscales actualizados correctamente';
+export const TAX_DETAILS_UPDATED_MESSAGE: MessageKey = 'billing.toasts.updated';
 
 /**
  * Guarda los datos fiscales de la cuenta activa: `POST` si aún no existen, `PUT` si ya existen.
@@ -49,7 +48,9 @@ export function useSaveTaxDetails(exists: boolean) {
     onSuccess: (taxDetails: TaxDetails) => {
       queryClient.setQueryData(taxDetailsQueryKey(activeAccountId), taxDetails);
       toast.success(
-        exists ? TAX_DETAILS_UPDATED_MESSAGE : TAX_DETAILS_CREATED_MESSAGE,
+        translate(
+          exists ? TAX_DETAILS_UPDATED_MESSAGE : TAX_DETAILS_CREATED_MESSAGE,
+        ),
       );
     },
   });

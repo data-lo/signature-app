@@ -22,6 +22,7 @@ function renderActions(
   return renderWithProviders(
     <DocumentApprovalActions
       documentId="doc-1"
+      fileName="contrato.pdf"
       documentStatus={DocumentStatus.PendingApproval}
       myRole={ParticipantRole.Reviewer}
       myStatus={ParticipantStatus.Pending}
@@ -110,16 +111,39 @@ describe('DocumentApprovalActions', () => {
     );
   });
 
-  it('el motivo es opcional: se puede rechazar sin escribir nada', async () => {
+  it('permite seleccionar y editar un motivo sugerido', async () => {
     const user = userEvent.setup();
     renderActions();
-
     await user.click(screen.getByRole('button', { name: /^rechazar$/i }));
-    await user.click(
-      screen.getByRole('button', { name: /confirmar rechazo/i }),
-    );
+    expect(screen.getByText('contrato.pdf')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Falta información' }));
+    expect(screen.getByLabelText('Motivo del rechazo')).toHaveValue('Falta información: ');
+    expect(screen.getByText('19 / 300')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /confirmar rechazo/i }));
+    await waitFor(() => expect(mockedReject).toHaveBeenCalledWith('doc-1', 'Falta información: '));
+  });
 
-    await waitFor(() => expect(mockedReject).toHaveBeenCalledWith('doc-1', ''));
+  it('exige un motivo que no esté vacío ni contenga solo espacios', async () => {
+    const user = userEvent.setup();
+    renderActions();
+    await user.click(screen.getByRole('button', { name: /^rechazar$/i }));
+    await user.type(screen.getByLabelText(/motivo del rechazo/i), '   ');
+    await user.click(screen.getByRole('button', { name: /confirmar rechazo/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe el motivo por el que rechazas el documento.');
+    expect(mockedReject).not.toHaveBeenCalled();
+  });
+
+  it('mantiene el modal abierto al pulsar fuera o presionar Escape', async () => {
+    const user = userEvent.setup();
+    const { container } = renderActions();
+    await user.click(screen.getByRole('button', { name: /^rechazar$/i }));
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    const backdrop = document.querySelector('[data-slot="dialog-overlay"]');
+    expect(backdrop).not.toBeNull();
+    await user.click(backdrop!);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(container).toBeInTheDocument();
   });
 
   it('se puede volver atrás sin registrar el rechazo', async () => {

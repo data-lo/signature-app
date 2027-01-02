@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Loader2, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,16 +20,25 @@ import { Button } from '@/components/ui/button';
  * ```
  */
 export function PdfLoadingMessage({ progress }: { progress: number | null }) {
+  const t = useTranslations('common.pdf');
   return (
     <p
       role="status"
-      className="mt-20 flex items-center gap-2 text-sm text-muted-foreground"
+      className="flex items-center justify-center gap-2 text-sm text-muted-foreground"
     >
       <Loader2 className="size-4 animate-spin" aria-hidden />
       {progress === null
-        ? 'Cargando documento...'
-        : `Cargando documento... ${progress}%`}
+        ? t('loading')
+        : t('loadingProgress', { progress })}
     </p>
+  );
+}
+
+export function PdfLoadingPlaceholder() {
+  return (
+    <div className="flex h-full items-center justify-center bg-muted">
+      <PdfLoadingMessage progress={null} />
+    </div>
   );
 }
 
@@ -47,16 +57,15 @@ export function PdfLoadingMessage({ progress }: { progress: number | null }) {
  * ```
  */
 export function PdfLoadErrorMessage({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations('common.pdf');
   return (
     <div
       className="mt-20 flex flex-col items-center gap-3 px-6 text-center"
     >
-      <ErrorAlert message={<>
-        No se pudo cargar el documento. Revisa tu conexión e inténtalo de nuevo.
-      </>} />
-      <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+      <ErrorAlert message={t('loadError')} />
+      <Button type="button" variant="secondary" onClick={onRetry}>
         <RotateCw aria-hidden />
-        Reintentar
+        {t('retry')}
       </Button>
     </div>
   );

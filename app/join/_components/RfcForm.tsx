@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ interface RfcFormProps {
 }
 
 export default function RfcForm({ onSubmit, submitting }: RfcFormProps) {
+  const t = useTranslations('auth.join.taxIdForm');
   const {
     register,
     handleSubmit,
@@ -28,15 +30,15 @@ export default function RfcForm({ onSubmit, submitting }: RfcFormProps) {
       <FieldGroup>
         <TextField
           id="join-rfc"
-          label="RFC"
+          label={t('label')}
           maxLength={13}
           error={errors.taxId}
           {...register('taxId')}
         />
       </FieldGroup>
 
-      <Button type="submit" disabled={submitting} className="w-full">
-        {submitting ? 'Validando...' : 'Continuar'}
+      <Button className="self-end" fitLabel isLoading={submitting} loadingText={t('submitting')} type="submit">
+        {t('submit')}
       </Button>
     </Form>
   );

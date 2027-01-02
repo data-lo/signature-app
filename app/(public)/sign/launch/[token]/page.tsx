@@ -1,7 +1,7 @@
 import InvitationSigningEntry from '@/app/(public)/_signing/invitation/InvitationSigningEntry';
-import { signingPageMetadata } from '@/app/(public)/_signing/invitation/signing-page-metadata';
+import { generateSigningPageMetadata } from '@/app/(public)/_signing/invitation/signing-page-metadata';
 
-export const metadata = signingPageMetadata;
+export const generateMetadata = generateSigningPageMetadata;
 
 interface LaunchSigningPageProps {
   params: Promise<{ token: string }>;

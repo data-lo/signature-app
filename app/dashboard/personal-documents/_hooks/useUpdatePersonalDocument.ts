@@ -5,6 +5,7 @@
  * ese archivo). Se conserva con él, y con él se elimina.
  */
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -20,8 +21,8 @@ interface UpdatePersonalDocumentParams {
 
 function getUpdateFallbackMessage(field: UpdatableField): string {
   return field === 'ine'
-    ? 'Ocurrió un error al guardar la identificación (INE). Intenta de nuevo.'
-    : 'Ocurrió un error al guardar la firma digital. Intenta de nuevo.';
+    ? translate('personalDocuments.toasts.ineSaveError')
+    : translate('personalDocuments.toasts.signatureSaveError');
 }
 
 export function useUpdatePersonalDocument() {
@@ -35,8 +36,8 @@ export function useUpdatePersonalDocument() {
     onSuccess: (_data, { field }) => {
       toast.success(
         field === 'ine'
-          ? 'Identificación guardada correctamente'
-          : 'Firma guardada correctamente',
+          ? translate('personalDocuments.toasts.ineSaved')
+          : translate('personalDocuments.toasts.signatureSaved'),
       );
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
       queryClient.invalidateQueries({ queryKey: ['onboardingProfile'] });

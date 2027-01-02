@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { checkTaxIdRequest } from '@/lib/api/users';
@@ -10,7 +11,7 @@ export function useCheckRfc() {
     mutationFn: (taxId: string) => checkTaxIdRequest(taxId),
     onError: (error) => {
       logSafeError('[join] falló consultar el RFC', error);
-      toast.error('Ocurrió un error al validar tu RFC. Intenta de nuevo.');
+      toast.error(translate('auth.join.checkTaxIdError'));
     },
   });
 }

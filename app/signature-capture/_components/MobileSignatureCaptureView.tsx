@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { BadgeCheck, Loader2, Signature, TriangleAlert } from 'lucide-react';
@@ -30,6 +31,7 @@ import SignatureDrawer from '@/components/signature/SignatureDrawer';
  * comprueba además que quien reclama sea el mismo usuario que generó la captura.
  */
 export default function MobileSignatureCaptureView() {
+  const t = useTranslations('signatureCapture');
   const searchParams = useSearchParams();
   const claim = useClaimSignatureCaptureSession();
   const saveSignature = useSaveHandwrittenSignature();
@@ -49,7 +51,7 @@ export default function MobileSignatureCaptureView() {
 
     if (!token) {
       setFatalError(
-        'Este enlace no trae un código de firma. Vuelve a generar el código QR desde tu computadora.',
+        t('missingToken'),
       );
       return;
     }
@@ -72,7 +74,7 @@ export default function MobileSignatureCaptureView() {
         setFatalError(
           getErrorMessage(
             error,
-            'Este código de firma ya no es válido. Genera uno nuevo desde tu computadora.',
+            t('invalidToken'),
           ),
         );
       },
@@ -86,7 +88,7 @@ export default function MobileSignatureCaptureView() {
       <Shell>
         <div className="flex flex-col items-center gap-3 text-center">
           <TriangleAlert className="size-8 text-destructive" aria-hidden />
-          <h1 className="text-lg font-medium">No se puede firmar aquí</h1>
+          <h1 className="text-lg font-medium">{t('cannotSignTitle')}</h1>
           <p className="text-sm text-muted-foreground">{fatalError}</p>
         </div>
       </Shell>
@@ -101,9 +103,9 @@ export default function MobileSignatureCaptureView() {
             className="size-8 text-emerald-600 dark:text-emerald-400"
             aria-hidden
           />
-          <h1 className="text-lg font-medium">Firma guardada</h1>
+          <h1 className="text-lg font-medium">{t('savedTitle')}</h1>
           <p className="text-sm text-muted-foreground">
-            Ya puedes volver a tu computadora: la pantalla se actualiza sola.
+            {t('savedDescription')}
           </p>
         </div>
       </Shell>
@@ -115,7 +117,7 @@ export default function MobileSignatureCaptureView() {
       <Shell>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden />
-          Preparando tu firma...
+          {t('preparing')}
         </div>
       </Shell>
     );
@@ -129,10 +131,10 @@ export default function MobileSignatureCaptureView() {
             <Signature className="size-5" />
           </span>
           <div className="space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#3a5895]">Identidad y firma</p>
-          <h1 className="text-xl font-semibold tracking-tight text-[#202733]">Dibuja tu firma</h1>
+          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#3a5895]">{t('eyebrow')}</p>
+          <h1 className="text-xl font-semibold tracking-tight text-[#202733]">{t('title')}</h1>
           <p className="text-sm leading-relaxed text-[#68717c]">
-            Se guardará en tu cuenta y aparecerá en tu computadora.
+            {t('description')}
           </p>
           </div>
         </header>
@@ -141,7 +143,7 @@ export default function MobileSignatureCaptureView() {
           alignActions="end"
           height={260}
           saving={saveSignature.isPending}
-          saveLabel="Confirmar firma"
+          saveLabel={t('confirm')}
           onSave={(png) =>
             saveSignature.mutate(
               { sessionId, png },

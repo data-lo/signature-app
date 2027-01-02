@@ -47,7 +47,7 @@ describe('CancelSubscriptionDialog', () => {
       screen.getByRole('button', { name: /cancelar suscripción/i }),
     );
     await user.click(
-      await screen.findByRole('button', { name: /sí, cancelar/i }),
+      await screen.findByRole('button', { name: /confirmar cancelación/i }),
     );
 
     expect(onConfirm).toHaveBeenCalledTimes(1);

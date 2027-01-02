@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Field, FieldTitle } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -39,11 +40,12 @@ export function FormSelectSkeleton({
   rows = 1,
   className,
 }: FormSelectSkeletonProps) {
+  const t = useTranslations('common.loading');
   return (
     <Field
       role="status"
       aria-busy="true"
-      aria-label={label ? `Cargando ${label}` : 'Cargando opciones'}
+      aria-label={label ? t('field', { label }) : t('options')}
       data-slot="form-select-skeleton"
       className={className}
     >
