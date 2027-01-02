@@ -1,9 +1,11 @@
 'use client';
 
-import { useId, useState } from 'react';
-import { CheckCircle2, Loader2, MapPinned, RotateCcw, ScanFace, TriangleAlert } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useId, useRef, useState } from 'react';
+import { CheckCircle2, Loader2, MapPinned, RotateCcw, ScanFace, Signature, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { ActionFooter } from '@/components/ui/action-footer';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Label } from '@/components/ui/label';
@@ -12,13 +14,14 @@ import type { BiometricSignatureSession } from '@/lib/biometric-signature';
 import VerificationQrPanel from '@/app/dashboard/personal-documents/identity/_components/VerificationQrPanel';
 
 /**
- * Lo que la pantalla muestra de la firma biométrica: los seis estados que pide la historia
- * (pendiente, en captura, aprobada, rechazada, expirada y reintento), más "sin iniciar" y "firmada".
+ * Lo que la pantalla muestra de la firma biométrica: pendiente, en proceso (Didit ya tiene la
+ * captura o la está revisando y falta su respuesta), aprobada, rechazada, expirada y reintento,
+ * más "sin iniciar" y "firmada".
  */
 export type BiometricSignatureViewKind =
   | 'idle'
   | 'pending'
-  | 'capturing'
+  | 'processing'
   | 'approved'
   | 'signed'
   | 'declined'
@@ -37,7 +40,7 @@ export type BiometricSignatureViewKind =
  *
  * @example
  * ```ts
- * toBiometricSignatureViewKind({ status: 'IN_PROGRESS', signatureCompleted: false, … }); // 'capturing'
+ * toBiometricSignatureViewKind({ status: 'IN_PROGRESS', signatureCompleted: false, … }); // 'processing'
  * ```
  */
 export function toBiometricSignatureViewKind(
@@ -50,7 +53,7 @@ export function toBiometricSignatureViewKind(
     case BiometricSignatureStatus.Pending:
       return 'pending';
     case BiometricSignatureStatus.InProgress:
-      return 'capturing';
+      return 'processing';
     case BiometricSignatureStatus.Approved:
       return 'approved';
     case BiometricSignatureStatus.Declined:
@@ -62,15 +65,50 @@ export function toBiometricSignatureViewKind(
   }
 }
 
+/**
+ * Único mensaje para cualquier fallo de la validación (rechazo de Didit, prueba faltante, firma que
+ * no pudo registrarse…). El detalle técnico queda en el log del backend, nunca en pantalla.
+ */
+export const BIOMETRIC_VALIDATION_FAILED_MESSAGE = 'signing.biometric.validationFailed';
+
+/** La liga de Didit venció por tiempo (con o sin webhook de vencimiento). */
+export const BIOMETRIC_LINK_EXPIRED_MESSAGE = 'signing.biometric.linkExpired';
+
+/** Aviso sobre la liga nueva que la pantalla generó sola al caducar la anterior. */
+export const BIOMETRIC_LINK_RENEWED_MESSAGE = 'signing.biometric.linkRenewed';
+
 /** Mensaje de cada desenlace que obliga a empezar de nuevo. */
-const RETRY_MESSAGES: Partial<Record<BiometricSignatureViewKind, string>> = {
-  declined:
-    'La verificación biométrica fue rechazada. Puedes intentarlo de nuevo con buena luz y el rostro descubierto.',
-  expired:
-    'La sesión de verificación expiró o se abandonó antes de completarse. Inicia una nueva para firmar.',
-  retry:
-    'No se pudo completar la firma biométrica. Inténtalo de nuevo; si el problema continúa, contacta a soporte.',
-};
+const RETRY_MESSAGES = {
+  declined: BIOMETRIC_VALIDATION_FAILED_MESSAGE,
+  expired: 'signing.biometric.sessionAbandoned',
+  retry: BIOMETRIC_VALIDATION_FAILED_MESSAGE,
+} as const;
+
+/**
+ * Indica si el intento expiró porque su liga venció por tiempo, y no porque el firmante la
+ * abandonó en Didit (que también llega como EXPIRED, pero antes de `expiresAt`).
+ *
+ * @param session - Último intento, o `null`/`undefined`.
+ * @param now - Instante de referencia en milisegundos; por defecto, el actual.
+ * @returns `true` si está EXPIRED y su `expiresAt` ya pasó.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * isLinkExpiredByTime({ status: 'EXPIRED', expiresAt: '2026-12-10T10:00:00Z', … }); // true después de esa hora
+ * ```
+ */
+export function isLinkExpiredByTime(
+  session: BiometricSignatureSession | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (session?.status !== BiometricSignatureStatus.Expired || !session.expiresAt) {
+    return false;
+  }
+  const expiresAt = Date.parse(session.expiresAt);
+  return Number.isFinite(expiresAt) && expiresAt <= now;
+}
 
 export interface BiometricSigningProps {
   /** Último intento conocido; `null` si nunca se inició. */
@@ -106,20 +144,54 @@ export default function BiometricSignaturePanel({
   isStarting,
   onStart,
   verificationScope,
-}: BiometricSigningProps) {
+  backAction,
+  signatureButton = false,
+}: BiometricSigningProps & { backAction?: React.ReactNode; signatureButton?: boolean }) {
+  const t = useTranslations();
   const consentId = useId();
   const [consented, setConsented] = useState(false);
   const kind = toBiometricSignatureViewKind(session);
   const isBusy = isRequestingLocation || isStarting;
+  const linkExpiredByTime = kind === 'expired' && isLinkExpiredByTime(session);
+  /**
+   * Renovación automática de la liga: si la liga que el firmante pidió en ESTA pantalla caduca por
+   * tiempo, se genera otra sola y se le avisa. Sólo una vez por clic (el ref se arma al iniciar y se
+   * desarma al renovar), para que una pestaña olvidada no abra sesiones de Didit sin fin; y sólo con
+   * el consentimiento ya dado aquí. Si la pantalla se abrió con la liga ya caducada, se muestra el
+   * aviso y el firmante la renueva con un clic.
+   */
+  const autoRenewArmedRef = useRef(false);
+  const [linkRenewed, setLinkRenewed] = useState(false);
+
+  useEffect(() => {
+    if (!linkExpiredByTime || !consented || isBusy || geoBlockedReason) return;
+    if (!autoRenewArmedRef.current) return;
+    autoRenewArmedRef.current = false;
+    setLinkRenewed(true);
+    onStart();
+  }, [linkExpiredByTime, consented, isBusy, geoBlockedReason, onStart]);
+
+  const handleStart = () => {
+    autoRenewArmedRef.current = true;
+    setLinkRenewed(false);
+    onStart();
+  };
+
+  const withBack = (content: React.ReactNode) => (
+    <>
+      {content}
+      {backAction && <ActionFooter className="[&>*:only-child]:ml-0">{backAction}</ActionFooter>}
+    </>
+  );
 
   if (isLoading) {
-    return (
+    return withBack(
       <p
         role="status"
         className="flex items-center gap-2 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        Consultando la firma biométrica...
+        {t('signing.biometric.loading')}
       </p>
     );
   }
@@ -129,11 +201,11 @@ export default function BiometricSignaturePanel({
       <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
         <MapPinned aria-hidden="true" />
         <AlertDescription className="text-amber-900 dark:text-amber-200">
-          Al confirmar, pediremos tu ubicación como evidencia para completar la firma.
+          {t('signing.biometric.locationNotice')}
         </AlertDescription>
       </Alert>
       {geoBlockedReason && (
-        <ErrorAlert message={`No se puede firmar sin tu ubicación: ${geoBlockedReason}. Habilita el permiso de ubicación en tu navegador y vuelve a intentarlo.`} />
+        <ErrorAlert message={t('signing.biometric.locationBlocked', { reason: geoBlockedReason })} />
       )}
       <div className="flex items-start gap-2">
         <Checkbox
@@ -144,29 +216,29 @@ export default function BiometricSignaturePanel({
         />
         <Label htmlFor={consentId} className="text-xs leading-snug font-normal">
           {verificationScope === 'identity'
-            ? 'Acepto la captura de mi rostro en vivo y su comparación con mi identidad verificada para validar esta firma.'
-            : 'Acepto la captura de mi identificación oficial y mi rostro en vivo para compararlos y validar esta firma.'}
-          {' '}La imagen de mi rostro se conservará como evidencia y estará disponible en Base64 en la consulta pública del documento.
+            ? t('signing.biometric.consentIdentity')
+            : t('signing.biometric.consentDocument')}
+          {' '}{t('signing.biometric.consentEvidence')}
         </Label>
       </div>
-      <Button
-        type="button"
-        className="h-11 w-full text-base font-semibold"
-        disabled={isBusy || !consented}
-        onClick={onStart}
-      >
-        {retry ? <RotateCcw className="size-4" aria-hidden /> : <ScanFace className="size-4" aria-hidden />}
-        {isRequestingLocation
-          ? 'Obteniendo ubicación...'
-          : isStarting
-            ? 'Preparando verificación...'
-            : label}
-      </Button>
+      <ActionFooter>
+        {backAction}
+        <Button
+          fullWidth={!backAction}
+          isLoading={isBusy}
+          loadingText={isRequestingLocation ? t('signing.biometric.requestingLocation') : t('signing.biometric.preparingVerification')}
+          type="button"
+          disabled={!consented}
+          onClick={handleStart}
+        >
+          {retry ? <RotateCcw aria-hidden /> : signatureButton ? <Signature aria-hidden /> : <ScanFace aria-hidden />}{label}
+        </Button>
+      </ActionFooter>
     </div>
   );
 
   if (kind === 'idle') {
-    return startBlock('Firmar con biometría');
+    return startBlock(signatureButton ? t('documentDetail.sign.sign') : t('signing.biometric.start'));
   }
 
   if (kind === 'declined' || kind === 'expired' || kind === 'retry') {
@@ -174,48 +246,75 @@ export default function BiometricSignaturePanel({
       <div className="flex flex-col gap-3">
         <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <TriangleAlert aria-hidden="true" />
-          <AlertDescription className="text-amber-900 dark:text-amber-200">{RETRY_MESSAGES[kind]}</AlertDescription>
+          <AlertDescription className="text-amber-900 dark:text-amber-200">
+            {t(linkExpiredByTime ? BIOMETRIC_LINK_EXPIRED_MESSAGE : RETRY_MESSAGES[kind])}
+          </AlertDescription>
         </Alert>
-        {startBlock('Reintentar', true)}
+        {startBlock(t('signing.biometric.retry'), true)}
       </div>
     );
   }
 
   if (kind === 'signed') {
-    return (
+    return withBack(
       <p
         role="status"
         className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400"
       >
         <CheckCircle2 className="size-4" aria-hidden />
-        Tu firma biométrica quedó registrada.
+        {t('signing.biometric.signed')}
       </p>
     );
   }
 
   if (kind === 'approved') {
-    return (
+    return withBack(
       <p
         role="status"
         className="flex items-center gap-2 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        Verificación aprobada. Registrando tu firma...
+        {t('signing.biometric.approved')}
       </p>
     );
   }
 
-  // Pendiente o en captura.
-  return (
+  if (kind === 'processing') {
+    return withBack(
+      <div className="flex flex-col gap-3">
+        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+          {t('signing.biometric.processing')}
+        </p>
+        {session?.url && (
+          <a
+            href={session.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-medium text-[#3a5895] underline underline-offset-4"
+          >
+            {t('signing.biometric.reopen')}
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  // Pendiente: la liga está lista (o se está preparando) y nadie la ha abierto.
+  return withBack(
     <div className="flex flex-col gap-5">
+      {linkRenewed && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900 has-[>svg]:gap-x-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <RotateCcw aria-hidden="true" />
+          <AlertDescription className="text-amber-900 dark:text-amber-200">{t(BIOMETRIC_LINK_RENEWED_MESSAGE)}</AlertDescription>
+        </Alert>
+      )}
       {session?.url ? (
         <VerificationQrPanel url={session.url} layout="signing" />
       ) : (
         <p role="status" className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden />
-          {kind === 'capturing'
-            ? 'Estamos esperando el resultado. Esta pantalla se actualizará sola.'
-            : 'Preparando la sesión de verificación...'}
+          {t('signing.biometric.preparingSession')}
         </p>
       )}
     </div>

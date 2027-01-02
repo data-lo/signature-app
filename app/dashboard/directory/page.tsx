@@ -1,6 +1,7 @@
 import { assertPageAnyPermission } from '@/lib/authorization/assert-page-permission.server';
 import { DASHBOARD_NAVIGATION } from '@/lib/authorization/navigation-permissions';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
+import CardPageContainer from '@/app/dashboard/_components/CardPageContainer';
 import DirectoryView from './_components/DirectoryView';
 
 /**
@@ -18,8 +19,10 @@ export default async function DirectoryPage() {
   await assertPageAnyPermission(DASHBOARD_NAVIGATION.directory.anyPermissions);
 
   return (
-    <PageContainer className="md:px-10 md:py-10">
-      <DirectoryView />
+    <PageContainer>
+      <CardPageContainer>
+        <DirectoryView />
+      </CardPageContainer>
     </PageContainer>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { useId, useState } from 'react';
-import { Loader2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -21,8 +22,6 @@ import type {
 
 /** Estado de la consulta de ofertas que decide cómo se dibuja el botón. */
 export type CreditOffersStatus = 'loading' | 'error' | 'ready';
-
-export const SUBSCRIPTION_ACTION_BUTTON_CLASS = 'h-12 rounded-lg px-5 text-base font-semibold';
 
 /**
  * Acción de compra de UN tipo de crédito: «Comprar documentos» o «Comprar firmas biométricas».
@@ -57,10 +56,14 @@ export default function CreditPurchaseDialog({
   creditType,
   offer,
   status,
+  compact = false,
+  available,
 }: {
   creditType: CreditType;
   offer: CreditOffer | null;
   status: CreditOffersStatus;
+  compact?: boolean;
+  available?: number;
 }) {
   const [open, setOpen] = useState(false);
   /**
@@ -70,13 +73,17 @@ export default function CreditPurchaseDialog({
   const [formKey, setFormKey] = useState(0);
   const warningId = useId();
 
-  const texts = CREDIT_PURCHASE_TEXTS[creditType];
-  const variant = 'brand';
+  const tr = useTranslate();
+  const textKeys = CREDIT_PURCHASE_TEXTS[creditType];
+  const texts = {
+    buyLabel: compact ? tr('subscriptions.balance.buy') : tr(textKeys.buyLabel),
+    unavailableMessage: tr(textKeys.unavailableMessage),
+    dialogDescription: tr(textKeys.dialogDescription),
+  };
 
   if (status === 'loading') {
     return (
-      <Button type="button" variant={variant} className={SUBSCRIPTION_ACTION_BUTTON_CLASS} disabled>
-        <Loader2 className="size-4 animate-spin" aria-hidden />
+      <Button isLoading loadingText={tr('common.loading.generic')} type="button" aria-label={tr(textKeys.buyLabel)} variant="soft">
         {texts.buyLabel}
       </Button>
     );
@@ -84,26 +91,40 @@ export default function CreditPurchaseDialog({
 
   if (status === 'error' || offer === null) {
     const showWarning = status === 'ready';
+    const disabledButton = (
+      <Button
+        type="button"
+        aria-label={tr(textKeys.buyLabel)}
+        variant="soft"
+        disabled
+        aria-describedby={showWarning ? warningId : undefined}
+      >
+        <Plus aria-hidden />
+        {texts.buyLabel}
+      </Button>
+    );
+    if (!showWarning) return disabledButton;
+
     return (
       <div className="flex flex-col items-start gap-2">
-        {showWarning ? <Tooltip><TooltipTrigger render={<span tabIndex={0} aria-label={texts.buyLabel} aria-describedby={warningId} className="inline-flex cursor-not-allowed" />}><Button
-          type="button" variant={variant} className={SUBSCRIPTION_ACTION_BUTTON_CLASS} disabled aria-describedby={warningId}>
-          <Plus className="size-4" aria-hidden />{texts.buyLabel}
-        </Button></TooltipTrigger><TooltipContent>{texts.unavailableMessage}</TooltipContent></Tooltip> : <Button
-          type="button"
-          variant={variant}
-          className={SUBSCRIPTION_ACTION_BUTTON_CLASS}
-          disabled
-          aria-describedby={showWarning ? warningId : undefined}
-        >
-          <Plus className="size-4" aria-hidden />
-          {texts.buyLabel}
-        </Button>}
-        {showWarning ? (
-          <p id={warningId} className="sr-only">
-            {texts.unavailableMessage}
-          </p>
-        ) : null}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span
+                tabIndex={0}
+                aria-label={texts.buyLabel}
+                aria-describedby={warningId}
+                className="inline-flex cursor-not-allowed"
+              />
+            }
+          >
+            {disabledButton}
+          </TooltipTrigger>
+          <TooltipContent>{texts.unavailableMessage}</TooltipContent>
+        </Tooltip>
+        <p id={warningId} className="sr-only">
+          {texts.unavailableMessage}
+        </p>
       </div>
     );
   }
@@ -118,14 +139,14 @@ export default function CreditPurchaseDialog({
         }
       }}
     >
-      <DialogTrigger render={<Button variant={variant} className={SUBSCRIPTION_ACTION_BUTTON_CLASS} />}>
+      <DialogTrigger render={<Button variant="soft" aria-label={tr(textKeys.buyLabel)} />}>
         <Plus className="size-4" aria-hidden />
         {texts.buyLabel}
       </DialogTrigger>
 
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{texts.buyLabel}</DialogTitle>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
+        <DialogHeader className="border-b pb-5">
+          <DialogTitle className="text-xl font-semibold">{tr(textKeys.buyLabel)}</DialogTitle>
           <DialogDescription>{texts.dialogDescription}</DialogDescription>
         </DialogHeader>
 
@@ -133,6 +154,7 @@ export default function CreditPurchaseDialog({
           key={formKey}
           offer={offer}
           creditType={creditType}
+          available={available}
         />
       </DialogContent>
     </Dialog>

@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
-import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FieldGroup } from '@/components/ui/field';
+import { FormInput } from '@/components/form/form-input';
 import { getErrorMessage } from '@/lib/error-handler';
 import { forgotPasswordRequest, verifyResetCodeRequest } from '../_requests';
 import { otpStepSchema, type OtpStepFormValues } from '../_schemas';
@@ -23,6 +24,7 @@ export default function SecurityCodeStep({
   email,
   onSuccess,
 }: SecurityCodeStepProps) {
+  const t = useTranslations('auth.forgotPassword.codeStep');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'error'>(
@@ -34,7 +36,6 @@ export default function SecurityCodeStep({
   const {
     control,
     handleSubmit,
-    formState: { errors },
   } = useForm<OtpStepFormValues>({
     resolver: zodResolver(otpStepSchema),
     defaultValues: { code: '' },
@@ -67,7 +68,7 @@ export default function SecurityCodeStep({
       onSuccess(resetToken);
     } catch (error) {
       setVerifyError(
-        getErrorMessage(error, 'Código de verificación inválido o expirado'),
+        getErrorMessage(error, t('invalidCode')),
       );
     } finally {
       setIsSubmitting(false);
@@ -88,60 +89,43 @@ export default function SecurityCodeStep({
   return (
     <>
       <div>
-        <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">Verifica tu código</h2>
+        <h2 className="text-3xl font-bold tracking-tight sm:text-[32px]">{t('title')}</h2>
       </div>
       <div className="mt-8">
         <p className="mb-9 text-lg leading-relaxed text-[#68717c]">
-          Enviamos un código de verificación a <strong>{email}</strong>.
-          Ingrésalo para continuar.
+          {t.rich('description', {
+            email,
+            strong: (chunks) => <strong>{chunks}</strong>,
+          })}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)}>
-          <FieldGroup className="gap-7 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium [&_[data-slot=field-error]]:mt-1 [&_[data-slot=field-error]]:font-medium [&_[data-slot=field-label]]:text-[#202733] [&_button[aria-label='Mostrar_contraseña']]:text-[#68717c] [&_button[aria-label='Ocultar_contraseña']]:text-[#68717c] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d1d1] [&_[data-slot=input]]:bg-white [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:pr-12 [&_[data-slot=input]]:text-base [&_[data-slot=input]]:text-[#202733] [&_[data-slot=input]]:placeholder:text-[#777]">
-            <Field data-invalid={errors.code ? true : undefined}>
-              <FieldLabel htmlFor="code">Código de verificación</FieldLabel>
-              <Controller
-                control={control}
-                name="code"
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    id="code"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    placeholder="Ingresa el código de 6 dígitos"
-                    aria-invalid={!!errors.code}
-                    aria-describedby={errors.code ? 'code-error' : undefined}
-                  />
-                )}
-              />
-              <FieldError id="code-error" errors={errors.code ? [errors.code] : undefined} />
-            </Field>
+          <FieldGroup>
+            <FormInput control={control} name="code" id="code" label={t('codeLabel')}
+              type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+              placeholder={t('codePlaceholder')} />
 
             {verifyError && <ErrorAlert message={verifyError} />}
 
-            <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg bg-[#3a5895] text-base font-semibold text-white hover:bg-[#2a407a]">
-              {isSubmitting ? 'Verificando...' : 'Verificar código'}
+            <Button size="lg" fullWidth disabled={resendState === 'sending'} isLoading={isSubmitting} loadingText={t('submitting')} type="submit">
+              {t('submit')}
             </Button>
 
             <Button
+              size="lg"
+              fullWidth
+              isLoading={resendState === 'sending'}
+              loadingText={t('resending')}
               type="button"
-              variant="outline"
-              disabled={resendState === 'sending' || cooldown > 0}
+              variant="secondary"
+              disabled={isSubmitting || cooldown > 0}
               onClick={handleResend}
-              className="h-11 w-full rounded-lg text-base font-semibold"
             >
-              {cooldown > 0
-                ? `Reenviar código (${cooldown}s)`
-                : resendState === 'sending'
-                  ? 'Reenviando...'
-                  : 'Reenviar código'}
+              {cooldown > 0 ? t('resendCooldown', { seconds: cooldown }) : t('resend')}
             </Button>
 
             {resendState === 'error' && (
-              <ErrorAlert message="No se pudo reenviar el código. Intenta de nuevo." />
+              <ErrorAlert message={t('resendError')} />
             )}
           </FieldGroup>
         </Form>

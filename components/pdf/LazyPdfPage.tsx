@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, type RefObject } from 'react';
 import { Page } from 'react-pdf';
 import type { PageSizePt } from '@/lib/signature-geometry';
@@ -60,6 +61,7 @@ export default function LazyPdfPage({
   size,
   scrollRootRef,
 }: LazyPdfPageProps) {
+  const t = useTranslations('common.pdf');
   const pageRef = useRef<HTMLDivElement>(null);
   const isNear = useNearViewport(pageRef, scrollRootRef);
   const height = renderedPageHeight(size, width);
@@ -68,6 +70,10 @@ export default function LazyPdfPage({
     <div
       ref={pageRef}
       data-page-number={pageNumber}
+      // La barra de página localiza aquí cada hoja (`VIEWER_PAGE_ATTRIBUTE`, ver
+      // `usePdfViewerControls`). `data-page-number` no sirve: react-pdf también lo pone en su
+      // `<Page>`, dentro de este mismo contenedor.
+      data-viewer-page={pageNumber}
       className="relative bg-white"
       // `minHeight` y no `height`: react-pdf redondea el canvas por su cuenta, y un píxel de
       // diferencia no debe recortar la capa de texto.
@@ -82,7 +88,7 @@ export default function LazyPdfPage({
           loading={<PagePlaceholder pageNumber={pageNumber} />}
           error={
             <p className="flex h-full min-h-40 items-center justify-center px-4 text-center text-sm text-destructive">
-              No se pudo mostrar la página {pageNumber}.
+              {t('pageError', { pageNumber })}
             </p>
           }
         />
@@ -95,9 +101,10 @@ export default function LazyPdfPage({
 
 /** Recuadro que ocupa el lugar de una página mientras no está dibujada. */
 function PagePlaceholder({ pageNumber }: { pageNumber: number }) {
+  const t = useTranslations('common.pdf');
   return (
     <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">
-      Página {pageNumber}
+      {t('page', { pageNumber })}
     </div>
   );
 }

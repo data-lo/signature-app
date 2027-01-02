@@ -1,7 +1,7 @@
 import SigningSessionScreen from '@/app/(public)/_signing/invitation/SigningSessionScreen';
-import { signingPageMetadata } from '@/app/(public)/_signing/invitation/signing-page-metadata';
+import { generateSigningPageMetadata } from '@/app/(public)/_signing/invitation/signing-page-metadata';
 
-export const metadata = signingPageMetadata;
+export const generateMetadata = generateSigningPageMetadata;
 
 /**
  * Retoma la sesión pública de firma con su cookie, sin token en la URL. Es a donde vuelve Didit

@@ -13,6 +13,7 @@ import { setPendingRegistrationContext } from '@/lib/pending-registration-contex
 import { resendOtpRequest } from '@/app/signup/_requests';
 import { resolvePublicSigningDestination } from '@/lib/public-signing-context';
 import { resolvePostLoginDestination } from '@/lib/auth-redirect';
+import * as organizationInvitation from '@/lib/pending-organization-invitation';
 
 jest.mock('../_requests');
 jest.mock('@/lib/cookies');
@@ -21,6 +22,10 @@ jest.mock('@/lib/pending-signature-context');
 jest.mock('@/lib/public-signing-context');
 jest.mock('@/lib/pending-registration-context');
 jest.mock('@/app/signup/_requests');
+jest.mock('@/lib/pending-organization-invitation', () => ({
+  ...jest.requireActual('@/lib/pending-organization-invitation'),
+  invitationPath: jest.fn(jest.requireActual('@/lib/pending-organization-invitation').invitationPath),
+}));
 jest.mock('@/lib/auth-redirect', () => ({
   ...jest.requireActual('@/lib/auth-redirect'),
   resolvePostLoginDestination: jest.fn(
@@ -69,6 +74,7 @@ function wrapper({ children }: { children: ReactNode }) {
 // implemented: navigation" al llegar a esa línea — no hace fallar el test.
 describe('useLogin', () => {
   beforeEach(() => {
+    sessionStorage.clear();
     mockedLoginRequest.mockReset();
     mockedSetAuthToken.mockReset();
     mockedApiClientPatch.mockReset().mockResolvedValue(undefined);
@@ -80,6 +86,19 @@ describe('useLogin', () => {
     push.mockReset();
     mockedResolvePostLoginDestination.mockClear();
     window.history.pushState({}, '', '/login');
+  });
+
+  it('después de iniciar sesión vuelve a la invitación de organización pendiente', async () => {
+    organizationInvitation.setPendingOrganizationInvitation('invite-1');
+    const path = jest.mocked(organizationInvitation.invitationPath);
+    path.mockClear();
+    mockedLoginRequest.mockResolvedValue({ token: 'jwt-1', user: {} });
+    const { result } = renderHook(() => useLogin(), { wrapper });
+    act(() => result.current.mutate({ email: 'a@a.com', password: 'secret' }));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mockedSetAuthToken).toHaveBeenCalledWith('jwt-1');
+    expect(path).toHaveBeenCalledWith('invite-1');
+    expect(mockedResolvePublicSigningDestination).not.toHaveBeenCalled();
   });
 
   it('con invitación de la pantalla pública: resuelve la vinculación por invitación y no usa el contexto anterior', async () => {

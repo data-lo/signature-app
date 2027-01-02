@@ -1,12 +1,12 @@
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import { AxiosError } from 'axios';
 import { getErrorMessage } from '@/lib/error-handler';
 import { DOCUMENT_FILE_MAX_SIZE_MB } from './_config/document-file.config';
 
-export const UPLOAD_TOO_LARGE_MESSAGE = `El documento supera el tamaño máximo permitido (${DOCUMENT_FILE_MAX_SIZE_MB} MB). Reduce su tamaño e inténtalo de nuevo.`;
-export const UPLOAD_CONNECTION_LOST_MESSAGE =
-  'Se interrumpió la conexión mientras se enviaba el documento. Revisa tu conexión e inténtalo de nuevo.';
-export const UPLOAD_TIMEOUT_MESSAGE =
-  'El envío del documento tardó demasiado y no se completó. Inténtalo de nuevo; tu documento y la configuración se conservan.';
+export const UPLOAD_TOO_LARGE_MESSAGE: MessageKey = 'documentCreate.upload.tooLarge';
+export const UPLOAD_CONNECTION_LOST_MESSAGE: MessageKey =
+  'documentCreate.upload.connectionLost';
+export const UPLOAD_TIMEOUT_MESSAGE: MessageKey = 'documentCreate.upload.timeout';
 
 /** Estados con los que un proxy o balanceador responde cuando el backend no contestó a tiempo. */
 const GATEWAY_STATUSES = new Set([502, 503, 504]);
@@ -48,14 +48,18 @@ export function getUploadErrorMessage(error: unknown, fallback: string): string 
 
   const status = error.response?.status;
 
-  if (status === 413) return UPLOAD_TOO_LARGE_MESSAGE;
+  if (status === 413) {
+    return translate(UPLOAD_TOO_LARGE_MESSAGE, {
+      maxSize: DOCUMENT_FILE_MAX_SIZE_MB,
+    });
+  }
   if (
     (error.code && TIMEOUT_CODES.has(error.code)) ||
     (status !== undefined && GATEWAY_STATUSES.has(status))
   ) {
-    return UPLOAD_TIMEOUT_MESSAGE;
+    return translate(UPLOAD_TIMEOUT_MESSAGE);
   }
-  if (!error.response) return UPLOAD_CONNECTION_LOST_MESSAGE;
+  if (!error.response) return translate(UPLOAD_CONNECTION_LOST_MESSAGE);
 
   return getErrorMessage(error, fallback);
 }

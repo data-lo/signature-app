@@ -1,8 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { useRef, useState } from 'react';
-import { Eraser, Loader2 } from 'lucide-react';
+import { Eraser } from 'lucide-react';
+import { ActionFooter } from '@/components/ui/action-footer';
 import { Button } from '@/components/ui/button';
 import SignaturePad, { type SignaturePadHandle } from './SignaturePad';
 
@@ -19,7 +21,7 @@ export default function SignatureDrawer({
   onCancel,
   saving = false,
   height,
-  saveLabel = 'Guardar mi firma',
+  saveLabel,
   alignActions = 'default',
 }: {
   onSave: (png: Blob) => void;
@@ -29,6 +31,8 @@ export default function SignatureDrawer({
   saveLabel?: string;
   alignActions?: 'default' | 'end';
 }) {
+  const t = useTranslations('signing.drawer');
+  const tc = useTranslations('common.actions');
   const padRef = useRef<SignaturePadHandle>(null);
   const [hasStroke, setHasStroke] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +45,7 @@ export default function SignatureDrawer({
     if (!png) {
       // Defensa real, no teórica: un trazo de un solo píxel transparente pasa `hasStroke` pero no
       // deja nada que recortar, y subirlo guardaría una firma en blanco.
-      setError('Dibuja tu firma antes de guardarla.');
+      setError(t('emptyError'));
       return;
     }
 
@@ -65,12 +69,12 @@ export default function SignatureDrawer({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Dibuja tu firma con el mouse, el dedo o un lápiz óptico.
+        {t('hint')}
       </p>
 
       {error && <ErrorAlert message={<>{error}</>} />}
 
-      <div className={alignActions === 'end' ? 'flex flex-wrap justify-end gap-2 [&_button]:min-h-11 [&_button]:px-4' : 'flex flex-wrap gap-2'}>
+      <ActionFooter className="flex-wrap">
         {onCancel && (
           <Button
             type="button"
@@ -78,36 +82,31 @@ export default function SignatureDrawer({
             onClick={onCancel}
             disabled={saving}
           >
-            Cancelar
+            {t('cancel')}
           </Button>
         )}
 
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           onClick={handleClear}
           disabled={!hasStroke || saving}
         >
-          <Eraser className="size-4" aria-hidden />
-          Limpiar
+          <Eraser aria-hidden />
+          {t('clear')}
         </Button>
 
         <Button
+          isLoading={saving}
+          fitLabel loadingText={tc('saving')}
           type="button"
-          className={alignActions === 'end' ? 'bg-[#3a5895] font-semibold text-white hover:bg-[#2a407a]' : 'flex-1'}
+          className={alignActions === 'end' ? 'ml-auto' : undefined}
           onClick={handleSave}
-          disabled={!hasStroke || saving}
+          disabled={!hasStroke}
         >
-          {saving ? (
-            <>
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-              Guardando...
-            </>
-          ) : (
-            saveLabel
-          )}
+          {saveLabel ?? tc('save')}
         </Button>
-      </div>
+      </ActionFooter>
     </div>
   );
 }

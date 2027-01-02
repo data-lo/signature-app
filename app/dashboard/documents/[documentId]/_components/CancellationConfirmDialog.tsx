@@ -1,5 +1,7 @@
 'use client';
 
+import { ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -29,6 +31,7 @@ export default function CancellationConfirmDialog({
   onConfirm,
   confirming,
 }: CancellationConfirmDialogProps) {
+  const t = useTranslations('common.actions');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -39,19 +42,21 @@ export default function CancellationConfirmDialog({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
-            Volver
+            <ArrowLeft aria-hidden />
+            {t('back')}
           </Button>
           <Button
+            isLoading={confirming}
+            loadingText={t('processing')}
             type="button"
-            variant="destructive"
+            variant="danger"
             onClick={onConfirm}
-            disabled={confirming}
           >
-            {confirming ? 'Procesando...' : confirmLabel}
+            {confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

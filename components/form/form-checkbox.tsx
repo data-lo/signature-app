@@ -9,7 +9,11 @@ import {
   type FieldValues,
 } from 'react-hook-form';
 import { Checkbox } from '@/components/ui/checkbox';
-import { FormToggleShell } from './form-field';
+import {
+  FormToggleShell,
+  fieldDescriptionId,
+  fieldErrorId,
+} from './form-field';
 
 export interface FormCheckboxProps<
   TFieldValues extends FieldValues,
@@ -36,7 +40,8 @@ export interface FormCheckboxProps<
 /**
  * Checkbox conectado a react-hook-form. Igual que el resto del kit, no conoce ningún formulario
  * concreto: recibe `control` + `name`, muestra su propio error y mantiene los estilos del
- * sistema de diseño.
+ * sistema de diseño. La descripción y el error quedan enlazados al control con
+ * `aria-describedby`, así que el lector de pantalla los anuncia junto con el estado.
  */
 export function FormCheckbox<
   TFieldValues extends FieldValues,
@@ -59,6 +64,13 @@ export function FormCheckbox<
     TFieldValues,
     TName
   >;
+  const describedBy =
+    [
+      description !== undefined ? fieldDescriptionId(checkboxId) : undefined,
+      fieldState.error ? fieldErrorId(checkboxId) : undefined,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <FormToggleShell
@@ -78,6 +90,7 @@ export function FormCheckbox<
         onBlur={field.onBlur}
         disabled={disabled ?? field.disabled}
         aria-invalid={fieldState.error ? true : undefined}
+        aria-describedby={describedBy}
       />
     </FormToggleShell>
   );

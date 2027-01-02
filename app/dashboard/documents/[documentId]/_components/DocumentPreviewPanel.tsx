@@ -1,18 +1,21 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import dynamic from 'next/dynamic';
-import { Loader2 } from 'lucide-react';
+import { PdfLoadingPlaceholder } from '@/components/pdf/PdfDocumentStatus';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 const PdfPreview = dynamic(() => import('../../_components/PdfPreview'), {
   ssr: false,
+  loading: () => <PdfLoadingPlaceholder />,
 });
 
 interface DocumentPreviewPanelProps {
   /** URL prefirmada del archivo; null mientras no se haya resuelto. */
   fileUrl: string | null;
+  fileName?: string;
   isLoading: boolean;
   isError: boolean;
   isRetrying: boolean;
@@ -22,41 +25,38 @@ interface DocumentPreviewPanelProps {
   isBlocked: boolean;
 }
 
-/** Columna derecha: el PDF, con sus tres estados (cargando, error con reintento, y el visor). */
+/** Visor del PDF, con sus estados de carga y error con reintento. */
 export default function DocumentPreviewPanel({
   fileUrl,
+  fileName,
   isLoading,
   isError,
   isRetrying,
   onRetry,
   isBlocked,
 }: DocumentPreviewPanelProps) {
+  const t = useTranslations('documentDetail');
   return (
     <div className="relative h-[75vh] lg:h-[calc(100vh-3rem)]">
       <Card className="h-full overflow-hidden p-0">
         <CardContent className="h-full p-0">
           {isLoading ? (
-            <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
-              Cargando documento...
-            </div>
+            <PdfLoadingPlaceholder />
           ) : isError || !fileUrl ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-              <ErrorAlert message={<>
-                No se pudo cargar el archivo del documento.
-              </>} />
+              <ErrorAlert message={t('preview.fileError')} />
               <Button
+                isLoading={isRetrying}
+                loadingText={t('preview.retrying')}
                 type="button"
-                variant="outline"
-                size="sm"
-                disabled={isRetrying}
+                variant="secondary"
                 onClick={onRetry}
               >
-                {isRetrying ? 'Reintentando...' : 'Reintentar'}
+                {t('retry')}
               </Button>
             </div>
           ) : (
-            <PdfPreview file={fileUrl} onRefreshFile={onRetry} />
+            <PdfPreview file={fileUrl} fileName={fileName} onRefreshFile={onRetry} />
           )}
         </CardContent>
       </Card>
@@ -64,8 +64,7 @@ export default function DocumentPreviewPanel({
       {isBlocked && (
         <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-background/70 backdrop-blur-sm">
           <p className="max-w-xs rounded-lg bg-popover px-4 py-3 text-center text-sm font-medium text-popover-foreground shadow-sm ring-1 ring-foreground/10">
-            Tu firma no ha sido configurada. Por favor confígurala para
-            continuar.
+            {t('signatureNotConfigured')}
           </p>
         </div>
       )}

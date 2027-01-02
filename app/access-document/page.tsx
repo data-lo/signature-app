@@ -1,3 +1,4 @@
+import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import Link from 'next/link';
 import { FileSignature } from 'lucide-react';
 import AccessDocumentView from './_components/AccessDocumentView';
@@ -29,6 +30,9 @@ export default async function AccessDocumentPage({
           collaboratorId={collabId ?? null}
           email={email ?? null}
         />
+        <div className="flex justify-center">
+          <LocaleSwitcher showLabel />
+        </div>
       </div>
     </div>
   );

@@ -16,6 +16,8 @@ import {
 import { deleteSignatureFileRequest } from '../../_requests';
 import IdentitySignatureView from './IdentitySignatureView';
 
+const mockPush = jest.fn();
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push: mockPush, refresh: jest.fn() }) }));
 jest.mock('../_requests');
 jest.mock('../../_requests');
 jest.mock('@/lib/hooks/useCurrentUser');
@@ -72,11 +74,27 @@ function openSession(url: string | null): IdentityVerificationAttempt {
 describe('IdentitySignatureView', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    window.history.replaceState(null, '', '/');
     mockedUseCurrentUser.mockReturnValue({
       data: {
         signature: { id: 'sig-1', secureUrl: 'https://minio/firma.png' },
       },
     });
+  });
+
+  it('vuelve al documento cuando la firma ya está configurada', async () => {
+    window.history.replaceState(null, '', '/dashboard/personal-documents/identity?returnTo=%2Fdashboard%2Fdocuments%2Fdoc-1');
+    givenStatus(SigningCredentialStatus.Configured);
+    renderWithProviders(<IdentitySignatureView />);
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/dashboard/documents/doc-1'));
+  });
+
+  it('ignora rutas de retorno externas', async () => {
+    window.history.replaceState(null, '', '/dashboard/personal-documents/identity?returnTo=https%3A%2F%2Fevil.test');
+    givenStatus(SigningCredentialStatus.Configured);
+    renderWithProviders(<IdentitySignatureView />);
+    await screen.findByRole('list', { name: /progreso de identidad y firma/i });
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('sin verificación: ofrece iniciarla e informa cuándo estará disponible la firma', async () => {
@@ -110,6 +128,15 @@ describe('IdentitySignatureView', () => {
     // Ruta relativa, nunca una URL absoluta: el backend rechaza cualquier otra cosa para no
     // convertirse en un redirect abierto.
     expect(mockedStart.mock.calls[0][0]).toMatch(/^\//);
+  });
+
+  it('conserva el documento de retorno al iniciar Didit', async () => {
+    window.history.replaceState(null, '', '/dashboard/personal-documents/identity?returnTo=%2Fdashboard%2Fdocuments%2Fdoc-1');
+    givenStatus(SigningCredentialStatus.IdentityVerificationRequired);
+    mockedStart.mockResolvedValue({ url: HOSTED_URL, reused: false });
+    renderWithProviders(<IdentitySignatureView />);
+    await userEvent.click(await screen.findByRole('button', { name: /iniciar verificación/i }));
+    await waitFor(() => expect(mockedStart).toHaveBeenCalledWith('/dashboard/personal-documents/identity?returnTo=%2Fdashboard%2Fdocuments%2Fdoc-1'));
   });
 
   it('sesión en curso: el QR es la única salida hacia Didit', async () => {

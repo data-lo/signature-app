@@ -1,10 +1,14 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import RolesTable, {
-  EMPTY_ROLES_MESSAGE,
+  EMPTY_ROLES_MESSAGE as EMPTY_ROLES_MESSAGE_KEY,
   ROLE_SECONDARY_COLUMN_CLASS,
 } from './RolesTable';
 import type { OrganizationRole, RolePermission } from '@/lib/api/organization-roles';
+
+
+const EMPTY_ROLES_MESSAGE = translate(EMPTY_ROLES_MESSAGE_KEY);
 
 const CATALOG_PERMISSIONS: RolePermission[] = [
   {
@@ -64,7 +68,7 @@ describe('RolesTable', () => {
     expect(screen.getByText('Predeterminado')).toBeInTheDocument();
     expect(screen.getByText('Aprobador')).toBeInTheDocument();
     expect(screen.getByText('Personalizado')).toBeInTheDocument();
-    expect(screen.getByText('15/01/2026')).toBeInTheDocument();
+    expect(screen.getByText('15 ene 2026')).toBeInTheDocument();
   });
 
   /** ORGANIZATION.UPDATE no es una capacidad de negocio: no cuenta en el resumen de ADMIN. */
@@ -155,8 +159,8 @@ describe('RolesTable — estructura de Documentos', () => {
 
     expect(
       container.querySelector('[data-slot="roles-table-card"]'),
-    ).toHaveClass('bg-card', 'border', 'rounded-xl');
-    expect(container.querySelector('thead')).toHaveClass('bg-muted/60');
+    ).toHaveClass('bg-card', 'border', 'rounded-[20px]');
+    expect(container.querySelector('thead')).toHaveClass('bg-[#fafafa]', 'dark:bg-muted');
   });
 
   it('con canManage pinta las columnas en orden y "Acciones" al final', () => {
@@ -222,7 +226,7 @@ describe('RolesTable — estructura de Documentos', () => {
         '[data-slot="role-mobile-details"]',
       );
       expect(details).toHaveClass('md:hidden');
-      expect(details).toHaveTextContent('Creado: 15/01/2026');
+      expect(details).toHaveTextContent('Creado: 15 ene 2026');
     });
 
     it('la columna de acciones sigue visible en móvil', () => {

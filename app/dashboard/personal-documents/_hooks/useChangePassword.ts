@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -16,13 +17,13 @@ export function useChangePassword() {
   return useMutation({
     mutationFn: changePasswordRequest,
     onSuccess: () => {
-      toast.success('Contraseña actualizada correctamente');
+      toast.success(translate('personalDocuments.toasts.passwordUpdated'));
     },
     onError: (error) => {
       toast.error(
         getErrorMessage(
           error,
-          'No se pudo actualizar tu contraseña. Intenta de nuevo.',
+          translate('personalDocuments.toasts.passwordUpdateError'),
         ),
       );
     },

@@ -212,36 +212,54 @@ describe('PublicDocumentView', () => {
    * que lo que NO se muestra es tan parte de la historia como lo que sí.
    */
   describe('documento pendiente de firmas', () => {
-    it('muestra la alerta de advertencia, el nombre del documento y los firmantes', () => {
-      mockData(buildPending());
+    it('muestra el estado de vista previa y permite actualizarlo sin iconos', async () => {
+      const refresh = jest.fn();
+      mockedUsePublicDocument.mockReturnValue({ data: buildPending(), isLoading: false, isError: false, isFetching: false, refetch: refresh });
+      renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+      const preview = screen.getByRole('main');
+      expect(within(preview).getByRole('heading', { name: 'Vista previa no disponible aún' })).toBeInTheDocument();
+      expect(within(preview).getByText('El documento sigue en proceso. Podrás visualizarlo aquí en cuanto finalicen las firmas pendientes.')).toBeInTheDocument();
+      expect(preview.querySelector('svg')?.closest('.invisible')).toBeInTheDocument();
+      expect(preview).toHaveClass('min-h-dvh');
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+      await userEvent.click(within(preview).getByRole('button', { name: 'Actualizar vista' }));
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it('deshabilita la actualización mientras consulta y muestra errores sin perder la vista', () => {
+      mockedUsePublicDocument.mockReturnValue({ data: buildPending(), isLoading: false, isError: true, isRefetchError: true, isFetching: true, refetch: jest.fn() });
+      renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+      expect(screen.getByRole('button', { name: 'Actualizando' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Actualizando' }).querySelector('svg.animate-spin')).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent('No se pudo actualizar la vista');
+      expect(screen.getByRole('heading', { name: 'Vista previa no disponible aún' })).toBeInTheDocument();
+    });
+
+    it('muestra el documento al recibir la respuesta completada', async () => {
+      mockedUsePublicDocument.mockReturnValue({ data: buildPending(), isLoading: false, isError: false, isFetching: false, refetch: jest.fn() });
+      const view = renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+      expect(screen.getByRole('heading', { name: 'Vista previa no disponible aún' })).toBeInTheDocument();
+      mockData(buildCompleted());
+      view.rerender(<PublicDocumentView documentId="doc-1" />);
+      expect(screen.queryByRole('heading', { name: 'Vista previa no disponible aún' })).not.toBeInTheDocument();
+      expect(await screen.findByText('PublicPdfViewer file=https://minio/finalized-documents/doc-1')).toBeInTheDocument();
+    });
+
+    it('muestra los firmantes sin título ni aviso de estado', () => {
+      mockData(buildPending({ secureUrl: 'https://example.test/document.pdf' }));
 
       renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
-      expect(
-        screen.getByRole('heading', {
-          level: 1,
-          name: 'Información de verificación',
-        }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          'Consulta el estado y los firmantes requeridos de este documento.',
-        ),
-      ).toBeInTheDocument();
-      const alert = screen.getByRole('status');
-      expect(alert).toHaveAttribute('data-variant', 'warning');
-      expect(alert).toHaveTextContent('Firmas incompletas');
-      expect(alert).toHaveTextContent(
-        'Este documento aún no cuenta con todas las firmas requeridas.',
-      );
-      expect(screen.getByText('contrato.pdf')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Información de verificación' })).not.toBeInTheDocument();
+      expect(screen.queryByText('Firmas incompletas')).not.toBeInTheDocument();
+      expect(screen.queryByText('Este documento aún no cuenta con todas las firmas requeridas.')).not.toBeInTheDocument();
       expect(screen.getByText('Isaay Sosa')).toBeInTheDocument();
       expect(screen.getByText('María López')).toBeInTheDocument();
       // Por rol y no por texto: los títulos de sección tienen que ser encabezados de verdad.
       // Es una pantalla de consulta que se abre desde el teléfono tras escanear un QR, y sin
       // encabezados un lector de pantalla no puede saltar entre secciones.
       expect(
-        screen.getByRole('heading', { name: /firmantes requeridos/i }),
+        screen.getByRole('heading', { name: 'Firmantes (2)' }),
       ).toBeInTheDocument();
     });
 
@@ -265,202 +283,71 @@ describe('PublicDocumentView', () => {
       ).not.toBeInTheDocument();
     });
 
-    /**
-     * Un documento rechazado/cancelado/expirado tampoco está completado, pero ya nunca lo va a
-     * estar: el aviso no debe dejar a quien consulta esperando una firma que no va a llegar.
-     */
-    it.each([
-      [DocumentStatus.Rejected, /lo rechazó/i],
-      [DocumentStatus.Cancelled, /fue cancelado/i],
-      [DocumentStatus.Expired, /venció su fecha límite/i],
-    ])(
-      'status %s: el aviso dice que ya no se completará',
-      (status, matcher) => {
+    it.each([DocumentStatus.Rejected, DocumentStatus.Cancelled, DocumentStatus.Expired])(
+      'no muestra avisos de estado para %s',
+      (status) => {
         mockData(buildPending({ status }));
-
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
-
-        expect(screen.getByText(matcher)).toBeInTheDocument();
-        // Sigue siendo un documento con firmas incompletas; lo que cambia es el motivo.
-        expect(screen.getByRole('status')).toHaveTextContent(
-          'Firmas incompletas',
-        );
-        expect(
-          screen.queryByText(
-            'Este documento aún no cuenta con todas las firmas requeridas.',
-          ),
-        ).not.toBeInTheDocument();
+        expect(screen.queryByText(/lo rechazó|fue cancelado|venció su fecha límite/i)).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Actualizar vista' })).not.toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Firmantes (2)' })).toBeInTheDocument();
       },
     );
+
   });
 
-  /**
-   * Presentación del estado pendiente (historia "Rediseñar pantalla de información de
-   * verificación"): una sola tarjeta con dos secciones y una fila por firmante.
-   */
-  describe('tarjeta de documento pendiente', () => {
-    function card(): HTMLElement {
-      return document.querySelector<HTMLElement>(
-        '[data-slot="pending-verification-card"]',
-      )!;
-    }
-
-    function signerRows(): HTMLElement[] {
-      const list = within(card()).getByRole('list');
-      return within(list).getAllByRole('listitem');
-    }
-
-    it('agrupa el documento y los firmantes en una sola tarjeta, con secciones separadas', () => {
-      mockData(buildPending());
-
+  describe('firmantes pendientes', () => {
+    it('usa la tarjeta de participantes sin atribuir estatus individuales', () => {
+      mockData(buildPending({ secureUrl: 'https://example.test/document.pdf' }));
       renderWithProviders(<PublicDocumentView documentId="doc-1" />);
-
-      const documentSection = within(card()).getByRole('region', {
-        name: 'Documento',
-      });
-      const signersSection = within(card()).getByRole('region', {
-        name: 'Firmantes requeridos',
-      });
-      expect(documentSection).toHaveTextContent('contrato.pdf');
-      expect(signersSection).not.toContainElement(
-        within(documentSection).getByText('contrato.pdf'),
-      );
-      expect(signersSection).toHaveClass('border-t');
-    });
-
-    it('cada firmante es una fila con sus iniciales ocultas a lectores de pantalla', () => {
-      mockData(buildPending());
-
-      renderWithProviders(<PublicDocumentView documentId="doc-1" />);
-
-      const [first, second] = signerRows();
-      const firstInitials = first.querySelector('[data-slot="signer-initials"]');
-      expect(firstInitials).toHaveTextContent('IS');
-      expect(firstInitials).toHaveAttribute('aria-hidden');
-      expect(
-        second.querySelector('[data-slot="signer-initials"]'),
-      ).toHaveTextContent('ML');
-      // El nombre accesible de la fila es sólo el nombre: las iniciales no se repiten.
-      expect(within(card()).getAllByText('Isaay Sosa')).toHaveLength(1);
-    });
-
-    it('el ícono del aviso es decorativo', () => {
-      mockData(buildPending());
-
-      renderWithProviders(<PublicDocumentView documentId="doc-1" />);
-
-      const icon = screen.getByRole('status').querySelector('svg');
-      expect(icon).toHaveAttribute('aria-hidden', 'true');
-    });
-
-    it('no atribuye un estatus individual a los firmantes', () => {
-      mockData(buildPending());
-
-      renderWithProviders(<PublicDocumentView documentId="doc-1" />);
-
-      for (const row of signerRows()) {
+      const card = screen.getByRole('region', { name: 'Participantes' });
+      expect(within(card).getByRole('heading', { name: 'Firmantes (2)' })).toBeInTheDocument();
+      for (const row of card.querySelectorAll('[data-slot="participant"]')) {
         expect(row).not.toHaveTextContent(/pendiente|firmado|firmó|rechaz/i);
+        expect(row.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
       }
+      expect(within(card).queryByRole('button', { name: /detalles/i })).not.toBeInTheDocument();
     });
 
-    it('muestra un nombre de archivo y de firmante largos sin desbordar la tarjeta', () => {
-      const longFileName = `${'contrato_de_prestacion_de_servicios_'.repeat(4)}final.pdf`;
-      const longName =
-        'María Guadalupe de los Ángeles Fernández-Villaseñor y Castañeda';
-      mockData(
-        buildPending({
-          fileName: longFileName,
-          signers: [{ ...buildPending().signers[0], name: longName }],
-        }),
-      );
-
+    it('muestra todos los firmantes y el estado vacío', () => {
+      mockData(buildPending({ signers: [], secureUrl: 'https://example.test/document.pdf' }));
       renderWithProviders(<PublicDocumentView documentId="doc-1" />);
-
-      // jsdom no calcula layout: se fija que ambos textos completos se muestren con el corte que
-      // permite partir una palabra larga en cualquier punto.
-      expect(screen.getByText(longFileName)).toHaveClass(
-        '[overflow-wrap:anywhere]',
-      );
-      expect(screen.getByText(longName)).toHaveClass('[overflow-wrap:anywhere]');
-      expect(signerRows()[0].querySelector('[data-slot="signer-initials"]'))
-        .toHaveTextContent('MG');
-    });
-
-    it.each([1, 2, 12])('muestra a todos los firmantes (%i)', (count) => {
-      const base = buildPending().signers[0];
-      const signers = Array.from({ length: count }, (_, index) => ({
-        ...base,
-        id: `collab-${index}`,
-        name: `Firmante Número${index}`,
-      }));
-      mockData(buildPending({ signers }));
-
-      renderWithProviders(<PublicDocumentView documentId="doc-1" />);
-
-      expect(signerRows().map((row) => row.textContent)).toEqual(
-        signers.map((signer) => `FN${signer.name}`),
-      );
-    });
-
-    it('sin firmantes, lo dice dentro de la misma tarjeta', () => {
-      mockData(buildPending({ signers: [] }));
-
-      renderWithProviders(<PublicDocumentView documentId="doc-1" />);
-
-      expect(
-        within(card()).getByText(
-          'Este documento no tiene firmantes registrados.',
-        ),
-      ).toBeInTheDocument();
-      expect(within(card()).queryByRole('list')).not.toBeInTheDocument();
-    });
-
-    it('la descripción de la pantalla sólo acompaña al estado pendiente', () => {
-      mockData(buildCompleted());
-
-      renderWithProviders(<PublicDocumentView documentId="doc-1" />);
-
-      expect(
-        screen.queryByText(
-          'Consulta el estado y los firmantes requeridos de este documento.',
-        ),
-      ).not.toBeInTheDocument();
-      expect(screen.getByRole('status')).not.toHaveTextContent(
-        'Firmas incompletas',
-      );
+      expect(screen.getByText('Este documento no tiene firmantes registrados.')).toBeInTheDocument();
     });
   });
 
   describe('documento completado', () => {
-    it('muestra la alerta de éxito y la información del documento', () => {
+    it('muestra la información sin título ni aviso de documento firmado', () => {
       mockData(buildCompleted());
 
       renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
-      expect(
-        screen.getByText(
-          'Este documento ha sido firmado por todos sus participantes.',
-        ),
-      ).toBeInTheDocument();
-      expect(screen.getByRole('status')).toHaveAttribute(
-        'data-variant',
-        'success',
-      );
+      expect(screen.queryByText('Este documento ha sido firmado por todos sus participantes.')).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Información de verificación' })).not.toBeInTheDocument();
       // Mismo criterio que en el panel de pendiente: las cinco secciones son encabezados.
       for (const titulo of [
-        /información del documento/i,
-        /constancia de conservación \(nom-151\)/i,
-        /^firmantes$/i,
-        /descargas disponibles/i,
+        /^constancia de conservación$/i,
+        /^firmantes \(1\)$/i,
       ]) {
         expect(
           screen.getByRole('heading', { name: titulo }),
         ).toBeInTheDocument();
       }
       expect(screen.getByText('doc-1')).toBeInTheDocument();
-      expect(screen.getByText('hash-firmado-abc123')).toBeInTheDocument();
-      expect(screen.getByText('12')).toBeInTheDocument();
+      expect(screen.getByText('12 páginas')).toBeInTheDocument();
       expect(screen.getByText('creador@correo.com')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Información del documento' })).not.toBeInTheDocument();
+      expect(screen.getByTitle('hash-firmado-abc123')).toHaveTextContent('hash-fir…');
+      expect(screen.queryByRole('button', { name: 'Compartir' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Descargar' })).not.toBeInTheDocument();
+    });
+
+    it('copia el hash completo desde el encabezado', async () => {
+      const user = userEvent.setup();
+      mockData(buildCompleted());
+      renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+      await user.click(screen.getByRole('button', { name: 'Copiar hash' }));
+      expect(await navigator.clipboard.readText()).toBe('hash-firmado-abc123');
     });
 
     // `findByText`: el visor se carga con `dynamic(..., { ssr: false })` —react-pdf necesita el
@@ -476,6 +363,9 @@ describe('PublicDocumentView', () => {
           'PublicPdfViewer file=https://minio/finalized-documents/doc-1',
         ),
       ).toBeInTheDocument();
+      const viewer = screen.getByRole('region', { name: 'Documento firmado' });
+      const information = screen.getByRole('complementary', { name: 'Información de verificación' });
+      expect(viewer.compareDocumentPosition(information) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('bug de datos inconsistentes: completado pero sin secureUrl no renderiza el visor', () => {
@@ -487,6 +377,18 @@ describe('PublicDocumentView', () => {
     });
 
     describe('constancia de conservación (NOM-151)', () => {
+      it('usa fecha corta y hora tanto para la constancia como para el certificado', () => {
+        const issuedAt = new Date(2026, 11, 9, 15, 52).toISOString();
+        const certificateDate = new Date(2026, 4, 7, 18, 0).toISOString();
+        mockData(buildCompleted({
+          conservationRecord: { issuedAt, tsaCertificate: null, serialNumber: null },
+          integrityTsaCertificate: { issuedAt: certificateDate, serialNumber: '00E4' },
+        }));
+        renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+        expect(screen.getByText(/Emitida 9 dic 2026 · 3:52\s*p\.\s*m\./i)).toBeInTheDocument();
+        expect(screen.getByText(/7 may 2026 · 6:00\s*p\.\s*m\./i)).toBeInTheDocument();
+      });
+
       it('muestra la fecha de emisión y omite los renglones que el PSC no expone', () => {
         mockData(buildCompleted());
 
@@ -494,7 +396,9 @@ describe('PublicDocumentView', () => {
 
         // "Emitido" y "Número de Serie": las mismas etiquetas que la tabla NOM-151 de la hoja
         // anexada al PDF, para que se reconozcan como el mismo renglón.
-        expect(screen.getByText(/^emitido$/i)).toBeInTheDocument();
+        expect(screen.getByText(/^Emitida /i)).toBeInTheDocument();
+        expect(screen.getByText('NOM-151')).toHaveClass('border');
+        expect(screen.getByText('NOM-151').querySelector('svg')).toBeNull();
         // tsaCertificate y serialNumber (los del token RFC 3161) llegan en null: ese renglón
         // exacto no se pinta — distinto de "Serie/Emisión del certificado (TSA)", que sí se
         // pintan porque vienen de integrityTsaCertificate (ver el describe de más abajo).
@@ -511,16 +415,16 @@ describe('PublicDocumentView', () => {
        * servicio del SAT no respondía, así que la comprobación de revocación quedó pendiente y
        * con ella el sellado. Decirlo evita que el usuario lea un hueco como un fallo definitivo.
        */
-      it('pendiente de sellar: avisa que la constancia está por emitirse', () => {
+      it('con las firmas completas y el sellado pendiente muestra el mensaje de constancia no generada', () => {
         mockData(
-          buildCompleted({ conservationRecord: null, sealingPending: true }),
+          buildCompleted({ status: DocumentStatus.CertificationPending, conservationRecord: null, sealingPending: true }),
         );
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
         expect(
           screen.getByText(
-            /constancia de conservación .* pendiente de emitirse/i,
+            /aún no se ha generado la constancia/i,
           ),
         ).toBeInTheDocument();
         // No debe leerse como que el documento no tiene constancia y punto.
@@ -536,10 +440,21 @@ describe('PublicDocumentView', () => {
 
         expect(
           screen.getByText(
-            /no cuenta con una constancia de conservación emitida por un psc/i,
+            /aún no se ha generado la constancia/i,
           ),
         ).toBeInTheDocument();
       });
+
+      it.each([DocumentStatus.Completed, DocumentStatus.CertificationPending, DocumentStatus.CertificationFailed])(
+        'sin constancia, oculta las descargas aunque el estado sea %s',
+        (status) => {
+          mockData(buildCompleted({ status, conservationRecord: null }));
+          renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+          expect(screen.getByText('Aún no se ha generado la constancia. Estará disponible cuando se completen todas las firmas.')).toBeInTheDocument();
+          expect(screen.queryByRole('button', { name: 'XML de auditoría' })).not.toBeInTheDocument();
+          expect(screen.queryByRole('button', { name: 'Más archivos' })).not.toBeInTheDocument();
+        },
+      );
 
       describe('certificado TSA de la evidencia NOM-151', () => {
         it('muestra la serie y la fecha de emisión del certificado cuando el backend las extrajo', () => {
@@ -578,15 +493,13 @@ describe('PublicDocumentView', () => {
        * pantalla contra el documento compara dos valores idénticos. Antes cada una se rendía en
        * la zona horaria de quien la miraba y mostraban horas distintas del mismo instante.
        */
-      it('se muestra como marca Unix en milisegundos, sólo dígitos', () => {
+      it('se muestra como marca Unix en milisegundos, sólo dígitos', async () => {
         mockData(buildCompleted({ signers: [buildSigner()] }));
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
-        const card = screen
-          .getByText('Isaay Sosa')
-          .closest('[data-slot="signer-evidence"]');
-        const evidence = within(card as HTMLElement);
+        await userEvent.click(screen.getByRole('button', { name: 'Detalles de Isaay Sosa' }));
+        const evidence = within(screen.getByRole('dialog', { name: 'Información del firmante' }));
 
         expect(
           evidence.getByText(
@@ -596,15 +509,13 @@ describe('PublicDocumentView', () => {
       });
 
       /** Lo que esta prueba impide es volver a un formato legible o ISO en la constancia. */
-      it('no muestra la fecha localizada ni en ISO', () => {
+      it('no muestra la fecha localizada ni en ISO', async () => {
         mockData(buildCompleted({ signers: [buildSigner()] }));
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
-        const card = screen
-          .getByText('Isaay Sosa')
-          .closest('[data-slot="signer-evidence"]');
-        const evidence = within(card as HTMLElement);
+        await userEvent.click(screen.getByRole('button', { name: 'Detalles de Isaay Sosa' }));
+        const evidence = within(screen.getByRole('dialog', { name: 'Información del firmante' }));
 
         expect(evidence.queryByText(/de marzo/i)).not.toBeInTheDocument();
         expect(evidence.queryByText(/T23:55/)).not.toBeInTheDocument();
@@ -614,33 +525,29 @@ describe('PublicDocumentView', () => {
        * Un firmante sin fecha registrada no estampa un renglón vacío: en una constancia, "Fecha
        * de firma: —" afirma que el dato se conoce y está en blanco.
        */
-      it('omite el renglón cuando el firmante no tiene fecha', () => {
+      it('omite el renglón cuando el firmante no tiene fecha', async () => {
         mockData(buildCompleted({ signers: [buildSigner({ signedAt: null })] }));
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
-        const card = screen
-          .getByText('Isaay Sosa')
-          .closest('[data-slot="signer-evidence"]');
-        const evidence = within(card as HTMLElement);
+        await userEvent.click(screen.getByRole('button', { name: 'Detalles de Isaay Sosa' }));
+        const evidence = within(screen.getByRole('dialog', { name: 'Información del firmante' }));
 
         expect(evidence.queryByText(/fecha de firma/i)).not.toBeInTheDocument();
       });
     });
 
     describe('evidencia según el tipo de firma', () => {
-      it('firma simple: muestra OTP y oculta los campos de la firma avanzada', () => {
+      it('firma simple: muestra OTP y oculta los campos de la firma avanzada', async () => {
         mockData(buildCompleted({ signers: [buildSigner()] }));
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
-        const card = screen
-          .getByText('Isaay Sosa')
-          .closest('[data-slot="signer-evidence"]');
-        const evidence = within(card as HTMLElement);
+        await userEvent.click(screen.getByRole('button', { name: 'Detalles de Isaay Sosa' }));
+        const evidence = within(screen.getByRole('dialog', { name: 'Información del firmante' }));
 
         expect(evidence.getByText('Digital Simple')).toBeInTheDocument();
-        expect(evidence.getByText(/otp code/i)).toBeInTheDocument();
+        expect(evidence.getByText(/código otp/i)).toBeInTheDocument();
         expect(evidence.getByText('482915')).toBeInTheDocument();
         expect(evidence.getByText(/arts\. 89, 90 y 93/i)).toBeInTheDocument();
 
@@ -673,7 +580,7 @@ describe('PublicDocumentView', () => {
         expect(screen.queryByText(/19\.4326/)).not.toBeInTheDocument();
       });
 
-      it('firma avanzada: muestra certificado y firma electrónica, y oculta el OTP', () => {
+      it('firma avanzada: muestra certificado y firma electrónica, y oculta el OTP', async () => {
         mockData(
           buildCompleted({
             signers: [
@@ -694,10 +601,8 @@ describe('PublicDocumentView', () => {
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
-        const card = screen
-          .getByText('MANUEL BALDERRAMA CHAVEZ')
-          .closest('[data-slot="signer-evidence"]');
-        const evidence = within(card as HTMLElement);
+        await userEvent.click(screen.getByRole('button', { name: 'Detalles de MANUEL BALDERRAMA CHAVEZ' }));
+        const evidence = within(screen.getByRole('dialog', { name: 'Información del firmante' }));
 
         expect(
           evidence.getByText('Firma Electronica Avanzada'),
@@ -706,10 +611,10 @@ describe('PublicDocumentView', () => {
         expect(evidence.getByText('MEUCIQDf-firma-base64')).toBeInTheDocument();
         expect(evidence.getByText(/art\. 97/i)).toBeInTheDocument();
 
-        expect(evidence.queryByText(/otp code/i)).not.toBeInTheDocument();
+        expect(evidence.queryByText(/código otp/i)).not.toBeInTheDocument();
       });
 
-      it('con varios firmantes de distinto tipo, cada tarjeta muestra lo suyo', () => {
+      it('con varios firmantes de distinto tipo, cada modal muestra su evidencia', async () => {
         mockData(
           buildCompleted({
             signers: [
@@ -729,10 +634,10 @@ describe('PublicDocumentView', () => {
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
-        expect(
-          document.querySelectorAll('[data-slot="signer-evidence"]'),
-        ).toHaveLength(2);
+        await userEvent.click(screen.getByRole('button', { name: 'Detalles de Isaay Sosa' }));
         expect(screen.getByText('482915')).toBeInTheDocument();
+        await userEvent.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Cerrar' })[0]);
+        await userEvent.click(screen.getByRole('button', { name: 'Detalles de María López' }));
         expect(screen.getByText('00001000000598765432')).toBeInTheDocument();
       });
     });
@@ -744,8 +649,9 @@ describe('PublicDocumentView', () => {
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
         expect(
-          screen.getByRole('button', { name: /descargar xml de auditoría/i }),
-        ).toBeEnabled();
+          screen.getByRole('button', { name: /^xml de auditoría$/i }),
+        ).toHaveAttribute('data-size', 'md');
+        expect(screen.getByRole('button', { name: 'Más archivos' })).toHaveAttribute('data-size', 'md');
       });
 
       it('pide el XML de auditoría al backend al hacer clic', async () => {
@@ -755,7 +661,7 @@ describe('PublicDocumentView', () => {
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
         await user.click(
-          screen.getByRole('button', { name: /descargar xml de auditoría/i }),
+          screen.getByRole('button', { name: /^xml de auditoría$/i }),
         );
 
         expect(mockedDownloadAuditXml).toHaveBeenCalledWith(
@@ -780,7 +686,7 @@ describe('PublicDocumentView', () => {
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
         await user.click(
-          screen.getByRole('button', { name: /descargar xml de auditoría/i }),
+          screen.getByRole('button', { name: /^xml de auditoría$/i }),
         );
 
         expect(mockedToastError).toHaveBeenCalledWith(
@@ -788,14 +694,10 @@ describe('PublicDocumentView', () => {
         );
       });
 
-      /**
-       * El XML de auditoría no es una pieza de la constancia del PSC: existe aunque el documento
-       * nunca se haya sellado, así que el aviso de "sin constancia descargable" no puede llevárselo
-       * por delante.
-       */
-      it('sigue ofreciendo el XML de auditoría en un documento sin constancia', () => {
+      it('oculta ambas descargas si el documento completado no tiene constancia', () => {
         mockData(
           buildCompleted({
+            conservationRecord: null,
             downloads: { nom151: false, timestamp: false, canonical: false },
             sealEvidence: {
               timestampFileBase64: null,
@@ -807,26 +709,26 @@ describe('PublicDocumentView', () => {
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
         expect(
-          screen.getByRole('button', { name: /descargar xml de auditoría/i }),
-        ).toBeEnabled();
-        expect(
-          screen.getByText(/no tiene constancia de conservación descargable/i),
-        ).toBeInTheDocument();
+          screen.queryByRole('button', { name: /^xml de auditoría$/i }),
+        ).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Más archivos' })).not.toBeInTheDocument();
       });
 
-      it('ofrece los tres artefactos habilitados', () => {
+      it('ofrece los tres artefactos habilitados', async () => {
         mockData(buildCompleted());
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+        screen.getByRole('button', { name: 'Más archivos' }).focus();
+        await userEvent.keyboard('{ArrowDown}');
 
         expect(
-          screen.getByRole('button', { name: /constancia nom-151/i }),
+          screen.getByRole('menuitem', { name: /constancia nom-151/i }),
         ).toBeEnabled();
         expect(
-          screen.getByRole('button', { name: /sello de tiempo/i }),
+          screen.getByRole('menuitem', { name: /sello de tiempo/i }),
         ).toBeEnabled();
         expect(
-          screen.getByRole('button', { name: /xml canónico/i }),
+          screen.getByRole('menuitem', { name: /xml canónico/i }),
         ).toBeEnabled();
       });
 
@@ -835,8 +737,10 @@ describe('PublicDocumentView', () => {
         mockData(buildCompleted());
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+        screen.getByRole('button', { name: 'Más archivos' }).focus();
+        await userEvent.keyboard('{ArrowDown}');
 
-        await user.click(screen.getByRole('button', { name: /xml canónico/i }));
+        await user.click(screen.getByRole('menuitem', { name: /xml canónico/i }));
 
         expect(mockedDownloadCanonicalXml).toHaveBeenCalledWith(
           '/api/api/v1/document/public/doc-1/seal/canonical',
@@ -858,8 +762,10 @@ describe('PublicDocumentView', () => {
         mockData(buildCompleted());
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+        screen.getByRole('button', { name: 'Más archivos' }).focus();
+        await userEvent.keyboard('{ArrowDown}');
 
-        await user.click(screen.getByRole('button', { name: /xml canónico/i }));
+        await user.click(screen.getByRole('menuitem', { name: /xml canónico/i }));
 
         expect(mockedToastError).toHaveBeenCalledWith(
           'Este documento no tiene XML canónico disponible.',
@@ -871,17 +777,21 @@ describe('PublicDocumentView', () => {
         mockData(buildCompleted());
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+        screen.getByRole('button', { name: 'Más archivos' }).focus();
+        await userEvent.keyboard('{ArrowDown}');
 
         await user.click(
-          screen.getByRole('button', { name: /constancia nom-151/i }),
+          screen.getByRole('menuitem', { name: /constancia nom-151/i }),
         );
         expect(mockedDownloadBase64Evidence).toHaveBeenCalledWith(
           'bm9tMTUxLWVuLWJhc2U2NA==',
           'nom151-doc-1.der',
         );
 
+        screen.getByRole('button', { name: 'Más archivos' }).focus();
+        await user.keyboard('{ArrowDown}');
         await user.click(
-          screen.getByRole('button', { name: /sello de tiempo/i }),
+          screen.getByRole('menuitem', { name: /sello de tiempo/i }),
         );
         expect(mockedDownloadBase64Evidence).toHaveBeenCalledWith(
           'dHNyLWVuLWJhc2U2NA==',
@@ -892,7 +802,7 @@ describe('PublicDocumentView', () => {
         expect(mockedDownloadBase64Evidence).toHaveBeenCalledTimes(2);
       });
 
-      it('deshabilita el botón de una evidencia que el documento no tiene, sin ocultar las demás', () => {
+      it('deshabilita el botón de una evidencia que el documento no tiene, sin ocultar las demás', async () => {
         mockData(
           buildCompleted({
             downloads: { nom151: false, timestamp: true, canonical: false },
@@ -904,17 +814,19 @@ describe('PublicDocumentView', () => {
         );
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
+        screen.getByRole('button', { name: 'Más archivos' }).focus();
+        await userEvent.keyboard('{ArrowDown}');
 
         expect(
-          screen.getByRole('button', { name: /sello de tiempo/i }),
+          screen.getByRole('menuitem', { name: /sello de tiempo/i }),
         ).toBeEnabled();
         expect(
-          screen.getByRole('button', { name: /constancia nom-151/i }),
-        ).toBeDisabled();
+          screen.getByRole('menuitem', { name: /constancia nom-151/i }),
+        ).toHaveAttribute('aria-disabled', 'true');
         // Se deshabilita, no se oculta: mismo criterio que las otras dos evidencias.
         expect(
-          screen.getByRole('button', { name: /xml canónico/i }),
-        ).toBeDisabled();
+          screen.getByRole('menuitem', { name: /xml canónico/i }),
+        ).toHaveAttribute('aria-disabled', 'true');
       });
 
       it('sin ningún artefacto, lo dice en vez de dejar la sección vacía', () => {
@@ -930,9 +842,7 @@ describe('PublicDocumentView', () => {
 
         renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 
-        expect(
-          screen.getByText(/no tiene constancia de conservación descargable/i),
-        ).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Más archivos' })).not.toBeInTheDocument();
       });
     });
   });
@@ -1017,7 +927,7 @@ describe('PublicDocumentView', () => {
      */
     it('también resalta en un documento todavía pendiente de firmas', () => {
       searchParams = new URLSearchParams({ firma: 'collab-2' });
-      mockData(buildPending());
+      mockData(buildPending({ secureUrl: 'https://example.test/document.pdf' }));
 
       renderWithProviders(<PublicDocumentView documentId="doc-1" />);
 

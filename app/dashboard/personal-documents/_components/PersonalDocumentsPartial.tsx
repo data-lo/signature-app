@@ -17,6 +17,8 @@
  * del backend (el endpoint de alta responde 403 salvo en SIGNATURE_PENDING).
  */
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { CurrentUser } from '@/lib/api/auth';
@@ -41,6 +43,8 @@ export default function PersonalDocumentsPartial({
   signature,
   officialFile,
 }: PersonalDocumentsPartialProps) {
+  const tc = useTranslations('common.actions');
+  const tr = useTranslate();
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | undefined>();
   const [pendingDelete, setPendingDelete] =
@@ -123,23 +127,23 @@ export default function PersonalDocumentsPartial({
       </div>
 
       <Button
+        isLoading={updateMutation.isPending}
+        fitLabel loadingText={tc('saving')}
         type="button"
-        className="w-full sm:w-auto sm:self-start"
+        className="w-auto self-end"
         disabled={
-          !pendingFile || Boolean(fileError) || updateMutation.isPending
+          !pendingFile || Boolean(fileError)
         }
         onClick={handleSave}
       >
-        {updateMutation.isPending
-          ? 'Guardando...'
-          : `Guardar ${getPersonalDocumentConfig(missingField).possessiveName}`}
+        {tc('save')}
       </Button>
 
       <DeleteConfirmDialog
         open={pendingDelete !== null}
         label={
           pendingDelete
-            ? getPersonalDocumentConfig(pendingDelete).possessiveName
+            ? tr(getPersonalDocumentConfig(pendingDelete).possessiveName)
             : ''
         }
         onOpenChange={(open) => !open && setPendingDelete(null)}

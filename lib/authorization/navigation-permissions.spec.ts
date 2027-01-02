@@ -46,13 +46,14 @@ describe('visibleNavigation', () => {
     }
   });
 
-  it('BILLING.READ abre Planes y Suscripciones, y sin él no aparecen', () => {
+  it('BILLING.READ abre Planes, Suscripciones y Facturación, y sin él no aparecen', () => {
     const conFacturacion = visibleNavigation(dashboardNavigation, [
       'BILLING.READ',
     ]);
     expect(conFacturacion).toEqual([
       DASHBOARD_NAVIGATION.plans,
       DASHBOARD_NAVIGATION.subscriptions,
+      DASHBOARD_NAVIGATION.billing,
     ]);
 
     expect(
@@ -65,19 +66,19 @@ describe('visibleNavigation', () => {
    * construye con la de lectura, que es la que abre la pantalla.
    */
   it('no deduce unos permisos a partir de otros', () => {
-    expect(
-      visibleNavigation(dashboardNavigation, ['BILLING.MANAGE']),
-    ).toEqual([]);
+    expect(visibleNavigation(dashboardNavigation, ['BILLING.MANAGE'])).toEqual(
+      [],
+    );
   });
 
   /**
    * Los permisos exactos con los que el backend responde para una cuenta PERSONAL (ver
    * `personal-account-permissions.ts` en signature-server). No es una regla nueva del frontend
    * —aquí no hay ninguna excepción por tipo de cuenta— sino la comprobación de que ese contrato
-   * pinta el menú que pide la historia: Documentos, Planes y Suscripciones, y nada de
+   * pinta el menú que pide la historia: Documentos, Planes, Suscripciones y Facturación, y nada de
    * administración.
    */
-  it('los permisos de una cuenta PERSONAL abren Documentos, Planes y Suscripciones, y nada más', () => {
+  it('los permisos de una cuenta PERSONAL abren Documentos, Planes, Suscripciones y Facturación, y nada más', () => {
     const permisosDeCuentaPersonal: PermissionKey[] = [
       'BILLING.READ',
       'BILLING.MANAGE',
@@ -94,6 +95,7 @@ describe('visibleNavigation', () => {
       DASHBOARD_NAVIGATION.documents,
       DASHBOARD_NAVIGATION.plans,
       DASHBOARD_NAVIGATION.subscriptions,
+      DASHBOARD_NAVIGATION.billing,
     ]);
   });
 

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import SignatureTypeField from './SignatureTypeField';
+import SecurityCodeField from './SecurityCodeField';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
 import type { CreateDocumentSignaturesFormValues } from '../_schemas';
@@ -21,15 +22,6 @@ function setBiometricPlan(graphSignatureBiometrics: boolean) {
       }),
     },
   });
-}
-
-/**
- * Abre el selector con el teclado: jsdom no dispara los PointerEvent con los que @base-ui/react
- * abre el Select con click (ver `form-select.spec.tsx`).
- */
-async function openSelect(user: ReturnType<typeof userEvent.setup>) {
-  screen.getByRole('combobox').focus();
-  await user.keyboard('{Enter}');
 }
 
 const WARNING =
@@ -55,10 +47,15 @@ function Harness({
   signatureType?: DocumentSignatureType;
 }) {
   const { control } = useForm<CreateDocumentSignaturesFormValues>({
-    defaultValues: { signatureType } as never,
+    defaultValues: { signatureType, requiresTwoFactorAuth: false } as never,
   });
 
-  return <SignatureTypeField control={control} />;
+  return (
+    <>
+      <SignatureTypeField control={control} />
+      <SecurityCodeField control={control} />
+    </>
+  );
 }
 
 describe('SignatureTypeField', () => {
@@ -90,7 +87,7 @@ describe('SignatureTypeField', () => {
 
     render(<Harness signatureType="SIMPLE" />);
 
-    const select = screen.getByRole('combobox');
+    const select = screen.getByRole('radio', { name: 'Firma Grafo' });
 
     expect(select).not.toBeDisabled();
     expect(select).not.toHaveAttribute('aria-disabled', 'true');
@@ -115,6 +112,8 @@ describe('SignatureTypeField', () => {
     render(<Harness signatureType="ADVANCED" />);
 
     expect(screen.queryByText(WARNING)).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Solicitar código de seguridad' })).toHaveAccessibleDescription('Se enviará por correo antes de firmar.');
+    expect(screen.getByText('Certificado y llave privada del SAT.')).toBeVisible();
   });
 
   it('sin tipo de firma elegido no avisa nada', () => {
@@ -136,24 +135,45 @@ describe('SignatureTypeField', () => {
   });
 
   describe('firma biométrica', () => {
-    it('no se ofrece al crear, incluso cuando el plan incluye biometría', async () => {
+    it('permite elegir la firma biométrica y configurar el código de seguridad', async () => {
       const user = userEvent.setup();
       setBiometricPlan(true);
 
       render(<Harness />);
-      await openSelect(user);
-
+      const biometricOption = screen.getByRole('radio', { name: 'Firma Biométrica' });
       expect(
-        screen.queryByRole('option', { name: 'Firma Biométrica' }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.getByRole('option', { name: 'Firma Grafo' }),
+        screen.getByRole('radio', { name: 'Firma Grafo' }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('option', {
+        screen.getByRole('radio', {
           name: 'Firma Electrónica Avanzada (e.firma)',
         }),
       ).toBeInTheDocument();
+      await user.click(biometricOption);
+      const securityCode = screen.getByRole('checkbox', { name: 'Solicitar código de seguridad' });
+      expect(securityCode).toBeVisible();
+      expect(securityCode).toHaveAccessibleDescription('Se enviará por correo antes de firmar.');
+      expect(screen.getByText('Se enviará por correo antes de firmar.')).toBeVisible();
+      await user.click(securityCode);
+      expect(securityCode).toBeChecked();
+      expect(biometricOption).toHaveAccessibleDescription('Prueba de vida y reconocimiento facial. 1 crédito / firmante');
+      expect(screen.getByText('1 crédito / firmante')).toBeVisible();
+
+      await user.click(screen.getByRole('button', { name: 'Más información sobre Firma Biométrica' }));
+      expect(await screen.findByText('Cada firmante deberá completar una prueba de vida y validar su identidad mediante reconocimiento facial; esta captura respaldará la validez de su firma.')).toBeVisible();
+      await user.keyboard('{Escape}');
+
+      await user.click(securityCode);
+      expect(securityCode).not.toBeChecked();
+      await user.click(screen.getByRole('radio', { name: 'Firma Grafo' }));
+      expect(securityCode).toBeChecked();
+      expect(securityCode).toHaveAttribute('aria-disabled', 'true');
+      expect(securityCode).toHaveAccessibleDescription('Requerido en Firma Grafo. Se enviará por correo antes de firmar.');
+      expect(screen.getByText('Obligatorio')).toBeVisible();
+
+      await user.click(biometricOption);
+      expect(securityCode).not.toBeChecked();
+      expect(securityCode).not.toHaveAttribute('aria-disabled', 'true');
     });
 
   });

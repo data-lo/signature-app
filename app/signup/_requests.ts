@@ -22,9 +22,8 @@ export interface RegisterRequestValues extends RegisterFormValues {
    */
   turnstileToken: string;
   /**
-   * Token de la invitación cuando el registro viene de `/join` (RFC sin cuenta). NO viaja al
-   * backend: el registro sólo crea la cuenta. Se conserva en las variables de la mutación para
-   * que `useRegister` acepte la invitación en cuanto el registro responda bien.
+   * Token de invitación de enlaces anteriores. No viaja al backend durante el registro: la
+   * invitación se guarda en la sesión del navegador para confirmarla después de verificarla.
    */
   invitationToken?: string;
 }

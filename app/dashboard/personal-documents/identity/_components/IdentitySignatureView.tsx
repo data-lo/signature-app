@@ -1,7 +1,12 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { getReturnDocumentPath } from '../_return-to-document';
 import { ErrorAlert } from '@/components/ui/error-alert';
-import { Loader2 } from 'lucide-react';
+import { CardLoadingSkeleton } from '@/components/ui/card-loading-skeleton';
 import { useIdentityVerification } from '../_hooks/useIdentityVerification';
 import { useStartDiditVerification } from '../_hooks/useStartDiditVerification';
 import { SigningCredentialStatus } from '@/lib/enums/identity';
@@ -26,14 +31,25 @@ import SignatureCard from './SignatureCard';
  * uno.
  */
 export default function IdentitySignatureView() {
-  const { data, isLoading, isError, refetch } = useIdentityVerification();
+  const t = useTranslations('identity.view');
+  const { data, isLoading, isError, isFetching, refetch } = useIdentityVerification();
   const startMutation = useStartDiditVerification();
+  const router = useRouter();
+  const returned = useRef(false);
+
+  useEffect(() => {
+    const returnTo = getReturnDocumentPath(window.location.search);
+    if (returnTo && !returned.current && !isFetching && data?.signingCredentialStatus === SigningCredentialStatus.Configured) {
+      returned.current = true;
+      router.push(returnTo);
+    }
+  }, [data?.signingCredentialStatus, isFetching, router]);
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
-        Cargando tu información...
+      <div className="flex w-full flex-col gap-6">
+        <CardLoadingSkeleton label={t('loading')} rows={2} />
+        <div aria-hidden="true"><CardLoadingSkeleton label={t('loading')} rows={3} footer /></div>
       </div>
     );
   }
@@ -41,17 +57,15 @@ export default function IdentitySignatureView() {
   if (isError || !data) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <ErrorAlert message={<>
-          No se pudo cargar el estado de tu identidad. Intenta de nuevo más
-          tarde.
-        </>} />
-        <button
+        <ErrorAlert message={t('loadError')} />
+        <Button
+          variant="secondary"
           type="button"
-          className="text-sm underline"
+          isLoading={isFetching}
           onClick={() => refetch()}
         >
-          Reintentar
-        </button>
+          {t('retry')}
+        </Button>
       </div>
     );
   }
@@ -64,7 +78,7 @@ export default function IdentitySignatureView() {
       className="flex w-full flex-col items-center gap-6"
     >
       {/* La explicación de la pantalla vive en su encabezado (ver la página). */}
-      <div className="flex w-full max-w-5xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <IdentityStepper
           identity={status === SigningCredentialStatus.SignaturePending || status === SigningCredentialStatus.Configured ? 'done' : 'active'}
           signature={status === SigningCredentialStatus.Configured ? 'done' : status === SigningCredentialStatus.SignaturePending ? 'active' : 'blocked'}

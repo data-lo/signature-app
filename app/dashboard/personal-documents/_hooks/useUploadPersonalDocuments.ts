@@ -10,6 +10,7 @@
  * /dashboard/documents/create, comportamiento del onboarding anterior.
  */
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { AxiosError } from 'axios';
@@ -20,11 +21,11 @@ import { uploadPersonalDocumentsRequest } from '../_requests';
 function getUploadErrorMessage(error: unknown): string {
   const axiosError = error as AxiosError;
   if (axiosError.response?.status === 401) {
-    return 'Tu sesión ha expirado. Inicia sesión de nuevo.';
+    return translate('personalDocuments.toasts.sessionExpired');
   }
   return getErrorMessage(
     error,
-    'Ocurrió un error al guardar tus documentos. Intenta de nuevo.',
+    translate('personalDocuments.toasts.uploadError'),
   );
 }
 
@@ -35,7 +36,7 @@ export function useUploadPersonalDocuments() {
   return useMutation({
     mutationFn: uploadPersonalDocumentsRequest,
     onSuccess: () => {
-      toast.success('Tus documentos se guardaron correctamente');
+      toast.success(translate('personalDocuments.toasts.uploaded'));
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
       queryClient.invalidateQueries({ queryKey: ['onboardingProfile'] });
       router.push('/dashboard/documents/create');

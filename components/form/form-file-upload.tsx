@@ -1,5 +1,6 @@
 'use client';
 
+import { useFilePondLabels } from './use-file-pond-labels';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FilePond, registerPlugin } from 'react-filepond';
 import { FileStatus } from 'filepond';
@@ -59,7 +60,7 @@ export interface FormFileUploadProps {
  * Sobre la carga en dos tiempos: mientras FilePond procesa el archivo, cada disparo de
  * `onupdatefiles` trae una referencia de `File` distinta para el mismo archivo — propagarlas
  * todas hacía que cualquier previsualización aguas abajo (react-pdf) recargara el documento en
- * cada una y parpadeara. Por eso solo se propaga el archivo cuando FilePond lo deja en IDLE, y
+ * cada una y parpadeara. Se propaga una sola vez por ítem cuando FilePond lo deja en IDLE, y
  * mientras tanto se avisa por `onLoadingChange`.
  *
  * Bug corregido: un archivo rechazado por la validación (tamaño o tipo) dejaba al consumidor
@@ -100,6 +101,7 @@ export function FormFileUpload({
   id,
   className,
 }: FormFileUploadProps) {
+  const filePondLabels = useFilePondLabels();
   const fieldId = id ?? `field-${name ?? 'file'}`;
   // FilePond es dueño de su propia lista de archivos: no se puede "vaciar" por props. Cuando el
   // consumidor limpia el valor desde fuera (p. ej. al resetear el formulario tras un envío
@@ -108,6 +110,7 @@ export function FormFileUpload({
   const [remountKey, setRemountKey] = useState(0);
   const previousValueRef = useRef<File | null>(value ?? null);
   const clearedFromWidgetRef = useRef(false);
+  const settledFileIdRef = useRef<string | null>(null);
   // Sólo se pasan a FilePond si llegan: con `undefined` explícito FilePond pierde su valor por
   // omisión en vez de conservarlo.
   const optionalFilePondOptions = {
@@ -123,6 +126,7 @@ export function FormFileUpload({
     previousValueRef.current = value ?? null;
 
     if (hadFile && !value && !clearedFromWidgetRef.current) {
+      settledFileIdRef.current = null;
       setRemountKey((key) => key + 1);
     }
     clearedFromWidgetRef.current = false;
@@ -141,6 +145,7 @@ export function FormFileUpload({
           expone un prop de blur propio. */}
       <div id={fieldId} data-slot="form-file-upload" onBlur={onBlur}>
         <FilePond
+          {...filePondLabels}
           key={remountKey}
           name={name}
           disabled={disabled}
@@ -148,37 +153,48 @@ export function FormFileUpload({
             const item = fileItems[0];
 
             if (!item) {
+              settledFileIdRef.current = null;
               onLoadingChange?.(false);
               clearedFromWidgetRef.current = true;
               onChange(null);
               return;
             }
 
+            // FilePond puede volver a emitir el mismo ítem con otra referencia de File.
+            // Conservamos el archivo entregado al visor hasta que se elija otro.
+            if (settledFileIdRef.current === item.id) return;
             const isSettled = item.status === FileStatus.IDLE;
-            onLoadingChange?.(!isSettled);
-
             if (isSettled) {
+              settledFileIdRef.current = item.id;
+              onLoadingChange?.(false);
               onChange(item.file as File);
+            } else {
+              onLoadingChange?.(true);
             }
           }}
           onaddfile={(error) => {
             if (!error) return;
+            settledFileIdRef.current = null;
             onLoadingChange?.(false);
             clearedFromWidgetRef.current = true;
             onChange(null);
           }}
           allowMultiple={false}
           acceptedFileTypes={acceptedFileTypes}
-          labelFileTypeNotAllowed={labelFileTypeNotAllowed}
+          labelFileTypeNotAllowed={
+            labelFileTypeNotAllowed ?? filePondLabels.labelFileTypeNotAllowed
+          }
           // Los tipos de FilePond sólo declaran cadenas, pero su conversor lee una cadena
           // numérica ("20971520") como bytes exactos: así se pasa un límite binario sin
           // que FilePond lo reinterprete con base 1000.
           maxFileSize={
             maxFileSize === undefined ? undefined : String(maxFileSize)
           }
-          labelMaxFileSizeExceeded={labelMaxFileSizeExceeded}
+          labelMaxFileSizeExceeded={
+            labelMaxFileSizeExceeded ?? filePondLabels.labelMaxFileSizeExceeded
+          }
           {...optionalFilePondOptions}
-          labelIdle={labelIdle}
+          labelIdle={labelIdle ?? filePondLabels.labelIdle}
           credits={false}
         />
       </div>

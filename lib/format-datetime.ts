@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/i18n/config';
+
 /**
  * Formato de fecha legible y contextual del módulo de documentos: “Lunes 15 de marzo, 11:55 PM”.
  *
@@ -6,6 +8,11 @@
  * “lunes, 15 de marzo, 11:55 p.m.”: día de la semana en minúscula y meridiano con puntos. La tabla
  * de documentos necesita exactamente el formato de arriba en las tres secciones, así que aquí no
  * se delega esa decisión al ICU del entorno.
+ *
+ * Cada función recibe el idioma de la interfaz como último parámetro (español por omisión). Los
+ * nombres de días y meses de cada idioma viven aquí, y no en `messages/`, porque son tablas de
+ * formato y no textos de pantalla: agregar un idioma exige agregar sus tablas en este módulo (ver
+ * `docs/i18n.md`).
  */
 
 const WEEKDAYS = [
@@ -16,6 +23,31 @@ const WEEKDAYS = [
   'Jueves',
   'Viernes',
   'Sábado',
+];
+
+const WEEKDAYS_EN = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+const MONTHS_EN = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 const MONTHS = [
@@ -37,24 +69,40 @@ const MONTHS = [
 export const EMPTY_DATE_PLACEHOLDER = '—';
 
 /**
+ * Fecha y hora legibles para pantallas de detalle y evidencia.
+ *
  * @param isoDate fecha ISO tal como la devuelve el backend (`createdAt`).
- * @returns p. ej. `"Lunes 15 de marzo, 11:55 PM"`, en la zona horaria del navegador.
+ * @param locale - Idioma de la interfaz.
+ * @returns p. ej. `"Lunes 15 de marzo, 11:55 PM"` o `"Monday, March 15, 11:55 PM"`, en la zona
+ *   horaria del navegador.
+ *
+ * @throws Nada: una fecha inválida devuelve el marcador vacío.
+ *
+ * @example
+ * ```ts
+ * formatLongDateTime('2026-03-16T05:55:00.000Z', 'en'); // 'Monday, March 15, 11:55 PM' (en CDMX)
+ * ```
  */
 export function formatLongDateTime(
   isoDate: string | Date | null | undefined,
+  locale: AppLocale = 'es',
 ): string {
   if (!isoDate) return EMPTY_DATE_PLACEHOLDER;
 
   const date = isoDate instanceof Date ? isoDate : new Date(isoDate);
   if (Number.isNaN(date.getTime())) return EMPTY_DATE_PLACEHOLDER;
 
-  const weekday = WEEKDAYS[date.getDay()];
-  const month = MONTHS[date.getMonth()];
   const meridiem = date.getHours() >= 12 ? 'PM' : 'AM';
   // 0h → 12 AM y 12h → 12 PM: el resto del rango de 12 horas sale del módulo directo.
   const hours = date.getHours() % 12 || 12;
   const minutes = String(date.getMinutes()).padStart(2, '0');
 
+  if (locale === 'en') {
+    return `${WEEKDAYS_EN[date.getDay()]}, ${MONTHS_EN[date.getMonth()]} ${date.getDate()}, ${hours}:${minutes} ${meridiem}`;
+  }
+
+  const weekday = WEEKDAYS[date.getDay()];
+  const month = MONTHS[date.getMonth()];
   return `${weekday} ${date.getDate()} de ${month}, ${hours}:${minutes} ${meridiem}`;
 }
 
@@ -97,13 +145,24 @@ export function formatEpochMillis(
  *
  * Se compone a mano por la misma razón que el otro: el resultado de `Intl` varía entre runtimes.
  *
+ * En inglés el orden es el estadounidense, `MM/DD/YYYY`.
+ *
  * @param isoDate fecha ISO tal como la devuelve el backend (`createdAt`, `signedAt`).
  * @param fallback texto para cuando no hay fecha o la que llegó no es parseable.
- * @returns p. ej. `"10/05/2026"`, en la zona horaria del navegador.
+ * @param locale - Idioma de la interfaz.
+ * @returns p. ej. `"10/05/2026"` (es) o `"05/10/2026"` (en), en la zona horaria del navegador.
+ *
+ * @throws Nada.
+ *
+ * @example
+ * ```ts
+ * formatShortDate(new Date(2026, 4, 10), undefined, 'en'); // '05/10/2026'
+ * ```
  */
 export function formatShortDate(
   isoDate: string | Date | null | undefined,
   fallback: string = EMPTY_DATE_PLACEHOLDER,
+  locale: AppLocale = 'es',
 ): string {
   if (!isoDate) return fallback;
 
@@ -113,7 +172,9 @@ export function formatShortDate(
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
 
-  return `${day}/${month}/${date.getFullYear()}`;
+  return locale === 'en'
+    ? `${month}/${day}/${date.getFullYear()}`
+    : `${day}/${month}/${date.getFullYear()}`;
 }
 
 /** Mismo orden que `Date.prototype.getDay()`, en la forma en que `Intl` los nombra en `en-US`. */
@@ -134,7 +195,9 @@ const INTL_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
  * @param isoDate - Fecha ISO tal como la devuelve el backend (`createdAt`, `signedAt`).
  * @param timeZone - Zona horaria IANA (`'America/Mexico_City'`). Sin ella se usa la del
  *   navegador, que es la del usuario: la aplicación no tiene hoy una zona configurada.
- * @returns p. ej. `"LUNES 20 DE NOVIEMBRE 16:00"`, o `null` si no hay fecha válida.
+ * @param locale - Idioma de la interfaz.
+ * @returns p. ej. `"LUNES 20 DE NOVIEMBRE 16:00"` o `"MONDAY, NOVEMBER 20 16:00"`, o `null` si
+ *   no hay fecha válida.
  *
  * @throws {RangeError} Si `timeZone` no es una zona horaria IANA válida.
  *
@@ -147,6 +210,7 @@ const INTL_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export function formatFullDateTime(
   isoDate: string | Date | null | undefined,
   timeZone?: string,
+  locale: AppLocale = 'es',
 ): string | null {
   if (!isoDate) return null;
 
@@ -167,11 +231,40 @@ export function formatFullDateTime(
       .map(({ type, value }) => [type, value]),
   );
 
-  const weekday = WEEKDAYS[INTL_WEEKDAYS.indexOf(parts.weekday)];
-  const month = MONTHS[Number(parts.month) - 1];
+  const weekdayIndex = INTL_WEEKDAYS.indexOf(parts.weekday);
+  const monthIndex = Number(parts.month) - 1;
+
+  if (locale === 'en') {
+    return `${WEEKDAYS_EN[weekdayIndex]}, ${MONTHS_EN[monthIndex]} ${parts.day} ${parts.hour}:${parts.minute}`.toUpperCase();
+  }
+
+  const weekday = WEEKDAYS[weekdayIndex];
+  const month = MONTHS[monthIndex];
 
   return `${weekday} ${parts.day} de ${month} ${parts.hour}:${parts.minute}`.toUpperCase();
 }
+
+/** Meses abreviados en inglés, como en "Dec 03, 2026". */
+const SHORT_MONTHS_EN = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/** Palabras de las fechas relativas de la bandeja, por idioma. */
+const RELATIVE_DAY_WORDS: Record<AppLocale, { today: string; yesterday: string }> = {
+  es: { today: 'Hoy', yesterday: 'Ayer' },
+  en: { today: 'Today', yesterday: 'Yesterday' },
+};
 
 /** Meses abreviados, en minúscula y sin punto, como en "03 dic 2026". */
 const SHORT_MONTHS = [
@@ -226,6 +319,7 @@ function isSameLocalDay(a: Date, b: Date): boolean {
  * @param isoDate - Fecha ISO tal como la devuelve el backend (`lastActivityAt`).
  * @param now - Momento de referencia; por omisión, el actual. Existe para las pruebas.
  * @param fallback - Texto para cuando no hay fecha o no es parseable.
+ * @param locale - Idioma de la interfaz (`"Today, 10:42"`, `"Dec 03, 2026"` en inglés).
  * @returns La fecha legible, en la zona horaria del navegador, o `fallback`.
  *
  * @throws Nada: una fecha inválida devuelve `fallback`.
@@ -243,6 +337,7 @@ export function formatActivityDate(
   isoDate: string | Date | null | undefined,
   now: Date = new Date(),
   fallback: string = EMPTY_DATE_PLACEHOLDER,
+  locale: AppLocale = 'es',
 ): string {
   if (!isoDate) return fallback;
 
@@ -250,12 +345,16 @@ export function formatActivityDate(
   if (Number.isNaN(date.getTime())) return fallback;
 
   const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-  if (isSameLocalDay(date, now)) return `Hoy, ${time}`;
+  const words = RELATIVE_DAY_WORDS[locale];
+  if (isSameLocalDay(date, now)) return `${words.today}, ${time}`;
 
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
-  if (isSameLocalDay(date, yesterday)) return `Ayer, ${time}`;
+  if (isSameLocalDay(date, yesterday)) return `${words.yesterday}, ${time}`;
 
   const day = String(date.getDate()).padStart(2, '0');
+  if (locale === 'en') {
+    return `${SHORT_MONTHS_EN[date.getMonth()]} ${day}, ${date.getFullYear()}`;
+  }
   return `${day} ${SHORT_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }

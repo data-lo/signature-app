@@ -1,3 +1,4 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
 import type { SignerFormValues, WitnessFormValues } from '../_schemas';
 
 /**
@@ -13,9 +14,11 @@ export interface CollaboratorFieldConfig {
     keyof SignerFormValues | keyof WitnessFormValues,
     'firstName' | 'lastName' | 'email' | 'signerTaxId'
   >;
-  label: string;
+  label: MessageKey;
   type: 'text' | 'email';
-  placeholder?: string;
+  placeholder?: MessageKey;
+  /** Texto de ayuda visible debajo del campo, enlazado con `aria-describedby`. */
+  description?: MessageKey;
   required: boolean;
 }
 
@@ -23,36 +26,35 @@ export interface CollaboratorFieldConfig {
 export const COLLABORATOR_NAME_FIELDS: readonly CollaboratorFieldConfig[] = [
   {
     name: 'firstName',
-    label: 'Nombre(s)',
+    label: 'documentCreate.fields.firstName',
     type: 'text',
-    placeholder: 'Juan',
+    placeholder: 'documentCreate.fields.firstNamePlaceholder',
     required: true,
   },
   {
     name: 'lastName',
-    label: 'Apellido',
+    label: 'documentCreate.fields.lastName',
     type: 'text',
-    placeholder: 'Pérez',
+    placeholder: 'documentCreate.fields.lastNamePlaceholder',
     required: true,
   },
 ];
 
 export const COLLABORATOR_EMAIL_FIELD: CollaboratorFieldConfig = {
   name: 'email',
-  label: 'Email',
+  label: 'documentCreate.fields.email',
   type: 'email',
-  placeholder: 'juan.perez@correo.com',
+  placeholder: 'documentCreate.fields.emailPlaceholder',
   required: true,
 };
 
 /**
- * RFC opcional del firmante, sólo con firma FIEL (la decisión de mostrarlo es del componente, ver
- * `CollaboratorFormItem`). Si se captura, al firmar debe coincidir con el del certificado.
+ * RFC del firmante, obligatorio al habilitar la restricción de e.firma en el editor.
  */
 export const COLLABORATOR_SIGNER_TAX_ID_FIELD: CollaboratorFieldConfig = {
   name: 'signerTaxId',
-  label: 'RFC (opcional)',
+  label: 'documentCreate.fields.taxId',
   type: 'text',
-  placeholder: 'PEAJ800101ABC',
-  required: false,
+  placeholder: 'documentCreate.fields.taxIdPlaceholder',
+  required: true,
 };

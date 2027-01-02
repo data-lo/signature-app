@@ -25,13 +25,19 @@ export interface DocumentDetail {
   fileName: string;
   fileType: string;
   totalPages: number;
+  /** Hash del documento, si el servicio de detalle lo proporciona. */
+  hash?: string | null;
   status: DocumentStatus;
   creator: string;
+  /** Correo del creador, cuando lo incluya el servicio de detalle. */
+  creatorEmail?: string | null;
   secureUrl: string;
   expiresIn: number;
   participants: DocumentParticipant[];
   myRole: ParticipantRole | null;
   myStatus: ParticipantStatus | null;
+  /** Tipo de firma del documento, cuando el servicio lo incluye en el detalle. */
+  signatureType?: SignatureType | null;
   mySignatureType: SignatureType | null;
   canSign: boolean;
   canReject: boolean;
@@ -48,7 +54,7 @@ export async function getDocumentDetailRequest(
     success: boolean;
     message: string;
     data: DocumentDetail;
-  }>(`/api/v1/document/${documentId}`);
+  }>(`/api/v1/signing-workflows/${documentId}`);
 
   return data.data;
 }
@@ -79,7 +85,7 @@ export interface SignDocumentPayload {
 /**
  * Siempre manda multipart/form-data: el backend usa `FileFieldsInterceptor` en este endpoint
  * para poder recibir `.key`/`.cer` cuando la firma es electrónica avanzada (FIEL) — mandar el
- * PATCH sin body/Content-Type rompía a multer ("Boundary not found").
+ * POST sin body/Content-Type rompía a multer ("Boundary not found").
  */
 export interface SignDocumentResponseData {
   id: string;
@@ -107,11 +113,11 @@ export async function signDocumentRequest(
     formData.append('key', payload.advancedSignature.keyFile);
     formData.append('cer', payload.advancedSignature.cerFile);
   }
-  const { data } = await apiClient.patch<{
+  const { data } = await apiClient.post<{
     success: boolean;
     message: string;
     data: SignDocumentResponseData;
-  }>(`/api/v1/document/${documentId}/sign`, formData);
+  }>(`/api/v1/signing-workflows/${documentId}/sign`, formData);
 
   return data.data;
 }
@@ -165,7 +171,9 @@ export async function rejectDocumentRequest(
   documentId: string,
   reason: string,
 ): Promise<void> {
-  await apiClient.patch(`/api/v1/document/${documentId}/reject`, { reason });
+  await apiClient.post(`/api/v1/signing-workflows/${documentId}/decline`, {
+    reason,
+  });
 }
 
 /**

@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { organizationRolesQueryKey } from '@/lib/hooks/useOrganizationRoles';
 import toast from 'react-hot-toast';
@@ -17,7 +18,7 @@ export function useCreateOrganizationRole(organizationId: string | null) {
     mutationFn: (values: SaveOrganizationRoleValues) =>
       createOrganizationRoleRequest(organizationId as string, values),
     onSuccess: () => {
-      toast.success('Rol creado correctamente');
+      toast.success(translate('organization.roles.toasts.created'));
       queryClient.invalidateQueries({
         queryKey: organizationRolesQueryKey(organizationId),
       });
@@ -27,7 +28,7 @@ export function useCreateOrganizationRole(organizationId: string | null) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al crear el rol. Intenta de nuevo.',
+          translate('organization.roles.toasts.createError'),
         ),
       );
     },

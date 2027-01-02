@@ -109,6 +109,7 @@ it('mide la carga real con una sola transacción, sin duplicar la petición', as
       isSequential: true,
       signatureType: 'SIMPLE',
       isIndexable: true,
+      remindersEnabled: false,
     },
     collaborators: [],
     requiresDifferentSignatures: 'SIMPLE',

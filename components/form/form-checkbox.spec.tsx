@@ -49,6 +49,17 @@ describe('FormCheckbox', () => {
     );
   });
 
+  it('enlaza la descripción al control para el lector de pantalla', () => {
+    renderWithProviders(<Harness />);
+
+    expect(
+      screen.getByRole('checkbox', { name: /acepto los términos/i }),
+    ).toHaveAccessibleDescription('Puedes revisarlos en cualquier momento.');
+    expect(
+      screen.getByRole('checkbox', { name: /requiere firma avanzada/i }),
+    ).not.toHaveAttribute('aria-describedby');
+  });
+
   it('muestra la descripción de apoyo', () => {
     renderWithProviders(<Harness />);
 

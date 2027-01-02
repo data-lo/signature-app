@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
@@ -35,7 +36,7 @@ export function useCreateDirectoryContact(accountId: string | null) {
     mutationFn: (values: SaveDirectoryContactValues) =>
       createDirectoryContactRequest(values),
     onSuccess: () => {
-      toast.success('Contacto creado correctamente');
+      toast.success(translate('directory.toasts.created'));
       queryClient.invalidateQueries({
         queryKey: directoryContactsQueryKey(accountId),
       });
@@ -45,7 +46,7 @@ export function useCreateDirectoryContact(accountId: string | null) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al crear el contacto. Intenta de nuevo.',
+          translate('directory.toasts.createError'),
         ),
       );
     },
@@ -76,7 +77,7 @@ export function useUpdateDirectoryContact(accountId: string | null) {
       values: SaveDirectoryContactValues;
     }) => updateDirectoryContactRequest(contactId, values),
     onSuccess: () => {
-      toast.success('Contacto actualizado correctamente');
+      toast.success(translate('directory.toasts.updated'));
       queryClient.invalidateQueries({
         queryKey: directoryContactsQueryKey(accountId),
       });
@@ -86,7 +87,7 @@ export function useUpdateDirectoryContact(accountId: string | null) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al actualizar el contacto. Intenta de nuevo.',
+          translate('directory.toasts.updateError'),
         ),
       );
     },
@@ -113,7 +114,7 @@ export function useDeleteDirectoryContact(accountId: string | null) {
   return useMutation({
     mutationFn: (contactId: string) => deleteDirectoryContactRequest(contactId),
     onSuccess: () => {
-      toast.success('Contacto eliminado correctamente');
+      toast.success(translate('directory.toasts.deleted'));
       queryClient.invalidateQueries({
         queryKey: directoryContactsQueryKey(accountId),
       });
@@ -123,7 +124,7 @@ export function useDeleteDirectoryContact(accountId: string | null) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al eliminar el contacto. Intenta de nuevo.',
+          translate('directory.toasts.deleteError'),
         ),
       );
     },

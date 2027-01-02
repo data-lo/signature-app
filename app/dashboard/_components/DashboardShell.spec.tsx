@@ -63,8 +63,8 @@ describe('DashboardShell', () => {
     );
 
     const header = screen
-      .getByRole('button', { name: 'Toggle Sidebar' })
+      .getByRole('button', { name: 'Mostrar u ocultar la barra lateral' })
       .closest('header');
-    expect(header).toHaveClass('sticky', 'top-0', 'md:hidden', 'bg-background');
+    expect(header).toHaveClass('sticky', 'top-0', 'md:hidden', 'bg-background', 'border-b');
   });
 });

@@ -1,5 +1,9 @@
 'use client';
 
+import { permissionDescription } from '@/lib/i18n/permission-labels';
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useLocale, useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { Pencil } from 'lucide-react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -17,6 +21,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableCard } from '@/components/data-table/data-table-card';
+import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+import type { ReactNode } from 'react';
 import {
   DataTableActionsHead,
   DataTableHeader,
@@ -31,9 +37,10 @@ import { DataTableRowActions } from '@/components/data-table/data-table-row-acti
 import { StatusIndicator } from '@/components/data-table/status-indicator';
 import type { OrganizationRole } from '@/lib/api/organization-roles';
 import { formatRoleName } from '@/lib/format-role-name';
-import { formatShortDate } from '@/lib/format-datetime';
+import { formatActivityDate } from '@/lib/format-datetime';
 
 interface RolesTableProps {
+  toolbar?: ReactNode;
   roles: OrganizationRole[];
   canManage: boolean;
   onEdit: (role: OrganizationRole) => void;
@@ -44,7 +51,7 @@ interface RolesTableProps {
 }
 
 /** Lo que dice la tabla cuando la consulta respondió sin roles. */
-export const EMPTY_ROLES_MESSAGE = 'No hay roles para mostrar.';
+export const EMPTY_ROLES_MESSAGE: MessageKey = 'organization.roles.table.empty';
 
 /**
  * Clases de la columna secundaria: en pantallas angostas la fecha de creación deja su columna y
@@ -76,12 +83,16 @@ function catalogPermissionsOf(role: OrganizationRole) {
  * ```
  */
 export default function RolesTable({
+  toolbar,
   roles,
   canManage,
   onEdit,
   isLoading = false,
   errorMessage,
 }: RolesTableProps) {
+  const t = useTranslations('organization.roles.table');
+  const tr = useTranslate();
+  const locale = useLocale();
   const columnCount = canManage ? 5 : 4;
   const bodyState = resolveDataTableBodyState({
     errorMessage,
@@ -93,14 +104,22 @@ export default function RolesTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <DataTableCard data-slot="roles-table-card">
-        <Table aria-busy={bodyState === 'loading' || undefined}>
+      <DataTableCard data-slot="roles-table-card" className="rounded-[20px] shadow-none">
+        {toolbar && <DataTableToolbar>{toolbar}</DataTableToolbar>}
+        <Table
+          aria-busy={bodyState === 'loading' || undefined}
+          containerProps={{
+            role: 'region',
+            'aria-label': t('label'),
+            className: 'max-h-[min(60vh,max(12rem,calc(100dvh-20rem)))]',
+          }}
+        >
           <DataTableHeader>
-            <TableHead>Nombre</TableHead>
-            <TableHead>Tipo</TableHead>
-            <TableHead>Permisos</TableHead>
+            <TableHead>{t('name')}</TableHead>
+            <TableHead>{t('type')}</TableHead>
+            <TableHead>{t('permissions')}</TableHead>
             <TableHead className={ROLE_SECONDARY_COLUMN_CLASS}>
-              Fecha de creación
+              {t('createdAt')}
             </TableHead>
             {canManage && <DataTableActionsHead />}
           </DataTableHeader>
@@ -116,18 +135,18 @@ export default function RolesTable({
             {bodyState === 'loading' && (
               <DataTableLoadingRows
                 columnCount={columnCount}
-                label="Cargando roles"
+                label={t('loading')}
                 rowSlot="roles-loading-row"
               />
             )}
             {bodyState === 'empty' && (
               <DataTableStateRow columnCount={columnCount}>
-                {EMPTY_ROLES_MESSAGE}
+                {tr(EMPTY_ROLES_MESSAGE)}
               </DataTableStateRow>
             )}
             {visibleRoles.map((role) => {
               const permissions = catalogPermissionsOf(role);
-              const roleName = formatRoleName(role.name);
+              const roleName = formatRoleName(role.name, tr);
 
               return (
                 <TableRow key={role.id} className="hover:bg-muted">
@@ -138,7 +157,9 @@ export default function RolesTable({
                         data-slot="role-mobile-details"
                         className="text-xs text-muted-foreground md:hidden"
                       >
-                        Creado: {formatShortDate(role.createdAt)}
+                        {t('createdOn', {
+                          date: formatActivityDate(role.createdAt, undefined, undefined, locale),
+                        })}
                       </span>
                     </div>
                   </TableCell>
@@ -146,7 +167,7 @@ export default function RolesTable({
                     <StatusIndicator
                       tone={role.isSystemRole ? 'neutral' : 'success'}
                       label={
-                        role.isSystemRole ? 'Predeterminado' : 'Personalizado'
+                        role.isSystemRole ? t('system') : t('custom')
                       }
                     />
                   </TableCell>
@@ -156,14 +177,13 @@ export default function RolesTable({
                     ) : (
                       <Popover>
                         <PopoverTrigger
-                          render={<Button variant="ghost" size="sm" />}
+                          render={<Button size="sm" variant="ghost" />}
                         >
-                          {permissions.length}{' '}
-                          {permissions.length === 1 ? 'permiso' : 'permisos'}
+                          {t('permissionCount', { count: permissions.length })}
                         </PopoverTrigger>
                         <PopoverContent align="start" className="w-80">
                           <p className="mb-2 text-sm font-medium">
-                            Permisos de {roleName}
+                            {t('permissionsOf', { name: roleName })}
                           </p>
                           <ul className="flex flex-col gap-1.5">
                             {permissions.map((permission) => (
@@ -171,7 +191,7 @@ export default function RolesTable({
                                 key={permission.id}
                                 className="text-sm text-muted-foreground"
                               >
-                                {permission.description}
+                                {permissionDescription(permission, locale, tr)}
                               </li>
                             ))}
                           </ul>
@@ -189,11 +209,11 @@ export default function RolesTable({
                       <div className="flex items-center justify-end gap-1">
                         {!role.isSystemRole && (
                           <DataTableRowActions
-                            label={`Acciones de ${roleName}`}
+                            label={t('rowActions', { name: roleName })}
                           >
                             <DropdownMenuItem onClick={() => onEdit(role)}>
                               <Pencil className="size-4" />
-                              Editar
+                              {t('edit')}
                             </DropdownMenuItem>
                           </DataTableRowActions>
                         )}
@@ -209,7 +229,7 @@ export default function RolesTable({
 
       {bodyState === 'rows' && !hasCustomRoles && (
         <p className="text-sm text-muted-foreground">
-          Todavía no hay roles personalizados — créalo con el botón de arriba.
+          {t('noCustomRoles')}
         </p>
       )}
     </div>

@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
+
+import { useMessageTranslator } from '@/lib/i18n/use-message-translator';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
@@ -43,7 +45,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="field-group"
       className={cn(
-        'group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4',
+        'group/field-group @container/field-group flex w-full flex-col gap-6 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4',
         className,
       )}
       {...props}
@@ -106,7 +108,7 @@ function FieldLabel({
     <Label
       data-slot="field-label"
       className={cn(
-        'group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10',
+        'group/field-label peer/field-label flex w-fit gap-2 text-base font-medium leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10',
         'has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col',
         className,
       )}
@@ -177,13 +179,20 @@ function FieldError({
   className,
   children,
   errors,
+  omitFinalPeriod = false,
   ...props
 }: React.ComponentProps<'div'> & {
   errors?: Array<{ message?: string } | undefined>;
+  omitFinalPeriod?: boolean;
 }) {
+  const translateMessage = useMessageTranslator();
   const content = useMemo(() => {
+    const formatMessage = (message?: string) => {
+      const translated = translateMessage(message);
+      return omitFinalPeriod ? translated?.replace(/\.(\s*)$/, '$1') : translated;
+    };
     if (children) {
-      return children;
+      return typeof children === 'string' ? formatMessage(children) : children;
     }
 
     if (!errors?.length) {
@@ -195,18 +204,20 @@ function FieldError({
     ];
 
     if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message;
+      return formatMessage(uniqueErrors[0]?.message);
     }
 
     return (
       <ul className="ml-4 flex list-disc flex-col gap-1">
         {uniqueErrors.map(
           (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>,
+            error?.message && (
+              <li key={index}>{formatMessage(error.message)}</li>
+            ),
         )}
       </ul>
     );
-  }, [children, errors]);
+  }, [children, errors, translateMessage, omitFinalPeriod]);
 
   if (!content) {
     return null;

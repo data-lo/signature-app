@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useWatch, type Control } from 'react-hook-form';
 import { FormCheckbox } from '@/components/form/form-checkbox';
 import { useAuthStore } from '@/lib/store/useAuthStore';
@@ -18,9 +19,14 @@ import type { CreateDocumentSignaturesFormValues } from '../_schemas';
  */
 export default function IncludeMeAsSignerField({
   control,
+  compact = false,
+  disabled = false,
 }: {
   control: Control<CreateDocumentSignaturesFormValues>;
+  compact?: boolean;
+  disabled?: boolean;
 }) {
+  const t = useTranslations('documentCreate');
   const activeAccount = useAuthStore((state) => state.activeAccount);
   const accountsList = useAuthStore((state) => state.accountsList);
   const includeMeAsSigner = useWatch({ control, name: 'includeMeAsSigner' });
@@ -29,23 +35,26 @@ export default function IncludeMeAsSignerField({
     (entry) => entry.id === activeAccount?.id,
   );
   const isOrganization = activeAccount?.accountType === 'ORGANIZATION';
-  const organizationName = activeEntry?.organizationName ?? 'tu organización';
+  const organizationName = activeEntry?.organizationName ?? t('includeMe.yourOrganization');
 
   return (
     <FormCheckbox
       control={control}
       name="includeMeAsSigner"
       id="includeMeAsSigner"
-      label="Incluirme como firmante"
+      label={t(compact ? 'includeMe.compactLabel' : 'includeMe.label')}
+      disabled={disabled}
       description={
-        includeMeAsSigner ? (
+        includeMeAsSigner && !compact ? (
           isOrganization ? (
             <>
-              Firmarás este documento en nombre de{' '}
-              <strong>{organizationName}</strong>.
+              {t.rich('includeMe.onBehalfOf', {
+                organization: organizationName,
+                strong: (chunks) => <strong>{chunks}</strong>,
+              })}
             </>
           ) : (
-            'Firmarás este documento con tu perfil personal.'
+            t('includeMe.personal')
           )
         ) : undefined
       }

@@ -1,8 +1,9 @@
+import { translate, type MessageKey } from '@/lib/i18n/global-translator';
 import type { AxiosError } from 'axios';
 
 /** Lo que se dice cuando el backend no manda un mensaje propio (caída de red, 5xx sin cuerpo). */
-export const CHECKOUT_ERROR_FALLBACK =
-  'No pudimos abrir el pago. Intenta de nuevo en unos minutos.';
+export const CHECKOUT_ERROR_FALLBACK: MessageKey =
+  'subscriptions.errors.checkoutFallback';
 
 /**
  * Cuerpo de error de `POST /payments/document-credits/checkout`.
@@ -49,6 +50,6 @@ export function resolveDocumentCreditCheckoutError(
 
   return {
     field: body?.field === 'quantity' ? 'quantity' : null,
-    message: message?.trim() ? message : CHECKOUT_ERROR_FALLBACK,
+    message: message?.trim() ? message : translate(CHECKOUT_ERROR_FALLBACK),
   };
 }

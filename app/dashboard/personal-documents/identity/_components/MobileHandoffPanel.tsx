@@ -1,8 +1,9 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { BadgeCheck, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   SignatureCaptureSessionStatus,
@@ -32,6 +33,8 @@ export default function MobileHandoffPanel({
   session: CreatedSignatureCaptureSession;
   onDone: () => void;
 }) {
+  const t = useTranslations('identity.mobile');
+  const tc = useTranslations('common.actions');
   const { data: status } = useSignatureCaptureSession(session.id);
   const cancelSession = useCancelSignatureCaptureSession();
 
@@ -59,7 +62,7 @@ export default function MobileHandoffPanel({
           className="size-7 text-emerald-600 dark:text-emerald-400"
           aria-hidden
         />
-        <p className="text-sm font-medium">Firma recibida desde tu celular</p>
+        <p className="text-sm font-medium">{t('received')}</p>
       </Panel>
     );
   }
@@ -70,11 +73,11 @@ export default function MobileHandoffPanel({
         <TriangleAlert className="size-7 text-amber-600" aria-hidden />
         <p className="text-sm">
           {current === SignatureCaptureSessionStatus.Expired
-            ? 'El código expiró antes de que se completara la firma.'
-            : 'La captura se canceló.'}
+            ? t('expired')
+            : t('cancelled')}
         </p>
-        <Button type="button" variant="outline" className="min-h-11 self-end px-4 font-semibold" onClick={onDone}>
-          Volver a intentar
+        <Button type="button" variant="secondary" className="self-end" onClick={onDone}>
+          {t('tryAgain')}
         </Button>
       </Panel>
     );
@@ -85,10 +88,11 @@ export default function MobileHandoffPanel({
       <Panel>
         <TriangleAlert className="size-7 text-destructive" aria-hidden />
         <p className="text-sm">
-          No se pudo generar el código QR. Inténtalo de nuevo.
+          {t('qrError')}
         </p>
-        <Button type="button" variant="outline" className="min-h-11 self-end px-4 font-semibold" onClick={onDone}>
-          Volver
+        <Button type="button" variant="ghost" className="self-end" onClick={onDone}>
+          <ArrowLeft aria-hidden />
+          {tc('back')}
         </Button>
       </Panel>
     );
@@ -99,9 +103,9 @@ export default function MobileHandoffPanel({
       <div className="flex flex-col items-center rounded-xl border border-[#e7e8ea] bg-[#f7f5f2] px-5 py-6 dark:border-border dark:bg-muted/30">
         <div className="flex w-full max-w-sm flex-col items-center gap-4">
           <div className="w-full space-y-1 text-left">
-            <h3 className="text-base font-semibold">Continúa en tu celular</h3>
+            <h3 className="text-base font-semibold">{t('title')}</h3>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Escanea el código con la cámara de tu celular para dibujar tu firma.
+              {t('description')}
             </p>
           </div>
 
@@ -112,7 +116,7 @@ export default function MobileHandoffPanel({
               // El código y su fondo se mantienen en blanco y negro para asegurar su lectura.
               bgColor="#ffffff"
               fgColor="#000000"
-              aria-label="Código QR para firmar desde tu celular"
+              aria-label={t('qrLabel')}
             />
           </div>
         </div>
@@ -121,15 +125,15 @@ export default function MobileHandoffPanel({
       <div className="flex justify-end">
         <Button
           type="button"
-          variant="outline"
-          className="min-h-11 rounded-lg px-4 font-semibold"
+          variant="ghost"
+          isLoading={cancelSession.isPending}
           onClick={() => {
             // Invalidar el QR al salir evita dejar activa una sesión sin usar.
             cancelSession.mutate(session.id);
             onDone();
           }}
         >
-          Cancelar
+          {tc('cancel')}
         </Button>
       </div>
     </div>

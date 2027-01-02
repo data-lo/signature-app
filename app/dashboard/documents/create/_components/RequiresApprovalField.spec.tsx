@@ -87,7 +87,7 @@ describe('RequiresApprovalField', () => {
     renderWithProviders(<Harness />);
 
     expect(
-      screen.queryByRole('checkbox', { name: /requiere aprobación/i }),
+      screen.queryByRole('checkbox', { name: /solicitar aprobación previa/i }),
     ).not.toBeInTheDocument();
   });
 
@@ -97,8 +97,17 @@ describe('RequiresApprovalField', () => {
     renderWithProviders(<Harness />);
 
     expect(
-      screen.getByRole('checkbox', { name: /requiere aprobación/i }),
+      screen.getByRole('checkbox', { name: /solicitar aprobación previa/i }),
     ).toBeInTheDocument();
+  });
+
+  it('explica la aprobación con la ayuda visible y enlazada a la casilla', () => {
+    useAuthStore.setState({ activeAccount: buildActiveAccount() });
+    renderWithProviders(<Harness />);
+
+    const help = 'Alguien de tu organización revisará el documento antes de enviarlo.';
+    expect(screen.getByText(help)).toBeVisible();
+    expect(screen.getByRole('checkbox', { name: /solicitar aprobación previa/i })).toHaveAccessibleDescription(help);
   });
 
   it('bug corregido: si la cuenta activa cambia a PERSONAL con el valor ya en true, se fuerza a false (no solo se oculta)', () => {
@@ -106,7 +115,7 @@ describe('RequiresApprovalField', () => {
     const { rerender } = renderWithProviders(<Harness defaultValue />);
 
     expect(
-      screen.getByRole('checkbox', { name: /requiere aprobación/i }),
+      screen.getByRole('checkbox', { name: /solicitar aprobación previa/i }),
     ).toHaveAttribute('data-checked');
 
     act(() => {
@@ -120,7 +129,7 @@ describe('RequiresApprovalField', () => {
     rerender(<Harness defaultValue />);
 
     expect(
-      screen.queryByRole('checkbox', { name: /requiere aprobación/i }),
+      screen.queryByRole('checkbox', { name: /solicitar aprobación previa/i }),
     ).not.toBeInTheDocument();
 
     // Vuelve a ORGANIZATION sin recargar: si el valor no se hubiera forzado a false al
@@ -131,7 +140,7 @@ describe('RequiresApprovalField', () => {
     rerender(<Harness defaultValue />);
 
     expect(
-      screen.getByRole('checkbox', { name: /requiere aprobación/i }),
+      screen.getByRole('checkbox', { name: /solicitar aprobación previa/i }),
     ).toHaveAttribute('data-unchecked');
   });
 
@@ -148,7 +157,7 @@ describe('RequiresApprovalField', () => {
       renderWithProviders(<Harness />);
 
       expect(
-        screen.queryByRole('combobox', { name: /usuario aprobador/i }),
+        screen.queryByRole('combobox', { name: '¿Quién aprueba este documento?' }),
       ).not.toBeInTheDocument();
     });
 
@@ -158,11 +167,11 @@ describe('RequiresApprovalField', () => {
 
       renderWithProviders(<Harness />);
       await user.click(
-        screen.getByRole('checkbox', { name: /requiere aprobación/i }),
+        screen.getByRole('checkbox', { name: /solicitar aprobación previa/i }),
       );
 
       expect(
-        screen.getByRole('combobox', { name: /usuario aprobador/i }),
+        screen.getByRole('combobox', { name: '¿Quién aprueba este documento?' }),
       ).toBeInTheDocument();
     });
 
@@ -176,12 +185,12 @@ describe('RequiresApprovalField', () => {
       expect(screen.getByText('user-aprobador')).toBeInTheDocument();
 
       await user.click(
-        screen.getByRole('checkbox', { name: /requiere aprobación/i }),
+        screen.getByRole('checkbox', { name: /solicitar aprobación previa/i }),
       );
 
       expect(screen.getByText('sin aprobador')).toBeInTheDocument();
       expect(
-        screen.queryByRole('combobox', { name: /usuario aprobador/i }),
+        screen.queryByRole('combobox', { name: '¿Quién aprueba este documento?' }),
       ).not.toBeInTheDocument();
     });
   });

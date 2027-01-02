@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
   Dialog,
   DialogContent,
@@ -24,33 +25,34 @@ export default function DeletePermissionDialog({
   onConfirm,
   confirming,
 }: DeletePermissionDialogProps) {
+  const t = useTranslations('organization.permissions');
+  const tc = useTranslations('common.actions');
   return (
     <Dialog open={permission !== null} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>¿Eliminar este permiso?</DialogTitle>
+          <DialogTitle>{t('deleteTitle')}</DialogTitle>
           <DialogDescription>
-            ¿Estás seguro de que deseas eliminar &quot;{permission?.name}&quot;
-            del catálogo? También se quitará de cualquier miembro que lo
-            tuviera asignado.
+            {t('deleteDescription', { name: permission?.name ?? '' })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
-            Cancelar
+            {tc('cancel')}
           </Button>
           <Button
+            isLoading={confirming}
+            loadingText={tc('deleting')}
             type="button"
-            variant="destructive"
+            variant="danger"
             onClick={() => permission && onConfirm(permission.id)}
-            disabled={confirming}
           >
-            {confirming ? 'Eliminando...' : 'Eliminar'}
+            {tc('delete')}
           </Button>
         </DialogFooter>
       </DialogContent>

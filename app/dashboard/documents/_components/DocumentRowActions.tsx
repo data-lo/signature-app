@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import {
   Archive,
   ArchiveRestore,
-  FileDown,
-  PenLine,
+  Download,
+  Loader2,
   Share2,
   Users,
 } from 'lucide-react';
@@ -18,11 +18,6 @@ import { DataTableRowActions } from '@/components/data-table/data-table-row-acti
 interface DocumentRowActionsProps {
   /** Nombre del documento: completa el nombre accesible del disparador. */
   fileName: string;
-  /**
-   * Ruta del detalle para firmar. Sólo llega cuando la firma pendiente es del usuario
-   * (`participation` `requires_my_signature`); en cualquier otro caso el menú no ofrece "Firmar".
-   */
-  signHref?: string;
   /** true mientras se resuelve la URL de descarga de ESTE documento (no de otro de la lista). */
   isDownloading?: boolean;
   onDownload: () => void;
@@ -53,14 +48,12 @@ interface DocumentRowActionsProps {
  * Ofrece sólo lo que el usuario puede hacer con ESE documento en su estado actual; lo que no
  * corresponde no aparece (en vez de aparecer deshabilitado):
  *
- * - **Firmar**: sólo si la firma pendiente es suya. Lleva al detalle, que es donde se firma.
  * - **Descargar**, **Ver participantes** y **Compartir**: cualquiera que vea el documento en la
  *   bandeja (el backend ya filtró por `DOCUMENT.READ_*`).
  * - **Archivar**: firmado por todos y con permiso de lectura (ver `ARCHIVE_DOCUMENT_PERMISSIONS`).
  * - **Recuperar**: sólo en el filtro "Archivados".
  *
- * Abrir el documento no está aquí: lo hace el enlace del nombre, y repetirlo en el menú sería
- * ofrecer dos caminos al mismo lugar. "Firmar" sí, porque dice qué se va a hacer al llegar.
+ * El nombre abre el detalle y la acción de firmar se ofrece directamente en la fila.
  *
  * El disparador y el contenedor son los de `DataTableRowActions` (accesible por teclado: Tab
  * hasta el botón, Enter/Espacio o flecha abajo para abrir, flechas para recorrer, Escape para
@@ -78,7 +71,6 @@ interface DocumentRowActionsProps {
  */
 export default function DocumentRowActions({
   fileName,
-  signHref,
   isDownloading = false,
   onDownload,
   onViewParticipants,
@@ -88,46 +80,37 @@ export default function DocumentRowActions({
   onRestore,
   isRestoring = false,
 }: DocumentRowActionsProps) {
+  const t = useTranslations('documents.rowActions');
   return (
     <DataTableRowActions
-      label={`Acciones de ${fileName}`}
-      triggerClassName="size-9 cursor-pointer hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary"
+      label={t('label', { fileName })}
     >
-      {signHref && (
-        <>
-          <DropdownMenuItem render={<Link href={signHref} />}>
-            <PenLine className="size-4" />
-            Firmar
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-        </>
-      )}
-      <DropdownMenuItem disabled={isDownloading} onClick={onDownload}>
-        <FileDown className="size-4" />
-        {isDownloading ? 'Descargando...' : 'Descargar'}
+      <DropdownMenuItem disabled={isDownloading} aria-busy={isDownloading} onClick={onDownload}>
+        {isDownloading ? <Loader2 aria-hidden className="animate-spin" /> : <Download aria-hidden />}
+        {isDownloading ? t('downloading') : t('download')}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onViewParticipants}>
         <Users className="size-4" />
-        Ver participantes
+        {t('viewParticipants')}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onShare}>
         <Share2 className="size-4" />
-        Compartir
+        {t('share')}
       </DropdownMenuItem>
       {/* Van al final y separadas del resto por su efecto: las de arriba consultan o copian
           el documento, éstas lo mueven entre el listado y los archivados. Archivar se deshace
           con "Recuperar", desde el filtro "Archivados". */}
       {(onArchive || onRestore) && <DropdownMenuSeparator />}
       {onArchive && (
-        <DropdownMenuItem disabled={isArchiving} onClick={onArchive}>
-          <Archive className="size-4" />
-          {isArchiving ? 'Archivando...' : 'Archivar'}
+        <DropdownMenuItem disabled={isArchiving} aria-busy={isArchiving} onClick={onArchive}>
+          {isArchiving ? <Loader2 aria-hidden className="animate-spin" /> : <Archive aria-hidden />}
+          {isArchiving ? t('archiving') : t('archive')}
         </DropdownMenuItem>
       )}
       {onRestore && (
-        <DropdownMenuItem disabled={isRestoring} onClick={onRestore}>
-          <ArchiveRestore className="size-4" />
-          {isRestoring ? 'Recuperando...' : 'Recuperar'}
+        <DropdownMenuItem disabled={isRestoring} aria-busy={isRestoring} onClick={onRestore}>
+          {isRestoring ? <Loader2 aria-hidden className="animate-spin" /> : <ArchiveRestore aria-hidden />}
+          {isRestoring ? t('restoring') : t('restore')}
         </DropdownMenuItem>
       )}
     </DataTableRowActions>

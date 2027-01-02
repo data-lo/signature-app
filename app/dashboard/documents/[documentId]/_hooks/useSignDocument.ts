@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -42,7 +43,7 @@ export function useSignDocument(documentId: string) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al firmar el documento. Intenta de nuevo.',
+          translate('documentDetail.errors.sign'),
         ),
       );
     },

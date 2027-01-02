@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
   Dialog,
   DialogContent,
@@ -24,32 +25,34 @@ export default function RemoveMemberDialog({
   onConfirm,
   confirming,
 }: RemoveMemberDialogProps) {
+  const t = useTranslations('members.removeDialog');
+  const tc = useTranslations('common.actions');
   return (
     <Dialog open={member !== null} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>¿Desactivar a este miembro?</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
-            ¿Estás seguro de que deseas desactivar a {member?.email} en la
-            organización? Perderá el acceso inmediatamente.
+            {t('description', { email: member?.email ?? '' })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={confirming}
           >
-            Cancelar
+            {tc('cancel')}
           </Button>
           <Button
+            isLoading={confirming}
+            loadingText={t('deactivating')}
             type="button"
-            variant="destructive"
+            variant="danger"
             onClick={() => member && onConfirm(member.accountId)}
-            disabled={confirming}
           >
-            {confirming ? 'Desactivando...' : 'Desactivar'}
+            {t('confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

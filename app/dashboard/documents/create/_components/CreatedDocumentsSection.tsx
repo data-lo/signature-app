@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { FormSection } from '@/components/form/form-section';
 import type { SectionState } from '../_interfaces/section-state.interface';
 import DocumentsTable from '../../_components/DocumentsTable';
@@ -37,6 +38,7 @@ export default function CreatedDocumentsSection({
   isChangingPage = false,
   onPageChange,
 }: CreatedDocumentsSectionProps) {
+  const t = useTranslations('documentCreate');
   if (!state.isEnabled) {
     return null;
   }
@@ -44,7 +46,7 @@ export default function CreatedDocumentsSection({
   return (
     <FormSection
       isLoading={state.isLoading}
-      loadingMessage="Cargando tus documentos..."
+      loadingMessage={t('loadingDocuments')}
       hasError={state.hasError}
       errorMessage={state.errorMessage}
       className="mt-8 border-t border-border pt-6"

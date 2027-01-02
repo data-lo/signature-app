@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,8 @@ const EMPTY_FORM: ChangePasswordFormValues = {
  * gobierne el botón.
  */
 export default function PasswordCard() {
+  const t = useTranslations('personalDocuments.password');
+  const tc = useTranslations('common.actions');
   const changeMutation = useChangePassword();
 
   const {
@@ -60,11 +63,11 @@ export default function PasswordCard() {
   }
 
   return (
-    <Card id="password" className="w-full max-w-3xl scroll-mt-6">
+    <Card id="password" className="w-full scroll-mt-6">
       <CardHeader>
-        <CardTitle>Contraseña</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
         <CardDescription>
-          Para cambiarla necesitas escribir la contraseña que usas hoy.
+          {t('description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -72,35 +75,39 @@ export default function PasswordCard() {
           <FieldGroup>
             <PasswordInput
               id="currentPassword"
-              label="Contraseña actual"
+              label={t('current')}
               autoComplete="current-password"
               error={errors.currentPassword}
               {...register('currentPassword')}
             />
 
-            <PasswordInput
-              id="newPassword"
-              label="Nueva contraseña"
-              autoComplete="new-password"
-              error={errors.newPassword}
-              {...register('newPassword')}
-            />
+            <div className="grid gap-5 md:grid-cols-2">
+              <PasswordInput
+                id="newPassword"
+                label={t('new')}
+                autoComplete="new-password"
+                error={errors.newPassword}
+                {...register('newPassword')}
+              />
 
-            <PasswordInput
-              id="confirmPassword"
-              label="Confirmar nueva contraseña"
-              autoComplete="new-password"
-              error={errors.confirmPassword}
-              {...register('confirmPassword')}
-            />
+              <PasswordInput
+                id="confirmPassword"
+                label={t('confirm')}
+                autoComplete="new-password"
+                error={errors.confirmPassword}
+                {...register('confirmPassword')}
+              />
+            </div>
 
-            <div>
+            <div className="flex w-full justify-end">
               <Button
+                isLoading={changeMutation.isPending}
+                fitLabel loadingText={tc('saving')}
                 type="submit"
-                size="sm"
-                disabled={!isDirty || !isValid || changeMutation.isPending}
+                aria-description={t('title')}
+                disabled={!isDirty || !isValid}
               >
-                {changeMutation.isPending ? 'Guardando...' : 'Guardar cambios'}
+                {tc('save')}
               </Button>
             </div>
           </FieldGroup>

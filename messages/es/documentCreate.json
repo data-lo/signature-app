@@ -1,0 +1,270 @@
+{
+  "steps": {
+    "document": {
+      "title": "Carga el documento",
+      "description": "Selecciona el PDF que quieres enviar a firma."
+    },
+    "signature": {
+      "title": "¿Cómo deben firmar los participantes?",
+      "description": "Elige un tipo de firma para todo el documento."
+    },
+    "participants": {
+      "title": "Añade participantes",
+      "description": "Indica quiénes firmarán el documento y quiénes participarán como testigos."
+    },
+    "placement": {
+      "title": "Ubica las firmas",
+      "description": "Selecciona un firmante y coloca sus firmas en las páginas que necesites."
+    },
+    "review": {
+      "title": "Revisa y envía el documento",
+      "description": "Verifica la configuración y los participantes antes de iniciar el proceso de firma."
+    }
+  },
+  "progressLabel": "Progreso de la solicitud",
+  "participantsHeading": "1. PARTICIPANTES Y TESTIGOS",
+  "continueErrors": {
+    "upload": "Carga un documento para continuar.",
+    "signatureType": "Selecciona el tipo de firma para continuar.",
+    "reviewer": "Selecciona a la persona que aprobará el documento.",
+    "participantsWithMissing": "Completa los datos de los participantes. {missing}",
+    "participants": "Completa los datos de los participantes para continuar.",
+    "participantEditor": "Guarda o cancela los cambios del participante para continuar."
+  },
+  "submitHint": "Completa el documento, la configuración y las firmas pendientes para enviar.",
+  "continue": "Continuar",
+  "sending": "Enviando",
+  "submit": "Enviar",
+  "reviewSummary": {
+    "document": "Documento y configuración",
+    "placed": "{count, plural, one {# firma ubicada} other {# firmas ubicadas}}",
+    "securityCode": "Código de seguridad por correo",
+    "approval": "Aprobación previa",
+    "approvalWithName": "Aprobación previa ({name})",
+    "reminders": "Recordatorios diarios",
+    "biometricCredits": "{count, plural, one {# crédito biométrico} other {# créditos biométricos}}",
+    "inOrder": "En orden",
+    "taxId": "RFC: {taxId}",
+    "pages": "{count, plural, one {Pág.} other {Págs.}} {pages}"
+  },
+  "exit": "Salir",
+  "back": "Volver",
+  "sent": {
+    "approvalTitle": "Documento enviado a aprobación",
+    "approvalDescription": "Tu documento fue enviado a revisión previa. Cuando sea aprobado, los participantes recibirán la invitación para firmarlo. Te avisaremos por correo en cada avance.",
+    "signatureTitle": "Documento enviado a firma",
+    "signatureDescription": "Los participantes recibirán una invitación por correo para revisarlo y firmarlo. Te avisaremos en cuanto el proceso termine.",
+    "goToDocument": "Ir al documento",
+    "sendAnother": "Enviar otro documento"
+  },
+  "insufficientCredits": {
+    "title": "Saldo insuficiente para firmas biométricas.",
+    "hint": "Quita firmantes biométricos, cambia el tipo de firma o compra más créditos. Tu documento y su configuración se conservan.",
+    "unknown": "No tienes créditos biométricos suficientes para todos los firmantes biométricos.",
+    "detail": "Necesitas {required, plural, one {# crédito} other {# créditos}} y tienes {available, plural, one {# disponible} other {# disponibles}}.",
+    "buyCredits": "Comprar créditos"
+  },
+  "loadingDocuments": "Cargando",
+  "upload": {
+    "idle": "Arrastra tu documento aquí o <action>da clic para seleccionar uno</action>",
+    "typeNotAllowed": "El documento debe estar en formato PDF",
+    "expectedTypes": "Selecciona un archivo PDF",
+    "maxSizeExceeded": "El documento debe pesar menos de {maxSize}",
+    "maxSize": "El tamaño máximo es '{filesize}'",
+    "helpText": "El documento debe estar en formato PDF y pesar menos de {maxSize} MB.",
+    "processing": "Procesando",
+    "uploading": "Subiendo",
+    "progressLabel": "Avance del envío del documento",
+    "tooLarge": "El documento supera el tamaño máximo permitido ({maxSize} MB). Reduce su tamaño e inténtalo de nuevo.",
+    "connectionLost": "Se interrumpió la conexión mientras se enviaba el documento. Revisa tu conexión e inténtalo de nuevo.",
+    "timeout": "El envío del documento tardó demasiado y no se completó. Inténtalo de nuevo; tu documento y la configuración se conservan."
+  },
+  "smartSearch": {
+    "title": "Búsqueda Inteligente",
+    "description": "Indexa el contenido del documento para encontrarlo por lo que dice y no solo por su nombre. Aunque lo desactives, seguirá en tu listado.",
+    "checkbox": "Agregar este documento a la Búsqueda Inteligente",
+    "unavailable": "Tu organización desactivó la indexación de documentos, así que este documento no se agregará a la Búsqueda Inteligente."
+  },
+  "sendOptions": {
+    "title": "Seguridad y envío"
+  },
+  "approval": {
+    "label": "Solicitar aprobación previa",
+    "help": "Alguien de tu organización revisará el documento antes de enviarlo."
+  },
+  "approvers": {
+    "none": "No hay usuarios aprobadores disponibles",
+    "loading": "Cargando",
+    "error": "No se pudieron cargar los usuarios aprobadores. Intenta de nuevo.",
+    "forbidden": "No tienes permiso para configurar aprobaciones en esta organización.",
+    "label": "¿Quién aprueba este documento?",
+    "placeholder": "Selecciona a una persona de tu equipo",
+    "retry": "Reintentar"
+  },
+  "signatureTypes": {
+    "legend": "Tipo de firma",
+    "SIMPLE": {
+      "label": "Firma Grafo",
+      "description": "Cada firmante utilizará su firma registrada y validará su identidad mediante una prueba de vida y un código de seguridad enviado a su correo electrónico.",
+      "short": "Firma registrada y verificación de identidad."
+    },
+    "ADVANCED": {
+      "label": "Firma Electrónica Avanzada (e.firma)",
+      "description": "Cada firmante utilizará su e.firma (FIEL) del SAT cargando su certificado (.cer), su llave privada (.key) e ingresando su contraseña.",
+      "short": "Certificado y llave privada del SAT."
+    },
+    "BIOMETRIC": {
+      "label": "Firma Biométrica",
+      "description": "Cada firmante deberá completar una prueba de vida y validar su identidad mediante reconocimiento facial; esta captura respaldará la validez de su firma.",
+      "short": "Prueba de vida y reconocimiento facial."
+    },
+    "biometricCredit": "1 crédito / firmante",
+    "biometricInfo": "Más información sobre Firma Biométrica",
+    "simpleWarning": "Para firmar documentos es necesario configurar tu identidad y firma.",
+    "configureHere": "Configura aquí."
+  },
+  "twoFactor": {
+    "label": "Solicitar código de seguridad",
+    "help": "Se enviará por correo antes de firmar.",
+    "mandatory": "Obligatorio",
+    "mandatoryHelp": "Requerido en Firma Grafo. Se enviará por correo antes de firmar."
+  },
+  "participants": {
+    "add": "Agregar",
+    "edit": "Editar",
+    "removeShort": "Quitar",
+    "cancel": "Cancelar",
+    "role": "Tipo de participante",
+    "newParticipant": "Agregar participante",
+    "editParticipant": "Editar participante",
+    "signersHeading": "Firmantes ({count})",
+    "emptySignersTitle": "¿Quiénes firmarán este documento?",
+    "witnessesHeading": "Testigos ({count})",
+    "witnessDescription": "Recibirá copia y seguimiento del documento, pero no firmará.",
+    "signer": "Firmante",
+    "witness": "Testigo",
+    "directory": "Directorio",
+    "you": "Tú",
+    "dragToReorder": "Arrastrar para reordenar",
+    "position": "Posición {position}",
+    "locateSignature": "Ubicar firma",
+    "locateSignatureOf": "Ubicar firma de {name}: {status}",
+    "placed": "Firma ubicada",
+    "unplaced": "Firma sin ubicar",
+    "placedLower": "firma ubicada",
+    "unplacedLower": "firma sin ubicar",
+    "removeSelf": "Quitarme como firmante",
+    "remove": "Quitar participante",
+    "orderQuestion": "¿Quieres firmar en orden?",
+    "orderDescription": "Todos pueden firmar al mismo tiempo, sin un orden específico.",
+    "orderEnabledDescription": "Firmarán uno por uno, siguiendo el orden de la lista.",
+    "orderWarning": "Cada firmante recibe el documento solo cuando la persona anterior completa su firma. Arrastra <grip>el ícono</grip> para cambiar el orden."
+  },
+  "signerFallback": "Firmante {number}",
+  "includeMe": {
+    "label": "Incluirme como firmante",
+    "compactLabel": "Incluirme",
+    "yourOrganization": "tu organización",
+    "onBehalfOf": "Firmarás este documento en nombre de <strong>{organization}</strong>.",
+    "personal": "Firmarás este documento con tu perfil personal."
+  },
+  "directory": {
+    "emptyTitle": "Tu directorio está vacío",
+    "emptyDescription": "Todavía no hay contactos en el directorio de esta cuenta.",
+    "recentHint": "Contactos agregados recientemente (hasta {count}). Usa el buscador para encontrar cualquier otro.",
+    "recentResults": "Contactos recientes del directorio",
+    "searching": "Buscando contactos",
+    "error": "No pudimos consultar el directorio. Inténtalo de nuevo.",
+    "noResults": "Sin resultados",
+    "noResultsDescription": "No encontramos contactos que coincidan con tu búsqueda.",
+    "results": "Resultados del directorio",
+    "title": "Directorio",
+    "description": "Busca un contacto y agrégalo como firmante o testigo.",
+    "searchLabel": "Buscar contacto por nombre o correo",
+    "searchPlaceholder": "Buscar por nombre o correo",
+    "noAccount": "Sin cuenta",
+    "addedSigner": "Agregado como firmante",
+    "addedWitness": "Agregado como testigo",
+    "addAsWitness": "Agregar a {name} como testigo",
+    "addAsSigner": "Agregar a {name} como firmante"
+  },
+  "placement": {
+    "removeSignature": "Eliminar firma",
+    "addSignersHint": "Agrega firmantes para poder ubicar su firma en el documento.",
+    "loadingDocument": "Cargando",
+    "missingFile": "Aquí verás la vista previa del documento.",
+    "previewTitle": "Vista previa del documento",
+    "readyCount": "{ready} de {total, plural, one {# firmante listo} other {# firmantes listos}}",
+    "totalSignatures": "{count, plural, one {# firma total} other {# firmas totales}}",
+    "placementProgress": "Progreso de ubicación de firmas",
+    "signatureCount": "{count, plural, one {# firma} other {# firmas}}",
+    "pageShort": "Pág. {page}",
+    "pageOf": "Página {page} de {total}",
+    "unplaced": "Sin ubicar",
+    "locate": "Ubicar",
+    "placing": "Colocando",
+    "addSignature": "Firma",
+    "done": "Listo",
+    "cancel": "Cancelar",
+    "singleRowHint": "Haz clic en el documento para ubicarla",
+    "multipleRowHint": "Haz clic las veces que quieras · Pulsa Listo para salir",
+    "moveTip": "Tip: también puedes arrastrar cualquier firma ya colocada para ajustar su posición.",
+    "selectSigner": "Seleccionar a {name}",
+    "locateSigner": "Ubicar firma de {name}",
+    "addSignerSignature": "Agregar otra firma de {name}",
+    "finishSigner": "Terminar de agregar firmas de {name}",
+    "placingSigner": "Colocando firma de {name}",
+    "singleBanner": "Mueve el cursor y haz clic donde firmará <strong>{name}</strong>",
+    "singleBannerHelp": "Puedes bajar a cualquier página del documento antes de hacer clic.",
+    "multipleBanner": "Agregando firmas de <strong>{name}</strong>",
+    "multipleBannerHelp": "Desplázate y haz clic en cualquier página las veces que quieras. Pulsa <done>Listo</done> o <key>Esc</key> al terminar.",
+    "placedCount": "{count, plural, one {# ubicada} other {# ubicadas}}",
+    "placeOnPage": "Ubicar firma de {name} en página {page}",
+    "clickToPlace": "Clic para colocar · #{number}",
+    "placedBox": "Firma · #{number}",
+    "overlap": "Espacio ocupado. Elige otra ubicación.",
+    "allPlaced": "Todas las firmas están ubicadas.",
+    "allPlacedHelp": "Puedes agregar más o continuar con la revisión."
+  },
+  "progress": {
+    "pending": "Pendiente",
+    "pages": "{count, plural, one {# página} other {# páginas}}",
+    "signers": "{count, plural, one {# firmante} other {# firmantes}}",
+    "witnesses": "{count, plural, one {# testigo} other {# testigos}}",
+    "missingSignatures": "{message} Pendiente: {signers}."
+  },
+  "fields": {
+    "firstName": "Nombre(s)",
+    "firstNamePlaceholder": "Carlos",
+    "lastName": "Apellido",
+    "lastNamePlaceholder": "Ruiz",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "carlos@empresa.com",
+    "taxId": "RFC del firmante",
+    "restrictTaxId": "Restringir",
+    "taxIdLength": "12 o 13 caracteres",
+    "taxIdPlaceholder": "PEAJ800101ABC",
+    "taxIdHelp": "Solo podrá firmar quien use la e.firma de este RFC."
+  },
+  "validation": {
+    "firstName": "Ingresa el nombre del participante.",
+    "lastName": "Ingresa el apellido del participante.",
+    "email": "Ingresa el correo electrónico del participante.",
+    "emailInvalid": "Ingresa un correo electrónico válido.",
+    "taxIdFormat": "Ingresa un RFC válido: 12 o 13 caracteres (letras, fecha AAMMDD y homoclave).",
+    "taxIdRequired": "Ingresa el RFC del firmante para aplicar la restricción.",
+    "signatureType": "Selecciona el tipo de firma",
+    "atLeastOneSigner": "Agrega al menos un firmante para continuar.",
+    "signaturePositionRequired": "Debes asignar un espacio de firma para cada participante antes de continuar.",
+    "signaturePositionTitle": "Falta ubicar la firma",
+    "reviewerRequired": "Selecciona el usuario que aprobará el documento"
+  },
+  "errors": {
+    "createDocument": "No pudimos completar esta solicitud de firma. Por favor, intenta de nuevo.",
+    "loadCreatedDocuments": "No se pudieron cargar tus documentos. Intenta de nuevo."
+  },
+  "reminders": {
+    "label": "Enviar recordatorios diarios",
+    "help": "Un aviso cada 24 horas mientras corresponda firmar."
+  }
+}

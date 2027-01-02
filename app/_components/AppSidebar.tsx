@@ -1,19 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BookUser,
-  Building2,
+  Building,
   CreditCard,
   ReceiptText,
-  User,
+  UserRound,
   IdCard,
-  Users,
-  KeyRound,
-  LogOut,
+  LockKeyhole,
+  UsersRound,
+  UserRoundPlus,
+  RotateCw,
+  Shield,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -29,10 +30,6 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar';
-import { Separator } from '@/components/ui/separator';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { useLogout } from '@/lib/hooks/useLogout';
-import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useOrganizationPlanAccess } from '@/lib/hooks/useOrganizationPlanAccess';
 import { PLANS_ROUTE } from '@/lib/billing/organization-plan-access';
@@ -47,7 +44,11 @@ import {
 } from '@/app/dashboard/documents/_config/sections';
 import { NAV_GROUP_LABELS } from '@/app/dashboard/_config/nav-groups';
 import { DASHBOARD_PAGES } from '@/app/dashboard/_config/page-headings';
-import AccountSwitcher from './AccountSwitcher';
+import SidebarProfile from './SidebarProfile';
+import { SUPPORT_WHATSAPP_CONTACT } from '@/app/_config/support-contact.config';
+import { buildWhatsAppUrl } from '@/lib/whatsapp-url';
+import { WhatsAppIcon } from '@/components/whatsapp-contact-button';
+import { useKnownBillingAccess } from '@/lib/hooks/useBillingAccess';
 
 /** Nombre de la marca: texto visible, tooltip y nombre accesible del enlace de inicio. */
 export const BRAND_NAME = 'Firmalo';
@@ -126,11 +127,6 @@ export interface NavGroup {
   items: NavItem[];
   /** Solo visible con una cuenta activa de tipo ORGANIZATION (mismo gate que InviteMemberModal). */
   orgOnly?: boolean;
-  /**
-   * Visible también para una organización sin plan. Sólo lo lleva Pagos, que es donde se
-   * contrata: hasta que haya plan, no hay ninguna otra sección que ofrecer.
-   */
-  availableWithoutPlan?: boolean;
 }
 
 /**
@@ -237,8 +233,7 @@ export const NAV_GROUPS: NavGroup[] = [
      * Pagos y Configuración. Antes eran dos grupos sin encabezado, uno por entrada.
      *
      * Cada entrada conserva su permiso: el grupo sólo desaparece si el rol no ve ninguna de las
-     * dos. Sin `orgOnly` (las usan cuentas personales y organizaciones) y sin
-     * `availableWithoutPlan` (una organización sin plan no las ve, como antes).
+     * dos. Las usan tanto cuentas personales como organizaciones.
      */
     key: 'management',
     label: NAV_GROUP_LABELS.management,
@@ -261,7 +256,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.directory.title,
         href: DASHBOARD_PAGES.directory.href,
-        icon: BookUser,
+        icon: UsersRound,
         isActive: (pathname: string) =>
           isRouteWithin(pathname, DASHBOARD_NAVIGATION.directory.href),
         anyPermissions: DASHBOARD_NAVIGATION.directory.anyPermissions,
@@ -271,7 +266,6 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     key: 'payments',
     label: NAV_GROUP_LABELS.payments,
-    availableWithoutPlan: true,
     items: [
       {
         label: DASHBOARD_PAGES.plans.title,
@@ -283,10 +277,17 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.subscriptions.title,
         href: DASHBOARD_PAGES.subscriptions.href,
-        icon: ReceiptText,
+        icon: RotateCw,
         isActive: (pathname) =>
           isRouteWithin(pathname, '/dashboard/subscriptions'),
         anyPermissions: DASHBOARD_NAVIGATION.subscriptions.anyPermissions,
+      },
+      {
+        label: DASHBOARD_PAGES.billing.title,
+        href: DASHBOARD_PAGES.billing.href,
+        icon: ReceiptText,
+        isActive: (pathname) => isRouteWithin(pathname, '/dashboard/billing'),
+        anyPermissions: DASHBOARD_NAVIGATION.billing.anyPermissions,
       },
     ],
   },
@@ -297,7 +298,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.personalInformation.title,
         href: DASHBOARD_PAGES.personalInformation.href,
-        icon: User,
+        icon: UserRound,
         // Su sub-árbol incluye "Identidad y firma", que tiene entrada propia: ahí gana la
         // entrada más específica (ver `resolveActiveNavItemLabel`).
         isActive: (pathname) =>
@@ -316,17 +317,11 @@ export const NAV_GROUPS: NavGroup[] = [
     key: 'organization',
     label: NAV_GROUP_LABELS.organization,
     orgOnly: true,
-    /**
-     * Sin `availableWithoutPlan`: una organización sin plan no ve esta sección. Estuvo visible
-     * —administrar no es usar, y el backend nunca condicionó esos endpoints al plan—, pero la
-     * regla de producto es que hasta contratar no haya más sección que Pagos. Quien crea una
-     * organización administra su equipo en cuanto la activa, no antes.
-     */
     items: [
       {
         label: DASHBOARD_PAGES.organizationInformation.title,
         href: DASHBOARD_PAGES.organizationInformation.href,
-        icon: Building2,
+        icon: Building,
         isActive: (pathname) =>
           isRouteWithin(
             pathname,
@@ -342,7 +337,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/dashboard/documents',
         buildHref: (organizationId) =>
           `/dashboard/organizations/${organizationId}/members`,
-        icon: Users,
+        icon: UserRoundPlus,
         isActive: (pathname) =>
           /^\/dashboard\/organizations\/[^/]+\/members(\/|$)/.test(
             normalizePathname(pathname),
@@ -352,7 +347,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: DASHBOARD_PAGES.roles.title,
         href: DASHBOARD_PAGES.roles.href,
-        icon: KeyRound,
+        icon: Shield,
         isActive: (pathname) =>
           isRouteWithin(pathname, '/dashboard/organization/settings/roles'),
         anyPermissions: DASHBOARD_NAVIGATION.roles.anyPermissions,
@@ -369,12 +364,8 @@ export const NAV_GROUPS: NavGroup[] = [
  * es tuyo?". Un grupo que se queda sin entradas visibles no se pinta — un encabezado solo, sin
  * nada debajo, sólo informa de que existe algo a lo que no se llega.
  *
- * Después siguen los dos filtros que ya había, que no hablan de permisos sino de contexto: los
- * grupos de organización sólo aparecen con una organización activa, y si esa organización todavía
- * no tiene plan queda sólo el marcado `availableWithoutPlan` —Pagos, donde lo contrata—, porque
- * el resto de rutas mandaría de vuelta a Planes. Mientras se consulta el plan
- * (`lockedWithoutPlan` en `false`) se muestra todo, para que el menú no se reacomode con cada
- * cambio de cuenta.
+ * Los grupos de organización sólo aparecen con una organización activa. Si aún no tiene plan,
+ * las entradas siguen visibles y el componente deshabilita todas salvo Planes.
  *
  * Una lista de permisos VACÍA esconde todo lo que exija alguno. Es el estado del cambio de cuenta
  * a medio hacer, y fallar cerrado es justo lo que evita enseñar por un instante el menú de la
@@ -399,7 +390,6 @@ export function visibleNavGroups(
   groups: NavGroup[],
   {
     accountType,
-    lockedWithoutPlan,
     permissions,
   }: {
     accountType: AccountKind | undefined;
@@ -409,7 +399,6 @@ export function visibleNavGroups(
 ): NavGroup[] {
   return groups
     .filter((group) => !group.orgOnly || accountType === 'ORGANIZATION')
-    .filter((group) => !lockedWithoutPlan || group.availableWithoutPlan)
     .map((group) => ({
       ...group,
       items: group.items.filter(
@@ -422,28 +411,12 @@ export function visibleNavGroups(
 }
 
 export default function AppSidebar() {
+  const t = useTranslations();
   const pathname = usePathname();
-  const logoutMutation = useLogout();
-  const { data: currentUser } = useCurrentUser();
   const activeAccount = useAuthStore((state) => state.activeAccount);
+  const billing = useKnownBillingAccess(activeAccount?.id);
   const lockedWithoutPlan = useOrganizationPlanAccess() === 'locked';
   const { authorization } = usePermissions();
-
-  /**
-   * Bug corregido: este componente vive dentro de `<Suspense fallback={null}>` (ver
-   * app/dashboard/layout.tsx, requerido por `useSearchParams()`), mientras que otros componentes
-   * de la misma página (p. ej. CreateDocumentView) también llaman `useCurrentUser()` — comparten
-   * la misma query key ('currentUser') fuera de ese boundary. React puede hidratar ese
-   * sub-árbol suspendido en un momento distinto al del resto de la página: si el otro
-   * componente ya resolvió la query para cuando este boundary hidrata, el primer render del
-   * cliente ve datos ya disponibles mientras el HTML de SSR (congelado antes de que cualquier
-   * fetch pudiera resolver) todavía dice "Cargando..." — mismatch de hidratación. Igual que ya
-   * se hace con `activeAccount` (`skipHydration` + rehidratación manual en `AuthProvider`), se
-   * fuerza el estado de carga en el primer render del cliente y solo se refleja el dato real
-   * después de montar.
-   */
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
 
   const navGroups = visibleNavGroups(NAV_GROUPS, {
     accountType: activeAccount?.accountType,
@@ -459,7 +432,7 @@ export default function AppSidebar() {
   );
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible={/^\/dashboard\/documents\/[^/]+$/.test(pathname) ? "offcanvas" : "icon"}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -468,7 +441,7 @@ export default function AppSidebar() {
               // Con la barra contraída el texto desaparece: el tooltip y el `aria-label` del
               // enlace siguen diciendo "Firmalo".
               tooltip={BRAND_NAME}
-              className="group-data-[collapsible=icon]:justify-center"
+              className="group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center"
               // La marca lleva al inicio del producto: el listado de documentos. Antes apuntaba
               // al alta, cuando crear era una entrada de menú por derecho propio.
               render={
@@ -508,7 +481,7 @@ export default function AppSidebar() {
         {navGroups.map((group) => (
           <SidebarGroup key={group.key}>
             {group.label && (
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarGroupLabel className="uppercase tracking-wider text-[#767d89] dark:text-[#a6afbd]">{t(group.label as never)}</SidebarGroupLabel>
             )}
             <SidebarGroupContent>
               {/* `SidebarMenu` trae `gap-0`: dos entradas seguidas quedaban pegadas, y con una
@@ -517,12 +490,17 @@ export default function AppSidebar() {
                 `gap-1` es el mismo espaciado que usa `SidebarMenuSub` y vale para todos los
                 grupos por igual; contraída, los íconos de `size-8` siguen cabiendo. */}
               <SidebarMenu className="gap-1">
-                {group.items.map((item) => (
+                {group.items.map((item) => {
+                  const blocked = lockedWithoutPlan && item.href !== PLANS_ROUTE;
+                  return (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
-                      isActive={item.label === activeItemLabel}
-                      tooltip={item.label}
-                      render={
+                      className="h-10 rounded-md px-3 text-sm hover:text-sidebar-accent-foreground data-active:text-sidebar-accent-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&>svg]:size-[18px] group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:hidden group-data-[collapsible=icon]:[&>svg]:size-5"
+                      isActive={!blocked && item.label === activeItemLabel}
+                      aria-disabled={blocked || undefined}
+                      title={blocked ? t('navigation.planGuard.lockedSection') : undefined}
+                      tooltip={blocked ? `${t(item.label as never)} — ${t('navigation.planGuard.lockedSection')}` : t(item.label as never)}
+                      render={blocked ? undefined : (
                         <Link
                           href={resolveNavItemHref(
                             item,
@@ -532,56 +510,57 @@ export default function AppSidebar() {
                             item.label === activeItemLabel ? 'page' : undefined
                           }
                         />
-                      }
+                      )}
                     >
                       <item.icon />
-                      <span>{item.label}</span>
+                      <span>{t(item.label as never)}</span>
+                      {blocked && <LockKeyhole aria-hidden className="ml-auto size-4! group-data-[collapsible=icon]:hidden" />}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                ))}
+                  );
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
       </SidebarContent>
 
-      <SidebarFooter>
-        <div className="flex items-center justify-between gap-2 px-2 group-data-[collapsible=icon]:hidden">
-          <ThemeToggle className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" />
-          <AccountSwitcher />
-        </div>
-
-        <Separator className="my-1 group-data-[collapsible=icon]:hidden" />
-
-        <div className="flex flex-col gap-0.5 rounded-md px-2 py-1.5 group-data-[collapsible=icon]:hidden">
-          <p className="break-words text-sm font-medium text-foreground">
-            {mounted && currentUser
-              ? `${currentUser.firstName} ${currentUser.lastName}`
-              : 'Cargando...'}
-          </p>
-          <p className="break-words text-xs text-muted-foreground">
-            {mounted ? (currentUser?.email ?? '—') : '—'}
-          </p>
-        </div>
-
-        <Separator className="my-1 group-data-[collapsible=icon]:hidden" />
-
+      <SidebarFooter className="gap-3 border-t border-sidebar-border pt-4">
+        {billing && (
+          <div className="rounded-md border border-sidebar-border bg-muted/40 p-3 group-data-[collapsible=icon]:hidden">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('navigation.availability.balance')}</p>
+            <div className="mt-2 grid grid-cols-2">
+              <div className="min-w-0 pr-3">
+                <p className="text-lg font-semibold leading-tight tabular-nums">{billing.credits.document.available}</p>
+                <p className="text-xs text-muted-foreground">{t('navigation.availability.documentsLabel')}</p>
+              </div>
+              <div className="min-w-0 border-l border-sidebar-border pl-3">
+                <p className="text-lg font-semibold leading-tight tabular-nums">{billing.credits.biometric.available}</p>
+                <p className="text-xs text-muted-foreground">{t('navigation.availability.biometricLabel')}</p>
+              </div>
+            </div>
+          </div>
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip="Cerrar sesión"
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
+              className="h-10 rounded-md px-3 text-sm text-[#505660] hover:bg-emerald-50 hover:text-emerald-700 dark:text-[#a6afbd] dark:hover:bg-emerald-950 dark:hover:text-emerald-300 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:hidden group-data-[collapsible=icon]:[&>svg]:size-5"
+              tooltip={t('navigation.supportTooltip')}
+              render={
+                <a
+                  href={buildWhatsAppUrl(SUPPORT_WHATSAPP_CONTACT.baseUrl, SUPPORT_WHATSAPP_CONTACT.phoneNumber, SUPPORT_WHATSAPP_CONTACT.message) ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t('navigation.supportTooltip')}
+                />
+              }
             >
-              <LogOut />
-              <span>
-                {logoutMutation.isPending
-                  ? 'Cerrando sesión...'
-                  : 'Cerrar sesión'}
-              </span>
+              <WhatsAppIcon className="text-emerald-600 dark:text-emerald-400" />
+              <span>{t('navigation.support')}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        <SidebarProfile />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

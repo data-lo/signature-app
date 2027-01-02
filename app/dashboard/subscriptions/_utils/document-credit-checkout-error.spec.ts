@@ -1,7 +1,10 @@
+import { translate } from '@/lib/i18n/global-translator';
 import {
-  CHECKOUT_ERROR_FALLBACK,
+  CHECKOUT_ERROR_FALLBACK as CHECKOUT_ERROR_FALLBACK_KEY,
   resolveDocumentCreditCheckoutError,
 } from './document-credit-checkout-error';
+
+const CHECKOUT_ERROR_FALLBACK = translate(CHECKOUT_ERROR_FALLBACK_KEY);
 
 /**
  * Arma un error con la forma de un `AxiosError` que trae respuesta del backend.

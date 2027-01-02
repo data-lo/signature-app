@@ -1,8 +1,11 @@
+import { translate } from '@/lib/i18n/global-translator';
 import {
   buildCreateDocumentSections,
-  MISSING_FILE_MESSAGE,
+  MISSING_FILE_MESSAGE as MISSING_FILE_MESSAGE_KEY,
   type CreateDocumentSectionsParams,
-} from './_section-rules';
+} from './_section-rules';
+
+const MISSING_FILE_MESSAGE = translate(MISSING_FILE_MESSAGE_KEY);
 
 function params(
   overrides: Partial<CreateDocumentSectionsParams> = {},

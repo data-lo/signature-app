@@ -8,9 +8,7 @@ import {
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import type { AccountListEntry } from '@/lib/store/types/auth-store.types';
 import type { BillingAccess } from '@/lib/api/billing';
-import OrganizationPlanGuard, {
-  ORGANIZATION_WITHOUT_PLAN_MESSAGE,
-} from './OrganizationPlanGuard';
+import OrganizationPlanGuard from './OrganizationPlanGuard';
 
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
@@ -135,7 +133,7 @@ describe('OrganizationPlanGuard', () => {
     renderGuard();
 
     expect(
-      screen.getByRole('status', { name: /verificando el plan/i }),
+      screen.getByRole('status', { name: /cargando/i }),
     ).toBeInTheDocument();
     expect(screen.queryByText(PROTECTED_CONTENT)).not.toBeInTheDocument();
   });
@@ -151,18 +149,20 @@ describe('OrganizationPlanGuard', () => {
     expect(screen.queryByText(PROTECTED_CONTENT)).not.toBeInTheDocument();
   });
 
-  it.each(['/dashboard/plans', '/dashboard/subscriptions'])(
-    'deja abrir %s a una organización sin plan, con un aviso',
+  it.each(['/dashboard/plans'])(
+    'deja abrir %s a una organización sin plan y sin aviso',
     async (pathname) => {
       mockPathname = pathname;
       activate(ORG);
 
       renderGuard();
 
+      expect(await screen.findByText(PROTECTED_CONTENT)).toBeInTheDocument();
       expect(
-        await screen.findByText(ORGANIZATION_WITHOUT_PLAN_MESSAGE),
-      ).toBeInTheDocument();
-      expect(screen.getByText(PROTECTED_CONTENT)).toBeInTheDocument();
+        screen.queryByText(
+          'Esta organización todavía no tiene un plan. Contrata uno para habilitar sus documentos, sus firmas y la administración de su equipo.',
+        ),
+      ).not.toBeInTheDocument();
       expect(mockReplace).not.toHaveBeenCalled();
     },
   );
@@ -174,6 +174,7 @@ describe('OrganizationPlanGuard', () => {
    * —y pulsar— lo que se está bloqueando.
    */
   it.each([
+    '/dashboard/subscriptions',
     '/dashboard/organizations/org-1/members',
     '/dashboard/organization/settings/roles',
     '/dashboard/organization/settings/permissions',
@@ -192,19 +193,14 @@ describe('OrganizationPlanGuard', () => {
     },
   );
 
-  /**
-   * Crear una organización nueva no es la sección Organización: se entra desde el selector de
-   * cuentas y no depende del plan de ninguna. Bloquearla dejaría atrapado a quien está parado en
-   * una organización sin plan.
-   */
-  it('deja crear otra organización aunque la activa no tenga plan', async () => {
+  it('redirige la ruta anterior de creación de organización', async () => {
     mockPathname = '/dashboard/organization/create';
     activate(ORG);
 
     renderGuard();
 
-    expect(await screen.findByText(PROTECTED_CONTENT)).toBeInTheDocument();
-    expect(mockReplace).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/dashboard/plans'));
+    expect(screen.queryByText(PROTECTED_CONTENT)).not.toBeInTheDocument();
   });
 
   /** Las organizaciones que ya existían nacieron en Free y no pierden su acceso. */

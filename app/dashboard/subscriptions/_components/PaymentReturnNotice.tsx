@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -46,6 +47,7 @@ const PURCHASE_CANCEL = 'cancel';
  * Sin parámetro no se dibuja nada ni se insiste: quien entra por el menú no acaba de pagar.
  */
 export default function PaymentReturnNotice() {
+  const t = useTranslations('subscriptions.returnNotice');
   const searchParams = useSearchParams();
   const payment = searchParams.get('payment');
   const purchase = searchParams.get('purchase');
@@ -76,10 +78,10 @@ export default function PaymentReturnNotice() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" />
-              Suscripción activa
+              {t('activeTitle')}
             </CardTitle>
             <CardDescription>
-              Tu pago quedó confirmado y tu plan ya está disponible.
+              {t('activeDescription')}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -91,11 +93,10 @@ export default function PaymentReturnNotice() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Loader2 className="size-5 animate-spin text-emerald-600 dark:text-emerald-400" />
-            Pago recibido
+            {t('paymentReceived')}
           </CardTitle>
           <CardDescription>
-            Estamos confirmando tu suscripción. En cuanto el proveedor nos
-            avise, verás el plan activo aquí mismo.
+            {t('confirmingSubscription')}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -116,11 +117,10 @@ export default function PaymentReturnNotice() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" />
-            Pago recibido
+            {t('paymentReceived')}
           </CardTitle>
           <CardDescription>
-            Estamos confirmando tu compra. En cuanto el proveedor nos avise, tus
-            documentos aparecerán en el saldo de aquí abajo.
+            {t('confirmingPurchase')}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -133,11 +133,10 @@ export default function PaymentReturnNotice() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Info className="size-5 text-muted-foreground" />
-            Compra cancelada
+            {t('purchaseCancelledTitle')}
           </CardTitle>
           <CardDescription>
-            La compra fue cancelada y no se realizó ningún cargo. Tus documentos
-            y tu plan siguen igual.
+            {t('purchaseCancelledDescription')}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -150,11 +149,10 @@ export default function PaymentReturnNotice() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Info className="size-5 text-muted-foreground" />
-            Pago cancelado
+            {t('paymentCancelledTitle')}
           </CardTitle>
           <CardDescription>
-            El pago fue cancelado y no se realizó ningún cargo. Puedes
-            intentarlo nuevamente cuando quieras.
+            {t('paymentCancelledDescription')}
           </CardDescription>
         </CardHeader>
       </Card>

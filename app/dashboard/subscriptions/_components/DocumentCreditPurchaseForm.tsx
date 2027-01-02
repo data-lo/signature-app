@@ -1,14 +1,16 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { translate, type Translate } from '@/lib/i18n/global-translator';
+import { useLocale, useTranslations } from 'next-intl';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import { FieldError } from '@/components/ui/field';
 import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { Minus, Plus, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DialogFooter } from '@/components/ui/dialog';
-import { FieldGroup } from '@/components/ui/field';
+import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/form/form';
 import { FormInput } from '@/components/form/form-input';
 import { formatAmount } from '@/lib/format-currency';
@@ -40,50 +42,16 @@ import type {
  * documentsLabel(10); // "10 documentos"
  * ```
  */
-function documentsLabel(documents: number, biometric = false): string {
-  if (biometric)
-    return documents === 1
-      ? '1 firma biométrica'
-      : `${documents} firmas biométricas`;
-  return documents === 1 ? '1 documento' : `${documents} documentos`;
-}
-
-/**
- * Pinta la oferta que se va a comprar: nombre, créditos por unidad y precio unitario.
- *
- * @param props.offer - Oferta del catálogo local.
- * @param props.creditType - Tipo de crédito, para rotular documentos o firmas biométricas.
- * @returns El resumen de la oferta.
- *
- * @example
- * ```tsx
- * <OfferSummary offer={offer} creditType="document" />
- * ```
- */
-function OfferSummary({
-  offer,
-  creditType,
-}: {
-  offer: CreditOffer;
-  creditType: CreditType;
-}) {
-  return (
-    <div
-      aria-label="Paquete a comprar"
-      className="flex w-full items-baseline justify-between gap-3 rounded-lg border border-primary bg-primary/5 p-3"
-    >
-      <span className="flex flex-col">
-        <span className="text-sm font-medium text-foreground">
-          {offer.name}
-        </span>
-        <span className="text-sm text-muted-foreground">
-          {documentsLabel(offer.quantity, creditType === 'biometric')}
-        </span>
-      </span>
-      <span className="font-heading text-lg font-medium text-foreground">
-        {formatAmount(offer.amount, offer.currency)}
-      </span>
-    </div>
+function documentsLabel(
+  documents: number,
+  biometric = false,
+  t: Translate = translate,
+): string {
+  return t(
+    biometric
+      ? 'subscriptions.purchaseForm.biometricCount'
+      : 'subscriptions.purchaseForm.documentCount',
+    { count: documents },
   );
 }
 
@@ -118,10 +86,15 @@ function OfferSummary({
 export default function DocumentCreditPurchaseForm({
   offer,
   creditType = 'document',
+  available,
 }: {
   offer: CreditOffer;
   creditType?: CreditType;
+  available?: number;
 }) {
+  const t = useTranslations('subscriptions.purchaseForm');
+  const tr = useTranslate();
+  const locale = useLocale();
   const checkout = useCreateDocumentCreditCheckout();
   /** Mismas reglas para los dos tipos; cambian los mensajes (documentos o firmas biométricas). */
   const purchaseSchema = useMemo(
@@ -133,6 +106,7 @@ export default function DocumentCreditPurchaseForm({
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<
     DocumentCreditPurchaseFormInput,
@@ -149,7 +123,6 @@ export default function DocumentCreditPurchaseForm({
   });
 
   const values = useWatch({ control });
-  const selectedOffer = offer;
   const parsedQuantity = purchaseSchema.shape.quantity.safeParse(
     values.quantity,
   );
@@ -207,61 +180,30 @@ export default function DocumentCreditPurchaseForm({
       onSubmit={handleSubmit(submitPurchase)}
       className="flex flex-col gap-4"
     >
-      <div className="flex flex-col gap-2">
-        <OfferSummary offer={offer} creditType={creditType} />
-        {errors.catalogPriceId ? (
-          <FieldError>{errors.catalogPriceId.message}</FieldError>
-        ) : null}
+      {errors.catalogPriceId && <FieldError omitFinalPeriod>{errors.catalogPriceId.message}</FieldError>}
+      <div className="space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <label htmlFor="document-credit-quantity" className="font-semibold">{t('quantity')}</label>
+          <span className="font-semibold text-primary">{formatAmount(offer.amount / offer.quantity, offer.currency, locale)} {t(creditType === 'biometric' ? 'perBiometric' : 'perDocument')}</span>
+        </div>
+        {offer.quantity > 1 && <p className="text-sm text-muted-foreground">{offer.name} · {documentsLabel(offer.quantity, creditType === 'biometric', tr)}</p>}
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="flex items-center rounded-md border bg-muted/30">
+            <Button iconOnly type="button" variant="ghost" aria-label={t('decrease')} disabled={isBusy || quantity === null || quantity <= 1} onClick={() => setValue('quantity', Math.max(1, (quantity ?? 1) - 1), { shouldValidate: true })}><Minus /></Button>
+            <FormInput control={control} name="quantity" id="document-credit-quantity" aria-label={t('quantity')} type="number" inputMode="numeric" min={1} max={MAX_DOCUMENT_CREDITS_PER_PURCHASE} step={1} required showRequiredIndicator={false} disabled={isBusy} containerClassName="w-20" className="rounded-none border-y-0 text-center font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
+            <Button iconOnly type="button" variant="ghost" aria-label={t('increase')} disabled={isBusy || quantity === null || quantity >= MAX_DOCUMENT_CREDITS_PER_PURCHASE} onClick={() => setValue('quantity', Math.min(MAX_DOCUMENT_CREDITS_PER_PURCHASE, (quantity ?? 1) + 1), { shouldValidate: true })}><Plus /></Button>
+          </div>
+          <div className="flex flex-wrap gap-2">{[5, 10, 25, 50].map((value) => <Button key={value} type="button" variant={quantity === value ? 'soft' : 'secondary'} disabled={isBusy} aria-pressed={quantity === value} onClick={() => setValue('quantity', value, { shouldValidate: true })}>{value}</Button>)}</div>
+        </div>
+        <p className="text-sm text-muted-foreground">{t('quantityDescription', { max: MAX_DOCUMENT_CREDITS_PER_PURCHASE })}</p>
       </div>
-
-      <FieldGroup>
-        <FormInput
-          control={control}
-          name="quantity"
-          id="document-credit-quantity"
-          label="Cantidad"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={MAX_DOCUMENT_CREDITS_PER_PURCHASE}
-          step={1}
-          required
-          disabled={isBusy}
-          description={`Puedes comprar de 1 a ${MAX_DOCUMENT_CREDITS_PER_PURCHASE} a la vez.`}
-        />
-      </FieldGroup>
-
-      {selectedOffer ? (
-        <dl
-          aria-label="Resumen de la compra"
-          className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 rounded-lg bg-muted/50 p-3 text-sm"
-        >
-          <dt className="text-muted-foreground">Precio unitario</dt>
-          <dd className="text-right text-foreground">
-            {formatAmount(selectedOffer.amount, selectedOffer.currency)}
-          </dd>
-          <dt className="text-muted-foreground">Cantidad</dt>
-          <dd className="text-right text-foreground">{quantity ?? '—'}</dd>
-          <dt className="text-muted-foreground">Recibirás</dt>
-          <dd className="text-right text-foreground">
-            {quantity === null
-              ? '—'
-              : documentsLabel(
-                  selectedOffer.quantity * quantity,
-                  creditType === 'biometric',
-                )}
-          </dd>
-          <dt className="font-medium text-foreground">Total</dt>
-          <dd className="text-right font-heading text-lg font-medium text-foreground">
-            {quantity === null
-              ? '—'
-              : formatAmount(
-                  selectedOffer.amount * quantity,
-                  selectedOffer.currency,
-                )}
-          </dd>
-        </dl>
-      ) : null}
+      <dl aria-label={t('summaryLabel')} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-4 rounded-lg border bg-muted/40 p-5 text-sm">
+        <dt className="text-muted-foreground">{quantity === null ? '—' : t('calculation', { count: offer.quantity === 1 ? documentsLabel(quantity, creditType === 'biometric', tr) : String(quantity), price: formatAmount(offer.amount, offer.currency, locale) })}</dt>
+        <dd className="text-right font-medium">{quantity === null ? '—' : formatAmount(offer.amount * quantity, offer.currency, locale)}</dd>
+        {offer.quantity > 1 && <><dt className="text-muted-foreground">{t('youReceive')}</dt><dd className="text-right">{quantity === null ? '—' : documentsLabel(offer.quantity * quantity, creditType === 'biometric', tr)}</dd></>}
+        {available !== undefined && <><dt className="text-muted-foreground">{t('balanceAfter')}</dt><dd className="flex items-center justify-end gap-2 text-muted-foreground">{available}<ArrowRight className="size-4" /><strong className="text-primary">{quantity === null ? '—' : available + offer.quantity * quantity}</strong></dd></>}
+        <dt className="border-t pt-4 font-semibold">{t('total')}</dt><dd className="border-t pt-4 text-right text-xl font-semibold">{quantity === null ? '—' : formatAmount(offer.amount * quantity, offer.currency, locale)}</dd>
+      </dl>
 
       {/**
        * El error de la compra se dibuja AQUÍ y no en un error boundary: quien está comprando tiene
@@ -273,15 +215,11 @@ export default function DocumentCreditPurchaseForm({
       ) : null}
 
       <DialogFooter>
-        <Button type="submit" variant="brand" disabled={!canSubmit}>
-          {isBusy ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              Redirigiendo a Stripe...
-            </>
-          ) : (
-            'Continuar al pago'
-          )}
+        <DialogClose disabled={isBusy} render={<Button variant="ghost" />}>
+          {tr('common.actions.cancel')}
+        </DialogClose>
+        <Button isLoading={isBusy} loadingText={t('redirecting')} type="submit" disabled={!canSubmit}>
+          {t('continueToPayment')}
         </Button>
       </DialogFooter>
     </Form>

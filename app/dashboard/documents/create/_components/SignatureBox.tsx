@@ -1,10 +1,14 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+import { useTranslations } from 'next-intl';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SignatureDragPayload } from './resolveSignatureDrop';
+import SignatureBoxLabel from './SignatureBoxLabel';
+import type { CSSProperties } from 'react';
 
 interface SignatureBoxProps {
   /** id de la firma (React key) — distinto del id de dnd-kit, que se arma a partir de este. */
@@ -14,11 +18,14 @@ interface SignatureBoxProps {
   yRatio: number;
   widthRatio: number;
   heightRatio: number;
-  /** Nombre del firmante — se pinta en MAYÚSCULAS centrado (Escenario 1 de la historia). */
   label: string;
+  signerNumber: number;
+  signatureNumber: number;
   colorClassName: string;
+  colorStyle?: CSSProperties;
   isRejected: boolean;
   onDelete: () => void;
+  editable?: boolean;
 }
 
 /**
@@ -35,14 +42,20 @@ export default function SignatureBox({
   widthRatio,
   heightRatio,
   label,
+  signerNumber,
+  signatureNumber,
   colorClassName,
+  colorStyle,
   isRejected,
   onDelete,
+  editable = true,
 }: SignatureBoxProps) {
+  const t = useTranslations('documentCreate');
   const dndId = `box-${collaboratorIndex}-${id}`;
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: dndId,
+      disabled: !editable,
       data: {
         type: 'box',
         collaboratorIndex,
@@ -53,9 +66,11 @@ export default function SignatureBox({
   return (
     <div
       ref={setNodeRef}
-      {...listeners}
-      {...attributes}
+      {...(editable ? listeners : undefined)}
+      {...(editable ? attributes : undefined)}
       style={{
+        ...colorStyle,
+        ...(isRejected ? { borderColor: 'var(--destructive)' } : {}),
         left: `${xRatio * 100}%`,
         top: `${yRatio * 100}%`,
         width: `${widthRatio * 100}%`,
@@ -74,22 +89,26 @@ export default function SignatureBox({
         // caja ya colocada requieren que el evento de puntero aterrice en este nodo, y el
         // `.textLayer` lo interceptaba primero. z-10 lo deja por encima tanto del textLayer (2)
         // como del annotationLayer (3, ver AnnotationLayer.css).
-        'absolute z-10 flex touch-none cursor-grab items-center justify-center rounded border-2 bg-white/90 text-center text-[10px] leading-tight font-semibold text-foreground select-none',
+        '@container/signature-box absolute z-10 flex items-center overflow-hidden rounded-[10px] border-2 select-none',
+        editable && 'touch-none cursor-grab',
         colorClassName,
         isDragging && 'opacity-0',
         isRejected && 'animate-signature-reject border-destructive',
       )}
     >
-      <span className="truncate px-1">{label}</span>
-      <button
+      <SignatureBoxLabel signerNumber={signerNumber} label={label} detail={t('placement.placedBox', { number: signatureNumber })} hasRemoveButton={editable} />
+      {editable && <Button
+        iconOnly
+        variant="danger-ghost"
+        size="sm"
         type="button"
-        aria-label="Eliminar firma"
-        className="absolute -top-2 -right-2 flex size-4 items-center justify-center rounded-full bg-destructive text-white"
+        aria-label={t('placement.removeSignature')}
+        className="absolute top-1/2 right-0 -translate-y-1/2"
         onPointerDown={(event) => event.stopPropagation()}
         onClick={onDelete}
       >
-        <X className="size-3" />
-      </button>
+        <X aria-hidden />
+      </Button>}
     </div>
   );
 }

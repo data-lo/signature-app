@@ -49,7 +49,7 @@ describe('ShareDocumentLinkAction', () => {
 
   it('conserva la etiqueta de enlace público después de copiar', () => {
     renderAction({ status: 'copied', publicLink: true });
-    expect(screen.getByRole('button', { name: 'Copiar enlace público' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Compartir' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Enlace copiado' })).not.toBeInTheDocument();
   });
 

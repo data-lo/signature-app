@@ -1,3 +1,4 @@
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
 import { isAxiosError } from 'axios';
 
 /**
@@ -89,40 +90,38 @@ interface PaymentsErrorPresentation {
   canRetry: boolean;
 }
 
-const PRESENTATION: Record<PaymentsErrorKind, PaymentsErrorPresentation> = {
+const PRESENTATION: Record<
+  PaymentsErrorKind,
+  { title: MessageKey; description: MessageKey; canRetry: boolean }
+> = {
   unauthorized: {
-    title: 'Tu sesión expiró',
-    description: 'Vuelve a iniciar sesión para ver los planes disponibles.',
+    title: 'plans.errors.unauthorized.title',
+    description: 'plans.errors.unauthorized.description',
     canRetry: false,
   },
   'not-found': {
-    title: 'La sección de pagos no está disponible',
-    description:
-      'Este servidor no expone el catálogo de servicios. Si acabas de cambiar de entorno, avísale al equipo: no es algo que puedas resolver desde aquí.',
+    title: 'plans.errors.notFound.title',
+    description: 'plans.errors.notFound.description',
     canRetry: false,
   },
   misconfigured: {
-    title: 'El servicio de pagos no está configurado',
-    description:
-      'El servidor no pudo comunicarse con el proveedor de pagos por un problema de configuración. Reintentar no va a ayudar; avísale al equipo de soporte.',
+    title: 'plans.errors.misconfigured.title',
+    description: 'plans.errors.misconfigured.description',
     canRetry: false,
   },
   unavailable: {
-    title: 'El proveedor de pagos no responde',
-    description:
-      'Es un problema temporal del proveedor. No se realizó ningún cargo: espera unos minutos y vuelve a intentarlo.',
+    title: 'plans.errors.unavailable.title',
+    description: 'plans.errors.unavailable.description',
     canRetry: true,
   },
   network: {
-    title: 'No pudimos conectarnos',
-    description:
-      'No se pudo alcanzar el servidor. Revisa tu conexión y vuelve a intentarlo.',
+    title: 'plans.errors.network.title',
+    description: 'plans.errors.network.description',
     canRetry: true,
   },
   unknown: {
-    title: 'No pudimos cargar los planes',
-    description:
-      'Hubo un problema al comunicarnos con el servicio de pagos. No se realizó ningún cargo.',
+    title: 'plans.errors.unknown.title',
+    description: 'plans.errors.unknown.description',
     canRetry: true,
   },
 };
@@ -133,13 +132,27 @@ const PRESENTATION: Record<PaymentsErrorKind, PaymentsErrorPresentation> = {
  * Acepta un `Error` cualquiera —es lo que recibe un error boundary— y cae al mensaje genérico si
  * no es uno nuestro: un fallo de render inesperado no debe acabar diciéndole al usuario que el
  * proveedor de pagos está caído.
+ *
+ * @param error - Error que llegó al boundary.
+ * @param t - Traductor; por omisión, el global.
+ * @returns Título y descripción traducidos, si conviene ofrecer reintento y el estado HTTP.
+ * @throws Nunca lanza.
+ *
+ * @example
+ * ```ts
+ * describePaymentsError(new Error('boom')).title; // 'No pudimos cargar los planes'
+ * ```
  */
-export function describePaymentsError(error: unknown): PaymentsErrorPresentation & {
+export function describePaymentsError(
+  error: unknown,
+  t: Translate = translate,
+): PaymentsErrorPresentation & {
   status: number | null;
 } {
   const kind =
     error instanceof PaymentsError ? error.kind : ('unknown' as const);
   const status = error instanceof PaymentsError ? error.status : null;
 
-  return { ...PRESENTATION[kind], status };
+  const { title, description, canRetry } = PRESENTATION[kind];
+  return { title: t(title), description: t(description), canRetry, status };
 }

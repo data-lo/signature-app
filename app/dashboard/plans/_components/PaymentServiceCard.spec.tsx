@@ -107,10 +107,19 @@ describe('PaymentServiceCard — beneficios', () => {
 });
 
 describe('PaymentServiceCard — estructura', () => {
+  it('destaca el plan Empresa y conserva el color secundario para los demás planes', () => {
+    const { unmount } = renderCard(PLAN);
+    expect(screen.getByRole('button', { name: 'Suscribirme' })).toHaveAttribute('data-variant', 'soft');
+    unmount();
+    renderCard({ ...PLAN, name: 'Plan Empresa', planType: 'empresa' });
+    expect(screen.getByText('Recomendado')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Suscribirme' })).toHaveAttribute('data-variant', 'primary');
+    expect(screen.getByTestId('payment-service-card')).toHaveClass('border-primary');
+  });
+
   it('muestra periodicidad, nombre, descripción breve y precio', () => {
     renderCard(PLAN);
 
-    expect(screen.getByText('Plan mensual')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 2, name: 'Plan Plus' }),
     ).toBeInTheDocument();
@@ -150,7 +159,7 @@ describe('PaymentServiceCard — estructura', () => {
       );
       expect(
         within(footer as HTMLElement).getByRole('button', {
-          name: 'Comprar plan',
+          name: 'Suscribirme',
         }),
       ).toBeInTheDocument();
     },
@@ -177,7 +186,7 @@ describe('PaymentServiceCard — estructura', () => {
     renderCard(PLAN, { onBuy });
 
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Comprar plan' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Suscribirme' })).toHaveFocus();
     await user.keyboard('{Enter}');
 
     expect(onBuy).toHaveBeenCalledWith('price_plus');

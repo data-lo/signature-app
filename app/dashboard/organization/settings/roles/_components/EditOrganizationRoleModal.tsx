@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,6 +23,7 @@ import {
   type SaveOrganizationRoleFormValues,
 } from '../_schemas';
 import PermissionCheckboxList from './PermissionCheckboxList';
+import { ROLE_DIALOG_CLASSES } from './role-dialog-layout';
 
 interface EditOrganizationRoleModalProps {
   role: OrganizationRole | null;
@@ -40,6 +42,8 @@ export default function EditOrganizationRoleModal({
   onConfirm,
   confirming,
 }: EditOrganizationRoleModalProps) {
+  const t = useTranslations('organization.roles');
+  const tc = useTranslations('common.actions');
   const open = role !== null;
 
   const {
@@ -70,50 +74,52 @@ export default function EditOrganizationRoleModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Editar rol</DialogTitle>
+      <DialogContent className={ROLE_DIALOG_CLASSES.content}>
+        <DialogHeader className={ROLE_DIALOG_CLASSES.header}>
+          <DialogTitle>{t('editTitle')}</DialogTitle>
           <DialogDescription>
-            Cambia el nombre o los permisos de {role?.name}.
+            {t('editDescription', { name: role?.name ?? '' })}
           </DialogDescription>
         </DialogHeader>
 
-        <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <FieldGroup>
-            <TextField
-              id="edit-role-name"
-              label="Nombre"
-              error={errors.name}
-              {...register('name')}
-            />
-
-            <Field>
-              <FieldLabel>Permisos</FieldLabel>
-              <Controller
-                control={control}
-                name="permissionKeys"
-                render={({ field }) => (
-                  <PermissionCheckboxList
-                    availablePermissions={availablePermissions}
-                    selectedKeys={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
+        <Form onSubmit={handleSubmit(onSubmit)} className={ROLE_DIALOG_CLASSES.form}>
+          <div data-slot="role-dialog-body" className={ROLE_DIALOG_CLASSES.body}>
+            <FieldGroup>
+              <TextField
+                id="edit-role-name"
+                label={t('name')}
+                error={errors.name}
+                {...register('name')}
               />
-            </Field>
-          </FieldGroup>
 
-          <DialogFooter>
+              <Field>
+                <FieldLabel>{t('permissions')}</FieldLabel>
+                <Controller
+                  control={control}
+                  name="permissionKeys"
+                  render={({ field }) => (
+                    <PermissionCheckboxList
+                      availablePermissions={availablePermissions}
+                      selectedKeys={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+              </Field>
+            </FieldGroup>
+          </div>
+
+          <DialogFooter className={ROLE_DIALOG_CLASSES.footer}>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => onOpenChange(false)}
               disabled={confirming}
             >
-              Cancelar
+              {tc('cancel')}
             </Button>
-            <Button type="submit" disabled={!isValid || confirming}>
-              {confirming ? 'Guardando...' : 'Guardar'}
+            <Button isLoading={confirming} fitLabel loadingText={tc('saving')} type="submit" disabled={!isValid}>
+              {tc('save')}
             </Button>
           </DialogFooter>
         </Form>

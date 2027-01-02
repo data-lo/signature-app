@@ -1,11 +1,15 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import MembersTable, {
-  EMPTY_MEMBERS_MESSAGE,
+  EMPTY_MEMBERS_MESSAGE as EMPTY_MEMBERS_MESSAGE_KEY,
   MEMBER_SECONDARY_COLUMN_CLASS,
 } from './MembersTable';
 import type { OrganizationMember } from '@/lib/api/organization-members';
 import type { RolePermission } from '@/lib/api/roles';
+
+
+const EMPTY_MEMBERS_MESSAGE = translate(EMPTY_MEMBERS_MESSAGE_KEY);
 
 const CATALOG_PERMISSIONS: RolePermission[] = [
   {
@@ -74,7 +78,7 @@ describe('MembersTable', () => {
     // El rol viaja como ADMIN y se muestra traducido (ver `formatRoleName`).
     expect(screen.getByText('ADMINISTRADOR')).toBeInTheDocument();
     expect(screen.queryByText('ADMIN')).not.toBeInTheDocument();
-    expect(screen.getByText('25/10/2023')).toBeInTheDocument();
+    expect(screen.getByText('25 oct 2023')).toBeInTheDocument();
   });
 
   it('muestra el estado de cada membresía', () => {
@@ -133,7 +137,7 @@ describe('MembersTable', () => {
     expect(screen.queryAllByRole('menuitem')).toHaveLength(0);
   });
 
-  it('al elegir "Editar Rol" llama a onEditRole con el miembro de esa fila', async () => {
+  it('al elegir "Editar" llama a onEditRole con el miembro de esa fila', async () => {
     const user = userEvent.setup();
     const onEditRole = jest.fn();
     render(
@@ -144,7 +148,7 @@ describe('MembersTable', () => {
       screen.getByRole('button', { name: 'Acciones de admin@empresa.com' }),
     );
     await user.click(
-      await screen.findByRole('menuitem', { name: /editar rol/i }),
+      await screen.findByRole('menuitem', { name: /editar/i }),
     );
 
     expect(onEditRole).toHaveBeenCalledWith(MEMBERS[0]);
@@ -165,7 +169,7 @@ describe('MembersTable', () => {
     );
 
     expect(
-      await screen.findByRole('menuitem', { name: /editar rol/i }),
+      await screen.findByRole('menuitem', { name: /editar/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('menuitem', { name: /desactivar/i }),
@@ -249,10 +253,10 @@ describe('MembersTable', () => {
       expect(onRemove).not.toHaveBeenCalled();
     });
 
-    it('deshabilita "Editar Rol" y explica por qué', async () => {
+    it('deshabilita "Editar" y explica por qué', async () => {
       const { user, onEditRole } = await openOwnerMenu();
 
-      const item = await screen.findByRole('menuitem', { name: /editar rol/i });
+      const item = await screen.findByRole('menuitem', { name: /editar/i });
       expect(item).toHaveAttribute('data-disabled');
       expect(item).toHaveTextContent(
         'El rol del propietario (Owner) no se puede cambiar.',
@@ -295,8 +299,8 @@ describe('MembersTable — estructura de Documentos', () => {
 
     expect(
       container.querySelector('[data-slot="members-table-card"]'),
-    ).toHaveClass('bg-card', 'border', 'rounded-xl');
-    expect(container.querySelector('thead')).toHaveClass('bg-muted/60');
+    ).toHaveClass('bg-card', 'border', 'rounded-[20px]');
+    expect(container.querySelector('thead')).toHaveClass('bg-[#fafafa]', 'dark:bg-muted');
   });
 
   it('con canManage pinta las columnas en orden y "Acciones" al final', () => {
@@ -372,7 +376,7 @@ describe('MembersTable — estructura de Documentos', () => {
       );
       expect(details).toHaveClass('md:hidden');
       expect(details).toHaveTextContent('RFC: XAXX010101000');
-      expect(details).toHaveTextContent('Ingreso: 25/10/2023');
+      expect(details).toHaveTextContent('Ingreso: 25 oct 2023');
     });
 
     it('la columna de acciones sigue visible en móvil', () => {

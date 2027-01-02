@@ -9,8 +9,7 @@ import {
 } from './signature-geometry';
 
 /**
- * Los ratios del cuadro sobre la hoja de referencia (A4 vertical). Son los que las funciones usan
- * por defecto, y valen exactamente los 0.2 x 0.08 que antes eran constantes.
+ * Ratios del cuadro sobre la hoja A4 vertical que se usan por defecto.
  */
 const REFERENCE = signatureBoxRatios(null);
 
@@ -172,12 +171,11 @@ describe('signatureBoxRatios', () => {
   const A4_PORTRAIT = { width: 595.28, height: 841.89 };
   const A4_LANDSCAPE = { width: 841.89, height: 595.28 };
 
-  /** El caso dominante tiene que quedar donde estaba: los ratios de referencia son 0.2 x 0.08. */
-  it('en A4 vertical devuelve los ratios fijos de siempre', () => {
+  it('en A4 vertical conserva el tamaño horizontal de 160 por 46.5 puntos', () => {
     const { widthRatio, heightRatio } = signatureBoxRatios(A4_PORTRAIT);
 
-    expect(widthRatio).toBeCloseTo(0.2, 6);
-    expect(heightRatio).toBeCloseTo(0.08, 6);
+    expect(widthRatio * A4_PORTRAIT.width).toBeCloseTo(160, 6);
+    expect(heightRatio * A4_PORTRAIT.height).toBeCloseTo(46.5, 6);
   });
 
   /** El arreglo: mismo tamaño físico, luego misma forma, en las dos orientaciones. */
@@ -225,6 +223,7 @@ describe('signatureBoxRatios', () => {
 
     expect(widthRatio).toBeLessThanOrEqual(0.9);
     expect(heightRatio).toBeLessThanOrEqual(0.9);
+    expect((widthRatio * 80) / (heightRatio * 40)).toBeCloseTo(160 / 46.5, 6);
   });
 
   /** Mientras el visor no reportó la hoja, se usa la referencia: lo que el cuadro medía antes. */

@@ -1,5 +1,7 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -73,6 +75,7 @@ export default function MembersManager({
   const { can } = usePermissions();
   const canManage = can('MEMBER.INVITE');
 
+  const t = useTranslations('members');
   const [editingMember, setEditingMember] = useState<OrganizationMember | null>(
     null,
   );
@@ -86,7 +89,7 @@ export default function MembersManager({
    */
   function requestRemove(member: OrganizationMember) {
     if (isOwnerMember(member)) {
-      toast.error(OWNER_CANNOT_BE_DEACTIVATED_MESSAGE);
+      toast.error(translate(OWNER_CANNOT_BE_DEACTIVATED_MESSAGE));
       return;
     }
     setRemovingMember(member);
@@ -95,7 +98,7 @@ export default function MembersManager({
   /** Igual que `requestRemove`, para el cambio de rol. */
   function requestEditRole(member: OrganizationMember) {
     if (isOwnerMember(member)) {
-      toast.error(OWNER_ROLE_CANNOT_CHANGE_MESSAGE);
+      toast.error(translate(OWNER_ROLE_CANNOT_CHANGE_MESSAGE));
       return;
     }
     setEditingMember(member);
@@ -144,7 +147,7 @@ export default function MembersManager({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {/*
         Un solo camino de alta: "Invitar miembro". Tenga o no cuenta la persona, recibe un enlace
         y se une identificándose con su RFC en `/join`. El alta directa ("Agregar miembro") se
@@ -152,11 +155,10 @@ export default function MembersManager({
         quedaba fuera.
       */}
       <PageHeader
+        eyebrow={DASHBOARD_PAGES.members.eyebrow}
         title={DASHBOARD_PAGES.members.title}
         description={DASHBOARD_PAGES.members.description}
-        actions={
-          canManage && <InviteMemberModal organizationId={organizationId} />
-        }
+        actions={canManage && <InviteMemberModal organizationId={organizationId} />}
       />
 
       <MembersTable
@@ -178,7 +180,7 @@ export default function MembersManager({
                 organizationId,
                 roleId,
               ),
-            'Rol actualizado correctamente',
+            t('toasts.roleUpdated'),
             () => setEditingMember(null),
           )
         }
@@ -191,7 +193,7 @@ export default function MembersManager({
         onConfirm={(accountId) =>
           runMutation(
             () => removeOrganizationMemberAction(accountId, organizationId),
-            'Miembro desactivado correctamente',
+            t('toasts.removed'),
             () => setRemovingMember(null),
           )
         }

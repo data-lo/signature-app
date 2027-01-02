@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { renderWithProviders, screen, waitFor } from '@/test-utils';
@@ -15,8 +16,10 @@ import {
   getGuestSigningDocumentRequest,
 } from '../../biometric-signature/_requests';
 import PublicInvitationEntry, {
-  ACCOUNT_MISMATCH_MESSAGE,
-} from './PublicInvitationEntry';
+  ACCOUNT_MISMATCH_MESSAGE as ACCOUNT_MISMATCH_MESSAGE_KEY,
+} from './PublicInvitationEntry';
+
+const ACCOUNT_MISMATCH_MESSAGE = translate(ACCOUNT_MISMATCH_MESSAGE_KEY);
 
 jest.mock('../_requests');
 jest.mock('../../biometric-signature/_requests');

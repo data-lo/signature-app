@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 
@@ -30,8 +33,7 @@ import DirectoryContactFormDialog from './DirectoryContactFormDialog';
 import DeleteDirectoryContactDialog from './DeleteDirectoryContactDialog';
 
 /** Texto del error de carga. Dice qué hacer, no qué falló por dentro. */
-export const DIRECTORY_LOAD_ERROR_MESSAGE =
-  'No pudimos cargar el directorio. Vuelve a intentarlo en un momento.';
+export const DIRECTORY_LOAD_ERROR_MESSAGE: MessageKey = 'directory.view.loadError';
 
 /**
  * Estado del modal de alta/edición. `contact` es el que se edita (`null` = alta) y se conserva al
@@ -59,7 +61,7 @@ interface FormDialogState {
  *
  * - `DIRECTORY.READ` muestra la tabla (la página ya lo exige para entrar).
  * - `DIRECTORY.CREATE` muestra "Crear contacto".
- * - `DIRECTORY.UPDATE` / `DIRECTORY.DELETE` muestran "Actualizar" / "Eliminar" en cada fila.
+ * - `DIRECTORY.UPDATE` / `DIRECTORY.DELETE` muestran "Editar" / "Eliminar" en cada fila.
  *
  * Los errores de las mutaciones se avisan con toast desde sus hooks y el modal queda abierto
  * para corregir (p. ej. un correo ya registrado); el de la consulta se pinta dentro de la tabla.
@@ -72,6 +74,8 @@ interface FormDialogState {
  * ```
  */
 export default function DirectoryView() {
+  const t = useTranslations('directory.view');
+  const tr = useTranslate();
   const activeAccount = useAuthStore((state) => state.activeAccount);
   const accountId = activeAccount?.id ?? null;
   const { can } = usePermissions();
@@ -149,7 +153,7 @@ export default function DirectoryView() {
       <div className="flex flex-col gap-4">
         <PageHeader {...DASHBOARD_PAGES.directory} />
         <p className="text-sm text-muted-foreground">
-          No tienes permisos para ver el directorio de esta cuenta.
+          {t('forbidden')}
         </p>
       </div>
     );
@@ -186,38 +190,24 @@ export default function DirectoryView() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <PageHeader
-        className="mb-5 gap-5 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
+        eyebrow={DASHBOARD_PAGES.directory.eyebrow}
         title={DASHBOARD_PAGES.directory.title}
         description={DASHBOARD_PAGES.directory.description}
-        actions={
-          canCreate && (
-            <Button
-              className="h-12 rounded-lg px-5 text-base font-semibold"
-              onClick={() => setFormDialog({ open: true, contact: null })}
-            >
-              <Plus className="size-4" />
-              Crear contacto
-            </Button>
-          )
-        }
+        actions={canCreate && <Button onClick={() => setFormDialog({ open: true, contact: null })}><Plus />{t('create')}</Button>}
       />
 
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          className="h-12 rounded-lg bg-card pl-11 text-base"
-          type="search"
-          aria-label="Buscar contactos por nombre o correo"
-          placeholder="Buscar por nombre o correo"
-          maxLength={MAX_DIRECTORY_SEARCH_LENGTH}
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-        />
-      </div>
-
       <DirectoryContactsTable
+        toolbar={<>
+          <div className="relative min-w-0 flex-1 basis-full sm:max-w-[34rem] sm:basis-0 sm:mr-auto">
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-gray-400" />
+            <Input className="h-11 rounded-[14px] bg-card pl-11 text-base" type="search"
+              aria-label={t('searchLabel')} placeholder={t('searchPlaceholder')}
+              maxLength={MAX_DIRECTORY_SEARCH_LENGTH} value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)} />
+          </div>
+        </>}
         contacts={
           isShowingPreviousPage || isPageOutOfRange
             ? []
@@ -242,7 +232,7 @@ export default function DirectoryView() {
           contactsQuery.isPending || isShowingPreviousPage || isPageOutOfRange
         }
         errorMessage={
-          contactsQuery.isError ? DIRECTORY_LOAD_ERROR_MESSAGE : undefined
+          contactsQuery.isError ? tr(DIRECTORY_LOAD_ERROR_MESSAGE) : undefined
         }
       />
 

@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n/global-translator';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -16,10 +17,13 @@ import { billingAccessQueryKey } from '@/lib/hooks/useBillingAccess';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 
 import {
-  ORGANIZATION_CREATED_MESSAGE,
-  ORGANIZATION_NOT_ACTIVATED_MESSAGE,
+  ORGANIZATION_CREATED_MESSAGE as ORGANIZATION_CREATED_MESSAGE_KEY,
+  ORGANIZATION_NOT_ACTIVATED_MESSAGE as ORGANIZATION_NOT_ACTIVATED_MESSAGE_KEY,
   useCreateOrganization,
 } from './useCreateOrganization';
+
+const ORGANIZATION_CREATED_MESSAGE = translate(ORGANIZATION_CREATED_MESSAGE_KEY);
+const ORGANIZATION_NOT_ACTIVATED_MESSAGE = translate(ORGANIZATION_NOT_ACTIVATED_MESSAGE_KEY);
 
 const mockPush = jest.fn();
 const mockRefresh = jest.fn();

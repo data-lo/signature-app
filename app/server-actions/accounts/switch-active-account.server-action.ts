@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { getTranslations } from 'next-intl/server';
 
 import {
   clearActiveAccountCookie,
@@ -73,13 +74,13 @@ export async function switchActiveAccountAction(
 
       return {
         ok: false,
-        message: 'Ya no tienes acceso a esa cuenta. Elige otra para continuar.',
+        message: (await getTranslations('navigation.accountSwitcher.errors'))('accessRevoked'),
       };
     }
 
     return {
       ok: false,
-      message: 'No se pudo cambiar de cuenta. Intenta de nuevo.',
+      message: (await getTranslations('navigation.accountSwitcher.errors'))('switchFailed'),
     };
   }
 

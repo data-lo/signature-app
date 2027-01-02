@@ -24,27 +24,3 @@ export function shouldShowBiometricCredits(
   );
 }
 
-/**
- * Leyenda corta del saldo de firmas biométricas, con el plural correcto.
- *
- * @param credits - Créditos biométricos disponibles.
- * @returns La leyenda para mostrar.
- *
- * @example
- * ```ts
- * biometricAvailabilityLabel(0); // 'Sin firmas biométricas disponibles'
- * biometricAvailabilityLabel(1); // '1 firma biométrica'
- * biometricAvailabilityLabel(8); // '8 firmas biométricas'
- * ```
- */
-export function biometricAvailabilityLabel(credits: number): string {
-  if (credits === 0) {
-    return 'Sin firmas biométricas disponibles';
-  }
-
-  if (credits === 1) {
-    return '1 firma biométrica';
-  }
-
-  return `${credits} firmas biométricas`;
-}

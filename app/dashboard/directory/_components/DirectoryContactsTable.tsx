@@ -1,5 +1,8 @@
 'use client';
 
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
+import { useTranslate } from '@/lib/i18n/use-translate';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import {
   ChevronLeft,
@@ -11,7 +14,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import {
   Select,
   SelectContent,
@@ -27,6 +30,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableCard } from '@/components/data-table/data-table-card';
+import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+import type { ReactNode } from 'react';
 import {
   DataTableActionsHead,
   DataTableHeader,
@@ -46,6 +51,7 @@ import {
 } from '../_hooks/useDirectoryContacts';
 
 interface DirectoryContactsTableProps {
+  toolbar?: ReactNode;
   contacts: DirectoryContact[];
   /** Página actual (base 1); con `pageSize` numera las filas de forma continua entre páginas. */
   page: number;
@@ -59,7 +65,7 @@ interface DirectoryContactsTableProps {
   onPageSizeChange: (pageSize: DirectoryPageSize) => void;
   /** Búsqueda aplicada; con ella, el estado vacío dice que nada coincide en vez de "no hay contactos". */
   search?: string;
-  /** `DIRECTORY.UPDATE`: ofrece "Actualizar" en el menú de cada fila. */
+  /** `DIRECTORY.UPDATE`: ofrece "Editar" en el menú de cada fila. */
   canUpdate: boolean;
   /** `DIRECTORY.DELETE`: ofrece "Eliminar" en el menú de cada fila. */
   canDelete: boolean;
@@ -72,13 +78,13 @@ interface DirectoryContactsTableProps {
 }
 
 /** Lo que dice la tabla cuando el directorio no tiene contactos. */
-export const EMPTY_DIRECTORY_MESSAGE =
-  'Todavía no hay contactos en el directorio.';
+export const EMPTY_DIRECTORY_MESSAGE: MessageKey = 'directory.table.empty';
 
 /**
  * Lo que dice la tabla cuando la búsqueda no encuentra nada.
  *
  * @param search - Búsqueda aplicada, tal como la escribió el usuario.
+ * @param t - Traductor; por omisión, el global.
  * @returns El mensaje con la búsqueda recortada entre comillas.
  *
  * @example
@@ -86,8 +92,11 @@ export const EMPTY_DIRECTORY_MESSAGE =
  * noDirectoryMatchesMessage(' garcia '); // 'Ningún contacto coincide con “garcia”.'
  * ```
  */
-export function noDirectoryMatchesMessage(search: string): string {
-  return `Ningún contacto coincide con “${search.trim()}”.`;
+export function noDirectoryMatchesMessage(
+  search: string,
+  t: Translate = translate,
+): string {
+  return t('directory.table.noMatches', { search: search.trim() });
 }
 
 /** En pantallas angostas el correo y la fecha de registro dejan su columna y pasan bajo el nombre. */
@@ -122,7 +131,7 @@ export function directoryRowNumber(
  * El pie es el de Documentos: selector "Contactos por página" (10, 25, 50), total de contactos,
  * primera/anterior/siguiente/última y el indicador "página de total". Se oculta sólo con error.
  *
- * El menú de tres puntos sólo ofrece lo que el permiso deja: "Actualizar" con `canUpdate` y
+ * El menú de tres puntos sólo ofrece lo que el permiso deja: "Editar" con `canUpdate` y
  * "Eliminar" con `canDelete`. Sin ninguno de los dos no hay columna de acciones, en vez de un
  * menú vacío.
  *
@@ -147,6 +156,7 @@ export function directoryRowNumber(
  * ```
  */
 export default function DirectoryContactsTable({
+  toolbar,
   contacts,
   page,
   pageSize,
@@ -162,6 +172,9 @@ export default function DirectoryContactsTable({
   isLoading = false,
   errorMessage,
 }: DirectoryContactsTableProps) {
+  const t = useTranslations('directory.table');
+  const tc = useTranslations('common.actions');
+  const tr = useTranslate();
   const hasActions = canUpdate || canDelete;
   const columnCount = hasActions ? 5 : 4;
   const bodyState = resolveDataTableBodyState({
@@ -185,16 +198,17 @@ export default function DirectoryContactsTable({
   }
 
   return (
-    <DataTableCard data-slot="directory-table-card">
+    <DataTableCard data-slot="directory-table-card" className="rounded-[20px] shadow-none">
+      {toolbar && <DataTableToolbar>{toolbar}</DataTableToolbar>}
       <Table aria-busy={bodyState === 'loading' || undefined}>
         <DataTableHeader>
           <TableHead className="w-12">#</TableHead>
-          <TableHead>Nombre completo</TableHead>
+          <TableHead>{t('fullName')}</TableHead>
           <TableHead className={DIRECTORY_SECONDARY_COLUMN_CLASS}>
-            Correo electrónico
+            {t('email')}
           </TableHead>
           <TableHead className={DIRECTORY_SECONDARY_COLUMN_CLASS}>
-            Fecha de registro
+            {t('createdAt')}
           </TableHead>
           {hasActions && <DataTableActionsHead />}
         </DataTableHeader>
@@ -210,15 +224,15 @@ export default function DirectoryContactsTable({
           {bodyState === 'loading' && (
             <DataTableLoadingRows
               columnCount={columnCount}
-              label="Cargando contactos"
+              label={t('loading')}
               rowSlot="directory-loading-row"
             />
           )}
           {bodyState === 'empty' && (
             <DataTableStateRow columnCount={columnCount}>
               {isSearching
-                ? noDirectoryMatchesMessage(search)
-                : EMPTY_DIRECTORY_MESSAGE}
+                ? noDirectoryMatchesMessage(search, tr)
+                : tr(EMPTY_DIRECTORY_MESSAGE)}
             </DataTableStateRow>
           )}
           {visibleContacts.map((contact, rowIndex) => {
@@ -251,20 +265,21 @@ export default function DirectoryContactsTable({
                 {hasActions && (
                   <TableCell>
                     <div className="flex items-center justify-end">
-                      <DataTableRowActions label={`Acciones de ${fullName}`} triggerClassName="size-9 cursor-pointer hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary">
+                      <DataTableRowActions label={t('rowActions', { name: fullName })}>
                         {canUpdate && (
                           <DropdownMenuItem onClick={() => onEdit(contact)}>
                             <Pencil className="size-4" />
-                            Actualizar
+                            {t('edit')}
                           </DropdownMenuItem>
                         )}
+                        {canUpdate && canDelete && <DropdownMenuSeparator />}
                         {canDelete && (
                           <DropdownMenuItem
                             variant="destructive"
                             onClick={() => onDelete(contact)}
                           >
                             <Trash2 className="size-4" />
-                            Eliminar
+                            {tc('delete')}
                           </DropdownMenuItem>
                         )}
                       </DataTableRowActions>
@@ -283,7 +298,7 @@ export default function DirectoryContactsTable({
           className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2"
         >
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span id="directory-page-size-label">Contactos por página</span>
+            <span id="directory-page-size-label">{t('pageSize')}</span>
             <Select
               value={String(pageSize)}
               onValueChange={(value) => {
@@ -315,22 +330,24 @@ export default function DirectoryContactsTable({
 
           <div className="flex items-center gap-1 text-muted-foreground">
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
-              aria-label="Primera página"
+              size="sm"
+              aria-label={t('firstPage')}
               disabled={!hasPrevPage}
               onClick={() => requestPage(1)}
             >
-              <ChevronsLeft className="size-4" />
+              <ChevronsLeft />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
-              aria-label="Página anterior"
+              size="sm"
+              aria-label={t('previousPage')}
               disabled={!hasPrevPage}
               onClick={() => requestPage(page - 1)}
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft />
             </Button>
             <span
               data-slot="directory-table-page-indicator"
@@ -338,25 +355,30 @@ export default function DirectoryContactsTable({
               className="px-2 text-sm"
             >
               <span className="font-medium text-emerald-600">{page}</span>
-              <span className="text-muted-foreground"> de {lastPage}</span>
+              <span className="text-muted-foreground">
+                {' '}
+                {t('ofPages', { lastPage })}
+              </span>
             </span>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
-              aria-label="Página siguiente"
+              size="sm"
+              aria-label={t('nextPage')}
               disabled={!hasNextPage}
               onClick={() => requestPage(page + 1)}
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight />
             </Button>
             <Button
+              iconOnly
               variant="ghost"
-              size="icon-sm"
-              aria-label="Última página"
+              size="sm"
+              aria-label={t('lastPage')}
               disabled={!hasNextPage}
               onClick={() => requestPage(lastPage)}
             >
-              <ChevronsRight className="size-4" />
+              <ChevronsRight />
             </Button>
           </div>
         </div>

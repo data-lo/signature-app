@@ -1,8 +1,11 @@
 'use client';
 
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { translate, type Translate } from '@/lib/i18n/global-translator';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { KeyRound, Loader2 } from 'lucide-react';
+import { Signature } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,13 +48,14 @@ import {
  */
 export function certificateCheckLabels(
   requirements: CertificateRequirements | null,
+  t: Translate = translate,
 ): string[] {
   if (!requirements) return [];
   return [
-    requirements.validateValidity && 'Que esté vigente y emitido por el SAT',
-    requirements.validateRevocation && 'Que el SAT no lo haya revocado',
+    requirements.validateValidity && t('publicSigning.certificateChecks.validity'),
+    requirements.validateRevocation && t('publicSigning.certificateChecks.revocation'),
     requirements.validateSubjectMatch &&
-      'Que su titular sea la persona invitada a firmar',
+      t('publicSigning.certificateChecks.subject'),
   ].filter((label): label is string => Boolean(label));
 }
 
@@ -76,6 +80,8 @@ export default function SessionAdvancedSignatureFlow({
   onSuccess,
   onError,
 }: SignatureFlowProps) {
+  const t = useTranslations('publicSigning');
+  const tr = useTranslate();
   const documentQuery = useCurrentSigningDocument();
   const idempotencyKey = useSigningIdempotencyKey();
   const { locate, locating } = useSigningLocation();
@@ -104,7 +110,7 @@ export default function SessionAdvancedSignatureFlow({
         },
         onError: (error) => {
           toast.error(
-            signingErrorMessage(error, 'No se pudo registrar la firma.'),
+            signingErrorMessage(error, t('errors.signFailed')),
           );
           if (isUnexpectedSigningError(error)) onError({ cause: error });
         },
@@ -119,16 +125,17 @@ export default function SessionAdvancedSignatureFlow({
   }
   if (!session.sessionDetails?.canSign) return <NothingToSign />;
   if (documentQuery.isLoading)
-    return <SigningPending text="Cargando documento..." />;
+    return <SigningPending text={t('loadingDocument')} />;
   if (!documentQuery.data) {
     return (
-      <SigningDocumentError onRetry={() => void documentQuery.refetch()} />
+      <SigningDocumentError retrying={documentQuery.isFetching} onRetry={() => void documentQuery.refetch()} />
     );
   }
 
   const signing = sign.isPending || locating;
   const certificateChecks = certificateCheckLabels(
     session.sessionDetails.certificateRequirements ?? null,
+    tr,
   );
 
   return (
@@ -141,24 +148,21 @@ export default function SessionAdvancedSignatureFlow({
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-xs text-emerald-700 dark:text-emerald-400">
-            Correo confirmado.
+            {t('emailConfirmed')}
           </p>
           <p className="text-sm text-muted-foreground">
-            Revisa el documento. Al firmar también te pediremos acceso a tu
-            ubicación.
+            {t('advanced.reviewAndLocation')}
           </p>
           <AdvancedSignaturePreparation certificateChecks={certificateChecks} />
           <Button
+            fitLabel
+            isLoading={signing}
+            loadingText={t('signing')}
             type="button"
-            disabled={signing}
             onClick={() => setDialogOpen(true)}
           >
-            {signing ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <KeyRound className="size-4" aria-hidden />
-            )}
-            {signing ? 'Firmando...' : 'Firmar'}
+            <Signature aria-hidden />
+            {t('sign')}
           </Button>
         </CardContent>
       </Card>

@@ -1,5 +1,7 @@
 'use client';
 
+import { ActionFooter } from '@/components/ui/action-footer';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 
 interface JoinExistingUserProps {
@@ -15,37 +17,38 @@ export default function JoinExistingUser({
   onCancel,
   confirming,
 }: JoinExistingUserProps) {
+  const t = useTranslations('auth.join.existingUser');
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-foreground">
-        Unirse a <strong>{organizationName}</strong> con tu usuario.
+        {t.rich('description', {
+          organizationName,
+          strong: (chunks) => <strong>{chunks}</strong>,
+        })}
       </p>
 
       <div className="bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-4 py-3 text-xs dark:bg-amber-950 dark:text-amber-300 dark:border-amber-900">
-        Tu perfil principal es independiente; tus datos personales y otras
-        organizaciones no se mezclarán ni serán visibles para esta nueva
-        organización.
+        {t('privacyNotice')}
       </div>
 
-      <div className="flex gap-2">
+      <ActionFooter>
         <Button
           type="button"
-          variant="outline"
-          className="flex-1"
+          variant="ghost"
           onClick={onCancel}
           disabled={confirming}
         >
-          Cancelar
+          {t('cancel')}
         </Button>
         <Button
+          isLoading={confirming}
+          loadingText={t('joining')}
           type="button"
-          className="flex-1"
           onClick={onConfirm}
-          disabled={confirming}
         >
-          {confirming ? 'Uniendo...' : 'Unirse'}
+          {t('join')}
         </Button>
-      </div>
+      </ActionFooter>
     </div>
   );
 }

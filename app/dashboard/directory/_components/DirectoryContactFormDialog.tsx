@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,11 +10,9 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { FieldGroup } from '@/components/ui/field';
 import { TextField } from '@/components/form/text-field';
 import { Form } from '@/components/form/form';
 import type { DirectoryContact } from '../_requests';
@@ -65,13 +64,15 @@ export default function DirectoryContactFormDialog({
   onSubmit,
   submitting = false,
 }: DirectoryContactFormDialogProps) {
+  const t = useTranslations('directory.formDialog');
+  const tc = useTranslations('common.actions');
   const isEditing = contact !== null;
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<DirectoryContactFormValues>({
     resolver: zodResolver(directoryContactSchema),
     mode: 'onChange',
@@ -86,65 +87,64 @@ export default function DirectoryContactFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {isEditing ? 'Actualizar contacto' : 'Crear contacto'}
+      <DialogContent className="flex max-h-[min(85vh,42rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogHeader className="border-b border-border px-5 py-5 sm:px-7">
+          <DialogTitle className="text-xl font-semibold">
+            {isEditing ? t('editTitle') : t('createTitle')}
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? `Cambia los datos de ${contact.firstName} ${contact.lastName}.`
-              : 'Guarda un contacto para reutilizarlo como firmante o testigo.'}
+              ? t('editDescription', {
+                  name: `${contact.firstName} ${contact.lastName}`,
+                })
+              : t('createDescription')}
           </DialogDescription>
         </DialogHeader>
 
-        <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <FieldGroup className="[&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:text-base">
+        <Form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
+          <div className="grid min-h-0 grid-cols-1 gap-4 overflow-y-auto px-5 py-6 sm:grid-cols-2 sm:px-7">
             <TextField
               id="directory-contact-first-name"
-              label="Nombre"
-              placeholder="Ana"
+              label={t('firstName')}
+              placeholder={t('firstNamePlaceholder')}
               autoComplete="off"
               error={errors.firstName}
               {...register('firstName')}
             />
             <TextField
               id="directory-contact-last-name"
-              label="Apellido"
-              placeholder="García"
+              label={t('lastName')}
+              placeholder={t('lastNamePlaceholder')}
               autoComplete="off"
               error={errors.lastName}
               {...register('lastName')}
             />
-            <TextField
-              id="directory-contact-email"
-              label="Correo electrónico"
-              type="email"
-              placeholder="ana@example.com"
-              autoComplete="off"
-              error={errors.email}
-              {...register('email')}
-            />
-          </FieldGroup>
+            <div className="sm:col-span-2">
+              <TextField
+                id="directory-contact-email"
+                label={t('email')}
+                placeholder={t('emailPlaceholder')}
+                type="email"
+                autoComplete="off"
+                error={errors.email}
+                {...register('email')}
+              />
+            </div>
+          </div>
 
-          <DialogFooter>
+          <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-5 py-4 sm:px-7">
             <Button
               type="button"
-              variant="outline"
-              className="h-11 rounded-lg px-5 text-base font-semibold"
+              variant="ghost"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
             >
-              Cancelar
+              {tc('cancel')}
             </Button>
-            <Button type="submit" className="h-11 rounded-lg px-5 text-base font-semibold" disabled={!isValid || submitting}>
-              {submitting
-                ? 'Guardando...'
-                : isEditing
-                  ? 'Guardar cambios'
-                  : 'Crear contacto'}
+            <Button isLoading={submitting} fitLabel loadingText={tc('saving')} type="submit">
+              {tc('save')}
             </Button>
-          </DialogFooter>
+          </div>
         </Form>
       </DialogContent>
     </Dialog>

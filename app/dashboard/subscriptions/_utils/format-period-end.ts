@@ -1,3 +1,5 @@
+import { INTL_LOCALE, type AppLocale } from '@/i18n/config';
+
 /**
  * La fecha de término del periodo, en el formato largo que ya usa la tarjeta.
  *
@@ -12,6 +14,7 @@
  */
 export function formatPeriodEnd(
   value: string | null | undefined,
+  locale: AppLocale = 'es',
 ): string | null {
   if (!value) {
     return null;
@@ -23,5 +26,5 @@ export function formatPeriodEnd(
     return null;
   }
 
-  return date.toLocaleDateString('es-MX', { dateStyle: 'long' });
+  return date.toLocaleDateString(INTL_LOCALE[locale], { dateStyle: 'long' });
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -10,7 +11,11 @@ import {
   useGeolocation,
   type GeolocationCoords,
 } from '@/lib/hooks/useGeolocation';
-import { GEOLOCATION_ERROR_MESSAGES, GEOLOCATION_PERMISSION_INSTRUCTION } from '@/lib/hooks/geolocation-error-messages';
+import {
+  GEOLOCATION_ERROR_MESSAGES,
+  GEOLOCATION_PERMISSION_INSTRUCTION,
+  GEOLOCATION_UNKNOWN_REASON,
+} from '@/lib/hooks/geolocation-error-messages';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { isSigningCredentialConfigured } from '@/lib/store/auth.slice';
 import { SignatureType } from '@/lib/enums/document';
@@ -23,7 +28,6 @@ import { useRequestCancellation } from '../_hooks/useRequestCancellation';
 import { useConfirmCancellation } from '../_hooks/useConfirmCancellation';
 import { useRequestVerificationCode } from '../_hooks/useRequestVerificationCode';
 import { useVerifyCode } from '../_hooks/useVerifyCode';
-import { useShareDocumentLink } from '../_hooks/useShareDocumentLink';
 import {
   useBiometricSignature,
   useStartBiometricSignature,
@@ -64,8 +68,6 @@ export default function DocumentViewSection({
   const [codeEmailDelivered, setCodeEmailDelivered] = useState<boolean | null>(
     null,
   );
-  const [showSignatureRequiredDialog, setShowSignatureRequiredDialog] =
-    useState(false);
   // Motivo por el que la ubicación no pudo obtenerse. Se muestra de forma persistente (no solo
   // como toast) porque ahora bloquea la firma: el usuario necesita ver qué corregir para poder
   // reintentar.
@@ -86,6 +88,7 @@ export default function DocumentViewSection({
 
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
+  const activeAccountId = useAuthStore((state) => state.activeAccount?.id);
   /**
    * `isPending` y no `isLoading`: la consulta espera a que se hidrate la cuenta activa, y en ese
    * rato está deshabilitada — `isLoading` sería `false` y la vista, sin documento ni error, caería
@@ -118,7 +121,6 @@ export default function DocumentViewSection({
   const requestVerificationCodeMutation =
     useRequestVerificationCode(documentId);
   const verifyCodeMutation = useVerifyCode(documentId);
-  const shareLink = useShareDocumentLink(documentId);
   const queryClient = useQueryClient();
 
   /**
@@ -148,9 +150,12 @@ export default function DocumentViewSection({
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<RejectDocumentFormValues>({
     resolver: zodResolver(rejectDocumentSchema),
+    defaultValues: { reason: '' },
   });
 
   function onReject(values: RejectDocumentFormValues) {
@@ -169,11 +174,11 @@ export default function DocumentViewSection({
   async function resolveRequiredLocation(): Promise<GeolocationCoords | null> {
     const { coords, error } = await requestLocation();
     if (error || !coords) {
-      const reason = error
-        ? GEOLOCATION_ERROR_MESSAGES[error]
-        : 'no se pudo determinar tu ubicación';
+      const reason = translate(
+        error ? GEOLOCATION_ERROR_MESSAGES[error] : GEOLOCATION_UNKNOWN_REASON,
+      );
       setGeoBlockedReason(reason);
-      toast.error(error === 'permission-denied' ? GEOLOCATION_PERMISSION_INSTRUCTION : `No se puede firmar sin tu ubicación: ${reason}.`);
+      toast.error(error === 'permission-denied' ? translate(GEOLOCATION_PERMISSION_INSTRUCTION) : translate('common.geolocation.cannotSign', { reason }));
       return null;
     }
     setGeoBlockedReason(null);
@@ -295,13 +300,23 @@ export default function DocumentViewSection({
   const biometricSession = biometricSignature.data;
   useEffect(() => {
     if (!biometricSession?.signatureCompleted) return;
+    // El componente se desmonta al volver a la lista, pero la sesión permanece en React Query.
+    // Conservar el acuse por intento evita mostrarlo otra vez al volver a abrir el documento.
+    const receiptKey = [
+      'biometricSignatureReceipt',
+      documentId,
+      activeAccountId,
+      biometricSession.attemptId,
+    ];
     if (
-      acknowledgedBiometricAttemptRef.current === biometricSession.attemptId
+      acknowledgedBiometricAttemptRef.current === biometricSession.attemptId ||
+      queryClient.getQueryData(receiptKey)
     ) {
       return;
     }
 
     acknowledgedBiometricAttemptRef.current = biometricSession.attemptId;
+    queryClient.setQueryData(receiptKey, true);
     setSignatureOutcome({
       id: documentId,
       documentCompleted: biometricSession.documentCompleted,
@@ -311,16 +326,7 @@ export default function DocumentViewSection({
       queryKey: ['documentFileUrl', documentId],
     });
     queryClient.invalidateQueries({ queryKey: ['documents'] });
-  }, [biometricSession, documentId, queryClient]);
-
-  // Alcance: solo firma simple. Bloquea también la lectura del documento (no solo
-  // los botones de firma) porque el usuario puede llegar por URL directa (ej.
-  // /documents/:id) sin haber pasado antes por una pantalla que ya lo avisara.
-  useEffect(() => {
-    if (needsSimpleSignatureSetup) {
-      setShowSignatureRequiredDialog(true);
-    }
-  }, [needsSimpleSignatureSetup]);
+  }, [biometricSession, documentId, activeAccountId, queryClient]);
 
   return (
     <DocumentView
@@ -377,17 +383,13 @@ export default function DocumentViewSection({
       reject={{
         isFormOpen: showRejectForm,
         reasonField: register('reason'),
+        reasonValue: watch('reason'),
+        onReasonChange: (value) => setValue('reason', value, { shouldDirty: true, shouldValidate: Boolean(errors.reason) }),
         errorMessage: errors.reason?.message,
         isRejecting: rejectMutation.isPending,
         onOpenForm: () => setShowRejectForm(true),
         onCancelForm: () => setShowRejectForm(false),
         onSubmit: handleSubmit(onReject),
-      }}
-      share={{
-        status: shareLink.status,
-        publicUrl: shareLink.publicUrl,
-        onShare: () => void shareLink.share(),
-        onDismissFallback: shareLink.dismissFallback,
       }}
       cancellation={{
         isRequestDialogOpen: showCancellationDialog,
@@ -404,10 +406,6 @@ export default function DocumentViewSection({
           confirmCancellationMutation.mutate(undefined, {
             onSuccess: () => setShowConfirmCancellationDialog(false),
           }),
-      }}
-      signatureRequiredDialog={{
-        open: showSignatureRequiredDialog,
-        onOpenChange: setShowSignatureRequiredDialog,
       }}
       advancedSignatureDialog={{
         open: showAdvancedSignatureDialog,

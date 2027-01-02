@@ -1,3 +1,4 @@
+import CardPageContainer from '@/app/dashboard/_components/CardPageContainer';
 import { Suspense } from 'react';
 import PageContainer from '@/app/dashboard/_components/PageContainer';
 import { PageHeader } from '@/components/page-header';
@@ -21,6 +22,7 @@ export default async function SubscriptionsPage() {
 
   return (
     <PageContainer>
+      <CardPageContainer>
       <div className="flex flex-col gap-6">
         <PageHeader {...DASHBOARD_PAGES.subscriptions} />
 
@@ -30,6 +32,7 @@ export default async function SubscriptionsPage() {
 
         <SubscriptionStateCard />
       </div>
+      </CardPageContainer>
     </PageContainer>
   );
 }

@@ -8,6 +8,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 export interface FormFieldShellProps {
   /** Debe coincidir con el `id` del control que envuelve, para asociar la etiqueta. */
@@ -20,6 +21,32 @@ export interface FormFieldShellProps {
   errorMessage?: string;
   className?: string;
   children: ReactNode;
+}
+
+/**
+ * Id del texto de ayuda de un campo, derivado del `id` de su control.
+ *
+ * @param id - `id` del control (el mismo que recibe `FormFieldShell`).
+ * @returns El `id` que lleva la descripción, para enlazarla con `aria-describedby`.
+ * @throws Nunca.
+ * @example
+ * fieldDescriptionId('field-email'); // 'field-email-description'
+ */
+export function fieldDescriptionId(id: string): string {
+  return `${id}-description`;
+}
+
+/**
+ * Id del mensaje de error de un campo, derivado del `id` de su control.
+ *
+ * @param id - `id` del control (el mismo que recibe `FormFieldShell`).
+ * @returns El `id` que lleva el error, para enlazarlo con `aria-describedby`.
+ * @throws Nunca.
+ * @example
+ * fieldErrorId('field-email'); // 'field-email-error'
+ */
+export function fieldErrorId(id: string): string {
+  return `${id}-error`;
 }
 
 /**
@@ -38,23 +65,28 @@ export function FormFieldShell({
   className,
   children,
 }: FormFieldShellProps) {
+  const t = useTranslations('common.form');
   return (
     <Field data-invalid={errorMessage ? true : undefined} className={className}>
       {label !== undefined && (
         <FieldLabel htmlFor={id}>
           {label}
           {required && (
-            <span aria-hidden="true" className="text-destructive">
-              *
+            <span className="text-xs font-normal text-muted-foreground">
+              {t('required')}
             </span>
           )}
         </FieldLabel>
       )}
       {children}
       {description !== undefined && (
-        <FieldDescription>{description}</FieldDescription>
+        <FieldDescription id={fieldDescriptionId(id)}>
+          {description}
+        </FieldDescription>
       )}
       <FieldError
+        omitFinalPeriod
+        id={fieldErrorId(id)}
         errors={errorMessage ? [{ message: errorMessage }] : undefined}
       />
     </Field>
@@ -91,9 +123,13 @@ export function FormToggleShell({
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
       </Field>
       {description !== undefined && (
-        <FieldDescription>{description}</FieldDescription>
+        <FieldDescription id={fieldDescriptionId(id)}>
+          {description}
+        </FieldDescription>
       )}
       <FieldError
+        omitFinalPeriod
+        id={fieldErrorId(id)}
         errors={errorMessage ? [{ message: errorMessage }] : undefined}
       />
     </div>

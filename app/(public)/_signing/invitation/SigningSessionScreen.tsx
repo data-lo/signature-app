@@ -37,6 +37,7 @@ export default function SigningSessionScreen() {
 
   const state = useMemo<SigningSessionState>(() => {
     if (sessionQuery.data) return fromCurrentSigningSession(sessionQuery.data);
+    if (sessionQuery.isFetching) return { status: 'LOADING' };
     if (sessionQuery.isError) {
       const status = isAxiosError(sessionQuery.error)
         ? sessionQuery.error.response?.status
@@ -44,7 +45,7 @@ export default function SigningSessionScreen() {
       return { status: status === 401 ? 'SESSION_EXPIRED' : 'ERROR' };
     }
     return { status: 'LOADING' };
-  }, [sessionQuery.data, sessionQuery.error, sessionQuery.isError]);
+  }, [sessionQuery.data, sessionQuery.error, sessionQuery.isError, sessionQuery.isFetching]);
 
   const { refetch } = sessionQuery;
   const retry = useMemo(() => () => void refetch(), [refetch]);

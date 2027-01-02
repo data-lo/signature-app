@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { organizationRolesQueryKey } from '@/lib/hooks/useOrganizationRoles';
 import toast from 'react-hot-toast';
@@ -23,7 +24,7 @@ export function useUpdateOrganizationRole(organizationId: string | null) {
     }) =>
       updateOrganizationRoleRequest(organizationId as string, roleId, changes),
     onSuccess: () => {
-      toast.success('Rol actualizado correctamente');
+      toast.success(translate('organization.roles.toasts.updated'));
       queryClient.invalidateQueries({
         queryKey: organizationRolesQueryKey(organizationId),
       });
@@ -33,7 +34,7 @@ export function useUpdateOrganizationRole(organizationId: string | null) {
       toast.error(
         getErrorMessage(
           error,
-          'Ocurrió un error al actualizar el rol. Intenta de nuevo.',
+          translate('organization.roles.toasts.updateError'),
         ),
       );
     },

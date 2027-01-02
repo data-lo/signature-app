@@ -1,5 +1,6 @@
 'use client';
 
+import { translate } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '@/lib/error-handler';
@@ -11,14 +12,14 @@ export function useVerifyCode(documentId: string) {
   return useMutation({
     mutationFn: (code: string) => verifyCodeRequest(documentId, code),
     onSuccess: () => {
-      toast.success('Código verificado correctamente');
+      toast.success(translate('documentDetail.toasts.codeVerified'));
       queryClient.invalidateQueries({
         queryKey: ['documentDetail', documentId],
       });
     },
     onError: (error) => {
       toast.error(
-        getErrorMessage(error, 'Código de verificación inválido. Intenta de nuevo.'),
+        getErrorMessage(error, translate('documentDetail.errors.invalidCode')),
       );
     },
   });

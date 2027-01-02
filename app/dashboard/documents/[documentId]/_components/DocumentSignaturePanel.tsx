@@ -1,6 +1,10 @@
 'use client';
 
+import { translate, type MessageKey, type Translate } from '@/lib/i18n/global-translator';
+import { useTranslate } from '@/lib/i18n/use-translate';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { Signature } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorAlert } from '@/components/ui/error-alert';
 import SignatureVerificationCard, {
@@ -10,8 +14,6 @@ import BiometricSignaturePanel, {
   type BiometricSigningProps,
 } from '@/components/biometric-signature/BiometricSignaturePanel';
 import AdvancedSignaturePreparation from './AdvancedSignaturePreparation';
-import ShareDocumentLinkAction from './ShareDocumentLinkAction';
-import type { ShareLinkStatus } from '../_hooks/useShareDocumentLink';
 
 export interface DocumentSigningProps {
   /** Motivo por el que la ubicación no pudo obtenerse; bloquea la firma hasta corregirlo. */
@@ -42,32 +44,32 @@ interface DocumentSignaturePanelProps {
    */
   biometricIdentityRequired?: boolean;
   onRejectClick: () => void;
-  /** Acción secundaria: acompaña la firma para mantener el flujo en un único panel. */
-  share: {
-    status: ShareLinkStatus;
-    publicUrl: string | null;
-    onShare: () => void;
-    onDismissFallback: () => void;
-  };
+
 }
 
 /** Título del aviso de firma biométrica sin identidad verificada. */
-export const BIOMETRIC_IDENTITY_REQUIRED_TITLE = 'Verifica tu identidad';
+export const BIOMETRIC_IDENTITY_REQUIRED_TITLE: MessageKey =
+  'documentDetail.biometricIdentity.title';
 
 /** Mensaje del aviso de firma biométrica sin identidad verificada. */
-export const BIOMETRIC_IDENTITY_REQUIRED_MESSAGE =
-  'Para firmar con biometría primero necesitas validar tu identidad. Valídala y vuelve a intentarlo.';
+export const BIOMETRIC_IDENTITY_REQUIRED_MESSAGE: MessageKey =
+  'documentDetail.biometricIdentity.message';
 
-function signButtonLabel({
+function signButtonLabel(
+  {
   isRequestingLocation,
   isSigning,
   isAdvancedSignature,
   geoBlockedReason,
-}: DocumentSigningProps): string {
-  if (isRequestingLocation) return 'Obteniendo ubicación...';
-  if (isSigning) return 'Firmando...';
-  if (geoBlockedReason) return 'Reintentar con ubicación';
-  return isAdvancedSignature ? 'Firmar' : 'Continuar a firmar';
+  }: DocumentSigningProps,
+  t: Translate = translate,
+): string {
+  if (isRequestingLocation) return t('documentDetail.sign.gettingLocation');
+  if (isSigning) return t('documentDetail.sign.signing');
+  if (geoBlockedReason) return t('documentDetail.sign.retryWithLocation');
+  return isAdvancedSignature
+    ? t('documentDetail.sign.sign')
+    : t('documentDetail.sign.continueToSign');
 }
 
 /**
@@ -89,25 +91,25 @@ export default function DocumentSignaturePanel({
   biometric,
   biometricIdentityRequired = false,
   onRejectClick,
-  share,
 }: DocumentSignaturePanelProps) {
+  const t = useTranslations('documentDetail');
+  const tr = useTranslate();
   return (
     <section
-      aria-label="Acciones de firma"
+      aria-label={t('sign.actions')}
       className="flex flex-col gap-4 rounded-xl bg-card p-4"
     >
       {needsSimpleSignatureSetup && (
         <div className="flex flex-col items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
           <p>
-            Para firmar documentos con tu firma digital simple, esta debe estar
-            configurada.
+            {t('sign.simpleSetupRequired')}
           </p>
           <Button
+            variant="soft"
             nativeButton={false}
-            size="sm"
             render={<Link href="/dashboard/personal-documents/identity" />}
           >
-            Configurar mi firma
+            {t('sign.setUpMySignature')}
           </Button>
         </div>
       )}
@@ -131,15 +133,15 @@ export default function DocumentSignaturePanel({
         */}
         {!requiresVerification && biometric && biometricIdentityRequired && (
           <ErrorAlert
-            title={BIOMETRIC_IDENTITY_REQUIRED_TITLE}
+            title={tr(BIOMETRIC_IDENTITY_REQUIRED_TITLE)}
             message={
               <>
-                <p>{BIOMETRIC_IDENTITY_REQUIRED_MESSAGE}</p>
+                <p>{tr(BIOMETRIC_IDENTITY_REQUIRED_MESSAGE)}</p>
                 <Link
                   href="/dashboard/personal-documents/identity"
                   className="font-medium underline underline-offset-3"
                 >
-                  Verificar mi identidad
+                  {t('biometricIdentity.verify')}
                 </Link>
               </>
             }
@@ -154,38 +156,34 @@ export default function DocumentSignaturePanel({
           <div className="flex flex-col gap-2">
             {signing.isAdvancedSignature && (
               <>
-                <p className="text-sm font-medium">Método de firma: FIEL</p>
+                <p className="text-sm font-medium">{t('sign.methodFiel')}</p>
                 <AdvancedSignaturePreparation />
               </>
             )}
             <p className="text-xs text-muted-foreground">
-              Al confirmar, solicitaremos tu ubicación para registrarla como
-              parte de la evidencia de esta firma. Es obligatoria: sin ella no
-              es posible firmar el documento.
+              {t('sign.locationNotice')}
             </p>
             {signing.geoBlockedReason && (
               <div
                 role="alert"
                 className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
               >
-                No se puede firmar sin tu ubicación: {signing.geoBlockedReason}.
-                Habilita el permiso de ubicación en tu navegador y vuelve a
-                intentarlo.
+                {t('sign.locationBlocked', { reason: signing.geoBlockedReason })}
               </div>
             )}
             <Button
+              fitLabel
+              isLoading={signing.isRequestingLocation || signing.isSigning}
+              loadingText={t('sign.signing')}
               type="button"
-              className="w-full"
-              disabled={signing.isRequestingLocation || signing.isSigning}
               onClick={signing.onSign}
             >
-              {signButtonLabel(signing)}
+              <Signature aria-hidden />{signButtonLabel({ ...signing, isRequestingLocation: false, isSigning: false }, tr)}
             </Button>
           </div>
         )}
       </div>
 
-      <ShareDocumentLinkAction {...share} compact />
 
       {/*
         "Rechazar documento" vive FUERA del bloque inerte, y fuera también del bloque que exige
@@ -193,7 +191,7 @@ export default function DocumentSignaturePanel({
 
         Rechazar es negarse a firmar, no firmar: no produce ninguna firma, así que no necesita
         ni el código de 2FA ni la credencial configurada — el backend no pide ninguna de las dos
-        para `PATCH /document/:id/reject`. Las dos veces que estuvo dentro de un bloque
+        para `POST /signing-workflows/:workflowId/decline`. Las dos veces que estuvo dentro de un bloque
         bloqueado el resultado fue el mismo: un firmante sin salida y un documento esperando
         para siempre una respuesta que esa persona no podía dar.
       */}
@@ -201,11 +199,10 @@ export default function DocumentSignaturePanel({
         <div className="border-t border-border pt-3">
           <Button
             type="button"
-            variant="outline"
-            className="w-full border-destructive/50 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
+            variant="danger-ghost"
             onClick={onRejectClick}
           >
-            Rechazar documento
+            {t('rejectAction')}
           </Button>
         </div>
       )}

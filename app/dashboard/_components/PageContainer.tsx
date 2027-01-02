@@ -1,10 +1,7 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
-interface PageContainerProps {
-  children: ReactNode;
-  className?: string;
-}
+type PageContainerProps = ComponentProps<'main'>;
 
 /**
  * Contenedor compartido para el contenido de las pantallas autenticadas: ocupa todo el ancho
@@ -15,10 +12,11 @@ interface PageContainerProps {
  * contenedor de desplazamiento y no ensanche la pantalla. El margen lateral baja a 16 px en
  * pantallas angostas, donde 32 px por lado le quitaban casi un quinto del ancho al contenido.
  */
-export default function PageContainer({ children, className }: PageContainerProps) {
+export default function PageContainer({ children, className, ...props }: PageContainerProps) {
   return (
     <main
       className={cn('w-full min-w-0 px-4 py-6 md:px-8 md:py-8', className)}
+      {...props}
     >
       {children}
     </main>

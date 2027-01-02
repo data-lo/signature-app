@@ -1,7 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+
 import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
+import { useTranslations } from 'next-intl';
 import { Moon, Sun, Monitor } from 'lucide-react';
 import {
   DropdownMenu,
@@ -13,13 +16,14 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const THEME_OPTIONS = [
-  { value: 'light', label: 'Claro', icon: Sun },
-  { value: 'dark', label: 'Oscuro', icon: Moon },
-  { value: 'system', label: 'Usar configuración del sistema', icon: Monitor },
+  { value: 'light', icon: Sun },
+  { value: 'dark', icon: Moon },
+  { value: 'system', icon: Monitor },
 ] as const;
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme, resolvedTheme } = useTheme();
+  const t = useTranslations('common.theme');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -38,11 +42,8 @@ export function ThemeToggle({ className }: { className?: string }) {
           render={
             <DropdownMenuTrigger
               type="button"
-              aria-label="Cambiar tema"
-              className={
-                className ??
-                'flex items-center gap-1 text-muted-foreground hover:text-foreground'
-              }
+              aria-label={t('label')}
+              render={<Button iconOnly aria-label={t('label')} variant="ghost" className={className} />}
             />
           }
         >
@@ -56,13 +57,13 @@ export function ThemeToggle({ className }: { className?: string }) {
             {THEME_OPTIONS.map((option) => (
               <DropdownMenuRadioItem key={option.value} value={option.value}>
                 <option.icon className="size-4" />
-                {option.label}
+                {t(option.value)}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <TooltipContent side="top">Cambiar tema</TooltipContent>
+      <TooltipContent side="top">{t('label')}</TooltipContent>
     </Tooltip>
   );
 }

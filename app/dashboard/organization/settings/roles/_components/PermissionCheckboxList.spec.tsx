@@ -130,3 +130,104 @@ describe('PermissionCheckboxList', () => {
     ).toBeInTheDocument();
   });
 });
+
+/** Los dos permisos de facturación, con las descripciones largas que manda el catálogo. */
+const BILLING_PERMISSIONS: RolePermission[] = [
+  {
+    id: 'permission-billing-read',
+    key: 'BILLING.READ',
+    resource: 'BILLING',
+    action: 'READ',
+    scope: 'ANY',
+    description: 'CONSULTAR EL PLAN, LOS PAGOS Y LOS DATOS FISCALES',
+    isStaticCatalog: true,
+  },
+  {
+    id: 'permission-billing-manage',
+    key: 'BILLING.MANAGE',
+    resource: 'BILLING',
+    action: 'MANAGE',
+    scope: 'ANY',
+    description: 'INICIAR PAGO, CAMBIAR, CANCELAR O ADMINISTRAR EL PLAN',
+    isStaticCatalog: true,
+  },
+];
+
+describe('PermissionCheckboxList — facturación', () => {
+  it('ofrece Consultar y Administrar facturación como opciones separadas', () => {
+    render(
+      <PermissionCheckboxList
+        availablePermissions={BILLING_PERMISSIONS}
+        selectedKeys={[]}
+        onChange={jest.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Consultar facturación' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: 'Administrar facturación' }),
+    ).toHaveAccessibleDescription(
+      'Incluye «Consultar facturación»; se marca automáticamente.',
+    );
+  });
+
+  it('al marcar Administrar facturación marca también Consultar facturación', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    render(
+      <PermissionCheckboxList
+        availablePermissions={BILLING_PERMISSIONS}
+        selectedKeys={[]}
+        onChange={onChange}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Administrar facturación' }),
+    );
+
+    expect(onChange).toHaveBeenCalledWith(['BILLING.MANAGE', 'BILLING.READ']);
+  });
+
+  it('al desmarcar Consultar con Administrar activo quita ambos y explica por qué', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    render(
+      <PermissionCheckboxList
+        availablePermissions={BILLING_PERMISSIONS}
+        selectedKeys={['BILLING.READ', 'BILLING.MANAGE']}
+        onChange={onChange}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Consultar facturación' }),
+    );
+
+    expect(onChange).toHaveBeenCalledWith([]);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'También se desmarcó «Administrar facturación» porque requiere «Consultar facturación».',
+    );
+  });
+
+  it('al desmarcar sólo Administrar conserva Consultar y no muestra aviso', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    render(
+      <PermissionCheckboxList
+        availablePermissions={BILLING_PERMISSIONS}
+        selectedKeys={['BILLING.READ', 'BILLING.MANAGE']}
+        onChange={onChange}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Administrar facturación' }),
+    );
+
+    expect(onChange).toHaveBeenCalledWith(['BILLING.READ']);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+});

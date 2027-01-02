@@ -1,20 +1,18 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/global-translator';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
 import { billingAccessQueryKey } from '@/lib/hooks/useBillingAccess';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { createDocumentSignaturesRequest } from '../_requests';
-import { getUploadErrorMessage } from '../_upload-errors';
-import { getInsufficientBiometricCredits } from '../_insufficient-biometric-credits';
 import {
   toRequiresDifferentSignatures,
   toCollaboratorPayloads,
 } from '../_mappers/collaborator-payload.mapper';
 import type { CreateDocumentSignaturesInput } from '../_interfaces/create-document-signatures-request.interface';
 
-export const CREATE_DOCUMENT_ERROR_MESSAGE =
-  'Ocurrió un error al enviar el documento a firma. Intenta de nuevo.';
+export const CREATE_DOCUMENT_ERROR_MESSAGE: MessageKey =
+  'documentCreate.errors.createDocument';
 
 /**
  * Escenario 4 de la historia: tras un envío exitoso, `mutate` invalida `documents` (la tabla
@@ -23,7 +21,7 @@ export const CREATE_DOCUMENT_ERROR_MESSAGE =
  * la instancia del formulario y el estado del archivo.
  *
  * La traducción de los valores del formulario al payload del backend vive en `_mappers/`: aquí
- * solo se orquesta la mutación y sus efectos (aviso de error, invalidación de caché).
+ * solo se orquesta la mutación y la invalidación de caché. La pantalla muestra sus errores.
  *
  * La confirmación de éxito NO se emite aquí: dejó de ser un toast y pasó a ser un AlertDialog que
  * el usuario tiene que reconocer (ver `DocumentSentDialog`), porque incluye información que debe
@@ -45,6 +43,7 @@ export function useCreateDocumentSignatures() {
       requiresTwoFactorAuth,
       collaborators,
       isIndexable,
+      remindersEnabled,
       onUploadProgress,
     }: CreateDocumentSignaturesInput) =>
       createDocumentSignaturesRequest({
@@ -61,6 +60,7 @@ export function useCreateDocumentSignatures() {
           isSequential: requiresOrder,
           signatureType,
           isIndexable,
+          remindersEnabled,
         },
         collaborators: toCollaboratorPayloads(
           collaborators,
@@ -86,13 +86,6 @@ export function useCreateDocumentSignatures() {
         queryKey: billingAccessQueryKey(activeAccountId),
         exact: true,
       });
-    },
-    onError: (error) => {
-      // Sin saldo biométrico el aviso ya está junto al botón, con los números y qué hacer
-      // (ver `InsufficientBiometricCreditsAlert`); un toast encima sólo repetiría el título.
-      if (getInsufficientBiometricCredits(error)) return;
-      // El documento y la configuración siguen en pantalla: el mismo botón de envío reintenta.
-      toast.error(getUploadErrorMessage(error, CREATE_DOCUMENT_ERROR_MESSAGE));
     },
   });
 }

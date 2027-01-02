@@ -1,3 +1,5 @@
+import type { MessageKey } from '@/lib/i18n/global-translator';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { formatLongDateTime } from '@/lib/format-datetime';
@@ -23,49 +25,44 @@ const STATUS_COPY: Record<
   VerificationStatus,
   {
     variant: 'success' | 'warning' | 'error';
-    title: string;
-    message: string;
+    title: MessageKey;
+    message: MessageKey;
     hideBackendDetail?: boolean;
   }
 > = {
   VALID: {
     variant: 'success',
-    title: 'Documento verificado',
-    message:
-      'El archivo corresponde a un documento firmado en Firmalo que no ha sufrido alteraciones y cuenta con evidencia verificable.',
+    title: 'verification.status.VALID.title',
+    message: 'verification.status.VALID.message',
     hideBackendDetail: true,
   },
   INVALID: {
     variant: 'error',
-    title: 'No se pudo comprobar la integridad',
-    message:
-      'El archivo no coincide con la evidencia registrada: pudo haberse modificado después de firmarse.',
+    title: 'verification.status.INVALID.title',
+    message: 'verification.status.INVALID.message',
   },
   NOT_FOUND: {
     variant: 'warning',
-    title: 'Sin evidencia registrada',
-    message:
-      'No se encontró evidencia en nuestra plataforma que permita verificar la autenticidad de este archivo.',
+    title: 'verification.status.NOT_FOUND.title',
+    message: 'verification.status.NOT_FOUND.message',
     hideBackendDetail: true,
   },
   PENDING: {
     variant: 'warning',
-    title: 'Evidencia pendiente',
-    message:
-      'El documento existe, pero su evidencia o sellado todavía está en proceso. Vuelve a consultarlo más tarde.',
+    title: 'verification.status.PENDING.title',
+    message: 'verification.status.PENDING.message',
   },
   ERROR: {
     variant: 'error',
-    title: 'No se pudo procesar el archivo',
-    message:
-      'El archivo no tiene un formato válido o no se pudo procesar. Verifica que sea el PDF final firmado que descargaste de Firmalo.',
+    title: 'verification.status.ERROR.title',
+    message: 'verification.status.ERROR.message',
   },
 };
 
 const FILE_TYPE_LABELS = {
-  AUDIT_XML: 'XML de auditoría',
-  FINAL_PDF: 'PDF final',
-} as const;
+  AUDIT_XML: 'verification.fileTypes.AUDIT_XML',
+  FINAL_PDF: 'verification.fileTypes.FINAL_PDF',
+} as const satisfies Record<string, MessageKey>;
 
 /**
  * Resultado de la verificación, en la misma página: aviso del estado y, si llegaron, el documento
@@ -92,6 +89,8 @@ export function VerificationResult({
 }: {
   result: DocumentVerificationResult;
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const copy = STATUS_COPY[result.status];
   const { document, evidence } = result;
   const isValidWithDocument = result.status === 'VALID' && !!document;
@@ -105,13 +104,13 @@ export function VerificationResult({
 
   return (
     <section
-      aria-label="Resultado de la verificación"
+      aria-label={t('verification.result.label')}
       data-status={result.status}
       className="flex flex-col gap-4"
     >
       <VerificationAlert variant={copy.variant}>
-        <span className="block font-medium">{copy.title}</span>
-        <span className="block">{copy.message}</span>
+        <span className="block font-medium">{t(copy.title)}</span>
+        <span className="block">{t(copy.message)}</span>
         {result.message && !copy.hideBackendDetail && (
           <span className="mt-1 block opacity-90">{result.message}</span>
         )}
@@ -121,16 +120,16 @@ export function VerificationResult({
 
       {isValidWithDocument && (
         <section aria-labelledby="verification-details-title" className="space-y-4 border-t border-border pt-5">
-          <h2 id="verification-details-title" className="text-base font-semibold">Detalle de la verificación</h2>
+          <h2 id="verification-details-title" className="text-base font-semibold">{t('verification.result.details')}</h2>
           <div className="flex flex-col">
             <InfoRow
-              label="Archivo analizado"
-              value={result.fileType ? FILE_TYPE_LABELS[result.fileType] : null}
+              label={t('verification.result.fileAnalyzed')}
+              value={result.fileType ? t(FILE_TYPE_LABELS[result.fileType]) : null}
             />
             <InfoRow
-              label="Firmado el"
+              label={t('verification.result.signedAt')}
               value={
-                document.signedAt ? formatLongDateTime(document.signedAt) : null
+                document.signedAt ? formatLongDateTime(document.signedAt, locale) : null
               }
             />
           </div>
@@ -138,31 +137,31 @@ export function VerificationResult({
             href={`/public/documents/${document.id}`}
             className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Ver la información pública del documento
+            {t('verification.result.viewPublicInformation')}
           </Link>
         </section>
       )}
 
       {hasEvidence && (
         <VerificationSection
-          title="Evidencia disponible"
-          description="Huellas registradas al completar el sellado del documento."
+          title={t('verification.result.evidence')}
+          description={t('verification.result.evidenceDescription')}
         >
           <div className="flex flex-col">
             <InfoRow
-              label="Huella del XML de auditoría (SHA-256)"
+              label={t('verification.result.auditDigest')}
               value={evidence.verificationRecordDigest}
               mono
             />
             <InfoRow
-              label="Huella del PDF firmado (SHA-256)"
+              label={t('verification.result.pdfDigest')}
               value={evidence.signedHash}
               mono
             />
             <InfoRow
-              label="Constancia emitida"
+              label={t('verification.result.sealedAt')}
               value={
-                evidence.sealedAt ? formatLongDateTime(evidence.sealedAt) : null
+                evidence.sealedAt ? formatLongDateTime(evidence.sealedAt, locale) : null
               }
             />
           </div>

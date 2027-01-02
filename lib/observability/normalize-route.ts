@@ -24,6 +24,7 @@ const STATIC_ROUTES: ReadonlySet<string> = new Set([
   '/',
   '/access-document',
   '/dashboard',
+  '/dashboard/billing',
   '/dashboard/directory',
   '/dashboard/documents',
   '/dashboard/documents/create',
